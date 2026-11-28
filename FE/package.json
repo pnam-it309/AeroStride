@@ -47,7 +47,7 @@
         "prettier": "^3.4.0",
         "sass": "^1.79.5",
         "sockjs-client": "^1.6.1",
-        "vite": "^6.0.0",
+        "vite": "^6.4.6",
         "vite-plugin-compression": "^0.5.1",
         "vitest": "^4.1.7"
     }
