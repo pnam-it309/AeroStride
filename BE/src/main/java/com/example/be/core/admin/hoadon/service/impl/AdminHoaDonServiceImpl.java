@@ -53,6 +53,7 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
     private final com.example.be.core.notification.EmailService emailService;
     private final com.example.be.core.payment.PaymentService paymentService;
     private final com.example.be.repository.PhieuGiamGiaRepository phieuGiamGiaRepository;
+    private final com.example.be.core.customer.loyalty.service.LoyaltyService loyaltyService;
 
     @org.springframework.beans.factory.annotation.Value("${app.frontend_url}")
     private String frontendUrl;
@@ -304,6 +305,11 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
 
         // Gửi email thông báo cho khách hàng với mọi thay đổi trạng thái
         guiEmailTrangThai(hd, newStatus, note);
+
+        // Cộng điểm tích lũy & cập nhật hạng thành viên khi đơn chuyển sang HOAN_THANH
+        if (oldStatus != OrderStatus.HOAN_THANH && newStatus == OrderStatus.HOAN_THANH) {
+            loyaltyService.awardPointsForCompletedOrder(hd);
+        }
 
         return detail(id);
     }

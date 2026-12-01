@@ -13,6 +13,39 @@ import { useNotifications } from '@/services/notificationService';
 import { getBackendErrorMessage } from '@/utils/errorUtils';
 import { formatDate } from '@/utils/formatters';
 import { dichVuDanhGia } from '@/services/admin/dichVuDanhGia';
+import api from '@/services/apiService';
+
+// Reply dialog state
+const replyDialog = ref(false);
+const replyTarget = ref(null);
+const replyContent = ref('');
+const replyLoading = ref(false);
+
+const openReplyDialog = (item) => {
+    replyTarget.value = item;
+    replyContent.value = item.phanHoiShop || '';
+    replyDialog.value = true;
+};
+
+const submitShopReply = async () => {
+    if (!replyTarget.value || !replyContent.value.trim()) {
+        addNotification({ title: 'Thiếu nội dung', subtitle: 'Vui lòng nhập nội dung phản hồi.', color: 'warning' });
+        return;
+    }
+    replyLoading.value = true;
+    try {
+        await api.put(`/admin/danh-gia/${replyTarget.value.id}/reply`, {
+            phanHoiShop: replyContent.value.trim()
+        });
+        addNotification({ title: 'Thành công', subtitle: 'Đã gửi phản hồi đánh giá thành công.', color: 'success' });
+        replyDialog.value = false;
+        await loadReviews();
+    } catch (err) {
+        addNotification({ title: 'Lỗi', subtitle: getBackendErrorMessage(err, 'Không thể gửi phản hồi.'), color: 'error' });
+    } finally {
+        replyLoading.value = false;
+    }
+};
 
 // Icons
 import {
@@ -489,6 +522,19 @@ onMounted(async () => {
                         <!-- 7. Hành động -->
                         <td class="data-cell text-center action-cell px-2">
                             <div class="d-flex align-center justify-center action-controls">
+                                <!-- Phản hồi khách hàng -->
+                                <v-btn
+                                    variant="text"
+                                    class="action-icon-btn"
+                                    color="primary"
+                                    @click.stop="openReplyDialog(item)"
+                                >
+                                    <v-icon size="16">{{ item.phanHoiShop ? 'mdi-comment-check-outline' : 'mdi-reply-outline' }}</v-icon>
+                                    <v-tooltip activator="parent" location="top">
+                                        {{ item.phanHoiShop ? 'Sửa phản hồi của shop' : 'Phản hồi đánh giá' }}
+                                    </v-tooltip>
+                                </v-btn>
+
                                 <!-- Duyệt -->
                                 <v-btn
                                     v-if="item.trangThai !== 'APPROVED'"
@@ -562,6 +608,32 @@ onMounted(async () => {
         />
 
         <!-- Media Preview Modal -->
+        <v-dialog v-model="replyDialog" max-width="520">
+            <v-card class="rounded-xl pa-6">
+                <div class="d-flex justify-space-between align-center mb-3">
+                    <h3 class="text-h6 font-weight-bold">Phản hồi đánh giá khách hàng</h3>
+                    <v-btn icon="mdi-close" variant="text" size="small" @click="replyDialog = false" />
+                </div>
+                <div v-if="replyTarget" class="pa-3 rounded-lg bg-grey-lighten-4 mb-4 text-body-2">
+                    <div class="font-weight-bold mb-1">{{ replyTarget.tenKhachHang }} — {{ replyTarget.tenSanPham }}</div>
+                    <div>{{ replyTarget.noiDung }}</div>
+                </div>
+                <v-textarea
+                    v-model="replyContent"
+                    label="Nội dung phản hồi của AeroStride *"
+                    placeholder="Cảm ơn bạn đã tin tưởng AeroStride..."
+                    variant="outlined"
+                    rows="4"
+                />
+                <div class="d-flex justify-end ga-2 mt-4">
+                    <v-btn variant="text" class="text-none" @click="replyDialog = false">Hủy</v-btn>
+                    <v-btn color="primary" variant="flat" class="text-none" :loading="replyLoading" @click="submitShopReply">
+                        Gửi phản hồi
+                    </v-btn>
+                </div>
+            </v-card>
+        </v-dialog>
+
         <v-dialog v-model="previewModal.show" max-width="650">
             <v-card class="rounded-2xl overflow-hidden bg-black elevation-8">
                 <div v-if="previewModal.type === 'image'" class="d-flex align-center justify-center" style="min-height: 300px; max-height: 80vh;">

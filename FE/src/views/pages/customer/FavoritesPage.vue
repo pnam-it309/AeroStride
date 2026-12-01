@@ -67,10 +67,26 @@ const handleImageError = (e, id) => {
 };
 
 import { getFavoriteIds, setFavoriteIds, removeFavorite as removeFavUtil } from '@/utils/favoritesUtil';
+import { dichVuYeuThich } from '@/services/public/dichVuYeuThich';
+import { useAuthStore } from '@/stores/authStore';
+
+const authStore = useAuthStore();
 
 const fetchFavorites = async (silent = false) => {
     if (!silent) loading.value = true;
     try {
+        if (authStore.isLoggedIn) {
+            const localIds = getFavoriteIds();
+            if (localIds.length > 0) {
+                await dichVuYeuThich.dongBo(localIds).catch(() => {});
+            }
+            const dbList = await dichVuYeuThich.layDanhSach();
+            favoriteProducts.value = dbList;
+            setFavoriteIds(dbList.map((p) => p.id));
+            loading.value = false;
+            return;
+        }
+
         const favoriteIds = getFavoriteIds();
         if (favoriteIds.length === 0) {
             favoriteProducts.value = [];
@@ -123,9 +139,12 @@ const goToDetail = (id) => {
     router.push(`/product/${id}`);
 };
 
-const removeFavorite = (id, event) => {
+const removeFavorite = async (id, event) => {
     if (event) event.stopPropagation();
     removeFavUtil(id);
+    if (authStore.isLoggedIn) {
+        await dichVuYeuThich.xoa(id).catch(() => {});
+    }
     toastStore.showToast('Đã xoá khỏi danh sách yêu thích', 'info');
     void fetchFavorites(true);
 };

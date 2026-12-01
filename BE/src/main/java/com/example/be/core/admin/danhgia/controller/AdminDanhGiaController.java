@@ -27,6 +27,7 @@ import java.util.Map;
 public class AdminDanhGiaController {
 
     private final AdminDanhGiaService service;
+    private final com.example.be.repository.DanhGiaSanPhamRepository danhGiaSanPhamRepository;
 
     @GetMapping
     public ResponseEntity<ApiResponse> getDanhGiaList(
@@ -61,6 +62,24 @@ public class AdminDanhGiaController {
             @PathVariable String id,
             @RequestParam DanhGiaSanPham.TrangThaiDanhGia trangThai) {
         return ResponseEntity.ok(ApiResponse.success(service.updateStatus(id, trangThai)));
+    }
+
+    @PutMapping("/{id}/reply")
+    public ResponseEntity<ApiResponse<AdminDanhGiaResponse>> replyToReview(
+            @PathVariable String id,
+            @RequestBody Map<String, String> payload,
+            org.springframework.security.core.Authentication authentication) {
+        DanhGiaSanPham review = danhGiaSanPhamRepository.findById(id)
+                .orElseThrow(() -> new com.example.be.infrastructure.exceptions.BusinessException("Không tìm thấy đánh giá."));
+        String replyText = payload != null ? payload.getOrDefault("phanHoiShop", "").trim() : "";
+        if (replyText.isEmpty()) {
+            throw new com.example.be.infrastructure.exceptions.BusinessException("Vui lòng nhập nội dung phản hồi.");
+        }
+        review.setPhanHoiShop(replyText);
+        review.setNgayPhanHoi(System.currentTimeMillis());
+        review.setNguoiPhanHoi(authentication != null ? authentication.getName() : "AeroStride CSKH");
+        DanhGiaSanPham saved = danhGiaSanPhamRepository.save(review);
+        return ResponseEntity.ok(ApiResponse.success(new AdminDanhGiaResponse(saved), "Đã gửi phản hồi đánh giá thành công."));
     }
 
     @DeleteMapping("/{id}")

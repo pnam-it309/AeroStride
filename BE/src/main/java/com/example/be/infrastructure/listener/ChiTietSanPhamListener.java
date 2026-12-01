@@ -25,6 +25,13 @@ public class ChiTietSanPhamListener {
                 payload.put("soLuongTon", ctsp.getSoLuong() != null ? ctsp.getSoLuong() : 0);
                 template.convertAndSend("/topic/product-stock", payload);
             }
+            if (ctsp != null && ctsp.getSoLuong() != null && ctsp.getSoLuong() > 0) {
+                com.example.be.core.customer.backinstock.service.BackInStockService backInStockService =
+                        WebSocketContextHolder.getBean(com.example.be.core.customer.backinstock.service.BackInStockService.class);
+                if (backInStockService != null) {
+                    backInStockService.notifySubscribersIfBackInStock(ctsp);
+                }
+            }
         } catch (Exception e) {
             // Ignore websocket broadcast errors during entity update
         }

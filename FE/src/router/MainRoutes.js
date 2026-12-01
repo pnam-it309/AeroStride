@@ -118,6 +118,26 @@ const MainRoutes = {
             component: () => import('@/views/modules/ThanhToan.vue')
         },
         {
+            name: 'QuanLyLienHe',
+            path: PATH.LIEN_HE,
+            component: () => import('@/views/modules/lien-he/QuanLyLienHe.vue')
+        },
+        {
+            name: 'QuanLyDoiTra',
+            path: PATH.DOI_TRA,
+            component: () => import('@/views/modules/doi-tra/QuanLyDoiTra.vue')
+        },
+        {
+            name: 'QuanLyKho',
+            path: PATH.LICH_SU_KHO,
+            component: () => import('@/views/modules/kho/QuanLyKho.vue')
+        },
+        {
+            name: 'QuanLyNoiDung',
+            path: PATH.CMS_NOI_DUNG,
+            component: () => import('@/views/modules/cms/QuanLyNoiDung.vue')
+        },
+        {
             name: 'DanhGia',
             path: PATH.DANH_GIA,
             component: () => import('@/views/modules/danh-gia/DanhGia.vue')

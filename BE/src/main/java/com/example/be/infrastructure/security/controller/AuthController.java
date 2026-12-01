@@ -15,6 +15,7 @@ import com.example.be.infrastructure.security.dto.TokenRefreshRequest;
 import com.example.be.infrastructure.security.dto.SocialLoginRequest;
 import com.example.be.infrastructure.security.service.SocialAuthService;
 import com.example.be.infrastructure.security.service.RefreshTokenService;
+import com.example.be.infrastructure.security.service.PasswordResetService;
 import com.example.be.infrastructure.config.ratelimit.RateLimit;
 import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.infrastructure.exceptions.UnauthorizedException;
@@ -48,6 +49,7 @@ public class AuthController {
     private final NhanVienRepository nhanVienRepository;
     private final PasswordEncoder passwordEncoder;
     private final SocialAuthService socialAuthService;
+    private final PasswordResetService passwordResetService;
 
     @PostMapping("/social-login")
     @RateLimit(limit = 10)
@@ -316,6 +318,36 @@ public class AuthController {
                 .build();
 
         return ResponseEntity.ok(ApiResponse.success(response, "Cập nhật thông tin thành công"));
+    }
+
+    @PostMapping("/forgot-password")
+    @RateLimit(limit = 5)
+    public ResponseEntity<ApiResponse<Void>> forgotPassword(@RequestBody java.util.Map<String, String> body) {
+        String email = body.get("email");
+        String accountType = body.getOrDefault("accountType", "CUSTOMER");
+        passwordResetService.requestOtp(email, accountType);
+        return ResponseEntity.ok(ApiResponse.success(null, "Mã xác thực OTP đã được gửi đến email của bạn (có hiệu lực 10 phút)."));
+    }
+
+    @PostMapping("/verify-otp")
+    @RateLimit(limit = 10)
+    public ResponseEntity<ApiResponse<Void>> verifyOtp(@RequestBody java.util.Map<String, String> body) {
+        String email = body.get("email");
+        String accountType = body.getOrDefault("accountType", "CUSTOMER");
+        String otpCode = body.get("otpCode");
+        passwordResetService.verifyOtp(email, accountType, otpCode);
+        return ResponseEntity.ok(ApiResponse.success(null, "Xác thực mã OTP thành công."));
+    }
+
+    @PostMapping("/reset-password")
+    @RateLimit(limit = 5)
+    public ResponseEntity<ApiResponse<Void>> resetPassword(@RequestBody java.util.Map<String, String> body) {
+        String email = body.get("email");
+        String accountType = body.getOrDefault("accountType", "CUSTOMER");
+        String otpCode = body.get("otpCode");
+        String newPassword = body.get("newPassword");
+        passwordResetService.resetPassword(email, accountType, otpCode, newPassword);
+        return ResponseEntity.ok(ApiResponse.success(null, "Đặt lại mật khẩu thành công! Bạn có thể đăng nhập bằng mật khẩu mới."));
     }
 
     /** Lấy nhân viên hiện tại từ SecurityContext hoặc ném lỗi nếu chưa đăng nhập / không phải nhân viên. */

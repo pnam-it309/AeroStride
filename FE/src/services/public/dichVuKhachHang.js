@@ -61,5 +61,23 @@ export const dichVuKhachHang = {
         } catch (error) {
             throw error;
         }
+    },
+
+    // Cập nhật địa chỉ
+    capNhatDiaChi: async (id, data) => {
+        const response = await apiService.put(`/customer/profile/addresses/${id}`, data);
+        return response.data;
+    },
+
+    // Xóa địa chỉ
+    xoaDiaChi: async (id) => {
+        const response = await apiService.delete(`/customer/profile/addresses/${id}`);
+        return response.data;
+    },
+
+    // Đặt địa chỉ mặc định
+    datDiaChiMacDinh: async (id) => {
+        const response = await apiService.patch(`/customer/profile/addresses/${id}/default`);
+        return response.data;
     }
 };

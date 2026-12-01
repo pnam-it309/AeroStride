@@ -11,6 +11,7 @@ import { useLandingPage } from '@/composables/useLandingPage';
 import { useLandingCatalog } from '@/composables/useLandingCatalog';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 import { useToastStore } from '@/stores/toastStore';
+import api from '@/services/apiService';
 import shoe1Img from '@/assets/images/products/cat_running.jpg';
 import shoe2Img from '@/assets/images/products/cat_training.jpg';
 import shoe3Img from '@/assets/images/products/cat_speed.jpg';
@@ -264,6 +265,19 @@ const scrollToCategories = () => {
         el.scrollIntoView({ behavior: 'smooth' });
     }
 };
+
+const cmsBanners = ref([]);
+onMounted(async () => {
+    try {
+        const res = await api.get('/customer/cms/banners');
+        const list = res.data?.data || [];
+        if (Array.isArray(list)) {
+            cmsBanners.value = list;
+        }
+    } catch {
+        cmsBanners.value = [];
+    }
+});
 </script>
 
 <template>
@@ -422,6 +436,35 @@ const scrollToCategories = () => {
                             </div>
                         </div>
                     </div>
+                </div>
+            </section>
+
+            <!-- CMS Dynamic Campaign Banners (nếu Admin đã cấu hình) -->
+            <section v-if="cmsBanners.length > 0" class="sw-section-band py-6">
+                <div class="sw-container">
+                    <v-row dense>
+                        <v-col v-for="banner in cmsBanners" :key="banner.id" cols="12" :md="cmsBanners.length === 1 ? 12 : 6">
+                            <div
+                                class="pa-5 d-flex align-center justify-space-between ga-4 cursor-pointer"
+                                style="background: #f1ede5; border: 1px solid #d5cfc3; border-radius: 2px"
+                                @click="router.push(banner.duongDanDich || '/shoes')"
+                            >
+                                <div>
+                                    <span v-if="banner.nhanTag" class="sw-kicker">{{ banner.nhanTag }}</span>
+                                    <h3 class="text-h6 font-weight-bold mt-1" style="color: #3a3835">{{ banner.tieuDe }}</h3>
+                                    <p v-if="banner.moTaNgan" class="text-body-2 mb-0 mt-1" style="color: #6b6760">
+                                        {{ banner.moTaNgan }}
+                                    </p>
+                                </div>
+                                <img
+                                    v-if="banner.hinhAnh"
+                                    :src="banner.hinhAnh"
+                                    :alt="banner.tieuDe"
+                                    style="width: 110px; height: 76px; object-fit: cover; border: 1px solid #d5cfc3"
+                                />
+                            </div>
+                        </v-col>
+                    </v-row>
                 </div>
             </section>
 

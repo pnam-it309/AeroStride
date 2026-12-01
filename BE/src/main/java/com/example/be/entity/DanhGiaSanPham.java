@@ -48,6 +48,15 @@ public class DanhGiaSanPham extends AuditEntity implements IsIdentified {
     @Builder.Default
     private TrangThaiDanhGia trangThai = TrangThaiDanhGia.PENDING;
 
+    @Column(name = "phan_hoi_shop", columnDefinition = "TEXT")
+    private String phanHoiShop;
+
+    @Column(name = "ngay_phan_hoi")
+    private Long ngayPhanHoi;
+
+    @Column(name = "nguoi_phan_hoi", length = 100)
+    private String nguoiPhanHoi;
+
     @PrePersist
     public void prePersist() {
         if (this.id == null || this.id.isBlank()) {

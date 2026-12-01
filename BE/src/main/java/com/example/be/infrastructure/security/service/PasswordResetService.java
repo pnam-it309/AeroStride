@@ -1,0 +1,135 @@
+package com.example.be.infrastructure.security.service;
+
+import com.example.be.core.notification.EmailService;
+import com.example.be.entity.KhachHang;
+import com.example.be.entity.NhanVien;
+import com.example.be.entity.PasswordResetOtp;
+import com.example.be.infrastructure.exceptions.BusinessException;
+import com.example.be.repository.KhachHangRepository;
+import com.example.be.repository.NhanVienRepository;
+import com.example.be.repository.PasswordResetOtpRepository;
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.security.SecureRandom;
+import java.util.Optional;
+
+@Service
+@RequiredArgsConstructor
+@Slf4j
+public class PasswordResetService {
+
+    private static final int OTP_EXPIRE_MINUTES = 10;
+    private static final SecureRandom RANDOM = new SecureRandom();
+
+    private final PasswordResetOtpRepository otpRepository;
+    private final KhachHangRepository khachHangRepository;
+    private final NhanVienRepository nhanVienRepository;
+    private final PasswordEncoder passwordEncoder;
+    private final EmailService emailService;
+
+    private String normalizeAccountType(String accountType) {
+        return "ADMIN".equalsIgnoreCase(accountType) ? "ADMIN" : "CUSTOMER";
+    }
+
+    @Transactional
+    public void requestOtp(String rawEmail, String rawAccountType) {
+        if (rawEmail == null || rawEmail.isBlank()) {
+            throw new BusinessException("Vui lòng nhập địa chỉ email.");
+        }
+        String email = rawEmail.trim().toLowerCase();
+        String accountType = normalizeAccountType(rawAccountType);
+
+        String displayName;
+        if ("ADMIN".equals(accountType)) {
+            NhanVien nv = nhanVienRepository.findFirstByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản nhân viên/quản trị với email này."));
+            if (Boolean.TRUE.equals(nv.getXoaMem())) {
+                throw new BusinessException("Tài khoản đã bị vô hiệu hóa.");
+            }
+            displayName = nv.getTen();
+        } else {
+            KhachHang kh = khachHangRepository.findFirstByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản khách hàng với email này."));
+            if (Boolean.TRUE.equals(kh.getXoaMem())) {
+                throw new BusinessException("Tài khoản đã bị vô hiệu hóa.");
+            }
+            displayName = kh.getTen();
+        }
+
+        // Invalidate previous active OTP if any
+        otpRepository.findTopByEmailIgnoreCaseAndAccountTypeAndUsedFalseOrderByNgayTaoDesc(email, accountType)
+                .ifPresent(prev -> {
+                    prev.setUsed(true);
+                    otpRepository.save(prev);
+                });
+
+        String otpCode = String.format("%06d", RANDOM.nextInt(1_000_000));
+        long expiresAt = System.currentTimeMillis() + OTP_EXPIRE_MINUTES * 60_000L;
+
+        PasswordResetOtp otp = PasswordResetOtp.builder()
+                .email(email)
+                .accountType(accountType)
+                .otpCode(otpCode)
+                .expiresAt(expiresAt)
+                .used(false)
+                .build();
+        otpRepository.save(otp);
+
+        log.info("[DEV OTP FALLBACK] AccountType={} Email={} OTP={} (expires in {} min)",
+                accountType, email, otpCode, OTP_EXPIRE_MINUTES);
+        emailService.guiEmailOtpQuenMatKhau(email, displayName, otpCode, OTP_EXPIRE_MINUTES);
+    }
+
+    public void verifyOtp(String rawEmail, String rawAccountType, String otpCode) {
+        validateOtpEntity(rawEmail, rawAccountType, otpCode);
+    }
+
+    @Transactional
+    public void resetPassword(String rawEmail, String rawAccountType, String otpCode, String newPassword) {
+        if (newPassword == null || newPassword.trim().length() < 6) {
+            throw new BusinessException("Mật khẩu mới phải có ít nhất 6 ký tự.");
+        }
+        PasswordResetOtp otp = validateOtpEntity(rawEmail, rawAccountType, otpCode);
+        String email = otp.getEmail();
+        String accountType = otp.getAccountType();
+
+        if ("ADMIN".equals(accountType)) {
+            NhanVien nv = nhanVienRepository.findFirstByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản nhân viên/quản trị."));
+            nv.setMatKhau(passwordEncoder.encode(newPassword.trim()));
+            nhanVienRepository.save(nv);
+        } else {
+            KhachHang kh = khachHangRepository.findFirstByEmailIgnoreCase(email)
+                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản khách hàng."));
+            kh.setMatKhau(passwordEncoder.encode(newPassword.trim()));
+            khachHangRepository.save(kh);
+        }
+
+        otp.setUsed(true);
+        otpRepository.save(otp);
+    }
+
+    private PasswordResetOtp validateOtpEntity(String rawEmail, String rawAccountType, String otpCode) {
+        if (rawEmail == null || rawEmail.isBlank() || otpCode == null || otpCode.isBlank()) {
+            throw new BusinessException("Vui lòng nhập đầy đủ email và mã OTP.");
+        }
+        String email = rawEmail.trim().toLowerCase();
+        String accountType = normalizeAccountType(rawAccountType);
+
+        Optional<PasswordResetOtp> opt = otpRepository
+                .findTopByEmailIgnoreCaseAndAccountTypeAndUsedFalseOrderByNgayTaoDesc(email, accountType);
+        PasswordResetOtp entity = opt.orElseThrow(() -> new BusinessException("Mã OTP không tồn tại hoặc đã được sử dụng."));
+
+        if (entity.getExpiresAt() == null || System.currentTimeMillis() > entity.getExpiresAt()) {
+            throw new BusinessException("Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.");
+        }
+        if (!entity.getOtpCode().equals(otpCode.trim())) {
+            throw new BusinessException("Mã OTP không chính xác.");
+        }
+        return entity;
+    }
+}

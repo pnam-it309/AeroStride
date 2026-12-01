@@ -20,6 +20,7 @@ public class OrderAutoCompleteJob {
 
     private final HoaDonRepository hoaDonRepository;
     private final LichSuTrangThaiHoaDonRepository lichSuTrangThaiHoaDonRepository;
+    private final com.example.be.core.customer.loyalty.service.LoyaltyService loyaltyService;
 
     // Run every day at 00:00:00
     @Scheduled(cron = "0 0 0 * * *")
@@ -64,6 +65,7 @@ public class OrderAutoCompleteJob {
                         .build();
                 history.setNgayTao(System.currentTimeMillis());
                 lichSuTrangThaiHoaDonRepository.save(history);
+                loyaltyService.awardPointsForCompletedOrder(order);
             }
         }
 

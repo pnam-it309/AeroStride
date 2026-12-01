@@ -86,6 +86,12 @@ export const router = createRouter({
             component: () => import('@/views/pages/customer/FavoritesPage.vue'),
             meta: { seoTitle: 'Danh Sách Yêu Thích' }
         },
+        {
+            path: PATH.SO_SANH,
+            name: 'ProductComparePage',
+            component: () => import('@/views/pages/products/ProductComparePage.vue'),
+            meta: { seoTitle: 'So Sánh Giày Chạy Bộ' }
+        },
         // Error Routes
         {
             path: PATH.ERROR_401,

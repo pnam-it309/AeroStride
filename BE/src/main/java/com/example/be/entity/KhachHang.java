@@ -55,4 +55,12 @@ public class KhachHang extends BaseCodeNameEntity {
     @Column(name = "xoa_mem")
     private Boolean xoaMem;
 
+    @Builder.Default
+    @Column(name = "diem_tich_luy")
+    private Integer diemTichLuy = 0;
+
+    @Builder.Default
+    @Column(name = "hang_thanh_vien", length = 20)
+    private String hangThanhVien = "DONG"; // DONG | BAC | VANG
+
 }

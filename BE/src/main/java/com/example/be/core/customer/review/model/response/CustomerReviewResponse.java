@@ -16,6 +16,9 @@ public class CustomerReviewResponse {
     private String video;
     private String trangThai;
     private Long ngayTao;
+    private String phanHoiShop;
+    private Long ngayPhanHoi;
+    private String nguoiPhanHoi;
     private String tenKhachHang;
     private String avatarKhachHang;
     private CustomerDto khachHang;
@@ -39,6 +42,9 @@ public class CustomerReviewResponse {
         this.video = entity.getVideo();
         this.trangThai = entity.getTrangThai() != null ? entity.getTrangThai().name() : null;
         this.ngayTao = entity.getNgayTao();
+        this.phanHoiShop = entity.getPhanHoiShop();
+        this.ngayPhanHoi = entity.getNgayPhanHoi();
+        this.nguoiPhanHoi = entity.getNguoiPhanHoi();
 
         if (entity.getKhachHang() != null) {
             this.tenKhachHang = entity.getKhachHang().getTen();

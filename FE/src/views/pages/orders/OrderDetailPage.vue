@@ -23,7 +23,49 @@ const cancelLoading = ref(false);
 const showCancelDialog = ref(false);
 
 import ReviewModal from '@/components/shared/ReviewModal.vue';
+import api from '@/services/apiService';
 const showReviewModal = ref(false);
+const showRmaDialog = ref(false);
+const rmaSubmitting = ref(false);
+const rmaForm = ref({
+    loaiYeuCau: 'DOI_SIZE',
+    idChiTietSanPham: '',
+    soLuong: 1,
+    sizeMongMuon: '',
+    lyDo: ''
+});
+
+const openRmaDialog = () => {
+    const firstItem = order.value?.items?.[0] || order.value?.chiTietHoaDons?.[0];
+    rmaForm.value = {
+        loaiYeuCau: 'DOI_SIZE',
+        idChiTietSanPham: firstItem?.idChiTietSanPham || '',
+        soLuong: 1,
+        sizeMongMuon: '',
+        lyDo: ''
+    };
+    showRmaDialog.value = true;
+};
+
+const submitRmaRequest = async () => {
+    if (!rmaForm.value.lyDo || rmaForm.value.lyDo.trim().length < 5) {
+        toastStore.warning('Vui lòng nhập lý do đổi/trả (tối thiểu 5 ký tự).');
+        return;
+    }
+    rmaSubmitting.value = true;
+    try {
+        const res = await api.post('/customer/doi-tra', {
+            idHoaDon: order.value.id,
+            ...rmaForm.value
+        });
+        toastStore.success(res.data?.message || 'Đã gửi yêu cầu đổi size / trả hàng thành công!');
+        showRmaDialog.value = false;
+    } catch (error) {
+        toastStore.error(error?.response?.data?.message || 'Không thể gửi yêu cầu đổi/trả.');
+    } finally {
+        rmaSubmitting.value = false;
+    }
+};
 
 const openReviewModal = () => {
     showReviewModal.value = true;
@@ -380,18 +422,30 @@ onMounted(async () => {
                             <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">Dự kiến nhận: {{ formatDate(order.ngayDuKienNhan) }}</span>
                         </div>
                     </div>
-                    <v-btn
-                        v-if="order.trangThai === 'HOAN_THANH'"
-                        color="#4a7c59"
-                        variant="flat"
-                        size="small"
-                        rounded="0"
-                        class="font-weight-bold text-none text-white"
-                        @click="openReviewModal"
-                    >
-                        <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>
-                        Đánh giá sản phẩm
-                    </v-btn>
+                    <div v-if="order.trangThai === 'HOAN_THANH'" class="d-flex flex-wrap ga-2">
+                        <v-btn
+                            color="#4a7c59"
+                            variant="flat"
+                            size="small"
+                            rounded="0"
+                            class="font-weight-bold text-none text-white"
+                            @click="openReviewModal"
+                        >
+                            <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>
+                            Đánh giá sản phẩm
+                        </v-btn>
+                        <v-btn
+                            color="#3a3835"
+                            variant="outlined"
+                            size="small"
+                            rounded="0"
+                            class="font-weight-bold text-none"
+                            @click="openRmaDialog"
+                        >
+                            <v-icon size="16" class="mr-1">mdi-swap-horizontal</v-icon>
+                            Yêu cầu đổi size / trả hàng
+                        </v-btn>
+                    </div>
                 </div>
 
                 <!-- Horizontal Progress Stepper -->
@@ -965,6 +1019,53 @@ onMounted(async () => {
         <CustomerChat />
 
         <ReviewModal v-model:show="showReviewModal" :order="order" @review-success="handleReviewSuccess" />
+
+        <!-- RMA Return / Size Exchange Dialog -->
+        <v-dialog v-model="showRmaDialog" max-width="520">
+            <v-card class="pa-6" style="border-radius: 2px; border: 1px solid var(--sw-border)">
+                <div class="d-flex justify-space-between align-center mb-4">
+                    <h3 class="text-h6 font-weight-bold">Yêu cầu Đổi size / Trả hàng (30 ngày)</h3>
+                    <v-btn icon="mdi-close" variant="text" size="small" @click="showRmaDialog = false" />
+                </div>
+                <v-radio-group v-model="rmaForm.loaiYeuCau" inline color="#4a7c59" class="mb-2">
+                    <v-radio label="Đổi size miễn phí" value="DOI_SIZE" />
+                    <v-radio label="Trả hàng / Hoàn tiền" value="TRA_HANG" />
+                </v-radio-group>
+                <v-text-field
+                    v-if="rmaForm.loaiYeuCau === 'DOI_SIZE'"
+                    v-model="rmaForm.sizeMongMuon"
+                    label="Size mong muốn đổi sang (VD: 42)"
+                    variant="outlined"
+                    density="comfortable"
+                    color="#4a7c59"
+                    class="mb-3"
+                />
+                <v-text-field
+                    v-model.number="rmaForm.soLuong"
+                    type="number"
+                    min="1"
+                    label="Số lượng sản phẩm đổi/trả"
+                    variant="outlined"
+                    density="comfortable"
+                    color="#4a7c59"
+                    class="mb-3"
+                />
+                <v-textarea
+                    v-model="rmaForm.lyDo"
+                    label="Lý do đổi size / trả hàng *"
+                    placeholder="VD: Mang hơi chật ở mũi chân, muốn đổi lên 1 size..."
+                    variant="outlined"
+                    rows="3"
+                    color="#4a7c59"
+                />
+                <div class="d-flex justify-end ga-2 mt-4">
+                    <v-btn variant="text" class="text-none" @click="showRmaDialog = false">Hủy</v-btn>
+                    <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none text-white font-weight-bold px-5" :loading="rmaSubmitting" @click="submitRmaRequest">
+                        Gửi yêu cầu
+                    </v-btn>
+                </div>
+            </v-card>
+        </v-dialog>
     </div>
 </template>
 

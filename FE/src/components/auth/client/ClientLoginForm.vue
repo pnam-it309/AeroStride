@@ -5,6 +5,7 @@ import { useUIStore } from '@/stores/ui';
 import { useAuthStore } from '@/stores/authStore';
 import { PATH } from '@/router/routePaths';
 import SocialAuthButtons from './SocialAuthButtons.vue';
+import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal.vue';
 import { getBackendErrorMessage } from '@/utils/errorUtils';
 
 const router = useRouter();
@@ -15,6 +16,7 @@ const checkbox = ref(false);
 const loading = ref(false);
 const errorMessage = ref('');
 const registeredNotice = ref(route.query.registered === 'true');
+const showForgotModal = ref(false);
 
 const loginForm = ref({
     username: route.query.username ? String(route.query.username) : '',
@@ -114,11 +116,21 @@ const handleLogin = async () => {
                     </div>
                 </v-col>
                 <v-col cols="12" class="py-0 mt-2">
-                    <v-checkbox v-model="checkbox" hide-details color="#4a7c59" class="modern-checkbox" :disabled="loading">
-                        <template v-slot:label>
-                            <span class="text-body-2 font-weight-medium text-grey-darken-2">Ghi nhớ đăng nhập</span>
-                        </template>
-                    </v-checkbox>
+                    <div class="d-flex align-center justify-space-between w-100">
+                        <v-checkbox v-model="checkbox" hide-details color="#4a7c59" class="modern-checkbox" :disabled="loading">
+                            <template v-slot:label>
+                                <span class="text-body-2 font-weight-medium text-grey-darken-2">Ghi nhớ đăng nhập</span>
+                            </template>
+                        </v-checkbox>
+                        <button
+                            type="button"
+                            class="text-caption font-weight-bold bg-transparent border-0 cursor-pointer"
+                            style="color: #4a7c59"
+                            @click="showForgotModal = true"
+                        >
+                            Quên mật khẩu?
+                        </button>
+                    </div>
                 </v-col>
                 <v-col cols="12" class="mt-4">
                     <v-btn
@@ -149,6 +161,8 @@ const handleLogin = async () => {
                 </v-col>
             </v-row>
         </div>
+
+        <ForgotPasswordModal v-model="showForgotModal" account-type="CUSTOMER" />
     </v-form>
 </template>
 

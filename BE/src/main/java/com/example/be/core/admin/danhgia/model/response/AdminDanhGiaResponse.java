@@ -20,6 +20,9 @@ public class AdminDanhGiaResponse {
     private String videoDanhGia;
     private DanhGiaSanPham.TrangThaiDanhGia trangThai;
     private Long ngayTao;
+    private String phanHoiShop;
+    private Long ngayPhanHoi;
+    private String nguoiPhanHoi;
 
     public AdminDanhGiaResponse(DanhGiaSanPham entity) {
         this.id = entity.getId();
@@ -40,5 +43,8 @@ public class AdminDanhGiaResponse {
         this.videoDanhGia = entity.getVideo();
         this.trangThai = entity.getTrangThai();
         this.ngayTao = entity.getNgayTao();
+        this.phanHoiShop = entity.getPhanHoiShop();
+        this.ngayPhanHoi = entity.getNgayPhanHoi();
+        this.nguoiPhanHoi = entity.getNguoiPhanHoi();
     }
 }

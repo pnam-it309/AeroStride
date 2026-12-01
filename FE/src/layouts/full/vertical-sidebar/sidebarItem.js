@@ -47,13 +47,21 @@ const sidebarItem = [
         roles: [APP_ROLES.ADMIN, APP_ROLES.STAFF]
     },
     {
+        title: 'Đổi size / Trả hàng',
+        icon: HistoryIcon,
+        BgColor: 'error',
+        to: PATH.DOI_TRA,
+        roles: [APP_ROLES.ADMIN, APP_ROLES.STAFF]
+    },
+    {
         title: 'Quản lý sản phẩm',
         icon: PackageIcon,
         BgColor: 'info',
         roles: [APP_ROLES.ADMIN],
         children: [
             { title: 'Sản phẩm', icon: PackageIcon, to: PATH.SAN_PHAM, BgColor: 'info', roles: [APP_ROLES.ADMIN] },
-            { title: 'Biến thể sản phẩm', icon: BoxIcon, to: PATH.BIEN_THE_SAN_PHAM, BgColor: 'success', roles: [APP_ROLES.ADMIN] }
+            { title: 'Biến thể sản phẩm', icon: BoxIcon, to: PATH.BIEN_THE_SAN_PHAM, BgColor: 'success', roles: [APP_ROLES.ADMIN] },
+            { title: 'Tồn kho & Nhập xuất', icon: HistoryIcon, to: PATH.LICH_SU_KHO, BgColor: 'warning', roles: [APP_ROLES.ADMIN] }
         ]
     },
     {
@@ -108,10 +116,24 @@ const sidebarItem = [
         roles: [APP_ROLES.ADMIN, APP_ROLES.STAFF]
     },
     {
+        title: 'CMS Tin tức & Banner',
+        icon: FolderIcon,
+        BgColor: 'teal',
+        to: PATH.CMS_NOI_DUNG,
+        roles: [APP_ROLES.ADMIN, APP_ROLES.STAFF]
+    },
+    {
         title: 'Quản lý tin nhắn',
         icon: MessagesIcon,
         BgColor: 'indigo',
         to: PATH.QUAN_LY_CHAT,
+        roles: [APP_ROLES.ADMIN, APP_ROLES.STAFF]
+    },
+    {
+        title: 'Hộp thư liên hệ',
+        icon: MessagesIcon,
+        BgColor: 'info',
+        to: PATH.LIEN_HE,
         roles: [APP_ROLES.ADMIN, APP_ROLES.STAFF]
     },
     {

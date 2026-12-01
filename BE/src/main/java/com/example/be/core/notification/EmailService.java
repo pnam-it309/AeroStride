@@ -60,4 +60,8 @@ public interface EmailService {
 
     void guiEmailChucMungSinhNhat(String to, String tenKhachHang, String maVoucher,
                                  String tenVoucher, java.math.BigDecimal giaTriGiam, String loaiGiam, Long ngayHetHan);
+
+    void guiEmailOtpQuenMatKhau(String to, String displayName, String otpCode, int expireMinutes);
+
+    void guiEmailCoHangLai(String to, String tenSanPham, String tenBienThe, String productUrl);
 }

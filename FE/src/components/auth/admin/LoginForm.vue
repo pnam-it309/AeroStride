@@ -6,6 +6,7 @@ import { useUIStore } from '@/stores/ui';
 import { PATH } from '@/router/routePaths';
 import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import { getBackendErrorMessage } from '@/utils/errorUtils';
+import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal.vue';
 
 const router = useRouter();
 const authStore = useAuthStore();
@@ -16,6 +17,7 @@ const errorMessage = ref('');
 const showPassword = ref(false);
 const capsLockOn = ref(false);
 const shakeError = ref(false);
+const showForgotModal = ref(false);
 
 const loginForm = ref({
     username: '',
@@ -138,6 +140,9 @@ const handleLogin = async () => {
                                 <span class="text-caption font-weight-bold">Duy trì đăng nhập</span>
                             </template>
                         </v-checkbox>
+                        <button type="button" class="text-caption font-weight-bold text-primary bg-transparent border-0 cursor-pointer" @click="showForgotModal = true">
+                            Quên mật khẩu?
+                        </button>
                     </div>
                 </v-col>
                 <v-col cols="12" class="mt-5">
@@ -157,6 +162,8 @@ const handleLogin = async () => {
                 </v-col>
             </v-row>
         </div>
+
+        <ForgotPasswordModal v-model="showForgotModal" account-type="ADMIN" />
     </v-form>
 </template>
 

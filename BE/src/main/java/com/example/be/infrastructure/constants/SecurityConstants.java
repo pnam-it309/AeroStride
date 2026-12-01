@@ -23,6 +23,8 @@ public final class SecurityConstants {
         RoutesConstant.CUSTOMER + "/lien-he/**",
         RoutesConstant.CUSTOMER + "/tin-tuc/**",
         RoutesConstant.CUSTOMER + "/gioi-thieu/**",
+        RoutesConstant.CUSTOMER + "/back-in-stock/**",
+        RoutesConstant.CUSTOMER + "/cms/**",
         RoutesConstant.CUSTOMER_SITEMAP + "/**",
         RoutesConstant.CONFIG + "/**",
         RoutesConstant.ADMIN + "/ghn/**",

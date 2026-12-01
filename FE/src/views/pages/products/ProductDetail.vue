@@ -8,6 +8,8 @@ import PromotionBar from '@/components/shared/PromotionBar.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import SizeGuideModal from '@/components/shared/SizeGuideModal.vue';
 import { useRecentlyViewed } from '@/composables/useRecentlyViewed';
+import { useProductCompare } from '@/composables/useProductCompare';
+import { dichVuYeuThich } from '@/services/public/dichVuYeuThich';
 
 import { dichVuSanPhamPublic } from '@/services/public/dichVuSanPhamPublic';
 import { dichVuKhachHang } from '@/services/public/dichVuKhachHang';
@@ -62,6 +64,21 @@ const reviewsLoading = ref(false);
 const reviewPreviewImage = ref('');
 const showSizeGuide = ref(false);
 const { addRecentlyViewed, getOtherRecentlyViewed } = useRecentlyViewed();
+const { addCompare } = useProductCompare();
+
+const handleCompareProduct = () => {
+    if (!product.value?.id) return;
+    const res = addCompare(product.value.id);
+    if (res.added) {
+        toastStore.success('Đã thêm vào bảng so sánh! Chuyển tới trang So sánh...');
+        router.push(PATH.SO_SANH);
+    } else if (res.reason === 'exists') {
+        router.push(PATH.SO_SANH);
+    } else {
+        toastStore.warning('Bảng so sánh đã đủ 3 đôi giày. Mở bảng so sánh để chỉnh sửa.');
+        router.push(PATH.SO_SANH);
+    }
+};
 
 const recentlyViewedProducts = computed(() => (product.value?.id ? getOtherRecentlyViewed(product.value.id) : []));
 
@@ -99,6 +116,39 @@ const handleSelectSizeFromGuide = (size) => {
     selectedSize.value = size;
     toastStore.success(`Đã chọn ${size}`);
 };
+
+const notifyEmail = ref(authStore.user?.email || '');
+const notifyLoading = ref(false);
+const notifySubscribed = ref(false);
+
+const submitBackInStock = async () => {
+    if (!selectedVariant.value?.id) {
+        toastStore.warning('Vui lòng chọn màu sắc và kích cỡ hết hàng.');
+        return;
+    }
+    const email = (notifyEmail.value || '').trim();
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        toastStore.warning('Vui lòng nhập địa chỉ email hợp lệ.');
+        return;
+    }
+    notifyLoading.value = true;
+    try {
+        const res = await api.post('/customer/back-in-stock/subscribe', {
+            email,
+            idChiTietSanPham: selectedVariant.value.id
+        });
+        notifySubscribed.value = true;
+        toastStore.success(res.data?.message || 'Đã đăng ký nhận thông báo khi có hàng lại!');
+    } catch (error) {
+        toastStore.error(error?.response?.data?.message || 'Không thể đăng ký thông báo.');
+    } finally {
+        notifyLoading.value = false;
+    }
+};
+
+watch(selectedVariant, () => {
+    notifySubscribed.value = false;
+});
 const ratingCounts = ref({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 });
 const selectedFilter = ref('all');
 
@@ -793,7 +843,7 @@ const addToCart = async () => {
     }
 };
 
-const toggleFavorite = () => {
+const toggleFavorite = async () => {
     if (!authStore.isLoggedIn) {
         toastStore.showToast('Vui lòng đăng nhập để thêm vào yêu thích', 'warning');
         router.push(PATH.LOGIN);
@@ -803,8 +853,10 @@ const toggleFavorite = () => {
     toggleFavUtil(product.value.id);
     isFavorite.value = !wasFavorite;
     if (isFavorite.value) {
+        await dichVuYeuThich.them(product.value.id).catch(() => {});
         toastStore.showToast('Đã thêm vào danh sách yêu thích', 'success');
     } else {
+        await dichVuYeuThich.xoa(product.value.id).catch(() => {});
         toastStore.showToast('Đã huỷ yêu thích', 'info');
     }
 };
@@ -979,6 +1031,17 @@ const toggleFavorite = () => {
                                 variant="text"
                                 size="small"
                                 density="compact"
+                                color="#3a3835"
+                                class="text-none font-weight-bold px-2"
+                                @click="handleCompareProduct"
+                            >
+                                <v-icon size="16" class="mr-1">mdi-scale-balance</v-icon>
+                                So sánh
+                            </v-btn>
+                            <v-btn
+                                variant="text"
+                                size="small"
+                                density="compact"
                                 color="#4a7c59"
                                 class="text-none font-weight-bold px-2"
                                 @click="shareProductLink"
@@ -1100,6 +1163,47 @@ const toggleFavorite = () => {
 
                             <!-- Buy Now Button -->
                             <v-btn flat rounded="0" color="#3a3835" class="buy-now-btn-new block w-100 text-white" @click="buyNow"> MUA NGAY </v-btn>
+
+                            <!-- Back-in-Stock Notification Box when chosen variant is out of stock -->
+                            <div
+                                v-if="selectedVariant && (selectedVariant.soLuong || 0) <= 0"
+                                class="mt-4 pa-4"
+                                style="background: #f1ede5; border: 1px solid #d5cfc3; border-radius: 2px"
+                            >
+                                <div class="d-flex align-center ga-2 mb-2">
+                                    <v-icon size="18" color="#4a7c59">mdi-bell-ring-outline</v-icon>
+                                    <span class="text-body-2 font-weight-bold" style="color: #3a3835">
+                                        Phiên bản {{ selectedColor }} / {{ selectedSize }} hiện tạm hết hàng
+                                    </span>
+                                </div>
+                                <div v-if="notifySubscribed" class="text-caption font-weight-bold" style="color: #4a7c59">
+                                    ✓ Đã lưu email {{ notifyEmail }}. Chúng tôi sẽ thông báo ngay khi hàng về!
+                                </div>
+                                <div v-else class="d-flex flex-wrap ga-2 mt-2">
+                                    <v-text-field
+                                        v-model="notifyEmail"
+                                        placeholder="Nhập email để nhận tin khi có hàng..."
+                                        type="email"
+                                        density="compact"
+                                        variant="outlined"
+                                        bg-color="white"
+                                        color="#4a7c59"
+                                        hide-details
+                                        class="flex-grow-1"
+                                    />
+                                    <v-btn
+                                        color="#4a7c59"
+                                        variant="flat"
+                                        rounded="0"
+                                        height="40"
+                                        class="text-none font-weight-bold text-white px-4"
+                                        :loading="notifyLoading"
+                                        @click="submitBackInStock"
+                                    >
+                                        Báo tôi khi có hàng
+                                    </v-btn>
+                                </div>
+                            </div>
                         </div>
 
                         <!-- Description Details Section -->
@@ -1265,6 +1369,17 @@ const toggleFavorite = () => {
                                     >
                                         <v-img :src="rImg" width="68" height="68" cover></v-img>
                                     </div>
+                                </div>
+                                <div
+                                    v-if="review.phanHoiShop"
+                                    class="mt-3 pa-3"
+                                    style="background: #eef5f0; border-left: 3px solid #4a7c59; border-radius: 2px"
+                                >
+                                    <div class="d-flex align-center ga-2 mb-1">
+                                        <v-icon size="15" color="#4a7c59">mdi-store-check-outline</v-icon>
+                                        <span class="text-caption font-weight-bold" style="color: #2f573b">Phản hồi từ AeroStride</span>
+                                    </div>
+                                    <div class="text-body-2" style="color: #3a3835; line-height: 1.55">{{ review.phanHoiShop }}</div>
                                 </div>
                             </v-card>
                         </v-col>

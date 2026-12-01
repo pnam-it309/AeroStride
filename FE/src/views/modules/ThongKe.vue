@@ -7,10 +7,21 @@ import { dichVuThongKe } from '@/services/admin/dichVuThongKe';
 import { dichVuHoaDon } from '@/services/admin/dichVuHoaDon';
 import { dichVuThuongHieu } from '@/services/product/dichVuThuocTinh';
 import { useToastStore } from '@/stores/toastStore';
+import api from '@/services/apiService';
 import apexchart from 'vue3-apexcharts';
 
 const toastStore = useToastStore();
 const loading = ref(true);
+const lowStockAlerts = ref([]);
+
+const fetchLowStockAlerts = async () => {
+    try {
+        const res = await api.get('/admin/kho/low-stock', { params: { threshold: 5 } });
+        lowStockAlerts.value = res.data?.data || [];
+    } catch {
+        lowStockAlerts.value = [];
+    }
+};
 
 const padDatePart = (value) => String(value).padStart(2, '0');
 
@@ -1259,7 +1270,7 @@ const exportExcelStatistics = async () => {
 };
 
 onMounted(async () => {
-    await Promise.all([loadStatistics(), loadBrands()]);
+    await Promise.all([loadStatistics(), loadBrands(), fetchLowStockAlerts()]);
 });
 </script>
 <template>
@@ -1270,6 +1281,35 @@ onMounted(async () => {
                 { title: 'Thống kê', disabled: true }
             ]"
         />
+
+        <!-- Low-Stock Alert Banner (<= 5 đôi) -->
+        <v-alert
+            v-if="lowStockAlerts.length > 0"
+            type="warning"
+            variant="tonal"
+            class="mt-4 rounded-xl"
+            prominent
+        >
+            <div class="d-flex flex-wrap align-center justify-space-between ga-3">
+                <div>
+                    <div class="font-weight-bold text-subtitle-2">
+                        Cảnh báo tồn kho thấp: Có {{ lowStockAlerts.length }} biến thể sản phẩm còn ≤ 5 đôi!
+                    </div>
+                    <div class="text-caption mt-1">
+                        VD:
+                        {{
+                            lowStockAlerts
+                                .slice(0, 3)
+                                .map((i) => `${i.tenSanPham} (${i.mauSac}/${i.kichThuoc}: còn ${i.soLuong})`)
+                                .join(' • ')
+                        }}
+                    </div>
+                </div>
+                <v-btn color="warning" variant="flat" size="small" class="text-none font-weight-bold" to="/admin/lich-su-kho">
+                    Xem & Nhập kho ngay
+                </v-btn>
+            </div>
+        </v-alert>
 
         <section class="stats-shell mt-4">
             <div class="stats-toolbar">

@@ -22,6 +22,11 @@ export const PATH = {
     THANH_TOAN: '/admin/thanh-toan',
     THONG_KE: '/admin/thong-ke',
     DANH_GIA: '/admin/danh-gia',
+    LIEN_HE: '/admin/lien-he',
+    DOI_TRA: '/admin/doi-tra',
+    LICH_SU_KHO: '/admin/lich-su-kho',
+    CMS_NOI_DUNG: '/admin/cms-noi-dung',
+    SO_SANH: '/so-sanh',
     LANDING: '/',
     // Auth
     LOGIN: '/user/login',

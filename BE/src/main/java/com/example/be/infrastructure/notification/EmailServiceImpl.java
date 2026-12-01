@@ -302,4 +302,44 @@ public class EmailServiceImpl implements EmailService {
 
         this.sendHtmlEmail(request);
     }
+
+    @Async("mailExecutor")
+    @Override
+    public void guiEmailOtpQuenMatKhau(String to, String displayName, String otpCode, int expireMinutes) {
+        log.info("[OTP EMAIL / DEV FALLBACK] Password Reset OTP for {} ({}): {} (valid {} min)",
+                to, displayName, otpCode, expireMinutes);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("displayName", displayName != null && !displayName.isBlank() ? displayName : to);
+        variables.put("otpCode", otpCode);
+        variables.put("expireMinutes", expireMinutes);
+
+        EmailRequest request = EmailRequest.builder()
+                .to(to)
+                .subject("AeroStride — Mã OTP đặt lại mật khẩu: " + otpCode)
+                .templateName("password-reset-otp")
+                .variables(variables)
+                .build();
+
+        this.sendHtmlEmail(request);
+    }
+
+    @Async("mailExecutor")
+    @Override
+    public void guiEmailCoHangLai(String to, String tenSanPham, String tenBienThe, String productUrl) {
+        log.info("[BACK-IN-STOCK EMAIL / DEV FALLBACK] Notify {} -> {} ({}) URL: {}",
+                to, tenSanPham, tenBienThe, productUrl);
+        Map<String, Object> variables = new HashMap<>();
+        variables.put("tenSanPham", tenSanPham);
+        variables.put("tenBienThe", tenBienThe);
+        variables.put("productUrl", productUrl != null ? productUrl : frontendUrl);
+
+        EmailRequest request = EmailRequest.builder()
+                .to(to)
+                .subject("AeroStride — Sản phẩm bạn chờ đã có hàng trở lại!")
+                .templateName("back-in-stock")
+                .variables(variables)
+                .build();
+
+        this.sendHtmlEmail(request);
+    }
 }
