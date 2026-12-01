@@ -1,3 +1,10 @@
+# [1.52.0](https://github.com/pnam-it309/AeroStride/compare/v1.51.0...v1.52.0) (2026-12-01)
+
+
+### Features
+
+* implement complete P0, P1, P2 roadmap features (OTP reset, address CRUD, contact inbox, VNPay auto-cancel, RMA, stock log, compare, wishlist sync, review reply, loyalty, back-in-stock, CMS) ([0916c90](https://github.com/pnam-it309/AeroStride/commit/0916c90c96540286ea9bb6cfc99c842d32c1a249))
+
 # [1.51.0](https://github.com/pnam-it309/AeroStride/compare/v1.50.0...v1.51.0) (2026-12-01)
 
 
