@@ -1,3 +1,10 @@
+## [1.46.10](https://github.com/pnam-it309/AeroStride/compare/v1.46.9...v1.46.10) (2026-12-01)
+
+
+### Bug Fixes
+
+* **quality:** resolve all SonarCloud issues across FE and mobile ([3fd241a](https://github.com/pnam-it309/AeroStride/commit/3fd241a797dc74a0075a76666602e9136c0c5cb2))
+
 ## [1.46.9](https://github.com/pnam-it309/AeroStride/compare/v1.46.8...v1.46.9) (2026-11-02)
 
 
