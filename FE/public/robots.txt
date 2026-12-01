@@ -6,12 +6,19 @@ Allow: /
 Allow: /shoes
 Allow: /vouchers
 Allow: /ai-recommend
+Allow: /so-sanh
 Allow: /product/
 Allow: /gioi-thieu
+Allow: /about
 Allow: /tin-tuc
+Allow: /news
 Allow: /lien-he
+Allow: /contact
 Allow: /he-thong-cua-hang
+Allow: /stores
 Allow: /ho-tro
+Allow: /help
+Allow: /api/v1/customer/sitemap/
 
 # Block admin & internal user pages
 Disallow: /admin/
@@ -24,11 +31,11 @@ Disallow: /profile
 Disallow: /favorites
 Disallow: /error/
 
-# Block private API & WebSocket endpoints
+# Block private API & WebSocket endpoints (sitemap allowed above)
 Disallow: /api/
 Disallow: /ws
 Disallow: /ws-chat
 
 # Sitemaps
 Sitemap: https://aerostride.me/sitemap.xml
-Sitemap: https://aerostride.me/api/v1/customer/sitemap/products.xml
+Sitemap: https://aerostride.me/sitemap-products.xml

@@ -25,42 +25,49 @@
     <priority>0.8</priority>
   </url>
 
-  <!-- 4. Mã giảm giá & Vouchers -->
+  <!-- 4. So sánh giày chạy bộ -->
+  <url>
+    <loc>https://aerostride.me/so-sanh</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+
+  <!-- 5. Mã giảm giá & Vouchers -->
   <url>
     <loc>https://aerostride.me/vouchers</loc>
     <changefreq>daily</changefreq>
     <priority>0.8</priority>
   </url>
 
-  <!-- 5. Giới thiệu AeroStride -->
+  <!-- 6. Giới thiệu AeroStride -->
   <url>
     <loc>https://aerostride.me/gioi-thieu</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- 6. Tin tức & Bài viết -->
+  <!-- 7. Tin tức & Bài viết -->
   <url>
     <loc>https://aerostride.me/tin-tuc</loc>
-    <changefreq>weekly</changefreq>
-    <priority>0.7</priority>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
   </url>
 
-  <!-- 7. Hệ thống cửa hàng -->
+  <!-- 8. Hệ thống cửa hàng -->
   <url>
     <loc>https://aerostride.me/he-thong-cua-hang</loc>
     <changefreq>monthly</changefreq>
     <priority>0.7</priority>
   </url>
 
-  <!-- 8. Liên hệ -->
+  <!-- 9. Liên hệ -->
   <url>
     <loc>https://aerostride.me/lien-he</loc>
     <changefreq>monthly</changefreq>
     <priority>0.6</priority>
   </url>
 
-  <!-- 9. Trung tâm hỗ trợ -->
+  <!-- 10. Trung tâm hỗ trợ -->
   <url>
     <loc>https://aerostride.me/ho-tro</loc>
     <changefreq>monthly</changefreq>

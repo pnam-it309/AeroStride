@@ -1,8 +1,10 @@
 package com.example.be.core.customer.sitemap;
 
+import com.example.be.entity.BaiVietTinTuc;
 import com.example.be.entity.SanPham;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.TrangThai;
+import com.example.be.repository.BaiVietTinTucRepository;
 import com.example.be.repository.SanPhamRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -22,6 +24,7 @@ import java.util.List;
 public class CustomerSitemapController {
 
     private final SanPhamRepository sanPhamRepository;
+    private final BaiVietTinTucRepository baiVietTinTucRepository;
 
     /**
      * Origin of the public storefront - /product/{id} is a Vue route, so this is the
@@ -34,6 +37,7 @@ public class CustomerSitemapController {
     @GetMapping(value = "/products.xml", produces = MediaType.APPLICATION_XML_VALUE)
     public String getProductSitemap() {
         List<SanPham> products = sanPhamRepository.findAllByXoaMemFalseAndTrangThai(TrangThai.DANG_HOAT_DONG);
+        List<BaiVietTinTuc> articles = baiVietTinTucRepository.findByHienThiTrueOrderByNgayTaoDesc();
 
         DateTimeFormatter formatter = DateTimeFormatter.ofPattern("yyyy-MM-dd").withZone(ZoneId.of("UTC"));
 
@@ -45,7 +49,7 @@ public class CustomerSitemapController {
         xml.append("<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
 
         for (SanPham p : products) {
-            String url = origin + "/product/" + p.getId();
+            String url = escapeXml(origin + "/product/" + p.getId());
             long timestamp = p.getNgayCapNhat() != null ? p.getNgayCapNhat() : (p.getNgayTao() != null ? p.getNgayTao() : System.currentTimeMillis());
             String lastMod = formatter.format(Instant.ofEpochMilli(timestamp));
 
@@ -57,7 +61,30 @@ public class CustomerSitemapController {
             xml.append("  </url>\n");
         }
 
+        for (BaiVietTinTuc article : articles) {
+            String url = escapeXml(origin + "/tin-tuc/" + article.getId());
+            long timestamp = article.getNgayCapNhat() != null ? article.getNgayCapNhat() : (article.getNgayTao() != null ? article.getNgayTao() : System.currentTimeMillis());
+            String lastMod = formatter.format(Instant.ofEpochMilli(timestamp));
+
+            xml.append("  <url>\n");
+            xml.append("    <loc>").append(url).append("</loc>\n");
+            xml.append("    <lastmod>").append(lastMod).append("</lastmod>\n");
+            xml.append("    <changefreq>weekly</changefreq>\n");
+            xml.append("    <priority>0.7</priority>\n");
+            xml.append("  </url>\n");
+        }
+
         xml.append("</urlset>");
         return xml.toString();
+    }
+
+    private String escapeXml(String input) {
+        if (input == null) return "";
+        return input
+                .replace("&", "&amp;")
+                .replace("<", "&lt;")
+                .replace(">", "&gt;")
+                .replace("\"", "&quot;")
+                .replace("'", "&apos;");
     }
 }

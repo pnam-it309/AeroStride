@@ -82,15 +82,27 @@ export function useSeoMeta() {
             ? desc.substring(0, 160)
             : `Mua ${product.tenSanPham} chính hãng tại AeroStride. ${product.tenThuongHieu || ''}. Giao hàng nhanh, đổi trả miễn phí.`;
 
-        const firstImage = product.variants?.[0]?.images?.[0]?.duongDanAnh || DEFAULTS.image;
-        const canonicalUrl = typeof window !== 'undefined' ? window.location.href : '';
+        const firstImage =
+            product.hinhAnh ||
+            product.variants?.[0]?.hinhAnh ||
+            product.variants?.[0]?.images?.[0]?.duongDanAnh ||
+            'https://aerostride.me/favicon.png';
+        const resolvedImage =
+            firstImage.startsWith('http://') || firstImage.startsWith('https://')
+                ? firstImage
+                : `https://aerostride.me${firstImage.startsWith('/') ? '' : '/'}${firstImage}`;
+        const canonicalUrl = typeof window !== 'undefined' ? window.location.href : 'https://aerostride.me/';
+        const minPrice = product.giaBanThapNhat ?? product.minPrice ?? product.variants?.[0]?.giaBan ?? 0;
+        const totalStock = Array.isArray(product.variants)
+            ? product.variants.reduce((sum, v) => sum + (v.soLuong || 0), 0)
+            : 1;
 
         const pJsonLd = {
             '@context': 'https://schema.org',
             '@type': 'Product',
             name: product.tenSanPham,
             description: pDescription,
-            image: firstImage,
+            image: resolvedImage,
             brand: {
                 '@type': 'Brand',
                 name: product.tenThuongHieu || 'AeroStride'
@@ -100,8 +112,8 @@ export function useSeoMeta() {
                 '@type': 'Offer',
                 url: canonicalUrl,
                 priceCurrency: 'VND',
-                price: product.giaBanThapNhat || 0,
-                availability: 'https://schema.org/InStock',
+                price: minPrice,
+                availability: totalStock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
                 seller: {
                     '@type': 'Organization',
                     name: 'AeroStride'
@@ -112,7 +124,7 @@ export function useSeoMeta() {
         setSeoMeta({
             title: pTitle,
             description: pDescription,
-            image: firstImage,
+            image: resolvedImage,
             type: 'product',
             jsonLd: pJsonLd,
             url: canonicalUrl
