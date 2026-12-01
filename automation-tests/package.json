@@ -16,7 +16,7 @@
   },
   "dependencies": {},
   "devDependencies": {
-    "@playwright/test": "^1.49.0",
-    "selenium-webdriver": "^4.27.0"
+    "@playwright/test": "^1.65.1",
+    "selenium-webdriver": "^4.54.0"
   }
 }
