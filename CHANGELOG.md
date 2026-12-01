@@ -1,3 +1,10 @@
+# [1.47.0](https://github.com/pnam-it309/AeroStride/compare/v1.46.10...v1.47.0) (2026-12-01)
+
+
+### Features
+
+* **fe:** redesign customer storefront in Swiss Modernism 2.0 and unify admin theme ([2b21487](https://github.com/pnam-it309/AeroStride/commit/2b21487be847810745b6d6813296a203e007b0b5))
+
 ## [1.46.10](https://github.com/pnam-it309/AeroStride/compare/v1.46.9...v1.46.10) (2026-12-01)
 
 
