@@ -1,3 +1,10 @@
+## [1.52.2](https://github.com/pnam-it309/AeroStride/compare/v1.52.1...v1.52.2) (2026-12-01)
+
+
+### Bug Fixes
+
+* **seo:** proxy product sitemap on Vercel, unblock sitemap in robots.txt, and include CMS articles & accurate Product JSON-LD ([f7c0fd8](https://github.com/pnam-it309/AeroStride/commit/f7c0fd8d4ac32a45c78c1b9f463466b66100ddd4))
+
 ## [1.52.1](https://github.com/pnam-it309/AeroStride/compare/v1.52.0...v1.52.1) (2026-12-01)
 
 
