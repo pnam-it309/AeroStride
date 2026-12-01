@@ -1,3 +1,10 @@
+# [1.50.0](https://github.com/pnam-it309/AeroStride/compare/v1.49.0...v1.50.0) (2026-12-01)
+
+
+### Features
+
+* **fe:** complete review photo upload, help search, store locator map, promo links, and toast notifications ([29f3de1](https://github.com/pnam-it309/AeroStride/commit/29f3de1f5186742cc1e47b9552ca6c15370a807a))
+
 # [1.49.0](https://github.com/pnam-it309/AeroStride/compare/v1.48.0...v1.49.0) (2026-12-01)
 
 
