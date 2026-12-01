@@ -43,7 +43,7 @@ jobs:
           --health-retries 5
 
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       # Backend Logic
       - name: Setup Backend
@@ -69,17 +69,18 @@ jobs:
       - name: Setup Frontend
         uses: ./.github/actions/setup-frontend
         with:
-          node-version: '20'
+          node-version: '22'
 
       - name: Install Frontend Dependencies
         run: |
           cd FE
-          npm ci
+          npm ci --ignore-scripts
 
-      - name: Run Frontend Lint & Format Check
+      - name: Run Frontend Tests & Build
         run: |
           cd FE
-          npm run format
+          npm run test -- --run
+          npm run build
 
   build-and-scan:
     needs: quality
@@ -89,7 +90,7 @@ jobs:
       contents: read
       security-events: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Build & Scan Backend
         run: |

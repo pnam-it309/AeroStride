@@ -23,8 +23,11 @@ public abstract class BaseIntegrationTest {
     protected static MySQLContainer<?> mysql;
 
     static {
-        // Configure Testcontainers for Docker Desktop on Windows
-        System.setProperty("docker.host", "npipe:////./pipe/docker_cli");
+        // Only default to Docker Desktop named pipe on Windows if docker.host is not already configured
+        String osName = System.getProperty("os.name", "").toLowerCase();
+        if (osName.contains("win") && System.getProperty("docker.host") == null && System.getenv("DOCKER_HOST") == null) {
+            System.setProperty("docker.host", "npipe:////./pipe/docker_cli");
+        }
         try {
             mysql = new MySQLContainer<>("mysql:8.0")
                     .withDatabaseName("aerostride_test")

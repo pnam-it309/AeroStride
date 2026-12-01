@@ -18,16 +18,19 @@ describe('initializePendingOrders', () => {
         expect(createEmptyOrder).not.toHaveBeenCalled();
     });
 
-    it('chỉ tạo hóa đơn mới khi server trả về danh sách rỗng', async () => {
+    it('không tự động tạo hóa đơn mới khi server trả về danh sách rỗng', async () => {
+        const setPendingOrders = vi.fn();
         const createEmptyOrder = vi.fn().mockResolvedValue(undefined);
 
-        await initializePendingOrders({
+        const result = await initializePendingOrders({
             fetchPendingOrders: vi.fn().mockResolvedValue([]),
-            setPendingOrders: vi.fn(),
+            setPendingOrders,
             createEmptyOrder
         });
 
-        expect(createEmptyOrder).toHaveBeenCalledTimes(1);
+        expect(result).toEqual([]);
+        expect(setPendingOrders).toHaveBeenCalledWith([], { preferOrderId: null });
+        expect(createEmptyOrder).not.toHaveBeenCalled();
     });
 
     it('không tạo hóa đơn mới khi API khôi phục bị lỗi', async () => {
