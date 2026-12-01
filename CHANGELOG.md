@@ -1,3 +1,10 @@
+# [1.48.0](https://github.com/pnam-it309/AeroStride/compare/v1.47.0...v1.48.0) (2026-12-01)
+
+
+### Features
+
+* **fe:** unify customer storefront in Warm Alabaster and Sage palette ([f513807](https://github.com/pnam-it309/AeroStride/commit/f513807f8e6e7773155bdcac065c6eb546a79442))
+
 # [1.47.0](https://github.com/pnam-it309/AeroStride/compare/v1.46.10...v1.47.0) (2026-12-01)
 
 
