@@ -25,6 +25,3 @@ jobs:
           pr-mode: false
           use-annotations: true
           upload-result: true
-        env:
-          QODANA_TOKEN: ${{ secrets.QODANA_TOKEN || secrets.QODANA_TOKEN_670871462 }}
-          QODANA_ENDPOINT: 'https://qodana.cloud'

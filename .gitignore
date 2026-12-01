@@ -1,15 +1,74 @@
+# ============================================================================
+# AeroStride Monorepo — Root .gitignore
+# ============================================================================
+
+# Dependencies & Build Outputs
+node_modules/
+dist/
+dist-ssr/
+build/
+out/
+target/
+mcp-server/dist/
+*.tsbuildinfo
+
+# Gradle (keep gradle-wrapper.jar tracked inside BE/)
 .gradle/
 .gradle-user-home/
 **/.gradle-user-home/
-build/
-node_modules/
+!BE/gradle/wrapper/gradle-wrapper.jar
+
+# Environment & Secrets (keep .env.example templates tracked)
+.env
+.env.*
+*.env
+*.env.*
+docker/.env
+BE/env/
+FE/env/
+!.env.example
+!**/.env.example
+
+# Local Runtime, DB & Upload Artifacts
 .tmp-mysqlsh/
 .local-db/
 .local-uploads/
 .codex-run/
-.env
-docker/.env
-BE/env/
-FE/env/
-*.env*
+.vercel/
+.vite/
+.turbo/
+.cache/
 
+# Test, Coverage, Security & Browser QA Reports
+coverage/
+.nyc_output/
+.playwright-mcp/
+playwright-report/
+test-results/
+*.sarif
+*.sarif*
+
+# Logs & Temp Files
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.tmp
+*.bak
+*.swp
+*~
+
+# Python Caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# IDE & OS Junk
+.idea/
+*.iml
+*.iws
+*.ipr
+.DS_Store
+Thumbs.db
+Desktop.ini
