@@ -86,7 +86,7 @@ const milestones = [
         period: 'Giai Đoạn Đột Phá',
         title: 'Tiên Phong Công Nghệ AI & Hệ Sinh Thái Thể Thao',
         desc: 'Tích hợp trợ lý AI thông minh tư vấn chọn giày theo dáng chân, mở rộng 50+ chi nhánh toàn quốc và đồng hành tài trợ hơn 15 giải chạy Marathon lớn.',
-        image: 'https://images.unsplash.com/photo-1519766304817-4f37bda74a29?auto=format&fit=crop&q=80&w=700',
+        image: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&q=80&w=700',
         badge: 'Công nghệ tiên phong',
         icon: 'mdi-creation',
         stats: '50+ Cửa Hàng & 1M+ Khách hàng',
@@ -194,7 +194,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-container bg-white font-body">
+    <div class="app-container about-page sw-page font-body">
         <MainHeader />
 
         <main class="main-content">

@@ -1906,6 +1906,42 @@ onUnmounted(() => {
 </template>
 
 <style scoped>
+.checkout-page {
+    background: #ffffff !important;
+    color: #0b0f19;
+}
+
+.checkout-page :deep(.checkout-card),
+.checkout-page :deep(.summary-card) {
+    border-radius: 2px !important;
+    border: 1px solid #e2e8f0 !important;
+    box-shadow: none !important;
+}
+
+.checkout-page :deep(.total-bar) {
+    background: #f5f6f8 !important;
+    border: 1px solid #e2e8f0 !important;
+    border-radius: 2px !important;
+}
+
+.checkout-page :deep(.total-label) {
+    color: #0b0f19 !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+}
+
+.checkout-page :deep(.place-order-btn) {
+    background: #0b0f19 !important;
+    color: #ffffff !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+}
+
+.checkout-page :deep(.place-order-btn:hover) {
+    background: #2563eb !important;
+}
+
 :deep(.v-field) {
     font-size: 0.95rem;
 }

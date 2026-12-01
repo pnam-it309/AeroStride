@@ -270,34 +270,34 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .flash-sale-container {
-    background: #0f172a;
-    border: 2px solid rgba(245, 158, 11, 0.4);
-    box-shadow: 0 20px 40px -15px rgba(239, 68, 68, 0.35);
+    background: #0b0f19;
+    border: 1px solid #0b0f19;
+    border-radius: 2px !important;
+    box-shadow: none !important;
 }
 
 .flash-sale-banner {
-    background: linear-gradient(135deg, #b91c1c 0%, #dc2626 40%, #d97706 100%);
-    border-bottom: 2px solid rgba(254, 240, 138, 0.2);
+    background: #0b0f19;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
 }
 
 .lightning-badge {
-    width: 60px;
-    height: 60px;
-    background: rgba(0, 0, 0, 0.25);
-    border-radius: 18px;
+    width: 52px;
+    height: 52px;
+    background: #2563eb;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px solid rgba(254, 240, 138, 0.5);
-    box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    border: 1px solid rgba(255, 255, 255, 0.2);
 }
 
 .lightning-pulse {
-    animation: flashGlow 1.2s infinite ease-in-out;
+    animation: none;
 }
 
 @keyframes flashGlow {
-    0%, 100% { transform: scale(1); filter: drop-shadow(0 0 2px #fef08a); }
+    0%, 100% { transform: scale(1); }
     50% { transform: scale(1.18); filter: drop-shadow(0 0 12px #f59e0b); }
 }
 

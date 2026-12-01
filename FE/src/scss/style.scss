@@ -23,6 +23,7 @@
 @use './admin-form-fields';
 @use './admin-table';
 @use './admin-chips';
+@use './admin-theme';
 
 // Pages
 @use './pages/orders';
@@ -30,3 +31,6 @@
 
 // Components
 @use './components/product-cards';
+
+// Customer Storefront — Swiss Modernism 2.0 (Palette A)
+@use './storefront-swiss';

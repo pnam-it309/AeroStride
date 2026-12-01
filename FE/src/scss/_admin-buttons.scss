@@ -20,11 +20,11 @@
     background: transparent !important;
     border: none !important;
     box-shadow: none !important;
-    min-width: 28px !important;
-    width: 28px !important;
-    height: 28px !important;
+    min-width: 32px !important;
+    width: 32px !important;
+    height: 32px !important;
     padding: 0 !important;
-    border-radius: 10px !important;
+    border-radius: 8px !important;
     color: $brand-slate !important;
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 
@@ -36,21 +36,21 @@
 
     .v-icon,
     svg {
-        font-size: 16px !important;
-        width: 16px !important;
-        height: 16px !important;
+        font-size: 17px !important;
+        width: 17px !important;
+        height: 17px !important;
         stroke-width: 2;
     }
 
     &:hover {
-        background-color: #f1f5f9 !important;
-        color: #000 !important;
-        transform: scale(1.1) translateY(-1px);
+        background-color: #eef2ff !important;
+        color: $brand-navy !important;
+        transform: translateY(-1px);
     }
 
     &:active {
-        transform: scale(0.9);
-        background-color: #e2e8f0 !important;
+        transform: scale(0.94);
+        background-color: #e0e7ff !important;
     }
 }
 
@@ -78,35 +78,37 @@
 }
 
 .add-btn-primary {
-    height: 44px !important;
-    padding: 0 24px !important;
-    border-radius: 8px !important;
-    font-size: 16px !important;
+    height: $admin-control-height !important;
+    padding: 0 18px !important;
+    border-radius: $admin-radius-btn !important;
+    font-size: 13.5px !important;
     font-weight: 600 !important;
     background: $brand-navy !important;
     color: #fff !important;
-    box-shadow: 0 4px 14px rgba(30, 37, 124, 0.3) !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: 0 2px 8px rgba(30, 37, 124, 0.22) !important;
+    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
 
     &:hover {
-        box-shadow: 0 6px 20px rgba(30, 37, 124, 0.45) !important;
-        filter: brightness(1.1);
+        box-shadow: 0 4px 14px rgba(30, 37, 124, 0.34) !important;
+        filter: brightness(1.08);
     }
 }
 
 .admin-btn-secondary {
-    height: 44px !important;
-    padding: 0 20px !important;
-    border-radius: 8px !important;
-    font-size: 16px !important;
+    height: $admin-control-height !important;
+    padding: 0 16px !important;
+    border-radius: $admin-radius-btn !important;
+    font-size: 13.5px !important;
     font-weight: 600 !important;
-    background: #f1f5f9 !important;
+    background: #f8fafc !important;
     color: #334155 !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid #cbd5e1 !important;
     transition: all 0.2s ease !important;
 
     &:hover {
-        background: #e2e8f0 !important;
+        background: #f1f5f9 !important;
+        border-color: #94a3b8 !important;
+        color: #0f172a !important;
     }
 }
 

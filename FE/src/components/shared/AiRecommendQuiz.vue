@@ -116,7 +116,7 @@ const progressPercentage = computed(() => {
                             <div class="text-caption text-slate-200 mt-1">Trắc nghiệm tư vấn phong cách & công năng</div>
                         </div>
                     </div>
-                    <v-btn icon variant="text" size="small" class="quiz-close-btn rounded-circle" @click="showDialog = false">
+                    <v-btn icon variant="text" size="small" class="quiz-close-btn rounded-circle" aria-label="Đóng trắc nghiệm gợi ý" @click="showDialog = false">
                         <v-icon color="#ffffff" size="20">mdi-close</v-icon>
                     </v-btn>
                 </v-card-title>

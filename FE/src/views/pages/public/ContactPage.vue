@@ -87,7 +87,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-container bg-white font-body">
+    <div class="app-container contact-page sw-page font-body">
         <MainHeader />
 
         <main class="main-content">
@@ -157,12 +157,12 @@ onMounted(() => {
                     </v-col>
                     <v-col cols="12" sm="6" md="3">
                         <v-card class="h-100 pa-6 rounded-xl border elevation-2 hover-lift text-center">
-                            <div class="icon-wrap mx-auto mb-4 bg-purple-lighten">
-                                <v-icon size="32" color="purple">mdi-email</v-icon>
+                            <div class="icon-wrap mx-auto mb-4 bg-amber-lighten">
+                                <v-icon size="32" color="amber-darken-3">mdi-email</v-icon>
                             </div>
                             <h3 class="text-h6 font-weight-bold text-slate-900 mb-2">Email Hỗ Trợ</h3>
                             <p class="text-body-2 text-slate-600 mb-2">support@aerostride.vn<br />cskh@aerostride.vn</p>
-                            <v-btn color="purple" variant="text" size="small" href="mailto:support@aerostride.vn" class="font-weight-bold">
+                            <v-btn color="amber-darken-3" variant="text" size="small" href="mailto:support@aerostride.vn" class="font-weight-bold">
                                 Gửi Email
                             </v-btn>
                         </v-card>
@@ -216,7 +216,7 @@ onMounted(() => {
                                             density="comfortable"
                                             hide-details="auto"
                                             class="modern-input"
-                                            :rules="[(v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v?.trim() || '') || 'Email không hợp lệ']"
+                                            :rules="[(v) => !v || /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(v?.trim() || '') || 'Email không hợp lệ']"
                                         ></v-text-field>
                                     </v-col>
                                     <v-col cols="12" class="mb-3">
@@ -313,7 +313,7 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-content {
-    padding-top: 60px;
+    padding-top: 108px;
 }
 
 .max-w-600 {
@@ -321,9 +321,10 @@ onMounted(() => {
 }
 
 .icon-wrap {
-    width: 60px;
-    height: 60px;
-    border-radius: 50%;
+    width: 52px;
+    height: 52px;
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -338,27 +339,37 @@ onMounted(() => {
 }
 
 .bg-zalo-lighten {
-    background: #e6f0ff;
+    background: #eff6ff;
 }
 
-.bg-purple-lighten {
-    background: #faf5ff;
+.bg-amber-lighten {
+    background: #fffbeb;
 }
 
 .hover-lift {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: border-color 0.2s ease, transform 0.2s ease;
     &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+        transform: translateY(-2px);
+        border-color: #0b0f19 !important;
     }
 }
 
 .modern-input :deep(.v-field) {
-    border-radius: 12px;
+    border-radius: 2px;
 }
 
 .shadow-blue {
-    box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3) !important;
+    background: #0b0f19 !important;
+    color: #ffffff !important;
+    box-shadow: none !important;
+    &:hover {
+        background: #2563eb !important;
+    }
+}
+
+.map-container {
+    border-radius: 2px !important;
+    box-shadow: none !important;
 }
 
 .map-container iframe {
@@ -366,17 +377,23 @@ onMounted(() => {
 }
 
 .page-header {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
+    background: #0b0f19 !important;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+    background-size: 40px 40px !important;
     position: relative;
-    box-shadow: 0 4px 20px rgba(30, 37, 124, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: none !important;
     color: #ffffff !important;
 }
 
 .page-header-title {
+    font-family: 'Be Vietnam Pro', sans-serif !important;
     color: #ffffff !important;
-    letter-spacing: -0.5px;
-    font-size: clamp(1.4rem, 2.8vw, 2.2rem) !important;
-    line-height: 1.25 !important;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.6rem, 2.8vw, 2.4rem) !important;
+    line-height: 1.15 !important;
     white-space: nowrap;
 }
 
@@ -387,7 +404,7 @@ onMounted(() => {
 }
 
 .page-header-subtitle {
-    color: rgba(255, 255, 255, 0.85) !important;
-    font-weight: 500;
+    color: #94a3b8 !important;
+    font-weight: 400;
 }
 </style>

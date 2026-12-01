@@ -1,0 +1,298 @@
+@use './tokens' as *;
+
+/* ==========================================================================
+   AEROSTRIDE - UNIFIED ADMIN THEME
+   Single source of truth synchronizing all Admin screens across 5 pillars:
+   1. Tiêu đề (Page titles, topbar breadcrumbs, card/toolbar/filter headings)
+   2. Bộ lọc (Filter cards, labels, uniform 38px controls, reset button)
+   3. Bảng (Native AdminTable & Vuetify v-table headers, rows, hover, actions)
+   4. Phân trang (AdminPagination & v-pagination unified sizing & brand navy)
+   5. Chữ (Be Vietnam Pro headings + Inter body + JetBrains Mono + tabular-nums)
+   ========================================================================== */
+
+:root {
+    --admin-bg: #{$admin-bg};
+    --admin-surface: #{$admin-surface};
+    --admin-surface-subtle: #{$admin-surface-subtle};
+    --admin-border: #{$admin-border};
+    --admin-border-subtle: #{$admin-border-subtle};
+    --admin-primary: #{$brand-navy};
+    --admin-primary-hover: #273096;
+    --admin-primary-soft: #eef2ff;
+    --admin-text: #{$admin-text-primary};
+    --admin-text-body: #{$admin-text-body};
+    --admin-text-muted: #{$admin-text-muted};
+    --admin-radius-card: #{$admin-radius-card};
+    --admin-radius-control: #{$admin-radius-control};
+    --admin-radius-btn: #{$admin-radius-btn};
+    --admin-control-height: #{$admin-control-height};
+    --admin-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    --admin-font-heading: #{$display-font-family};
+    --admin-font-body: #{$body-font-family};
+    --admin-font-mono: #{$mono-font-family};
+}
+
+/* --------------------------------------------------------------------------
+   1. SHELL & TYPOGRAPHY (Chữ & Nền Admin)
+   -------------------------------------------------------------------------- */
+.main-content-area {
+    background-color: var(--admin-bg) !important;
+    color: var(--admin-text-body);
+    font-family: var(--admin-font-body);
+
+    h1,
+    h2,
+    h3,
+    h4,
+    .admin-page-title,
+    .header-section h1,
+    .header-section h2,
+    .card-title-bar h3,
+    .table-toolbar-title {
+        font-family: var(--admin-font-heading) !important;
+        color: var(--admin-text);
+        letter-spacing: -0.015em;
+    }
+
+    .admin-page-title,
+    .header-section h1 {
+        font-size: 1.375rem !important;
+        font-weight: 700 !important;
+        line-height: 1.3 !important;
+        color: var(--admin-text) !important;
+    }
+
+    .admin-page-subtitle,
+    .header-section p {
+        font-size: 0.875rem !important;
+        color: var(--admin-text-muted) !important;
+        line-height: 1.45;
+    }
+
+    .tabular-nums,
+    table td,
+    .kpi-value,
+    .pagination-summary {
+        font-variant-numeric: tabular-nums;
+    }
+
+    .font-mono,
+    code {
+        font-family: var(--admin-font-mono) !important;
+    }
+}
+
+/* Topbar Breadcrumb synchronization */
+.verticalLayout .v-app-bar {
+    .v-breadcrumbs-item {
+        font-family: var(--admin-font-body) !important;
+        font-size: 13px !important;
+        font-weight: 500;
+        color: var(--admin-text-muted);
+
+        &--disabled {
+            font-family: var(--admin-font-heading) !important;
+            font-weight: 700 !important;
+            color: var(--admin-text) !important;
+            opacity: 1 !important;
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   2. BỘ LỌC (Unified Filter Cards & Form Controls)
+   -------------------------------------------------------------------------- */
+.admin-module-page .filter-card,
+.main-content-area .filter-card {
+    background: var(--admin-surface) !important;
+    border-radius: var(--admin-radius-card) !important;
+    border: 1px solid var(--admin-border) !important;
+    box-shadow: var(--admin-shadow-card) !important;
+
+    .filter-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px !important;
+    }
+
+    .filter-main-icon {
+        color: var(--admin-primary) !important;
+    }
+
+    .filter-title {
+        font-family: var(--admin-font-heading) !important;
+        font-size: 13.5px !important;
+        font-weight: 700 !important;
+        color: var(--admin-text) !important;
+        letter-spacing: -0.01em;
+    }
+
+    .filter-field-label,
+    .field-label,
+    .field-label-standard {
+        font-family: var(--admin-font-body) !important;
+        font-size: 12px !important;
+        font-weight: 600 !important;
+        color: #475569 !important;
+        margin-bottom: 5px !important;
+        line-height: 1.3;
+    }
+
+    /* Uniform 38px controls across all filter inputs, selects & date pickers */
+    .v-field {
+        min-height: var(--admin-control-height) !important;
+        border-radius: var(--admin-radius-control) !important;
+        background-color: var(--admin-surface) !important;
+        font-size: 13px !important;
+    }
+
+    .v-field--single-line,
+    .v-field--variant-outlined {
+        --v-input-control-height: var(--admin-control-height);
+    }
+
+    .v-field__input,
+    .v-field__input input,
+    .v-select__selection-text {
+        min-height: var(--admin-control-height) !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        font-size: 13px !important;
+        font-weight: 500 !important;
+        color: var(--admin-text) !important;
+    }
+
+    .v-field__input::placeholder,
+    .v-field__input input::placeholder {
+        color: #94a3b8 !important;
+        opacity: 1 !important;
+        font-weight: 400 !important;
+    }
+
+    .v-field--focused {
+        box-shadow: 0 0 0 3px rgba(30, 37, 124, 0.1) !important;
+    }
+
+    .reset-btn {
+        width: var(--admin-control-height) !important;
+        min-width: var(--admin-control-height) !important;
+        height: var(--admin-control-height) !important;
+        border-radius: var(--admin-radius-control) !important;
+        border: 1px solid #cbd5e1 !important;
+        background: var(--admin-surface) !important;
+        color: var(--admin-text-body) !important;
+
+        &:hover {
+            border-color: var(--admin-primary) !important;
+            background: var(--admin-primary-soft) !important;
+            color: var(--admin-primary) !important;
+        }
+    }
+}
+
+/* --------------------------------------------------------------------------
+   3. BẢNG & TOOLBAR (Unified Tables & Action Buttons)
+   -------------------------------------------------------------------------- */
+.admin-table-container {
+    border-radius: var(--admin-radius-card) !important;
+    border: 1px solid var(--admin-border) !important;
+    box-shadow: var(--admin-shadow-card) !important;
+    background: var(--admin-surface) !important;
+}
+
+.table-toolbar {
+    padding: 12px 20px !important;
+    min-height: 56px !important;
+    background: var(--admin-surface) !important;
+    border-bottom: 1px solid var(--admin-border-subtle) !important;
+}
+
+.table-toolbar-title {
+    font-family: var(--admin-font-heading) !important;
+    font-size: 15px !important;
+    font-weight: 700 !important;
+    color: var(--admin-text) !important;
+    line-height: 1.3 !important;
+}
+
+.table-toolbar-count {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--admin-primary-soft);
+    color: var(--admin-primary);
+    font-size: 12px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    margin-left: 8px;
+}
+
+/* Unified table headers & cells for BOTH AdminTable and raw v-table in Admin */
+.native-admin-table .header-cell,
+.main-content-area .v-table thead th {
+    background: var(--admin-surface-subtle) !important;
+    color: #475569 !important;
+    font-family: var(--admin-font-body) !important;
+    font-size: 12px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.04em !important;
+    height: 44px !important;
+    padding: 10px 16px !important;
+    border-bottom: 1px solid var(--admin-border) !important;
+}
+
+.native-admin-table .data-cell,
+.main-content-area .v-table tbody td {
+    font-family: var(--admin-font-body) !important;
+    font-size: 13.5px !important;
+    color: #1e293b !important;
+    border-bottom: 1px solid var(--admin-border-subtle) !important;
+    font-variant-numeric: tabular-nums;
+}
+
+.native-admin-table .data-row:hover .data-cell,
+.main-content-area .v-table tbody tr:hover td {
+    background-color: #f8fafc !important;
+}
+
+/* --------------------------------------------------------------------------
+   4. PHÂN TRANG (Unified Pagination across AdminPagination & v-pagination)
+   -------------------------------------------------------------------------- */
+.pagination-footer {
+    background: var(--admin-surface) !important;
+    padding: 10px 20px !important;
+    min-height: 54px !important;
+    border-top: 1px solid var(--admin-border-subtle) !important;
+}
+
+.main-content-area .v-pagination {
+    .v-pagination__item .v-btn,
+    .v-pagination__prev .v-btn,
+    .v-pagination__next .v-btn {
+        min-width: 32px !important;
+        width: 32px !important;
+        height: 32px !important;
+        border-radius: 8px !important;
+        font-size: 13px !important;
+        font-weight: 600 !important;
+        border: 1px solid var(--admin-border) !important;
+        color: var(--admin-text-body) !important;
+        background: var(--admin-surface) !important;
+    }
+
+    .v-pagination__item--is-active .v-btn {
+        background: var(--admin-primary) !important;
+        border-color: var(--admin-primary) !important;
+        color: #ffffff !important;
+    }
+}
+
+/* Responsive Admin padding on smaller laptop screens */
+@media (max-width: 1280px) {
+    .admin-module-page {
+        padding: 14px 20px 16px 20px !important;
+    }
+}

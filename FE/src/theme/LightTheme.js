@@ -87,7 +87,37 @@ const BLUE_THEME = {
         bgdark: '#111c2d',
 
         ...SLATE,
-        ...SLATE_ON
+        ...SLATE_ON,
+
+        // Standard palette tokens needed when Vuetify $color-pack is disabled
+        white: '#ffffff',
+        'on-white': '#0f172a',
+        black: '#0f172a',
+        'on-black': '#ffffff',
+        'grey-lighten-5': '#fafafa',
+        'grey-lighten-4': '#f5f7fa',
+        'grey-lighten-3': '#eef2f6',
+        'grey-lighten-2': '#e2e8f0',
+        'grey-lighten-1': '#cbd5e1',
+        'grey-darken-1': '#64748b',
+        'grey-darken-2': '#475569',
+        'grey-darken-3': '#334155',
+        'grey-darken-4': '#0f172a',
+        'blue-lighten-5': '#eff6ff',
+        'blue-lighten-4': '#dbeafe',
+        'blue-darken-1': '#2563eb',
+        'blue-darken-2': '#1d4ed8',
+        'blue-darken-3': '#1e40af',
+        'blue-darken-4': '#1e257c',
+        red: '#dc2626',
+        'red-darken-1': '#b91c1c',
+        amber: '#f59e0b',
+        'amber-darken-3': '#d97706',
+        green: '#16a34a',
+        'green-darken-1': '#15803d',
+        'on-grey-lighten-4': '#0f172a',
+        'on-grey-lighten-5': '#0f172a',
+        'on-blue-lighten-5': '#1e257c'
     }
 };
 

@@ -131,54 +131,56 @@ const removeFavorite = (id, event) => {
 </script>
 
 <template>
-    <div class="favorites-page bg-grey-lighten-4 min-vh-100 d-flex flex-column">
+    <div class="favorites-page sw-page min-vh-100 d-flex flex-column">
         <MainHeader />
-        <div class="header-spacing" style="height: 104px"></div>
+        <div class="header-spacing" style="height: 108px"></div>
 
-        <v-container class="py-10 flex-grow-1">
-            <div class="d-flex align-center justify-space-between mb-6">
+        <!-- Swiss Editorial Header -->
+        <section class="sw-page-header">
+            <div class="sw-container sw-page-header-grid">
                 <div>
-                    <h1 class="text-h4 font-weight-black text-grey-darken-4 mb-1">Danh Sách Yêu Thích</h1>
-                    <p class="text-body-1 text-grey-darken-1">
-                        Những mẫu giày bạn đã thả tim sẽ được lưu giữ tại đây ({{ favoriteProducts.length }} sản phẩm).
+                    <span class="sw-kicker">01 // BỘ SƯU TẬP CÁ NHÂN</span>
+                    <h1 class="sw-page-title">Danh Sách Yêu Thích</h1>
+                    <p class="sw-page-subtitle mb-0">
+                        Lưu giữ các mẫu giày bạn quan tâm để so sánh và đặt hàng nhanh (<span class="sw-mono-num">{{ favoriteProducts.length }}</span> sản phẩm).
                     </p>
                 </div>
-                <v-btn
+                <button
                     v-if="favoriteProducts.length > 0"
-                    variant="outlined"
-                    color="primary"
-                    prepend-icon="mdi-shopping-outline"
-                    rounded="pill"
-                    class="font-weight-bold"
+                    type="button"
+                    class="sw-btn sw-btn--outline sw-btn--sm"
                     @click="router.push('/shoes')"
                 >
-                    Xem thêm mẫu khác
-                </v-btn>
+                    Xem thêm mẫu khác →
+                </button>
             </div>
+        </section>
 
+        <v-container class="py-10 flex-grow-1" style="max-width: 1400px">
             <!-- Loading State -->
             <v-row v-if="loading">
                 <v-col v-for="i in 4" :key="i" cols="12" sm="6" md="4" lg="3">
-                    <v-skeleton-loader type="image, article" class="rounded-xl"></v-skeleton-loader>
+                    <v-skeleton-loader type="image, article"></v-skeleton-loader>
                 </v-col>
             </v-row>
 
             <!-- Product Grid -->
             <v-row v-else-if="favoriteProducts.length > 0">
                 <v-col v-for="p in favoriteProducts" :key="p.id" cols="12" sm="6" md="4" lg="3">
-                    <div class="product-fav-card bg-white rounded-xl pa-3 position-relative elevation-1" @click="goToDetail(p.id)">
+                    <div class="product-fav-card bg-white position-relative" @click="goToDetail(p.id)">
                         <!-- Nút Xoá Yêu Thích -->
                         <button
                             type="button"
                             class="fav-remove-btn"
                             title="Bỏ yêu thích"
+                            aria-label="Bỏ yêu thích"
                             @click="(e) => removeFavorite(p.id, e)"
                         >
-                            <v-icon color="red" size="20">mdi-heart</v-icon>
+                            <v-icon color="#dc2626" size="18">mdi-heart</v-icon>
                         </button>
 
                         <!-- Box Ảnh Sản Phẩm -->
-                        <div class="product-img-box rounded-lg bg-grey-lighten-4 mb-3 overflow-hidden d-flex align-center justify-center">
+                        <div class="product-img-box overflow-hidden d-flex align-center justify-center">
                             <img
                                 :src="getProductImage(p)"
                                 :alt="p.tenSanPham"
@@ -191,23 +193,22 @@ const removeFavorite = (id, event) => {
                         </div>
 
                         <!-- Thông tin sản phẩm -->
-                        <div class="px-1 text-left">
-                            <div class="text-caption font-weight-bold text-uppercase text-primary mb-1">
+                        <div class="pa-4 text-left">
+                            <div class="sw-index text-uppercase mb-1">
                                 {{ p.tenThuongHieu || 'AEROSTRIDE' }}
                             </div>
-                            <h3 class="text-subtitle-1 font-weight-bold text-grey-darken-4 mb-2 text-truncate" :title="p.tenSanPham">
+                            <h3 class="text-subtitle-1 font-weight-bold mb-2 text-truncate" style="color: #0b0f19" :title="p.tenSanPham">
                                 {{ p.tenSanPham }}
                             </h3>
-                            <div class="d-flex align-center justify-space-between">
-                                <span class="text-h6 font-weight-black text-black">
+                            <div class="d-flex align-center justify-space-between pt-2 border-t">
+                                <span class="sw-mono-num font-weight-bold" style="font-size: 1rem; color: #0b0f19">
                                     {{ formatPrice(getProductPrice(p)) }}
                                 </span>
                                 <v-btn
                                     size="small"
-                                    color="#1e257c"
-                                    variant="tonal"
-                                    rounded="pill"
-                                    class="px-3 text-caption font-weight-bold"
+                                    color="#0b0f19"
+                                    variant="flat"
+                                    class="px-3 text-caption font-weight-bold text-white"
                                     @click.stop="goToDetail(p.id)"
                                 >
                                     Xem ngay
@@ -219,58 +220,73 @@ const removeFavorite = (id, event) => {
             </v-row>
 
             <!-- Empty State -->
-            <div v-else class="text-center py-16 bg-white rounded-xl elevation-1 mt-4">
-                <v-icon size="88" color="grey-lighten-2" class="mb-4">mdi-heart-broken-outline</v-icon>
-                <h2 class="text-h5 font-weight-black text-grey-darken-3 mb-2">Chưa có sản phẩm yêu thích nào</h2>
-                <p class="text-body-1 text-grey-darken-1 mb-6 max-w-500 mx-auto">
-                    Bạn chưa thả tim mẫu giày nào. Hãy khám phá ngay bộ sưu tập giày thể thao AeroStride để chọn cho mình đôi giày ưng ý nhất!
+            <div v-else class="fav-empty-state text-center py-16 px-6 mt-2">
+                <v-icon size="56" color="grey-lighten-1" class="mb-4">mdi-heart-broken-outline</v-icon>
+                <h2 class="text-h5 font-weight-black mb-2" style="color: #0b0f19">Chưa có sản phẩm yêu thích nào</h2>
+                <p class="text-body-2 text-slate-600 mb-6 max-w-500 mx-auto">
+                    Bạn chưa thả tim mẫu giày nào. Hãy khám phá ngay bộ sưu tập giày thể thao AeroStride để chọn cho mình đôi giày ưng ý nhất.
                 </p>
-                <v-btn color="#1e257c" size="large" rounded="pill" class="px-8 font-weight-bold text-white elevation-2" @click="router.push('/shoes')">
-                    Khám phá sản phẩm ngay
-                </v-btn>
+                <button type="button" class="sw-btn sw-btn--primary" @click="router.push('/shoes')">
+                    Khám phá sản phẩm ngay →
+                </button>
             </div>
         </v-container>
 
         <!-- Main Footer -->
-        <MainFooter class="mt-12" />
+        <MainFooter class="mt-8" />
 
         <CustomerChat />
     </div>
 </template>
 
 <style scoped>
+.favorites-page {
+    background: #ffffff;
+}
+
 .product-fav-card {
     cursor: pointer;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .product-fav-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(-2px);
+    border-color: #0b0f19;
+}
+
+.product-img-box {
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .fav-remove-btn {
     position: absolute;
-    top: 14px;
-    right: 14px;
+    top: 10px;
+    right: 10px;
     z-index: 5;
     width: 34px;
     height: 34px;
-    border-radius: 50%;
-    background: white;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
-    border: none;
-    cursor: pointer;
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.94);
     display: flex;
     align-items: center;
     justify-content: center;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    cursor: pointer;
+}
+
+.fav-empty-state {
+    background: #f5f6f8;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
 }
 
 .fav-remove-btn:hover {
-    transform: scale(1.15);
-    background-color: #fff0f0;
+    border-color: #0b0f19;
+    background-color: #ffffff;
 }
 
 .product-img-box {

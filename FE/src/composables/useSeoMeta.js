@@ -19,7 +19,14 @@ export function useSeoMeta() {
     const type = ref(DEFAULTS.type);
     const jsonLd = ref(null);
 
-    const fullTitle = computed(() => (title.value !== DEFAULTS.siteName ? `${title.value}${DEFAULTS.titleSuffix}` : DEFAULTS.siteName));
+    const fullTitle = computed(() => {
+        const raw = (title.value || '').trim();
+        if (!raw || raw === DEFAULTS.siteName) return DEFAULTS.siteName;
+        if (raw.endsWith(DEFAULTS.titleSuffix) || raw.includes(`| ${DEFAULTS.siteName}`)) {
+            return raw;
+        }
+        return `${raw}${DEFAULTS.titleSuffix}`;
+    });
 
     // Call useUnheadSeoMeta and useHead synchronously during setup!
     useUnheadSeoMeta({
@@ -69,6 +76,7 @@ export function useSeoMeta() {
     function setProductSeo(product) {
         if (!product) return;
 
+        const pTitle = product.tenSanPham || DEFAULTS.siteName;
         const desc = product.moTaChiTiet || product.moTa || product.moTaNgan;
         const pDescription = desc
             ? desc.substring(0, 160)

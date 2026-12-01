@@ -21,7 +21,7 @@ defineProps({
                 <img :src="logo" alt="AeroStride Logo" class="logo-img" />
             </div>
             <div v-if="!hideText" class="logo-text-block d-flex align-center">
-                <span class="brand-text-italic">AEROSTRIDE</span>
+                <span class="brand-text-italic" :class="{ 'is-dark': dark }">AERO<span class="brand-accent">STRIDE</span></span>
             </div>
         </RouterLink>
     </div>
@@ -35,28 +35,26 @@ defineProps({
 
 .logo-link {
     cursor: pointer;
-    transition: transform 0.25s ease;
+    transition: opacity 0.18s ease;
 
     &:hover {
-        transform: translateY(-1px) scale(1.03);
-
-        .brand-text-italic {
-            filter: drop-shadow(0 2px 10px rgba(37, 99, 235, 0.5));
+        .brand-accent {
+            color: #1d4ed8;
         }
 
         .logo-img {
-            transform: scale(1.06);
+            transform: scale(1.04);
         }
     }
 }
 
 .logo-img-box {
-    width: 62px;
-    height: 62px;
+    width: 38px;
+    height: 38px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 12px;
+    border-radius: 2px;
     background: transparent;
     overflow: hidden;
     flex-shrink: 0;
@@ -67,37 +65,46 @@ defineProps({
     height: 100%;
     object-fit: contain;
     mix-blend-mode: multiply;
-    transition: transform 0.3s ease;
+    transition: transform 0.25s ease;
 }
 
 .logo-text-block {
     line-height: 1;
+    padding-right: 4px;
 }
 
-/* Chữ AEROSTRIDE in nghiêng hiệu ứng chữ xanh rực rỡ phóng to */
+/* Swiss Modernism 2.0 architectural wordmark */
 .brand-text-italic {
-    font-size: 2.15rem;
+    font-size: 1.38rem;
     font-weight: 900;
     font-style: italic;
-    letter-spacing: 0.05em;
+    letter-spacing: -0.02em;
     text-transform: uppercase;
-    font-family: 'Outfit', 'Inter', sans-serif;
-    background: linear-gradient(135deg, #1e257c 0%, #2563eb 50%, #38bdf8 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    color: #0b0f19;
     display: block;
     line-height: 1;
-    text-shadow: 0 2px 12px rgba(37, 99, 235, 0.2);
-    transition: filter 0.3s ease;
+    padding-right: 4px;
+    white-space: nowrap;
+
+    &.is-dark {
+        color: #ffffff;
+    }
+}
+
+.brand-accent {
+    color: #2563eb;
+    transition: color 0.18s ease;
 }
 
 @media (max-width: 600px) {
     .logo-img-box {
-        width: 48px;
-        height: 48px;
+        width: 32px;
+        height: 32px;
     }
+
     .brand-text-italic {
-        font-size: 1.6rem;
+        font-size: 1.2rem;
     }
 }
 </style>

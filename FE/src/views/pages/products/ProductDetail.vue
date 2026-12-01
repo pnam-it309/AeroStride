@@ -1236,14 +1236,6 @@ const toggleFavorite = () => {
             </v-btn>
         </v-container>
 
-        <!-- Landing style Footer -->
-        <footer class="footer-landing py-10 text-center text-grey-darken-1 bg-white border-t mt-16">
-            <LogoClient class="mb-4 d-inline-block" style="max-width: 150px" />
-            <p>&copy; 2026 AeroStride. All rights reserved.</p>
-        </footer>
-
-        <!-- Cart Drawer -->
-
         <!-- Global Chat System -->
         <CustomerChat />
 
@@ -1384,49 +1376,64 @@ const toggleFavorite = () => {
 }
 
 .product-title {
-    font-size: 2.25rem !important;
+    font-family: 'Be Vietnam Pro', sans-serif !important;
+    font-size: clamp(1.75rem, 2.8vw, 2.35rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em;
+    color: #0b0f19;
 }
 
 .product-cat {
-    color: #4b5563;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
 }
 
 .product-price {
-    color: #1e257c;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    color: #0b0f19;
 }
 
 .size-guide {
-    font-size: 0.9rem;
-    color: #4b5563;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: #475569;
     text-decoration: none;
-    font-weight: 500;
-    border-bottom: 1px solid transparent;
+    font-weight: 600;
+    border-bottom: 1px solid #cbd5e1;
 
     &:hover {
-        border-bottom-color: #1e257c;
-        color: #1e257c;
+        border-bottom-color: #2563eb;
+        color: #2563eb;
     }
 }
 
 .size-box {
-    border: 1px solid #dfe5ef;
-    border-radius: 8px;
-    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    padding: 11px;
     text-align: center;
-    font-size: 0.95rem;
-    font-weight: 500;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #0b0f19;
+    background: #ffffff;
     cursor: pointer;
-    transition: all 0.2s ease;
+    transition: all 0.16s ease;
 
     &:hover {
-        border-color: #1e257c;
-        color: #1e257c;
+        border-color: #0b0f19;
+        background: #f5f6f8;
     }
 
     &.active {
-        border-color: #1e257c;
-        background: #1e257c;
-        color: #fff;
+        border-color: #0b0f19;
+        background: #0b0f19;
+        color: #ffffff;
     }
 }
 
@@ -1678,7 +1685,7 @@ const toggleFavorite = () => {
 
 /* Modern Product Detail Design Overrides */
 .product-brand-tag {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 700;
     color: #2962ff;
@@ -1687,7 +1694,7 @@ const toggleFavorite = () => {
 }
 
 .product-title-new {
-    font-family: 'Outfit', sans-serif;
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
     font-size: clamp(1.35rem, 3vw, 2rem);
     font-weight: 800;
     line-height: 1.25;
@@ -1723,7 +1730,7 @@ const toggleFavorite = () => {
         font-size: clamp(1.4rem, 3vw, 1.875rem);
         font-weight: 800;
         color: #e53935;
-        font-family: 'Outfit', sans-serif;
+        font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
     }
 
     .old-price-label-new {

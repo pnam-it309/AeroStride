@@ -137,69 +137,55 @@ const originalPrice = computed(() => {
 <style scoped lang="scss">
 .product-showcase-card {
     background: #ffffff;
-
-    border-radius: 16px;
-    width: 220px;
-    min-width: 220px;
-    max-width: 220px;
+    border-radius: 2px;
+    width: 224px;
+    min-width: 224px;
+    max-width: 224px;
     flex-shrink: 0;
-    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
-
+    transition: border-color 0.2s ease, transform 0.2s ease;
     border: 1px solid #e2e8f0;
+    box-shadow: none !important;
     cursor: pointer;
-    animation: cardPopIn 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
 
     &:hover {
-        transform: translateY(-6px) scale(1.02);
-        box-shadow: 0 16px 32px -4px rgba(37, 99, 235, 0.12), 0 8px 16px -4px rgba(0, 0, 0, 0.04) !important;
-        border-color: #93c5fd;
+        transform: translateY(-2px);
+        border-color: #0b0f19;
 
         .product-image {
-            transform: scale(1.1) rotate(-1.5deg);
+            transform: scale(1.06);
         }
 
         .view-btn {
-            background: #1d4ed8 !important;
+            background: #2563eb !important;
         }
-    }
-}
-
-@keyframes cardPopIn {
-    0% {
-        opacity: 0;
-        transform: scale(0.85) translateY(16px);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
     }
 }
 
 .visual-section {
     position: relative;
-    height: 130px;
+    height: 140px;
     overflow: hidden;
-    background: #f8fafc;
-    transition: transform 0.3s ease;
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
 
     .product-image {
         height: 100%;
         width: 100%;
-        transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+        transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
     .brand-tag {
         position: absolute;
         top: 8px;
         left: 8px;
-        background: rgba(15, 23, 42, 0.85);
-        backdrop-filter: blur(4px);
+        background: #0b0f19;
         color: #ffffff;
-        padding: 2px 8px;
-        border-radius: 6px;
-        font-size: 0.65rem;
+        padding: 3px 7px;
+        border-radius: 2px;
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 0.62rem;
         font-weight: 700;
-        letter-spacing: 0.5px;
+        letter-spacing: 0.08em;
         text-transform: uppercase;
     }
 
@@ -207,20 +193,22 @@ const originalPrice = computed(() => {
         position: absolute;
         top: 8px;
         right: 8px;
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+        background: #2563eb;
         color: #ffffff;
-        padding: 2px 6px;
-        border-radius: 6px;
-        font-size: 0.65rem;
-        font-weight: 800;
-        box-shadow: 0 2px 6px rgba(239, 68, 68, 0.4);
+        padding: 3px 6px;
+        border-radius: 2px;
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.64rem;
+        font-weight: 700;
     }
 }
 
 .product-title {
-    font-size: 0.85rem;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 0.84rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #0b0f19;
     line-height: 1.3;
     height: 2.2rem;
     display: -webkit-box;
@@ -233,12 +221,16 @@ const originalPrice = computed(() => {
     display: flex;
     align-items: baseline;
     .current-price {
-        font-size: 0.95rem;
-        font-weight: 800;
-        color: #2563eb;
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.92rem;
+        font-weight: 700;
+        color: #0b0f19;
     }
     .old-price {
-        font-size: 0.72rem;
+        font-family: 'JetBrains Mono', monospace;
+        font-variant-numeric: tabular-nums;
+        font-size: 0.7rem;
         color: #94a3b8;
         text-decoration: line-through;
         font-weight: 500;
@@ -246,30 +238,38 @@ const originalPrice = computed(() => {
 }
 
 .attr-chip {
+    font-family: 'JetBrains Mono', monospace;
     font-size: 0.62rem;
-    background: #f1f5f9;
+    background: #f5f6f8;
+    border: 1px solid #e2e8f0;
     color: #475569;
-    padding: 1px 6px;
-    border-radius: 4px;
+    padding: 2px 6px;
+    border-radius: 2px;
     font-weight: 600;
 
     &.discount-chip {
-        background: #fef2f2;
-        color: #dc2626;
-        border: 1px solid #fecaca;
+        background: #eff6ff;
+        color: #2563eb;
+        border-color: #bfdbfe;
         font-weight: 700;
     }
 
     &.in-stock {
         background: #ecfdf5;
         color: #059669;
+        border-color: #a7f3d0;
     }
 }
 
 .view-btn {
-    height: 32px !important;
-    font-size: 0.75rem !important;
-    letter-spacing: 0.2px;
-    background: linear-gradient(135deg, #1e257c 0%, #2563eb 100%) !important;
+    height: 34px !important;
+    border-radius: 2px !important;
+    font-family: 'Be Vietnam Pro', sans-serif !important;
+    font-size: 0.72rem !important;
+    letter-spacing: 0.06em !important;
+    text-transform: uppercase !important;
+    background: #0b0f19 !important;
+    color: #ffffff !important;
+    transition: background-color 0.18s ease;
 }
 </style>

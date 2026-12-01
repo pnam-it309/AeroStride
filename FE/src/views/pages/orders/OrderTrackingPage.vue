@@ -72,46 +72,46 @@ const handleTrackOrder = async () => {
 </script>
 
 <template>
-    <div class="order-tracking-page bg-slate-50 min-vh-100 d-flex flex-column">
+    <div class="order-tracking-page sw-page min-vh-100 d-flex flex-column">
         <MainHeader />
-        <div style="height: 104px"></div>
+        <div style="height: 108px"></div>
 
-        <!-- Banner Header -->
-        <div class="tracking-banner py-10" style="background: linear-gradient(135deg, #0f172a 0%, #1e257c 100%);">
-            <v-container style="max-width: 900px" class="text-center text-white">
-                <v-icon size="48" color="white" class="mb-3">mdi-magnify-scan</v-icon>
-                <h1 class="text-h4 font-weight-bold mb-2 text-white">Tra Cứu Đơn Hàng</h1>
-                <p class="text-body-1 text-slate-200 mb-0">
-                    Dễ dàng theo dõi hành trình đơn hàng của bạn nhanh chóng và chính xác
+        <!-- Swiss Architectural Ink-Black Banner Header -->
+        <div class="tracking-banner sw-page-header sw-page-header--ink">
+            <div class="sw-container text-center">
+                <span class="sw-kicker sw-kicker--light mb-3">01 // TRA CỨU VẬN ĐƠN</span>
+                <h1 class="sw-page-title text-white" style="color: #ffffff !important">Tra Cứu Đơn Hàng</h1>
+                <p class="sw-page-subtitle mx-auto mb-0">
+                    Theo dõi hành trình đơn hàng chính xác theo mã hóa đơn hoặc số điện thoại nhận hàng.
                 </p>
-            </v-container>
+            </div>
         </div>
 
         <!-- Tracking Form Box -->
-        <v-container style="max-width: 700px" class="mt-n8 mb-12 flex-grow-1 position-relative z-index-1">
-            <v-card class="elevation-6 rounded-2xl pa-8 bg-white border" style="border-top: 5px solid #1e257c !important">
-                <div v-if="authStore.isLoggedIn" class="d-flex align-center justify-space-between flex-wrap ga-3 pa-4 mb-6 rounded-xl border" style="background: #eef2ff; border-color: #c7d2fe !important">
+        <v-container style="max-width: 700px" class="mt-n6 mb-12 flex-grow-1 position-relative z-index-1">
+            <v-card class="pa-8 bg-white tracking-form-card">
+                <div v-if="authStore.isLoggedIn" class="d-flex align-center justify-space-between flex-wrap ga-3 pa-4 mb-6 border" style="background: #f5f6f8; border-color: #e2e8f0 !important; border-radius: 2px">
                     <div class="d-flex align-center ga-3">
-                        <v-icon color="#1e257c" size="28">mdi-account-check</v-icon>
+                        <v-icon color="#0b0f19" size="24">mdi-account-check-outline</v-icon>
                         <div>
-                            <div class="text-subtitle-2 font-weight-bold" style="color: #1e257c">Bạn đang đăng nhập tài khoản</div>
-                            <div class="text-caption text-grey-darken-2">Xem danh sách tất cả đơn hàng đã mua tại Đơn hàng của tôi.</div>
+                            <div class="text-subtitle-2 font-weight-bold" style="color: #0b0f19">Bạn đang đăng nhập tài khoản</div>
+                            <div class="text-caption text-slate-600">Xem toàn bộ lịch sử đơn hàng đã mua tại Đơn hàng của tôi.</div>
                         </div>
                     </div>
-                    <v-btn :to="PATH.ORDERS" variant="flat" style="background: #1e257c; color: white !important" class="text-none font-weight-bold" rounded="pill">
+                    <v-btn :to="PATH.ORDERS" variant="flat" style="background: #0b0f19; color: #ffffff !important" class="text-none font-weight-bold">
                         Đến Đơn hàng của tôi
                     </v-btn>
                 </div>
 
                 <div class="text-center mb-6">
                     <p class="text-body-2 text-slate-600">
-                        Vui lòng nhập <strong>Mã đơn hàng</strong> (VD: HD12345) hoặc <strong>Số điện thoại</strong> đã dùng khi đặt hàng.
+                        Nhập <strong>Mã đơn hàng</strong> (VD: <span class="sw-mono-num">HD12345</span>) hoặc <strong>Số điện thoại</strong> đã dùng khi đặt hàng.
                     </p>
                 </div>
 
                 <v-form @submit.prevent="handleTrackOrder" class="mx-auto" style="max-width: 520px">
                     <div class="mb-4">
-                        <label for="tracking-order-code" class="text-subtitle-2 font-weight-bold text-slate-800 mb-2 d-block">Mã đơn hàng</label>
+                        <label for="tracking-order-code" class="tracking-field-label">MÃ ĐƠN HÀNG</label>
                         <v-text-field
                             id="tracking-order-code"
                             v-model="trackingForm.maHoaDon"
@@ -127,7 +127,7 @@ const handleTrackOrder = async () => {
                     </div>
 
                     <div class="mb-6">
-                        <label for="tracking-phone" class="text-subtitle-2 font-weight-bold text-slate-800 mb-2 d-block">Số điện thoại nhận hàng</label>
+                        <label for="tracking-phone" class="tracking-field-label">SỐ ĐIỆN THOẠI NHẬN HÀNG</label>
                         <v-text-field
                             id="tracking-phone"
                             v-model="trackingForm.soDienThoai"
@@ -146,23 +146,21 @@ const handleTrackOrder = async () => {
                     <v-btn
                         type="submit"
                         size="x-large"
-                        rounded="pill"
                         block
-                        class="text-none font-weight-bold shadow-md"
-                        style="background: #1e257c; color: white !important"
+                        class="font-weight-bold tracking-submit-btn"
                         :loading="trackingLoading"
                     >
-                        <v-icon size="22" class="mr-2">mdi-magnify</v-icon>
-                        Tra cứu đơn hàng ngay
+                        <v-icon size="20" class="mr-2">mdi-magnify</v-icon>
+                        TRA CỨU ĐƠN HÀNG NGAY
                     </v-btn>
                 </v-form>
 
                 <div class="text-center mt-8 pt-6 border-t">
                     <p class="text-body-2 text-slate-600 mb-0">
-                        Đã có tài khoản? 
-                        <a :href="PATH.LOGIN" class="font-weight-bold hover:underline" style="color: #1e257c">Đăng nhập</a> 
-                        để xem toàn bộ lịch sử 
-                        <a :href="PATH.ORDERS" class="font-weight-bold hover:underline" style="color: #1e257c">Đơn mua của tôi</a>.
+                        Đã có tài khoản?
+                        <a :href="PATH.LOGIN" class="font-weight-bold" style="color: #2563eb">Đăng nhập</a>
+                        để xem toàn bộ lịch sử
+                        <a :href="PATH.ORDERS" class="font-weight-bold" style="color: #0b0f19">Đơn mua của tôi</a>.
                     </p>
                 </div>
             </v-card>
@@ -175,9 +173,42 @@ const handleTrackOrder = async () => {
 
 <style scoped>
 .order-tracking-page {
-    font-family: inherit;
+    background: #f5f6f8;
 }
-.shadow-md {
-    box-shadow: 0 4px 14px rgba(30, 37, 124, 0.25) !important;
+
+.tracking-banner {
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+    background-size: 40px 40px !important;
+}
+
+.tracking-form-card {
+    border-radius: 2px !important;
+    border: 1px solid #0b0f19 !important;
+    border-top: 3px solid #2563eb !important;
+    box-shadow: none !important;
+}
+
+.tracking-field-label {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+.tracking-submit-btn {
+    background: #0b0f19 !important;
+    color: #ffffff !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.08em;
+    transition: background-color 0.18s ease;
+}
+
+.tracking-submit-btn:hover {
+    background: #2563eb !important;
 }
 </style>

@@ -272,19 +272,19 @@ onUnmounted(() => {
                 </div>
 
                 <!-- Heart Icon (Favorites) -->
-                <div class="action-icon-btn cursor-pointer" @click="handleFavoriteClick">
+                <button type="button" class="action-icon-btn cursor-pointer" aria-label="Sản phẩm yêu thích" @click="handleFavoriteClick">
                     <v-badge :content="favoriteCount" color="primary" v-if="favoriteCount > 0" offset-x="2" offset-y="2">
-                        <v-icon size="26" class="action-icon">mdi-heart-outline</v-icon>
+                        <v-icon size="24" class="action-icon">mdi-heart-outline</v-icon>
                     </v-badge>
-                    <v-icon v-else size="26" class="action-icon">mdi-heart-outline</v-icon>
-                </div>
+                    <v-icon v-else size="24" class="action-icon">mdi-heart-outline</v-icon>
+                </button>
 
                 <!-- Account Icon -->
                 <v-menu v-if="authStore.isLoggedIn" location="bottom end" offset="4" transition="slide-y-transition">
                     <template v-slot:activator="{ props: menuProps }">
-                        <div v-bind="menuProps" class="action-icon-btn cursor-pointer">
-                            <v-icon size="26" class="action-icon">mdi-account-outline</v-icon>
-                        </div>
+                        <button type="button" v-bind="menuProps" class="action-icon-btn cursor-pointer" aria-label="Tài khoản của tôi">
+                            <v-icon size="24" class="action-icon">mdi-account-outline</v-icon>
+                        </button>
                     </template>
                     <v-list density="compact" width="180" class="rounded-lg mt-2 border elevation-1">
                         <v-list-item prepend-icon="mdi-account-outline" title="Tài khoản" :to="PATH.PROFILE"></v-list-item>
@@ -293,26 +293,26 @@ onUnmounted(() => {
                         <v-list-item prepend-icon="mdi-logout" title="Đăng xuất" @click="handleLogout" color="error"></v-list-item>
                     </v-list>
                 </v-menu>
-                <div v-else class="action-icon-btn cursor-pointer" @click="router.push(PATH.LOGIN)">
-                    <v-icon size="26" class="action-icon">mdi-account-outline</v-icon>
-                </div>
+                <button v-else type="button" class="action-icon-btn cursor-pointer" aria-label="Đăng nhập" @click="router.push(PATH.LOGIN)">
+                    <v-icon size="24" class="action-icon">mdi-account-outline</v-icon>
+                </button>
 
                 <!-- Cart Icon -->
-                <div class="action-icon-btn cursor-pointer" @click="cartStore.openDrawer()">
+                <button type="button" class="action-icon-btn cursor-pointer" aria-label="Giỏ hàng" @click="cartStore.openDrawer()">
                     <v-badge :content="cartStore.cartCount" color="primary" v-if="cartStore.cartCount > 0" offset-x="2" offset-y="2">
-                        <v-icon size="26" class="action-icon">mdi-shopping-outline</v-icon>
+                        <v-icon size="24" class="action-icon">mdi-shopping-outline</v-icon>
                     </v-badge>
-                    <v-icon v-else size="26" class="action-icon">mdi-shopping-outline</v-icon>
-                </div>
+                    <v-icon v-else size="24" class="action-icon">mdi-shopping-outline</v-icon>
+                </button>
 
                 <!-- Mobile: Search icon + Hamburger (shown only on mobile) -->
                 <div class="mobile-only-actions">
-                    <div class="action-icon-btn cursor-pointer" @click="toggleMobileSearch">
-                        <v-icon size="24" class="action-icon">{{ isMobileSearchOpen ? 'mdi-close' : 'mdi-magnify' }}</v-icon>
-                    </div>
-                    <div class="action-icon-btn cursor-pointer hamburger-btn" @click="toggleMobileMenu" aria-label="Menu">
-                        <v-icon size="24" class="action-icon">{{ isMobileMenuOpen ? 'mdi-close' : 'mdi-menu' }}</v-icon>
-                    </div>
+                    <button type="button" class="action-icon-btn cursor-pointer" aria-label="Tìm kiếm" @click="toggleMobileSearch">
+                        <v-icon size="22" class="action-icon">{{ isMobileSearchOpen ? 'mdi-close' : 'mdi-magnify' }}</v-icon>
+                    </button>
+                    <button type="button" class="action-icon-btn cursor-pointer hamburger-btn" @click="toggleMobileMenu" aria-label="Mở menu điều hướng">
+                        <v-icon size="22" class="action-icon">{{ isMobileMenuOpen ? 'mdi-close' : 'mdi-menu' }}</v-icon>
+                    </button>
                 </div>
             </div>
         </nav>
@@ -429,8 +429,12 @@ onUnmounted(() => {
     width: 100%;
     z-index: 1000;
     background: #ffffff;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.05);
-    transition: transform 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    border-bottom: 1px solid #e2e8f0;
+    transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+
+    &.scrolled {
+        border-bottom-color: #cbd5e1;
+    }
 
     &.header-hidden {
         transform: translateY(-100%);
@@ -446,24 +450,26 @@ onUnmounted(() => {
     z-index: 1001;
 }
 
-/* ── Announcement Bar ────────────────────────────────────────────── */
+/* ── Announcement Bar (Swiss Technical Utility Strip) ──────────────── */
 .top-announcement-bar {
     width: 100%;
-    height: 36px;
-    background: #0a1329;
-    color: #ffffff;
+    height: 34px;
+    background: #0b0f19;
+    color: #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
     padding: 0 16px;
     overflow: hidden;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 .announcement-text {
-    font-family: 'Inter', sans-serif;
-    font-size: 12px;
-    font-weight: 600;
-    letter-spacing: 0.5px;
+    font-family: 'JetBrains Mono', ui-monospace, monospace;
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -472,15 +478,17 @@ onUnmounted(() => {
 
 /* ── Main Navbar ──────────────────────────────────────────────────── */
 .main-navbar {
-    height: 84px;
+    height: 74px;
+    max-width: 1400px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 72px;
+    gap: 24px;
+    padding: 0 32px;
     background: #ffffff;
 }
 
-/* Header Logo */
 .logo-wrap {
     display: flex;
     align-items: center;
@@ -496,18 +504,21 @@ onUnmounted(() => {
 .nav-links {
     display: flex;
     align-items: center;
-    gap: 32px;
+    gap: 24px;
+    flex-shrink: 0;
 }
 
 .nav-link {
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 600;
-    color: #0a1329;
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-size: 12px;
+    font-weight: 700;
+    color: #0b0f19;
     text-decoration: none;
-    letter-spacing: 0.5px;
-    transition: color 0.2s ease;
-    padding: 8px 0;
+    letter-spacing: 0.08em;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: color 0.18s ease;
+    padding: 10px 0;
     position: relative;
 
     &::after {
@@ -517,19 +528,19 @@ onUnmounted(() => {
         left: 0;
         width: 100%;
         height: 2px;
-        background: #2962ff;
+        background: #2563eb;
         transform: scaleX(0);
-        transition: transform 0.25s ease;
-        transform-origin: center;
+        transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        transform-origin: left;
     }
 
     &:hover {
-        color: #2962ff;
+        color: #2563eb;
         &::after { transform: scaleX(1); }
     }
 
     &.active {
-        color: #2962ff;
+        color: #2563eb;
         &::after { transform: scaleX(1); }
     }
 }
@@ -538,35 +549,35 @@ onUnmounted(() => {
 .nav-actions {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 6px;
+    flex-shrink: 0;
 }
 
-/* Mobile-only elements hidden on desktop */
 .mobile-only-actions {
     display: none;
 }
 
-/* ── Search Box (desktop) ─────────────────────────────────────────── */
+/* ── Search Box (Swiss Sharp Rectangular Input) ───────────────────── */
 .search-box-custom {
     position: relative;
-    width: 230px;
-    height: 44px;
-    background: #f5f7fa;
-    border-radius: 22px;
+    width: 210px;
+    height: 38px;
+    background: #f5f6f8;
+    border-radius: 2px;
     display: flex;
     align-items: center;
-    padding: 0 16px;
-    border: 1px solid transparent;
-    transition: all 0.3s ease;
+    padding: 0 12px;
+    border: 1px solid #e2e8f0;
+    margin-right: 6px;
+    transition: border-color 0.18s ease, background-color 0.18s ease;
 
     &:focus-within {
         background: #ffffff;
-        border-color: #2962ff;
-        box-shadow: 0 4px 12px rgba(41, 98, 255, 0.08);
+        border-color: #0b0f19;
     }
 }
 
-.search-icon-custom { color: #637085; }
+.search-icon-custom { color: #64748b; }
 
 .search-input-custom {
     border: none;
@@ -575,30 +586,30 @@ onUnmounted(() => {
     width: 100%;
     margin-left: 8px;
     font-family: 'Inter', sans-serif;
-    font-size: 13px;
-    font-weight: 400;
-    color: #0a1329;
+    font-size: 12.5px;
+    font-weight: 500;
+    color: #0b0f19;
 
-    &::placeholder { color: #637085; }
+    &::placeholder { color: #64748b; }
 }
 
 .clear-icon-custom {
     cursor: pointer;
-    opacity: 0.6;
-    transition: opacity 0.2s;
+    opacity: 0.65;
+    transition: opacity 0.18s;
     &:hover { opacity: 1; }
 }
 
 /* ── Search Dropdown ──────────────────────────────────────────────── */
 .search-dropdown-custom {
     position: absolute;
-    top: calc(100% + 8px);
+    top: calc(100% + 6px);
     right: 0;
-    width: 340px;
+    width: 360px;
     background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 2px;
+    border: 1px solid #0b0f19;
+    box-shadow: 0 12px 32px rgba(11, 15, 25, 0.08);
     overflow: hidden;
     z-index: 2000;
 }
@@ -609,7 +620,7 @@ onUnmounted(() => {
     gap: 10px;
     padding: 14px 16px;
     font-size: 0.85rem;
-    color: #888;
+    color: #64748b;
 }
 
 .search-result-item {
@@ -618,16 +629,18 @@ onUnmounted(() => {
     gap: 12px;
     padding: 10px 16px;
     cursor: pointer;
+    border-bottom: 1px solid #f1f5f9;
     transition: background 0.15s;
 
-    &:hover { background: #f8fafc; }
+    &:hover { background: #f5f6f8; }
 }
 
 .result-img-wrap {
-    width: 40px;
-    height: 40px;
-    border-radius: 8px;
-    background: #f5f7fa;
+    width: 44px;
+    height: 44px;
+    border-radius: 2px;
+    background: #f5f6f8;
+    border: 1px solid #e2e8f0;
     overflow: hidden;
     flex-shrink: 0;
     display: flex;
@@ -648,9 +661,10 @@ onUnmounted(() => {
 }
 
 .result-name {
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 0.85rem;
     font-weight: 700;
-    color: #0a1329;
+    color: #0b0f19;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -664,58 +678,73 @@ onUnmounted(() => {
 }
 
 .result-brand {
-    font-size: 0.72rem;
-    color: #637085;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: #64748b;
     font-weight: 600;
 }
 
 .result-price {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 0.78rem;
-    font-weight: 800;
-    color: #2962ff;
+    font-weight: 700;
+    color: #2563eb;
 }
 
 .search-footer {
     padding: 12px 16px;
-    font-size: 0.8rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
     font-weight: 700;
-    color: #2962ff;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #0b0f19;
+    background: #f5f6f8;
     cursor: pointer;
-    border-top: 1px solid #f5f7fa;
+    border-top: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: space-between;
 
-    &:hover { background: rgba(41, 98, 255, 0.04); }
+    &:hover {
+        background: #0b0f19;
+        color: #ffffff;
+    }
 }
 
-/* ── Icon Buttons ─────────────────────────────────────────────────── */
+/* ── Icon Buttons (Swiss Square Architectural Triggers) ────────────── */
 .action-icon-btn {
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    color: #0a1329;
-    transition: background-color 0.2s ease, color 0.2s ease;
+    width: 38px;
+    height: 38px;
+    border-radius: 2px;
+    border: 1px solid transparent;
+    background: transparent;
+    color: #0b0f19;
+    transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 
     &:hover {
-        background-color: #f5f7fa;
-        color: #2962ff;
+        background-color: #f5f6f8;
+        border-color: #e2e8f0;
+        color: #2563eb;
     }
 }
 
 .action-icon {
-    font-size: 26px !important;
-    width: 26px !important;
-    height: 26px !important;
+    font-size: 21px !important;
+    width: 21px !important;
+    height: 21px !important;
 }
 
 /* ── Mobile Search Bar ────────────────────────────────────────────── */
 .mobile-search-bar {
     background: #ffffff;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    border-top: 1px solid #e2e8f0;
     padding: 10px 16px 12px;
 }
 
@@ -723,17 +752,16 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #f5f7fa;
-    border-radius: 22px;
-    padding: 0 16px;
+    background: #f5f6f8;
+    border-radius: 2px;
+    padding: 0 14px;
     height: 42px;
-    border: 1px solid transparent;
-    transition: all 0.2s;
+    border: 1px solid #e2e8f0;
+    transition: border-color 0.18s;
 
     &:focus-within {
-        background: #fff;
-        border-color: #2962ff;
-        box-shadow: 0 4px 12px rgba(41, 98, 255, 0.08);
+        background: #ffffff;
+        border-color: #0b0f19;
     }
 }
 
@@ -744,17 +772,16 @@ onUnmounted(() => {
     outline: none;
     font-family: 'Inter', sans-serif;
     font-size: 14px;
-    color: #0a1329;
+    color: #0b0f19;
 
-    &::placeholder { color: #637085; }
+    &::placeholder { color: #64748b; }
 }
 
 .mobile-search-dropdown {
     margin-top: 8px;
     background: #ffffff;
-    border-radius: 16px;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.08);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    border-radius: 2px;
+    border: 1px solid #0b0f19;
     overflow: hidden;
 }
 
@@ -762,7 +789,7 @@ onUnmounted(() => {
 .mobile-nav-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(10, 19, 41, 0.5);
+    background: rgba(11, 15, 25, 0.55);
     z-index: 1200;
     backdrop-filter: blur(2px);
 }
@@ -771,12 +798,12 @@ onUnmounted(() => {
     position: fixed;
     top: 0;
     right: 0;
-    width: min(320px, 85vw);
+    width: min(320px, 86vw);
     height: 100%;
     background: #ffffff;
+    border-left: 1px solid #0b0f19;
     display: flex;
     flex-direction: column;
-    box-shadow: -8px 0 32px rgba(0, 0, 0, 0.12);
     overflow-y: auto;
     overscroll-behavior: contain;
 }
@@ -785,88 +812,92 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 20px 20px 16px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 18px 20px;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .drawer-close-btn {
-    background: #f5f7fa;
-    border: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
+    background: #f5f6f8;
+    border: 1px solid #e2e8f0;
+    width: 38px;
+    height: 38px;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #0a1329;
-    transition: background 0.2s;
+    color: #0b0f19;
+    transition: all 0.16s;
 
-    &:hover { background: #e8edf5; }
+    &:hover {
+        background: #0b0f19;
+        border-color: #0b0f19;
+        color: #ffffff;
+    }
 }
 
 .mobile-nav-list {
     display: flex;
     flex-direction: column;
-    padding: 12px 0;
     flex: 1;
 }
 
 .mobile-nav-item {
     background: none;
     border: none;
-    text-align: left;
-    padding: 14px 24px;
-    font-family: 'Inter', sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    color: #0a1329;
-    letter-spacing: 0.5px;
-    cursor: pointer;
-    transition: background 0.15s, color 0.15s;
+    border-bottom: 1px solid #f1f5f9;
     border-left: 3px solid transparent;
+    text-align: left;
+    padding: 16px 24px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px;
+    font-weight: 700;
+    color: #0b0f19;
+    letter-spacing: 0.08em;
+    cursor: pointer;
+    transition: background 0.15s, color 0.15s, border-color 0.15s;
 
     &:hover {
-        background: #f5f7fa;
-        color: #2962ff;
-        border-left-color: #2962ff;
+        background: #f5f6f8;
+        color: #2563eb;
+        border-left-color: #2563eb;
     }
 
     &.active {
-        background: rgba(41, 98, 255, 0.05);
-        color: #2962ff;
-        border-left-color: #2962ff;
+        background: #eff6ff;
+        color: #2563eb;
+        border-left-color: #2563eb;
     }
 }
 
 .mobile-drawer-footer {
     padding: 16px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
-    display: flex;
+    border-top: 1px solid #e2e8f0;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
     gap: 8px;
+    background: #f5f6f8;
 }
 
 .mobile-footer-btn {
-    flex: 1;
-    background: #f5f7fa;
-    border: 1px solid rgba(229, 235, 245, 0.8);
-    border-radius: 12px;
-    padding: 12px 8px;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    padding: 12px 6px;
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 4px;
     cursor: pointer;
-    font-family: 'Inter', sans-serif;
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 11px;
-    font-weight: 600;
-    color: #0a1329;
-    transition: all 0.2s;
+    font-weight: 700;
+    color: #0b0f19;
+    transition: all 0.16s;
 
     &:hover {
-        background: rgba(41, 98, 255, 0.06);
-        border-color: rgba(41, 98, 255, 0.2);
-        color: #2962ff;
+        border-color: #0b0f19;
+        color: #2563eb;
     }
 }
 
@@ -889,7 +920,7 @@ onUnmounted(() => {
 
 .mobile-drawer-fade-enter-active,
 .mobile-drawer-fade-leave-active {
-    transition: opacity 0.3s ease;
+    transition: opacity 0.25s ease;
 }
 .mobile-drawer-fade-enter-from,
 .mobile-drawer-fade-leave-to { opacity: 0; }
@@ -898,7 +929,7 @@ onUnmounted(() => {
 
 .mobile-drawer-slide-enter-active,
 .mobile-drawer-slide-leave-active {
-    transition: transform 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .mobile-drawer-slide-enter-from,
 .mobile-drawer-slide-leave-to { transform: translateX(100%); }
@@ -906,64 +937,55 @@ onUnmounted(() => {
 .mobile-drawer-slide-leave-from { transform: translateX(0); }
 
 /* ── Responsive Breakpoints ───────────────────────────────────────── */
-@media (max-width: 1200px) {
-    .main-navbar { padding: 0 40px; }
-    .nav-links { gap: 20px; }
+@media (max-width: 1280px) {
+    .main-navbar { padding: 0 24px; gap: 16px; }
+    .nav-links { gap: 16px; }
+    .nav-link { font-size: 11.5px; }
+    .search-box-custom { width: 175px; }
 }
 
-@media (max-width: 1024px) {
-    .main-navbar { padding: 0 24px; }
-    .nav-links { gap: 14px; }
-    .nav-link { font-size: 12px; }
-    .search-box-custom { width: 180px; }
-}
-
-@media (max-width: 900px) {
-    .nav-links { gap: 10px; }
-    .nav-link { font-size: 11px; letter-spacing: 0; }
+@media (max-width: 1080px) {
+    .main-navbar { padding: 0 20px; gap: 12px; }
+    .nav-links { gap: 12px; }
+    .nav-link { font-size: 11px; letter-spacing: 0.04em; }
     .search-box-custom { width: 150px; }
-    .nav-actions { gap: 12px; }
+    .nav-actions { gap: 4px; }
 }
 
-/* Tablet & Mobile: hide desktop search + nav links, show hamburger */
-@media (max-width: 768px) {
+@media (max-width: 960px) {
     .main-navbar {
         padding: 0 16px;
-        height: 64px;
+        height: 62px;
     }
 
-    /* Hide desktop-only elements */
     .nav-links { display: none; }
     .desktop-search { display: none; }
 
-    /* Hide per-icon action buttons that are already in footer drawer */
     .nav-actions > .action-icon-btn:not(.hamburger-btn) {
         display: none;
     }
 
-    /* Show mobile-specific controls */
     .mobile-only-actions {
         display: flex;
         align-items: center;
         gap: 4px;
     }
 
-    /* Announcement bar: shorter text wraps on very small screens */
     .top-announcement-bar {
         height: auto;
-        min-height: 32px;
+        min-height: 30px;
         padding: 6px 12px;
     }
 
     .announcement-text {
-        font-size: 11px;
+        font-size: 10px;
         white-space: normal;
         line-height: 1.4;
     }
 }
 
 @media (max-width: 480px) {
-    .announcement-text { font-size: 10px; }
+    .announcement-text { font-size: 9.5px; }
     .main-navbar { padding: 0 12px; }
 }
 </style>

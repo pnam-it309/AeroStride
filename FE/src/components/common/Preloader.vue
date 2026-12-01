@@ -72,7 +72,7 @@ onMounted(() => {
     display: flex;
     align-items: center;
     justify-content: center;
-    font-family: 'Space Grotesk', sans-serif;
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
     overflow: hidden;
 }
 

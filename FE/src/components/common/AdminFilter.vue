@@ -14,8 +14,8 @@ const emit = defineEmits(['refresh', 'search']);
     <v-card class="filter-card elevation-0" elevation="0">
         <v-card-text class="pa-4 px-5">
             <div v-if="title" class="filter-header d-flex align-center mb-2">
-                <v-icon color="#000000" class="mr-1.5 filter-main-icon" size="18">mdi-filter-variant</v-icon>
-                <div class="filter-title text-black font-weight-bold" style="font-size: 14px">{{ title }}</div>
+                <v-icon color="primary" class="filter-main-icon" size="18">mdi-filter-variant</v-icon>
+                <div class="filter-title">{{ title }}</div>
             </div>
 
             <v-row dense align="end" class="filter-grid">
@@ -28,7 +28,7 @@ const emit = defineEmits(['refresh', 'search']);
                         variant="outlined"
                         color="primary"
                         class="reset-btn"
-                        style="height: 38px !important; min-width: 38px !important; width: 38px !important; padding: 0 !important;"
+                        aria-label="Làm mới bộ lọc"
                         :disabled="loading || isRefreshing"
                         @click="emit('refresh')"
                     >

@@ -457,7 +457,7 @@ const closeMobileFilter = () => {
 
             <v-row class="mt-2">
                 <!-- Left Sidebar Filters — desktop only -->
-                <v-col cols="12" md="3" lg="2" class="pr-4 desktop-filter-col">
+                <v-col cols="12" md="3" lg="3" class="pr-4 desktop-filter-col">
                     <div class="sidebar-filter-panel">
                         <div class="filter-header-row mb-6">
                             <span class="filter-main-title">BỘ LỌC</span>
@@ -550,7 +550,7 @@ const closeMobileFilter = () => {
                 </v-col>
 
                 <!-- Right Products Grid -->
-                <v-col cols="12" md="9" lg="10">
+                <v-col cols="12" md="9" lg="9">
                     <v-row v-if="products.length > 0" :key="'grid-' + renderKey" class="products-list-row">
                         <v-col
                             v-for="(p, index) in products"
@@ -727,36 +727,35 @@ const closeMobileFilter = () => {
 
 <style scoped lang="scss">
 .shoe-listing-page {
-    background: #f9fafc;
+    background: #ffffff;
     min-height: 100vh;
     font-family: 'Inter', sans-serif;
-    color: #0a1329;
+    color: #0b0f19;
 }
 
 /* ── Header spacing (matches MainHeader height at each breakpoint) ── */
 .header-spacing {
-    height: 120px; /* 36px announcement + 84px navbar */
+    height: 108px;
 
-    @media (max-width: 768px) {
-        height: 96px;
-    }
-    @media (max-width: 480px) {
-        height: 100px;
+    @media (max-width: 960px) {
+        height: 92px;
     }
 }
 
 /* ── Container padding ────────────────────────────────────────────── */
 .main-catalog-container {
-    padding-left: 48px !important;
-    padding-right: 48px !important;
+    max-width: 1400px !important;
+    margin: 0 auto;
+    padding-left: 32px !important;
+    padding-right: 32px !important;
 
-    @media (max-width: 1024px) {
-        padding-left: 24px !important;
-        padding-right: 24px !important;
+    @media (max-width: 960px) {
+        padding-left: 20px !important;
+        padding-right: 20px !important;
     }
-    @media (max-width: 768px) {
-        padding-left: 14px !important;
-        padding-right: 14px !important;
+    @media (max-width: 600px) {
+        padding-left: 16px !important;
+        padding-right: 16px !important;
         padding-top: 16px !important;
         padding-bottom: 16px !important;
     }
@@ -767,18 +766,21 @@ const closeMobileFilter = () => {
     display: flex;
     align-items: center;
     gap: 8px;
-    font-size: 13px;
-    color: #667387;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #64748b;
 }
 
 .crumb-link {
     cursor: pointer;
-    transition: color 0.2s;
-    &:hover { color: #2962ff; }
+    transition: color 0.16s;
+    &:hover { color: #2563eb; }
 }
 
-.crumb-sep { color: #667387; opacity: 0.6; }
-.crumb-active { font-weight: 500; }
+.crumb-sep { color: #94a3b8; }
+.crumb-active { font-weight: 700; color: #0b0f19; }
 
 /* ── Title + Sort row ─────────────────────────────────────────────── */
 .title-sort-row {
@@ -786,7 +788,9 @@ const closeMobileFilter = () => {
     align-items: flex-end;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 12px;
+    gap: 16px;
+    padding-bottom: 24px;
+    border-bottom: 1px solid #e2e8f0;
 }
 
 .title-row-actions {
@@ -802,145 +806,152 @@ const closeMobileFilter = () => {
 }
 
 .page-catalog-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 36px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: #0a1329;
-
-    @media (max-width: 768px) { font-size: 22px; }
-    @media (max-width: 480px) { font-size: 20px; }
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-size: clamp(1.75rem, 3vw, 2.5rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.1;
+    color: #0b0f19;
 }
 
 .product-count-label {
-    font-size: 14px;
-    color: #667387;
-    margin-top: 4px;
-
-    @media (max-width: 768px) { font-size: 12px; margin-top: 2px; }
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #64748b;
+    margin-top: 6px;
 }
 
 /* ── Custom Sort button ────────────────────────────────────────────── */
 .custom-sort-card-btn {
     background: #ffffff;
-    border-radius: 10px;
-    padding: 10px 18px;
-    font-size: 13px;
+    border-radius: 2px;
+    padding: 9px 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
     font-weight: 600;
-    color: #0a1329;
+    letter-spacing: 0.04em;
+    color: #0b0f19;
     cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
-    border: 1px solid rgba(229, 235, 245, 0.8);
+    border: 1px solid #cbd5e1;
     display: flex;
     align-items: center;
-    transition: all 0.2s;
+    transition: border-color 0.16s, color 0.16s;
     white-space: nowrap;
 
-    &:hover { border-color: #2962ff; color: #2962ff; }
+    &:hover { border-color: #0b0f19; color: #2563eb; }
 
     @media (max-width: 480px) {
         padding: 8px 12px;
-        font-size: 12px;
+        font-size: 11px;
     }
 }
 
 .sort-dropdown-menu {
-    border-radius: 8px;
-    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
-    border: 1px solid rgba(229, 235, 245, 0.8);
+    border-radius: 2px;
+    box-shadow: 0 10px 24px rgba(11, 15, 25, 0.08);
+    border: 1px solid #0b0f19;
 }
 
 .sort-menu-item {
     font-size: 13px;
     font-weight: 500;
-    color: #0a1329;
+    color: #0b0f19;
     cursor: pointer;
-    &:hover { background-color: #f2f7fc; color: #2962ff; }
+    &:hover { background-color: #f5f6f8; color: #2563eb; }
 }
 
-/* ── Mobile filter trigger button (hidden on desktop) ─────────────── */
+/* ── Mobile filter trigger button ──────────────────────────────────── */
 .mobile-filter-btn {
     display: none;
     align-items: center;
     gap: 6px;
-    background: #ffffff;
-    border: 1px solid rgba(229, 235, 245, 0.8);
-    border-radius: 10px;
-    padding: 10px 14px;
-    font-family: 'Inter', sans-serif;
-    font-size: 13px;
+    background: #0b0f19;
+    border: 1px solid #0b0f19;
+    border-radius: 2px;
+    padding: 9px 14px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11.5px;
     font-weight: 600;
-    color: #0a1329;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #ffffff;
     cursor: pointer;
     position: relative;
-    transition: all 0.2s;
+    transition: background-color 0.16s;
 
-    &:hover { border-color: #2962ff; color: #2962ff; }
+    &:hover { background: #2563eb; border-color: #2563eb; }
 
     @media (max-width: 959px) { display: flex; }
-    @media (max-width: 480px) { padding: 8px 12px; font-size: 12px; }
+    @media (max-width: 480px) { padding: 8px 12px; font-size: 11px; }
 }
 
 .filter-badge {
-    background: #2962ff;
-    color: #fff;
+    background: #2563eb;
+    color: #ffffff;
+    font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 700;
     min-width: 18px;
     height: 18px;
-    border-radius: 9px;
+    border-radius: 2px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     padding: 0 5px;
 }
 
-/* ── Desktop filter column (hidden on mobile/tablet) ──────────────── */
 .desktop-filter-col {
     @media (max-width: 959px) { display: none !important; }
 }
 
-/* ── Sidebar Filters ──────────────────────────────────────────────── */
+/* ── Swiss Architectural Sidebar Filters ──────────────────────────── */
 .sidebar-filter-panel {
-    background: #ffffff;
-    border-radius: 18px;
-    padding: 24px;
-    border: 1px solid rgba(229, 235, 245, 0.6);
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
+    background: #f5f6f8;
+    border-radius: 2px;
+    padding: 22px;
+    border: 1px solid #e2e8f0;
     position: sticky;
-    top: 130px;
+    top: 124px;
 }
 
 .filter-header-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #f0f4fa;
+    border-bottom: 1px solid #e2e8f0;
     padding-bottom: 14px;
 }
 
 .filter-main-title {
-    font-size: 15px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 12px;
     font-weight: 700;
-    color: #0a1329;
-    letter-spacing: 0.5px;
+    color: #0b0f19;
+    letter-spacing: 0.12em;
 }
 
 .filter-reset-action {
-    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
     font-weight: 600;
-    color: #2962ff;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: #2563eb;
     cursor: pointer;
-    transition: opacity 0.2s;
-    &:hover { opacity: 0.8; }
+    transition: opacity 0.16s;
+    &:hover { opacity: 0.75; }
 }
 
 .filter-group-title {
-    font-size: 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
     font-weight: 700;
-    color: #0a1329;
-    margin-bottom: 12px;
-    letter-spacing: 0.5px;
+    color: #475569;
+    margin-bottom: 10px;
+    letter-spacing: 0.1em;
 }
 
 .checkboxes-list {
@@ -957,22 +968,23 @@ const closeMobileFilter = () => {
 }
 
 .custom-check-input {
-    width: 16px;
-    height: 16px;
+    width: 15px;
+    height: 15px;
     cursor: pointer;
-    accent-color: #2962ff;
+    accent-color: #0b0f19;
 }
 
 .checkbox-label-text {
     font-size: 13px;
-    color: #667387;
-    transition: color 0.2s;
-    &:hover { color: #0a1329; }
+    font-weight: 500;
+    color: #334155;
+    transition: color 0.16s;
+    &:hover { color: #0b0f19; }
 }
 
 .empty-list-indicator {
     font-size: 12px;
-    color: #a0aec0;
+    color: #94a3b8;
     font-style: italic;
 }
 
@@ -980,28 +992,30 @@ const closeMobileFilter = () => {
 .sizes-boxes-grid {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
+    gap: 6px;
 }
 
 .size-box-cell {
-    height: 38px;
-    border: 1px solid #e5ebf5;
-    border-radius: 8px;
+    height: 36px;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 13px;
-    font-weight: 500;
-    color: #667387;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #334155;
     cursor: pointer;
     background: #ffffff;
-    transition: all 0.2s;
+    transition: all 0.15s ease;
 
-    &:hover { border-color: #2962ff; color: #2962ff; background: #f2f7fc; }
-    &.active { background: #2962ff; border-color: #2962ff; color: #ffffff; font-weight: 700; }
+    &:hover { border-color: #0b0f19; color: #0b0f19; }
+    &.active { background: #0b0f19; border-color: #0b0f19; color: #ffffff; font-weight: 700; }
 }
 
-/* ── Product Grid ─────────────────────────────────────────────────── */
+/* ── Product Grid (Swiss Gallery Cards) ───────────────────────────── */
 .products-list-row {
     margin: 0 !important;
 }
@@ -1009,113 +1023,62 @@ const closeMobileFilter = () => {
 .product-col-item {
     display: flex;
     justify-content: center;
-    padding: 5px !important;
+    padding: 8px !important;
 
     @media (max-width: 768px) {
-        padding: 4px !important;
-    }
-}
-
-/* ── Product Card Pop-In Appearance Animation (To rõ rệt & mượt mà) ── */
-@keyframes productCardPopIn {
-    0% {
-        opacity: 0;
-        transform: scale(0.55) translateY(36px);
-        filter: blur(2px);
-    }
-    55% {
-        opacity: 0.95;
-        transform: scale(1.05) translateY(-6px);
-        filter: blur(0);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1) translateY(0);
-        filter: blur(0);
-    }
-}
-
-@keyframes imageBoxZoomIn {
-    0% {
-        opacity: 0.4;
-        transform: scale(0.68);
-    }
-    60% {
-        opacity: 1;
-        transform: scale(1.06);
-    }
-    100% {
-        opacity: 1;
-        transform: scale(1);
+        padding: 5px !important;
     }
 }
 
 .animate-product-pop {
-    animation: productCardPopIn 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-    animation-delay: calc(var(--item-idx, 0) * 45ms);
-    will-change: transform, opacity;
+    animation: swissFadeUp 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation-delay: calc(var(--item-idx, 0) * 28ms);
+}
 
-    .card-image-wrapper {
-        animation: imageBoxZoomIn 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) both;
-        animation-delay: calc(var(--item-idx, 0) * 45ms + 40ms);
+@keyframes swissFadeUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
     }
 }
 
 .product-item-card {
     background: #ffffff;
-    border-radius: 18px;
-    padding: 11px 10px;
+    border-radius: 2px;
+    padding: 0;
     width: 100%;
     max-width: none;
-    min-height: 300px;
-    height: auto;
+    height: 100%;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-    border: 1px solid rgba(229, 235, 245, 0.6);
+    border: 1px solid #e2e8f0;
     display: flex;
     flex-direction: column;
-    transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.35s ease, border-color 0.35s ease;
+    overflow: hidden;
+    transition: border-color 0.2s ease, transform 0.2s ease;
     margin: 0 auto;
 
     &:hover {
-        transform: translateY(-8px) scale(1.02);
-        box-shadow: 0 18px 36px rgba(41, 98, 255, 0.12);
-        border-color: rgba(41, 98, 255, 0.25);
-
-        .card-image-wrapper {
-            transform: scale(1.03);
-            box-shadow: 0 8px 20px rgba(41, 98, 255, 0.1);
-        }
+        transform: translateY(-2px);
+        border-color: #0b0f19;
 
         .card-shoe-img {
-            transform: scale(1.1) rotate(-2deg);
+            transform: scale(1.05);
         }
-    }
-
-    @media (max-width: 768px) {
-        border-radius: 12px;
-        padding: 8px;
-        min-height: unset;
     }
 }
 
 .card-image-wrapper {
-    background: #f2f7fc;
-    border-radius: 14px;
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
     width: 100%;
-    height: 180px;
+    aspect-ratio: 4 / 3;
     position: relative;
     overflow: hidden;
     display: block;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.4s ease;
-
-    @media (max-width: 768px) {
-        height: 130px;
-        border-radius: 8px;
-    }
-    @media (max-width: 480px) {
-        height: 110px;
-    }
 }
 
 .card-shoe-img {
@@ -1124,98 +1087,104 @@ const closeMobileFilter = () => {
     width: 100% !important; height: 100% !important;
     object-fit: cover;
     display: block;
-    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .badge-label-new {
     position: absolute;
-    top: 10px;
-    left: 10px;
-    color: #2962ff;
+    top: 8px;
+    left: 8px;
+    background: #2563eb;
+    color: #ffffff;
+    padding: 3px 7px;
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 10px;
     font-weight: 700;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.06em;
     text-transform: uppercase;
-
-    @media (max-width: 768px) { font-size: 9px; top: 7px; left: 7px; }
 }
 
 .favorite-overlay-btn {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    width: 28px;
-    height: 28px;
+    top: 8px;
+    right: 8px;
+    width: 32px;
+    height: 32px;
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid #e2e8f0;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s;
-    &:hover { background-color: rgba(239, 68, 68, 0.08); }
-
-    @media (max-width: 768px) { width: 24px; height: 24px; top: 7px; right: 7px; }
+    border-radius: 2px;
+    transition: border-color 0.16s, background-color 0.16s;
+    &:hover { border-color: #0b0f19; background: #ffffff; }
 }
 
 .card-info-wrapper {
-    padding: 12px 4px 4px 4px;
+    padding: 14px 14px 16px;
     display: flex;
     flex-direction: column;
     flex-grow: 1;
 
     @media (max-width: 768px) {
-        padding: 8px 3px 3px;
+        padding: 10px 10px 12px;
     }
 }
 
 .product-brand-badge {
+    font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 700;
-    color: #2962ff;
-    letter-spacing: 0.5px;
+    color: #64748b;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    margin-bottom: 3px;
-
-    @media (max-width: 768px) { font-size: 9px; }
+    margin-bottom: 4px;
 }
 
 .product-name-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 14px;
-    font-weight: 600;
-    color: #0a1329;
-    line-height: 1.3;
-    height: 36px;
+    font-weight: 700;
+    color: #0b0f19;
+    line-height: 1.35;
+    min-height: 38px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    margin-bottom: 6px;
+    margin-bottom: 8px;
 
-    @media (max-width: 768px) { font-size: 12px; height: 30px; margin-bottom: 4px; }
-    @media (max-width: 480px) { font-size: 11px; height: 28px; }
+    @media (max-width: 768px) { font-size: 12.5px; min-height: 32px; margin-bottom: 6px; }
 }
 
 .price-row-block {
     display: flex;
-    align-items: center;
-    gap: 6px;
+    align-items: baseline;
+    gap: 8px;
     flex-wrap: wrap;
     margin-top: auto;
+    padding-top: 8px;
+    border-top: 1px solid #f1f5f9;
 }
 
 .current-price-label {
-    font-size: 15px;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 14.5px;
     font-weight: 700;
-    color: #0a1329;
+    color: #0b0f19;
     @media (max-width: 768px) { font-size: 13px; }
-    @media (max-width: 480px) { font-size: 12px; }
 }
 
 .old-price-label {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 11px;
-    color: #667387;
+    color: #94a3b8;
     text-decoration: line-through;
     font-weight: 500;
-    @media (max-width: 768px) { font-size: 10px; }
 }
 
 /* ── Pagination ───────────────────────────────────────────────────── */
@@ -1227,7 +1196,8 @@ const closeMobileFilter = () => {
 
 .custom-nav-pagination {
     :deep(.v-pagination__item) {
-        border-radius: 8px;
+        border-radius: 2px;
+        font-family: 'JetBrains Mono', monospace;
         font-weight: 600;
         font-size: 13px;
     }
@@ -1237,40 +1207,42 @@ const closeMobileFilter = () => {
 .custom-filter-select {
     margin-top: 6px;
     :deep(.v-field) {
-        border-radius: 8px !important;
+        border-radius: 2px !important;
         font-size: 13px !important;
-        background-color: #f8fafc !important;
+        background-color: #ffffff !important;
         box-shadow: none !important;
 
         .v-field__outline {
             --v-field-border-width: 1px !important;
-            --v-field-border-opacity: 0.15 !important;
+            --v-field-border-opacity: 1 !important;
             border-color: #cbd5e1 !important;
         }
 
         &.v-field--focused .v-field__outline {
-            --v-field-border-opacity: 1 !important;
-            border-color: #2962ff !important;
+            border-color: #0b0f19 !important;
         }
     }
+    :deep(.v-field__input),
+    :deep(.v-field__input input),
     :deep(.v-select__selection-text) {
-        color: #0a1329 !important;
+        color: #0b0f19 !important;
+        font-size: 13px !important;
         font-weight: 500 !important;
     }
 }
 
 /* ── Empty state ──────────────────────────────────────────────────── */
 .empty-state-card {
-    background: #ffffff;
-    border-radius: 18px;
-    border: 1px dashed rgba(229, 235, 245, 1);
+    background: #f5f6f8;
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
 }
 
 /* ── Mobile Filter Drawer ─────────────────────────────────────────── */
 .mobile-filter-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(10, 19, 41, 0.5);
+    background: rgba(11, 15, 25, 0.55);
     z-index: 1300;
     backdrop-filter: blur(2px);
 }
@@ -1283,10 +1255,10 @@ const closeMobileFilter = () => {
     width: 100%;
     max-height: 88vh;
     background: #ffffff;
-    border-radius: 24px 24px 0 0;
+    border-top: 2px solid #0b0f19;
+    border-radius: 0;
     display: flex;
     flex-direction: column;
-    box-shadow: 0 -8px 32px rgba(0, 0, 0, 0.12);
     overflow: hidden;
 }
 
@@ -1294,8 +1266,8 @@ const closeMobileFilter = () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 20px 14px;
-    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 16px 20px;
+    border-bottom: 1px solid #e2e8f0;
     flex-shrink: 0;
 }
 
@@ -1306,18 +1278,18 @@ const closeMobileFilter = () => {
 }
 
 .drawer-close-btn {
-    background: #f5f7fa;
-    border: none;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
+    background: #f5f6f8;
+    border: 1px solid #e2e8f0;
+    width: 34px;
+    height: 34px;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #0a1329;
-    transition: background 0.2s;
-    &:hover { background: #e8edf5; }
+    color: #0b0f19;
+    transition: all 0.16s;
+    &:hover { background: #0b0f19; color: #ffffff; border-color: #0b0f19; }
 }
 
 .mobile-filter-body {
@@ -1329,36 +1301,37 @@ const closeMobileFilter = () => {
 }
 
 .mobile-filter-drawer-footer {
-    padding: 12px 20px 24px;
-    border-top: 1px solid rgba(0, 0, 0, 0.06);
+    padding: 14px 20px 20px;
+    border-top: 1px solid #e2e8f0;
     flex-shrink: 0;
 }
 
 .filter-apply-btn {
     width: 100%;
-    height: 52px;
-    background: #2962ff;
+    height: 48px;
+    background: #0b0f19;
     color: #ffffff;
     border: none;
-    border-radius: 14px;
-    font-family: 'Inter', sans-serif;
-    font-size: 15px;
+    border-radius: 2px;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px;
     font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     cursor: pointer;
-    transition: background 0.2s, transform 0.15s;
-    &:hover { background: #1a4fd4; }
-    &:active { transform: scale(0.98); }
+    transition: background-color 0.18s;
+    &:hover { background: #2563eb; }
 }
 
 /* ── Mobile Drawer Transitions ────────────────────────────────────── */
 .filter-overlay-fade-enter-active,
-.filter-overlay-fade-leave-active { transition: opacity 0.3s ease; }
+.filter-overlay-fade-leave-active { transition: opacity 0.25s ease; }
 .filter-overlay-fade-enter-from,
 .filter-overlay-fade-leave-to { opacity: 0; }
 
 .filter-drawer-slide-enter-active,
 .filter-drawer-slide-leave-active {
-    transition: transform 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .filter-drawer-slide-enter-from,
 .filter-drawer-slide-leave-to { transform: translateY(100%); }

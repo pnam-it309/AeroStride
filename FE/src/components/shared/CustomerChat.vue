@@ -910,11 +910,11 @@ const openChatImage = (url) => {
                 offset-x="4"
                 offset-y="4"
             >
-                <v-btn icon color="primary" size="large" elevation="8" class="chat-fab">
+                <v-btn icon color="primary" size="large" elevation="8" class="chat-fab" aria-label="Mở trợ lý tư vấn AeroStride">
                     <v-icon size="26" color="white">mdi-message-text-outline</v-icon>
                 </v-btn>
             </v-badge>
-            <v-btn v-else icon color="primary" size="large" elevation="8" class="chat-fab">
+            <v-btn v-else icon color="primary" size="large" elevation="8" class="chat-fab" aria-label="Mở trợ lý tư vấn AeroStride">
                 <v-icon size="26" color="white">mdi-message-text-outline</v-icon>
             </v-btn>
             <div class="chat-tooltip">Chat hỗ trợ trực tuyến!</div>

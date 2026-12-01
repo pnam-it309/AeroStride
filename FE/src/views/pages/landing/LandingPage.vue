@@ -267,7 +267,7 @@ const scrollToCategories = () => {
 </script>
 
 <template>
-    <div class="landing-page-root">
+    <div class="landing-page-root sw-page">
         <transition name="preloader-fade">
             <Preloader v-if="isLoading" @finish="handlePreloaderFinish" />
         </transition>
@@ -275,90 +275,151 @@ const scrollToCategories = () => {
         <!-- Global Header -->
         <MainHeader v-if="!isLoading" />
 
-        <div class="main-content-flow" v-if="!isLoading">
+        <main class="main-content-flow" v-if="!isLoading">
             <div class="header-spacing"></div>
 
-            <!-- 1. Hero Section (Mockup spec: 1360px width, E5F0FF background, rounded-28) -->
-            <section class="section-container">
-                <div class="hero-banner-container">
-                    <div class="hero-content-left">
-                        <span class="hero-tag">BỘ SƯU TẬP 2026</span>
-                        <h1 class="hero-title">Bứt phá giới hạn.<br />Chinh phục mọi cung đường.</h1>
-                        <p class="hero-subtitle">
-                            Giày thể thao chính hãng, công nghệ đệm tối ưu và phong cách dành riêng cho từng bước chạy.
-                        </p>
-                        <div class="hero-actions-row">
-                            <v-btn class="hero-btn-primary" @click="router.push(PATH.SHOES)"> KHÁM PHÁ NGAY </v-btn>
-                            <v-btn class="hero-btn-secondary" @click="scrollToCategories"> XEM BỘ SƯU TẬP </v-btn>
-                        </div>
-                    </div>
+            <!-- 1. SWISS ARCHITECTURAL HERO SPLIT -->
+            <section class="sw-hero-band">
+                <div class="sw-container">
+                    <div class="sw-hero-grid">
+                        <!-- Left Editorial Column -->
+                        <div class="sw-hero-left">
+                            <div class="sw-hero-meta-row">
+                                <span class="sw-kicker">SS26 // AEROSTRIDE PERFORMANCE LAB</span>
+                                <span class="sw-hero-edition">EDITION 01</span>
+                            </div>
 
-                    <!-- Right Blue Badge Card with Shoe (3D model or image fallback) -->
-                    <div class="hero-graphic-right">
-                        <div class="blue-badge-card">
-                            <span class="badge-brand-text">AERO<br />STRIDE</span>
+                            <h1 class="hero-title">
+                                Bứt phá giới hạn<span class="hero-dot">.</span><br />
+                                Chinh phục mọi cung đường<span class="hero-dot">.</span>
+                            </h1>
+
+                            <p class="hero-subtitle">
+                                Giày thể thao chính hãng được tuyển chọn theo hiệu năng đệm, độ hoàn trả năng lượng và độ bám sân cho từng bước chạy.
+                            </p>
+
+                            <div class="hero-actions-row">
+                                <button type="button" class="sw-btn sw-btn--primary" @click="router.push(PATH.SHOES)">
+                                    <span>Khám phá ngay</span>
+                                    <v-icon size="16">mdi-arrow-right</v-icon>
+                                </button>
+                                <button type="button" class="sw-btn sw-btn--outline" @click="scrollToCategories">
+                                    Xem bộ sưu tập
+                                </button>
+                            </div>
+
+                            <!-- Micro Architectural Metrics Strip -->
+                            <div class="sw-hero-specs">
+                                <div class="sw-hero-spec-cell">
+                                    <span class="spec-code">01 // AUTH</span>
+                                    <span class="spec-val">100% Chính hãng</span>
+                                </div>
+                                <div class="sw-hero-spec-cell">
+                                    <span class="spec-code">02 // RETURN</span>
+                                    <span class="spec-val">Đổi trả 30 ngày</span>
+                                </div>
+                                <button
+                                    type="button"
+                                    class="sw-hero-spec-cell sw-hero-spec-cell--action"
+                                    @click="router.push(PATH.AI_RECOMMEND)"
+                                >
+                                    <span class="spec-code">03 // AI FIT</span>
+                                    <span class="spec-val spec-val--accent">Gợi ý chọn giày →</span>
+                                </button>
+                            </div>
                         </div>
-                        <div class="shoe-model-container">
-                            <model-viewer
-                                v-if="viewerReady"
-                                :src="heroProduct?.raw?.modelUrl || '/models/Shoe.glb'"
-                                :poster="heroProduct?.imageUrl || defaultShoeImg"
-                                alt="AeroStride 3D Shoe"
-                                camera-controls
-                                auto-rotate
-                                rotation-per-second="30deg"
-                                shadow-intensity="1"
-                                environment-image="neutral"
-                                class="shoe-element-3d"
-                            ></model-viewer>
-                            <img
-                                v-else
-                                :src="heroProduct?.imageUrl || defaultShoeImg"
-                                alt="AeroStride Shoe"
-                                class="fallback-shoe-img"
-                            />
+
+                        <!-- Right Interactive 3D Studio Stage -->
+                        <div class="sw-hero-stage">
+                            <div class="stage-top-bar">
+                                <span class="stage-live-pill">
+                                    <span class="stage-dot"></span>
+                                    360° INTERACTIVE STUDIO
+                                </span>
+                                <span class="stage-model-id">AERO // 3D-01</span>
+                            </div>
+
+                            <div class="stage-grid-bg" aria-hidden="true"></div>
+                            <span class="stage-watermark" aria-hidden="true">AEROSTRIDE</span>
+
+                            <div class="shoe-model-container">
+                                <model-viewer
+                                    v-if="viewerReady"
+                                    :src="heroProduct?.raw?.modelUrl || '/models/Shoe.glb'"
+                                    :poster="heroProduct?.imageUrl || DEFAULT_SHOE_IMAGE"
+                                    alt="AeroStride 3D Shoe"
+                                    camera-controls
+                                    auto-rotate
+                                    rotation-per-second="26deg"
+                                    shadow-intensity="1"
+                                    environment-image="neutral"
+                                    class="shoe-element-3d"
+                                ></model-viewer>
+                                <img
+                                    v-else
+                                    :src="heroProduct?.imageUrl || DEFAULT_SHOE_IMAGE"
+                                    alt="AeroStride Shoe"
+                                    class="fallback-shoe-img"
+                                />
+                            </div>
+
+                            <div class="stage-bottom-bar">
+                                <span class="stage-hint">
+                                    <v-icon size="14" color="#60a5fa">mdi-rotate-3d-variant</v-icon>
+                                    Kéo để xoay 360° • Cuộn để phóng cận đế
+                                </span>
+                                <button type="button" class="stage-cta-link" @click="router.push(PATH.VOUCHERS)">
+                                    Săn voucher →
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
             </section>
 
-            <!-- 2. Features Bar (Mockup specifications) -->
-            <section class="section-container py-8">
-                <div class="features-grid-bar">
-                    <div class="feature-item">
-                        <div class="feature-icon">
-                            <v-icon color="#2962ff" size="20">mdi-shield-check-outline</v-icon>
+            <!-- 2. SWISS TRUST SPEC STRIP -->
+            <section class="sw-trust-band">
+                <div class="sw-container">
+                    <div class="features-grid-bar">
+                        <div class="feature-item">
+                            <span class="feature-idx">01</span>
+                            <div class="feature-body">
+                                <div class="feature-head">
+                                    <v-icon color="#2563eb" size="18">mdi-shield-check-outline</v-icon>
+                                    <span class="feature-title">100% chính hãng</span>
+                                </div>
+                                <span class="feature-desc">Kiểm định nguồn gốc minh bạch từng đôi</span>
+                            </div>
                         </div>
-                        <div class="feature-text">
-                            <span class="feature-title">100% chính hãng</span>
-                            <span class="feature-desc">Cam kết nguồn gốc</span>
+                        <div class="feature-item">
+                            <span class="feature-idx">02</span>
+                            <div class="feature-body">
+                                <div class="feature-head">
+                                    <v-icon color="#2563eb" size="18">mdi-truck-fast-outline</v-icon>
+                                    <span class="feature-title">Giao hàng nhanh</span>
+                                </div>
+                                <span class="feature-desc">Toàn quốc 2–4 ngày, kiểm hàng trước thanh toán</span>
+                            </div>
                         </div>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon">
-                            <v-icon color="#2962ff" size="20">mdi-lightning-bolt-outline</v-icon>
+                        <div class="feature-item">
+                            <span class="feature-idx">03</span>
+                            <div class="feature-body">
+                                <div class="feature-head">
+                                    <v-icon color="#2563eb" size="18">mdi-refresh</v-icon>
+                                    <span class="feature-title">Đổi trả 30 ngày</span>
+                                </div>
+                                <span class="feature-desc">Hỗ trợ đổi size nhanh, hoàn toàn miễn phí</span>
+                            </div>
                         </div>
-                        <div class="feature-text">
-                            <span class="feature-title">Giao hàng nhanh</span>
-                            <span class="feature-desc">Toàn quốc 2–4 ngày</span>
-                        </div>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon">
-                            <v-icon color="#2962ff" size="20">mdi-refresh</v-icon>
-                        </div>
-                        <div class="feature-text">
-                            <span class="feature-title">Đổi trả 30 ngày</span>
-                            <span class="feature-desc">Dễ dàng, miễn phí</span>
-                        </div>
-                    </div>
-                    <div class="feature-item">
-                        <div class="feature-icon">
-                            <v-icon color="#2962ff" size="20">mdi-shield-lock-outline</v-icon>
-                        </div>
-                        <div class="feature-text">
-                            <span class="feature-title">Thanh toán an toàn</span>
-                            <span class="feature-desc">Bảo mật tuyệt đối</span>
+                        <div class="feature-item">
+                            <span class="feature-idx">04</span>
+                            <div class="feature-body">
+                                <div class="feature-head">
+                                    <v-icon color="#2563eb" size="18">mdi-shield-lock-outline</v-icon>
+                                    <span class="feature-title">Thanh toán an toàn</span>
+                                </div>
+                                <span class="feature-desc">COD, chuyển khoản & cổng thanh toán bảo mật</span>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -367,142 +428,269 @@ const scrollToCategories = () => {
             <!-- FLASH SALE GIỜ VÀNG COUNTDOWN -->
             <FlashSaleSection />
 
-            <!-- 3. Categories Section ("Mua sắm theo nhu cầu") -->
-            <section id="categories-section" class="section-container py-12">
-                <div class="section-heading-row mb-6">
-                    <h2 class="section-heading">Mua sắm theo nhu cầu</h2>
-                    <router-link :to="PATH.SHOES" class="heading-see-all-link">Xem tất cả →</router-link>
-                </div>
-
-                <div class="categories-grid-row">
-                    <!-- Category 1: CHẠY BỘ -->
-                    <div class="category-card card-running" @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md1' } })">
-                        <img :src="shoe1Img" alt="Chạy bộ" class="category-shoe-img" />
-                        <div class="category-info">
-                            <h3 class="category-title">CHẠY BỘ</h3>
-                            <span class="category-desc">Hiệu suất tối đa</span>
+            <!-- 3. EDITORIAL CATEGORY MATRIX (01 / PHÂN KHÚC VẬN ĐỘNG) -->
+            <section id="categories-section" class="sw-section-band">
+                <div class="sw-container">
+                    <div class="section-heading-row">
+                        <div>
+                            <span class="sw-kicker">01 / PHÂN KHÚC VẬN ĐỘNG</span>
+                            <h2 class="section-heading">Mua sắm theo nhu cầu</h2>
                         </div>
-                        <div class="category-glow"></div>
+                        <router-link :to="PATH.SHOES" class="sw-link-arrow">
+                            Xem tất cả
+                            <v-icon size="15">mdi-arrow-right</v-icon>
+                        </router-link>
                     </div>
 
-                    <!-- Category 2: TẬP LUYỆN -->
-                    <div class="category-card card-training" @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md3' } })">
-                        <img :src="shoe2Img" alt="Tập luyện" class="category-shoe-img" />
-                        <div class="category-info">
-                            <h3 class="category-title">TẬP LUYỆN</h3>
-                            <span class="category-desc">Ổn định từng chuyển động</span>
-                        </div>
-                        <div class="category-glow"></div>
-                    </div>
+                    <div class="categories-grid-row">
+                        <!-- Category 01: CHẠY BỘ -->
+                        <article
+                            class="category-card"
+                            @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md1' } })"
+                        >
+                            <div class="category-media">
+                                <span class="category-index-tag">01 // ROAD &amp; MARATHON</span>
+                                <img :src="shoe1Img" alt="Chạy bộ" class="category-shoe-img" />
+                            </div>
+                            <div class="category-caption">
+                                <div>
+                                    <h3 class="category-title">CHẠY BỘ</h3>
+                                    <p class="category-desc">Đệm êm đàn hồi, tối ưu cự ly dài</p>
+                                </div>
+                                <span class="category-arrow">
+                                    <v-icon size="18">mdi-arrow-top-right</v-icon>
+                                </span>
+                            </div>
+                        </article>
 
-                    <!-- Category 3: CHẠY TỐC ĐỘ -->
-                    <div class="category-card card-speed" @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md2' } })">
-                        <img :src="shoe3Img" alt="Chạy tốc độ" class="category-shoe-img" />
-                        <div class="category-info">
-                            <h3 class="category-title">CHẠY TỐC ĐỘ</h3>
-                            <span class="category-desc">Bứt phá giới hạn</span>
-                        </div>
-                        <div class="category-glow"></div>
+                        <!-- Category 02: TẬP LUYỆN -->
+                        <article
+                            class="category-card"
+                            @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md3' } })"
+                        >
+                            <div class="category-media">
+                                <span class="category-index-tag">02 // GYM &amp; TRAINING</span>
+                                <img :src="shoe2Img" alt="Tập luyện" class="category-shoe-img" />
+                            </div>
+                            <div class="category-caption">
+                                <div>
+                                    <h3 class="category-title">TẬP LUYỆN</h3>
+                                    <p class="category-desc">Khung đế vững chắc, ổn định đa hướng</p>
+                                </div>
+                                <span class="category-arrow">
+                                    <v-icon size="18">mdi-arrow-top-right</v-icon>
+                                </span>
+                            </div>
+                        </article>
+
+                        <!-- Category 03: CHẠY TỐC ĐỘ -->
+                        <article
+                            class="category-card"
+                            @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md2' } })"
+                        >
+                            <div class="category-media">
+                                <span class="category-index-tag">03 // TEMPO &amp; RACE</span>
+                                <img :src="shoe3Img" alt="Chạy tốc độ" class="category-shoe-img" />
+                            </div>
+                            <div class="category-caption">
+                                <div>
+                                    <h3 class="category-title">CHẠY TỐC ĐỘ</h3>
+                                    <p class="category-desc">Siêu nhẹ, hoàn trả lực tức thì</p>
+                                </div>
+                                <span class="category-arrow">
+                                    <v-icon size="18">mdi-arrow-top-right</v-icon>
+                                </span>
+                            </div>
+                        </article>
                     </div>
                 </div>
             </section>
 
-            <!-- 4. Products Section ("Sản phẩm nổi bật") -->
-            <section class="section-container py-12">
-                <div class="section-heading-row mb-6">
-                    <h2 class="section-heading">Sản phẩm nổi bật</h2>
-                    <div class="product-filters-tabs">
-                        <span class="filter-tab-item" :class="{ active: activeTab === 'MỚI NHẤT' }" @click="activeTab = 'MỚI NHẤT'"
-                            >MỚI NHẤT</span
-                        >
-                        <span class="filter-tab-item" :class="{ active: activeTab === 'BÁN CHẠY' }" @click="activeTab = 'BÁN CHẠY'"
-                            >BÁN CHẠY</span
-                        >
-                        <span
-                            class="filter-tab-item"
-                            :class="{ active: activeTab === 'ĐANG GIẢM GIÁ' }"
-                            @click="activeTab = 'ĐANG GIẢM GIÁ'"
-                            >ĐANG GIẢM GIÁ</span
-                        >
-                    </div>
-                </div>
-
-                <!-- Products Grid -->
-                <div v-if="displayedProducts.length > 0" class="products-grid-row">
-                    <div
-                        v-for="product in displayedProducts"
-                        :key="product.id"
-                        class="product-card-custom"
-                        @click="navigateToProduct(product.id)"
-                    >
-                        <!-- Image Box with Light Blue Background -->
-                        <div class="card-image-box">
-                            <img
-                                :src="product.hinhAnh || getDeterministicFallback(product.id)"
-                                :alt="product.tenSanPham"
-                                class="product-card-img"
-                                referrerpolicy="no-referrer"
-                                loading="lazy"
-                                decoding="async"
-                                @error="(e) => handleImageError(e, product.id)"
-                            />
-
-                            <!-- Dynamic Badge per Tab / Discount Status -->
-                            <div v-if="product.phanTramGiam > 0" class="sale-tag-badge badge-discount">
-                                -{{ Math.round(product.phanTramGiam) }}%
-                            </div>
-                            <div v-else-if="product.badgeType === 'NEW'" class="sale-tag-badge badge-new">
-                                ✨ MỚI
-                            </div>
-                            <div v-else-if="product.badgeType === 'HOT'" class="sale-tag-badge badge-hot">
-                                🔥 BÁN CHẠY
-                            </div>
+            <!-- 4. FEATURED PRODUCTS GALLERY (02 / DANH MỤC NỔI BẬT) -->
+            <section class="sw-section-band sw-section-band--surface">
+                <div class="sw-container">
+                    <div class="section-heading-row">
+                        <div>
+                            <span class="sw-kicker">02 / DANH MỤC NỔI BẬT</span>
+                            <h2 class="section-heading">Sản phẩm nổi bật</h2>
                         </div>
+                        <div class="product-filters-tabs" role="tablist" aria-label="Bộ lọc sản phẩm nổi bật">
+                            <button
+                                type="button"
+                                role="tab"
+                                :aria-selected="activeTab === 'MỚI NHẤT'"
+                                class="filter-tab-item"
+                                :class="{ active: activeTab === 'MỚI NHẤT' }"
+                                @click="activeTab = 'MỚI NHẤT'"
+                            >
+                                MỚI NHẤT
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                :aria-selected="activeTab === 'BÁN CHẠY'"
+                                class="filter-tab-item"
+                                :class="{ active: activeTab === 'BÁN CHẠY' }"
+                                @click="activeTab = 'BÁN CHẠY'"
+                            >
+                                BÁN CHẠY
+                            </button>
+                            <button
+                                type="button"
+                                role="tab"
+                                :aria-selected="activeTab === 'ĐANG GIẢM GIÁ'"
+                                class="filter-tab-item"
+                                :class="{ active: activeTab === 'ĐANG GIẢM GIÁ' }"
+                                @click="activeTab = 'ĐANG GIẢM GIÁ'"
+                            >
+                                ĐANG GIẢM GIÁ
+                            </button>
+                        </div>
+                    </div>
 
-                        <!-- Info Section -->
-                        <div class="card-details-box">
-                            <div class="brand-favorite-row">
-                                <div class="d-flex align-center" style="gap: 6px">
-                                    <span class="product-brand-tag">{{ product.tenThuongHieu }}</span>
-                                    <span v-if="product.tenDotGiamGia" class="category-sub-chip chip-discount">{{ product.tenDotGiamGia }}</span>
-                                    <span v-else-if="product.phanTramGiam > 0" class="category-sub-chip chip-discount">Giảm giá</span>
-                                    <span v-else-if="product.badgeType === 'NEW'" class="category-sub-chip chip-new">Mới về</span>
-                                    <span v-else-if="product.badgeType === 'HOT'" class="category-sub-chip chip-hot">Bán chạy</span>
+                    <!-- Products Grid -->
+                    <div v-if="displayedProducts.length > 0" class="products-grid-row">
+                        <article
+                            v-for="product in displayedProducts"
+                            :key="product.id"
+                            class="product-card-custom"
+                            @click="navigateToProduct(product.id)"
+                        >
+                            <!-- Gallery Stage -->
+                            <div class="card-image-box">
+                                <img
+                                    :src="product.hinhAnh || getDeterministicFallback(product.id)"
+                                    :alt="product.tenSanPham"
+                                    class="product-card-img"
+                                    referrerpolicy="no-referrer"
+                                    loading="lazy"
+                                    decoding="async"
+                                    @error="(e) => handleImageError(e, product.id)"
+                                />
+
+                                <!-- Sharp Swiss Badges -->
+                                <div v-if="product.phanTramGiam > 0" class="sale-tag-badge badge-discount">
+                                    -{{ Math.round(product.phanTramGiam) }}%
                                 </div>
-                                <div class="favorite-heart-btn" @click.stop="(e) => toggleFavorite(product.id, e)">
-                                    <v-icon :color="isFavorite(product.id) ? 'red' : 'grey-darken-1'" size="22">
+                                <div v-else-if="product.badgeType === 'NEW'" class="sale-tag-badge badge-new">
+                                    MỚI
+                                </div>
+                                <div v-else-if="product.badgeType === 'HOT'" class="sale-tag-badge badge-hot">
+                                    BÁN CHẠY
+                                </div>
+
+                                <button
+                                    type="button"
+                                    class="favorite-heart-btn"
+                                    :aria-label="isFavorite(product.id) ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích'"
+                                    @click.stop="(e) => toggleFavorite(product.id, e)"
+                                >
+                                    <v-icon :color="isFavorite(product.id) ? '#dc2626' : '#0b0f19'" size="18">
                                         {{ isFavorite(product.id) ? 'mdi-heart' : 'mdi-heart-outline' }}
                                     </v-icon>
+                                </button>
+                            </div>
+
+                            <!-- Info Section -->
+                            <div class="card-details-box">
+                                <div class="brand-meta-row">
+                                    <span class="product-brand-tag">{{ product.tenThuongHieu }}</span>
+                                    <span v-if="product.tenDotGiamGia" class="category-sub-chip chip-discount">
+                                        {{ product.tenDotGiamGia }}
+                                    </span>
+                                    <span v-else-if="product.phanTramGiam > 0" class="category-sub-chip chip-discount">
+                                        ƯU ĐÃI
+                                    </span>
+                                </div>
+
+                                <h3 class="product-name-title">{{ product.tenSanPham }}</h3>
+
+                                <div
+                                    class="d-flex align-center justify-space-between mb-2 text-caption text-slate-500"
+                                    v-if="product.daBan > 0 || product.diemDanhGia > 0"
+                                >
+                                    <span class="d-inline-flex align-center font-weight-bold" style="color: #0b0f19" v-if="product.diemDanhGia > 0">
+                                        <v-icon size="13" color="#2563eb" class="mr-1">mdi-star</v-icon>
+                                        {{ product.diemDanhGia }}
+                                    </span>
+                                    <span class="sw-mono-num" v-if="product.daBan > 0">Đã bán {{ product.daBan }}</span>
+                                </div>
+
+                                <div class="price-section-row">
+                                    <span class="current-price-text" :class="{ 'text-discount-cobalt': product.phanTramGiam > 0 }">
+                                        {{ formatPrice(product.giaBanThapNhat) }}
+                                    </span>
+                                    <span v-if="product.phanTramGiam > 0 && product.giaGoc" class="old-price-text">
+                                        {{ formatPrice(product.giaGoc) }}
+                                    </span>
                                 </div>
                             </div>
-                            <h3 class="product-name-title">{{ product.tenSanPham }}</h3>
-                            <div class="d-flex align-center justify-space-between mb-1 text-caption text-slate-500" v-if="product.daBan > 0 || product.diemDanhGia > 0">
-                                <span class="d-inline-flex align-center font-weight-bold" style="color: #f59e0b" v-if="product.diemDanhGia > 0">
-                                    <v-icon size="13" color="amber" class="mr-0.5">mdi-star</v-icon>
-                                    {{ product.diemDanhGia }}
-                                </span>
-                                <span class="text-caption text-grey" v-if="product.daBan > 0">Đã bán {{ product.daBan }}</span>
+                        </article>
+                    </div>
+
+                    <div v-else class="no-products-placeholder">
+                        <span class="sw-index mb-2">DANH MỤC ĐANG CẬP NHẬT</span>
+                        <p class="placeholder-text">{{ noProductsMessage }}</p>
+                        <button type="button" class="sw-btn sw-btn--outline sw-btn--sm mt-4" @click="router.push(PATH.SHOES)">
+                            Xem toàn bộ cửa hàng →
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 5. SWISS INK-BLACK AI FIT ENGINE EDITORIAL BAND (03 / AEROSTRIDE LAB) -->
+            <section class="sw-lab-band">
+                <div class="sw-container">
+                    <div class="sw-lab-grid">
+                        <div class="sw-lab-left">
+                            <span class="sw-kicker sw-kicker--light">03 / AEROSTRIDE LAB — AI FIT ENGINE</span>
+                            <h2 class="sw-lab-title">
+                                Chưa biết đôi nào hợp dáng chân của bạn?
+                            </h2>
+                            <p class="sw-lab-desc">
+                                Trả lời nhanh 4 câu hỏi về mục đích vận động, dáng bàn chân và cự ly chạy. Hệ thống AI sẽ đề xuất chính xác đôi giày tối ưu nhất cho bạn trong 30 giây.
+                            </p>
+                            <div class="sw-lab-actions">
+                                <button type="button" class="sw-btn sw-btn--accent" @click="router.push(PATH.AI_RECOMMEND)">
+                                    <span>Bắt đầu tư vấn AI</span>
+                                    <v-icon size="16">mdi-arrow-right</v-icon>
+                                </button>
+                                <button type="button" class="sw-btn sw-btn--outline-light" @click="router.push(PATH.VOUCHERS)">
+                                    Kho mã giảm giá
+                                </button>
                             </div>
-                            <div class="price-section-row">
-                                <span class="current-price-text" :class="{ 'text-discount-red': product.phanTramGiam > 0 }">
-                                    {{ formatPrice(product.giaBanThapNhat) }}
-                                </span>
-                                <span v-if="product.phanTramGiam > 0 && product.giaGoc" class="old-price-text">
-                                    {{ formatPrice(product.giaGoc) }}
-                                </span>
+                        </div>
+
+                        <div class="sw-lab-steps">
+                            <div class="sw-lab-step">
+                                <span class="lab-step-num">01</span>
+                                <div>
+                                    <h3 class="lab-step-title">Mục đích sử dụng</h3>
+                                    <p class="lab-step-text">Chạy bộ đường dài, tập gym đa năng, tốc độ hay đi lại hằng ngày.</p>
+                                </div>
+                            </div>
+                            <div class="sw-lab-step">
+                                <span class="lab-step-num">02</span>
+                                <div>
+                                    <h3 class="lab-step-title">Phân tích đệm &amp; form chân</h3>
+                                    <p class="lab-step-text">Cân bằng độ êm, hỗ trợ vòm chân và trọng lượng đế theo thể trạng.</p>
+                                </div>
+                            </div>
+                            <div class="sw-lab-step">
+                                <span class="lab-step-num">03</span>
+                                <div>
+                                    <h3 class="lab-step-title">Đề xuất chuẩn xác kèm size sẵn kho</h3>
+                                    <p class="lab-step-text">Lọc ngay các mẫu chính hãng còn hàng đúng ngân sách của bạn.</p>
+                                </div>
                             </div>
                         </div>
                     </div>
                 </div>
-                <div v-else class="no-products-placeholder">
-                    <v-icon size="48" color="grey-lighten-1" class="mb-2">mdi-shoe-sneaker</v-icon>
-                    <p class="placeholder-text">{{ noProductsMessage }}</p>
-                </div>
             </section>
 
-            <!-- 5. Main Footer -->
+            <!-- 6. Main Footer -->
             <MainFooter />
-        </div>
+        </main>
 
         <!-- Customer Chat Overlay -->
         <CustomerChat v-if="!isLoading" />
@@ -511,10 +699,10 @@ const scrollToCategories = () => {
 
 <style scoped lang="scss">
 .landing-page-root {
-    background: #f9fafc;
+    background: #ffffff;
     min-height: 100vh;
     font-family: 'Inter', sans-serif;
-    color: #0a1329;
+    color: #0b0f19;
     overflow-x: hidden;
 }
 
@@ -525,434 +713,530 @@ const scrollToCategories = () => {
 }
 
 .header-spacing {
-    height: 120px; /* 36px announcement + 84px header */
+    height: 108px; /* 34px announcement + 74px navbar */
 
-    @media (max-width: 768px) {
-        height: 96px; /* announcement (auto ~32px) + 64px navbar */
-    }
-
-    @media (max-width: 480px) {
-        height: 100px;
+    @media (max-width: 960px) {
+        height: 92px;
     }
 }
 
-/* Sections alignment */
-.section-container {
-    width: 100%;
-    max-width: 1440px;
-    margin: 0 auto;
-    padding: 0 40px;
+/* ── 1. SWISS ARCHITECTURAL HERO SPLIT ───────────────────────────────── */
+.sw-hero-band {
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
 }
 
-/* 1. Hero Banner Component */
-.hero-banner-container {
-    background: #e5f0ff;
-    border-radius: 28px;
-    width: 100%;
-    height: 430px;
+.sw-hero-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
+    min-height: 560px;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
+}
+
+.sw-hero-left {
+    padding: 56px 48px 40px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    border-right: 1px solid #e2e8f0;
+    background: #ffffff;
+}
+
+.sw-hero-meta-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 20px 0 54px;
-    position: relative;
-    overflow: hidden;
+    gap: 12px;
+    margin-bottom: 24px;
 }
 
-.hero-content-left {
-    max-width: 620px;
-    z-index: 2;
-}
-
-.hero-tag {
-    font-size: 14px;
-    font-weight: 700;
-    color: #2962ff;
-    letter-spacing: 1px;
-    display: block;
-    margin-bottom: 12px;
+.sw-hero-edition {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #64748b;
+    padding: 4px 8px;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
 }
 
 .hero-title {
-    font-family: 'Outfit', sans-serif;
-    font-size: 48px;
-    font-weight: 700;
-    line-height: 1.2;
-    color: #0a1329;
-    margin-bottom: 16px;
-    letter-spacing: -0.5px;
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-size: clamp(2rem, 2.85vw, 2.72rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: #0b0f19;
+    letter-spacing: -0.035em;
+    margin: 0 0 20px;
+}
+
+.hero-dot {
+    color: #2563eb;
 }
 
 .hero-subtitle {
-    font-size: 17px;
-    font-weight: 400;
-    line-height: 1.5;
-    color: #637085;
-    margin-bottom: 32px;
+    font-size: 15.5px;
+    line-height: 1.65;
+    color: #475569;
+    max-width: 500px;
+    margin: 0 0 32px;
 }
 
 .hero-actions-row {
     display: flex;
     align-items: center;
-    gap: 16px;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 40px;
 }
 
-.hero-btn-primary {
-    background: #2962ff !important;
-    color: #ffffff !important;
-    font-weight: 600;
-    font-size: 14px;
-    border-radius: 24px;
-    height: 48px !important;
-    padding: 0 32px !important;
-    box-shadow: 0 10px 20px rgba(41, 98, 255, 0.15);
-    letter-spacing: 0.5px;
-    text-transform: none;
-    transition:
-        transform 0.2s ease,
-        box-shadow 0.2s ease;
+.sw-hero-specs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-top: 1px solid #e2e8f0;
+    margin: 0 -48px -40px;
+}
 
-    &:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 12px 24px rgba(41, 98, 255, 0.25);
+.sw-hero-spec-cell {
+    padding: 18px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    border-right: 1px solid #e2e8f0;
+    background: #ffffff;
+    text-align: left;
+
+    &:last-child {
+        border-right: none;
+    }
+
+    &--action {
+        border-top: none;
+        border-bottom: none;
+        border-left: none;
+        cursor: pointer;
+        transition: background-color 0.18s ease;
+
+        &:hover {
+            background: #f5f6f8;
+        }
     }
 }
 
-.hero-btn-secondary {
-    background: #ffffff !important;
-    color: #0a1329 !important;
+.spec-code {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
     font-weight: 600;
-    font-size: 14px;
-    border-radius: 24px;
-    height: 48px !important;
-    padding: 0 32px !important;
-    border: 1px solid rgba(0, 0, 0, 0.05) !important;
-    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
-    letter-spacing: 0.5px;
-    text-transform: none;
-    transition:
-        transform 0.2s ease,
-        background-color 0.2s;
-
-    &:hover {
-        transform: translateY(-2px);
-        background: #f8fafc !important;
-    }
+    letter-spacing: 0.12em;
+    color: #64748b;
 }
 
-.hero-graphic-right {
-    position: relative;
-    width: 600px;
-    height: 380px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    z-index: 2;
-}
-
-.blue-badge-card {
-    background: #2962ff;
-    border-radius: 28px;
-    width: 600px;
-    height: 380px;
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    padding-left: 35px;
-    box-shadow: 0 15px 35px rgba(41, 98, 255, 0.2);
-}
-
-.badge-brand-text {
-    font-family: 'Outfit', sans-serif;
-    font-size: 48px;
+.spec-val {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13px;
     font-weight: 700;
-    color: #ffffff;
-    line-height: 1.1;
-    letter-spacing: 2px;
+    color: #0b0f19;
+
+    &--accent {
+        color: #2563eb;
+    }
+}
+
+/* Right 3D Studio Stage */
+.sw-hero-stage {
+    position: relative;
+    background: #0b0f19;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    overflow: hidden;
+    min-height: 520px;
+}
+
+.stage-grid-bg {
+    position: absolute;
+    inset: 0;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+}
+
+.stage-watermark {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: clamp(3.5rem, 6vw, 5.5rem);
+    font-weight: 900;
+    font-style: italic;
+    letter-spacing: 0.04em;
+    color: rgba(255, 255, 255, 0.045);
+    white-space: nowrap;
+    pointer-events: none;
+    user-select: none;
+}
+
+.stage-top-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+}
+
+.stage-live-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: #e2e8f0;
+}
+
+.stage-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+}
+
+.stage-model-id {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
+    letter-spacing: 0.1em;
+    color: #94a3b8;
 }
 
 .shoe-model-container {
-    position: absolute;
-    width: 440px;
-    height: 300px;
-    top: 50%;
-    left: auto;
-    right: -40px;
-    transform: translateY(-50%);
-    pointer-events: auto;
+    position: relative;
+    z-index: 3;
+    flex: 1;
+    width: 100%;
+    min-height: 360px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 12px 24px;
 }
 
-.shoe-element-3d,
-.fallback-shoe-img {
+.shoe-element-3d {
     width: 100%;
-    height: 100%;
-    object-fit: contain;
+    height: 380px;
     outline: none;
-    filter: drop-shadow(0 20px 30px rgba(0, 0, 0, 0.15));
+    --poster-color: transparent;
 }
 
-/* 2. Features Bar */
+.fallback-shoe-img {
+    width: 82%;
+    max-height: 320px;
+    object-fit: contain;
+}
+
+.stage-bottom-bar {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 14px 24px;
+    border-top: 1px solid rgba(255, 255, 255, 0.09);
+    background: rgba(7, 10, 18, 0.75);
+}
+
+.stage-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    color: #94a3b8;
+}
+
+.stage-cta-link {
+    background: none;
+    border: none;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #60a5fa;
+    cursor: pointer;
+
+    &:hover {
+        color: #ffffff;
+    }
+}
+
+/* ── 2. SWISS TRUST SPEC STRIP ───────────────────────────────────────── */
+.sw-trust-band {
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
+}
+
 .features-grid-bar {
-    width: 100%;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 20px;
-    border-bottom: 1px solid #e5f0ff;
-    padding-bottom: 24px;
+    border-left: 1px solid #e2e8f0;
+    border-right: 1px solid #e2e8f0;
 }
 
 .feature-item {
     display: flex;
-    align-items: center;
-    gap: 16px;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 24px 22px;
+    border-right: 1px solid #e2e8f0;
+    background: #f5f6f8;
+
+    &:last-child {
+        border-right: none;
+    }
 }
 
-.feature-icon {
-    font-size: 26px;
+.feature-idx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
     font-weight: 700;
-    color: #2962ff;
-    width: 40px;
-    height: 40px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: rgba(41, 98, 255, 0.08);
-    border-radius: 50%;
+    color: #94a3b8;
+    padding-top: 2px;
 }
 
-.feature-text {
+.feature-body {
     display: flex;
     flex-direction: column;
+    gap: 4px;
+}
+
+.feature-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
 }
 
 .feature-title {
-    font-size: 14px;
-    font-weight: 600;
-    color: #0a1329;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 13.5px;
+    font-weight: 700;
+    color: #0b0f19;
 }
 
 .feature-desc {
     font-size: 12px;
-    color: #637085;
-    margin-top: 2px;
+    line-height: 1.5;
+    color: #64748b;
 }
 
-/* Heading structures */
+/* ── SHARED SECTION BANDS ────────────────────────────────────────────── */
+.sw-section-band {
+    padding: 72px 0;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
+
+    &--surface {
+        background: #f5f6f8;
+    }
+}
+
 .section-heading-row {
     display: flex;
-    align-items: center;
+    align-items: flex-end;
     justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+    margin-bottom: 32px;
 }
 
 .section-heading {
-    font-family: 'Outfit', sans-serif;
-    font-size: 30px;
-    font-weight: 700;
-    color: #0a1329;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: clamp(1.55rem, 2.4vw, 2.15rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: #0b0f19;
+    margin: 8px 0 0;
+    line-height: 1.12;
 }
 
-.heading-see-all-link {
-    color: #2962ff;
-    font-size: 14px;
-    font-weight: 600;
-    text-decoration: none;
-    transition: opacity 0.2s;
-
-    &:hover {
-        opacity: 0.8;
-    }
-}
-
-/* 3. Categories Grid */
+/* ── 3. EDITORIAL CATEGORY MATRIX ────────────────────────────────────── */
 .categories-grid-row {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    gap: 30px;
+    gap: 20px;
 }
 
 .category-card {
-    height: 220px;
-    border-radius: 24px;
-    padding: 28px;
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-end;
-    position: relative;
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
     overflow: hidden;
     cursor: pointer;
-    transition:
-        transform 0.4s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.4s ease;
-
-    .category-info {
-        z-index: 2;
-        color: #ffffff;
-    }
-
-    .category-title {
-        font-family: 'Outfit', sans-serif;
-        font-size: 24px;
-        font-weight: 700;
-        letter-spacing: 0.5px;
-    }
-
-    .category-desc {
-        font-size: 13px;
-        font-weight: 400;
-        opacity: 0.85;
-        margin-top: 4px;
-        display: block;
-    }
-
-    .category-glow {
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(to top, rgba(0, 0, 0, 0.4) 0%, transparent 60%);
-        z-index: 1;
-        transition: opacity 0.3s;
-    }
-
-    .category-shoe-img {
-        position: absolute;
-        top: -15px;
-        right: -25px;
-        width: 220px;
-        height: 175px;
-        object-fit: cover;
-        border-radius: 20px;
-        transform: rotate(-12deg) scale(0.95);
-        transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.4s ease;
-        filter: drop-shadow(0 12px 25px rgba(0, 0, 0, 0.3));
-        z-index: 1;
-        opacity: 0.92;
-    }
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+        border-color: #0b0f19;
+        transform: translateY(-2px);
 
         .category-shoe-img {
-            transform: rotate(-5deg) scale(1.08) translateY(-6px);
-            opacity: 1;
-            filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.4));
+            transform: scale(1.06);
         }
 
-        .category-glow {
-            background: linear-gradient(to top, rgba(0, 0, 0, 0.5) 0%, rgba(255, 255, 255, 0.05) 100%);
+        .category-arrow {
+            background: #2563eb;
+            border-color: #2563eb;
+            color: #ffffff;
         }
     }
 }
 
-.card-running {
-    background: #2962ff;
+.category-media {
+    position: relative;
+    height: 240px;
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
+    overflow: hidden;
 }
 
-.card-training {
-    background: #12ad8f;
+.category-index-tag {
+    position: absolute;
+    top: 14px;
+    left: 14px;
+    z-index: 2;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    color: #ffffff;
+    background: #0b0f19;
+    padding: 4px 8px;
+    border-radius: 2px;
 }
 
-.card-speed {
-    background: #8c40f5;
+.category-shoe-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-/* 4. Products Tabbed Grid */
-.product-filters-tabs {
+.category-caption {
+    padding: 20px 22px;
     display: flex;
     align-items: center;
-    gap: 24px;
+    justify-content: space-between;
+    gap: 16px;
+}
+
+.category-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: 0.02em;
+    color: #0b0f19;
+    margin: 0 0 4px;
+}
+
+.category-desc {
+    font-size: 13px;
+    color: #64748b;
+    margin: 0;
+}
+
+.category-arrow {
+    width: 38px;
+    height: 38px;
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #0b0f19;
+    flex-shrink: 0;
+    transition: all 0.18s ease;
+}
+
+/* ── 4. FEATURED PRODUCTS GALLERY ────────────────────────────────────── */
+.product-filters-tabs {
+    display: inline-flex;
+    align-items: center;
+    border: 1px solid #cbd5e1;
+    border-radius: 2px;
+    background: #ffffff;
+    overflow: hidden;
 }
 
 .filter-tab-item {
-    font-size: 13px;
-    font-weight: 600;
-    color: #637085;
+    border: none;
+    background: transparent;
+    padding: 10px 18px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    color: #475569;
     cursor: pointer;
-    padding: 6px 0;
-    position: relative;
-    transition: color 0.2s;
+    border-right: 1px solid #e2e8f0;
+    transition: background-color 0.16s ease, color 0.16s ease;
 
-    &::after {
-        content: '';
-        position: absolute;
-        bottom: 0;
-        left: 0;
-        width: 100%;
-        height: 2px;
-        background: #2962ff;
-        transform: scaleX(0);
-        transition: transform 0.25s ease;
-        transform-origin: center;
-    }
-
-    &.active {
-        color: #2962ff;
-        &::after {
-            transform: scaleX(1);
-        }
+    &:last-child {
+        border-right: none;
     }
 
     &:hover {
-        color: #2962ff;
+        color: #0b0f19;
+        background: #f5f6f8;
+    }
+
+    &.active {
+        background: #0b0f19;
+        color: #ffffff;
     }
 }
 
 .products-grid-row {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    gap: 30px;
-}
-
-.no-products-placeholder {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 60px 24px;
-    background: #ffffff;
-    border-radius: 20px;
-    border: 1.5px dashed rgba(41, 98, 255, 0.15);
-    width: 100%;
-    text-align: center;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.01);
-
-    .placeholder-text {
-        font-size: 15px;
-        color: #637085;
-        font-weight: 600;
-        margin-top: 12px;
-    }
+    gap: 20px;
 }
 
 .product-card-custom {
     background: #ffffff;
-    border-radius: 20px;
-    padding: 12px;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    overflow: hidden;
     cursor: pointer;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.02);
-    border: 1px solid rgba(229, 235, 245, 0.5);
-    transition:
-        transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
-        box-shadow 0.3s ease;
+    display: flex;
+    flex-direction: column;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 15px 30px rgba(41, 98, 255, 0.06);
-        border-color: rgba(41, 98, 255, 0.15);
+        border-color: #0b0f19;
+        transform: translateY(-2px);
 
         .product-card-img {
-            transform: scale(1.06) rotate(-2deg);
+            transform: scale(1.05);
         }
     }
 }
 
 .card-image-box {
-    background: #f0f5fc;
-    border-radius: 16px;
-    width: 100%;
-    aspect-ratio: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     position: relative;
+    aspect-ratio: 4 / 3;
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
     overflow: hidden;
 }
 
@@ -960,276 +1244,405 @@ const scrollToCategories = () => {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
-    filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.08));
+    display: block;
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .sale-tag-badge {
     position: absolute;
-    top: 12px;
-    left: 12px;
+    top: 10px;
+    left: 10px;
+    padding: 4px 8px;
+    border-radius: 2px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
     color: #ffffff;
-    font-size: 11px;
-    font-weight: 800;
-    padding: 3px 8px;
-    border-radius: 8px;
-    letter-spacing: 0.3px;
 
     &.badge-discount {
-        background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
-        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.35);
+        background: #2563eb;
     }
 
     &.badge-new {
-        background: linear-gradient(135deg, #059669 0%, #10b981 100%);
-        box-shadow: 0 4px 10px rgba(16, 185, 129, 0.35);
+        background: #0b0f19;
     }
 
     &.badge-hot {
-        background: linear-gradient(135deg, #ea580c 0%, #f97316 100%);
-        box-shadow: 0 4px 10px rgba(249, 115, 22, 0.35);
+        background: #0b0f19;
+        border-left: 3px solid #2563eb;
     }
 }
 
-.category-sub-chip {
-    font-size: 9px;
-    font-weight: 700;
-    padding: 2px 6px;
-    border-radius: 4px;
-    text-transform: uppercase;
-    letter-spacing: 0.3px;
+.favorite-heart-btn {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    width: 34px;
+    height: 34px;
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
+    background: rgba(255, 255, 255, 0.94);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
 
-    &.chip-discount {
-        background: #fee2e2;
-        color: #dc2626;
+    &:hover {
+        border-color: #0b0f19;
+        background: #ffffff;
     }
-
-    &.chip-new {
-        background: #d1fae5;
-        color: #059669;
-    }
-
-    &.chip-hot {
-        background: #ffedd5;
-        color: #ea580c;
-    }
-}
-
-.text-discount-red {
-    color: #dc2626 !important;
 }
 
 .card-details-box {
-    padding: 12px 4px 4px 4px;
+    padding: 16px 18px 18px;
+    display: flex;
+    flex-direction: column;
+    flex: 1;
 }
 
-.brand-favorite-row {
+.brand-meta-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 8px;
     margin-bottom: 6px;
 }
 
 .product-brand-tag {
-    font-size: 11px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10.5px;
     font-weight: 700;
-    color: #2962ff;
-    letter-spacing: 0.5px;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
+    color: #64748b;
 }
 
-.favorite-heart-btn {
-    width: 28px;
-    height: 28px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    transition: background-color 0.2s;
+.category-sub-chip {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9.5px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
 
-    &:hover {
-        background-color: rgba(239, 68, 68, 0.08);
+    &.chip-discount {
+        background: #eff6ff;
+        color: #2563eb;
+        border: 1px solid #bfdbfe;
     }
 }
 
 .product-name-title {
-    font-size: 15px;
-    font-weight: 600;
-    color: #0a1329;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
     line-height: 1.35;
-    height: 40px;
+    color: #0b0f19;
+    margin: 0 0 10px;
+    min-height: 40px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
     -webkit-box-orient: vertical;
     overflow: hidden;
-    margin-bottom: 8px;
 }
 
 .price-section-row {
+    margin-top: auto;
     display: flex;
-    align-items: center;
-    gap: 8px;
+    align-items: baseline;
+    gap: 10px;
+    padding-top: 10px;
+    border-top: 1px solid #f1f5f9;
 }
 
 .current-price-text {
-    font-size: 16px;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
     font-weight: 700;
-    color: #0a1329;
+    color: #0b0f19;
+
+    &.text-discount-cobalt {
+        color: #2563eb;
+    }
 }
 
 .old-price-text {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
     font-size: 12px;
-    color: #637085;
+    color: #94a3b8;
     text-decoration: line-through;
-    font-weight: 500;
 }
 
-/* 5. Footer styling */
-.footer-custom {
-    background: #0a1329;
-    height: 80px;
+.no-products-placeholder {
+    background: #ffffff;
+    border: 1px solid #e2e8f0;
+    border-radius: 2px;
+    padding: 56px 24px;
     display: flex;
+    flex-direction: column;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    margin-top: 60px;
-    border-top: 1px solid rgba(255, 255, 255, 0.05);
+    text-align: center;
 }
 
-.footer-text-content {
+.placeholder-text {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 15px;
+    font-weight: 700;
+    color: #0b0f19;
+    margin: 4px 0 0;
+}
+
+/* ── 5. SWISS INK-BLACK AI FIT LAB BAND ──────────────────────────────── */
+.sw-lab-band {
+    background: #0b0f19;
     color: #ffffff;
+    padding: 72px 0;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.sw-lab-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 48px;
+    align-items: center;
+}
+
+.sw-lab-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: clamp(1.65rem, 2.7vw, 2.45rem);
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    line-height: 1.12;
+    color: #ffffff;
+    margin: 12px 0 16px;
+}
+
+.sw-lab-desc {
+    font-size: 15px;
+    line-height: 1.68;
+    color: #94a3b8;
+    max-width: 520px;
+    margin: 0 0 28px;
+}
+
+.sw-lab-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sw-lab-steps {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 2px;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.sw-lab-step {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+    padding: 20px 24px;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+
+    &:last-child {
+        border-bottom: none;
+    }
+}
+
+.lab-step-num {
+    font-family: 'JetBrains Mono', monospace;
     font-size: 13px;
-    font-weight: 400;
-    opacity: 0.85;
+    font-weight: 700;
+    color: #60a5fa;
+    padding: 4px 8px;
+    border: 1px solid rgba(96, 165, 250, 0.35);
+    border-radius: 2px;
+    flex-shrink: 0;
 }
 
-/* Page transitions */
-.preloader-fade-leave-active {
-    transition:
-        opacity 0.6s cubic-bezier(1, 0, 0, 1),
-        transform 0.6s cubic-bezier(1, 0, 0, 1);
+.lab-step-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #ffffff;
+    margin: 0 0 4px;
 }
 
-.preloader-fade-leave-to {
-    opacity: 0;
-    transform: translateY(-100%);
+.lab-step-text {
+    font-size: 13px;
+    line-height: 1.55;
+    color: #94a3b8;
+    margin: 0;
 }
 
-/* ── Responsive ─────────────────────────────────────────────────── */
+/* ── RESPONSIVE ──────────────────────────────────────────────────────── */
+@media (max-width: 1120px) {
+    .sw-hero-grid {
+        grid-template-columns: 1fr;
+    }
 
-/* Tablet landscape: hero stacks, 3-col products */
-@media (max-width: 1200px) {
-    .products-grid-row { grid-template-columns: repeat(3, 1fr); gap: 20px; }
-    .hero-banner-container {
-        height: auto;
+    .sw-hero-left {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 40px 28px 32px;
+    }
+
+    .sw-hero-specs {
+        margin: 0 -28px -32px;
+    }
+
+    .sw-hero-stage {
+        min-height: 380px;
+    }
+
+    .shoe-element-3d {
+        height: 300px;
+    }
+
+    .features-grid-bar {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .feature-item:nth-child(2) {
+        border-right: none;
+    }
+
+    .feature-item:nth-child(1),
+    .feature-item:nth-child(2) {
+        border-bottom: 1px solid #e2e8f0;
+    }
+
+    .products-grid-row {
+        grid-template-columns: repeat(3, 1fr);
+    }
+
+    .sw-lab-grid {
+        grid-template-columns: 1fr;
+        gap: 32px;
+    }
+}
+
+@media (max-width: 768px) {
+    .sw-hero-grid {
+        border-left: none;
+        border-right: none;
+    }
+
+    .sw-hero-left {
+        padding: 28px 0 24px;
+    }
+
+    .sw-hero-specs {
+        margin: 0;
+        grid-template-columns: 1fr;
+        border: 1px solid #e2e8f0;
+    }
+
+    .sw-hero-spec-cell {
+        border-right: none;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 14px 16px;
+
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .hero-actions-row {
+        margin-bottom: 24px;
+    }
+
+    .hero-actions-row .sw-btn {
+        flex: 1 1 auto;
+        min-height: 44px;
+        padding: 0 18px;
+    }
+
+    .sw-hero-stage {
+        min-height: 320px;
+        margin-bottom: 24px;
+    }
+
+    .shoe-model-container {
+        min-height: 230px;
+    }
+
+    .shoe-element-3d {
+        height: 230px;
+    }
+
+    .stage-bottom-bar {
         flex-direction: column;
-        padding: 32px 28px 24px;
-        gap: 20px;
+        align-items: flex-start;
     }
-    .hero-content-left { max-width: 100%; text-align: center; }
-    .hero-actions-row { justify-content: center; }
-    .hero-title { font-size: 38px; }
-    .hero-graphic-right { width: 100%; height: 220px; }
-    .blue-badge-card { width: 100%; height: 220px; justify-content: flex-start; padding-left: 28px; }
-    .badge-brand-text { font-size: 38px; }
-    .shoe-model-container { width: 320px; height: 210px; right: -10px; left: auto; transform: translateY(-50%); }
-}
 
-/* Tablet portrait */
-@media (max-width: 960px) {
-    .section-container { padding: 0 20px; }
-    .features-grid-bar { grid-template-columns: repeat(2, 1fr); gap: 16px; padding-bottom: 20px; }
-    .feature-icon { width: 34px; height: 34px; font-size: 18px; }
-    .feature-title { font-size: 13px; }
-    .feature-desc { font-size: 11px; }
-    .feature-item { gap: 10px; }
-    .categories-grid-row { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .category-card { height: 160px; padding: 18px; }
-    .category-card .category-title { font-size: 18px; }
-    .category-card .category-desc { font-size: 12px; }
-    .category-card .category-shoe-img { width: 150px; height: 120px; }
-    .products-grid-row { grid-template-columns: repeat(2, 1fr); gap: 14px; }
-    .section-heading { font-size: 22px; }
-    .section-heading-row { flex-direction: column; align-items: flex-start; gap: 10px; }
-    .product-filters-tabs { gap: 20px; }
-    .product-card-custom { padding: 10px; }
-    .card-image-box { border-radius: 12px; }
-    .card-details-box { padding: 10px 4px 4px; }
-    .product-name-title { font-size: 13px; height: 36px; }
-    .current-price-text { font-size: 14px; }
-}
+    .features-grid-bar {
+        grid-template-columns: 1fr;
+        border-left: none;
+        border-right: none;
+    }
 
-/* Mobile */
-@media (max-width: 600px) {
-    .section-container { padding: 0 14px; }
+    .feature-item {
+        border-right: none !important;
+        border-bottom: 1px solid #e2e8f0;
+        padding: 18px 0;
 
-    /* Hero: compact layout */
-    .hero-banner-container { padding: 22px 18px 18px; border-radius: 18px; gap: 16px; }
-    .hero-tag { font-size: 11px; margin-bottom: 8px; }
-    .hero-title { font-size: 22px; line-height: 1.25; margin-bottom: 10px; }
-    .hero-subtitle { font-size: 13px; margin-bottom: 16px; line-height: 1.5; }
-    .hero-actions-row { flex-direction: row; gap: 8px; justify-content: center; }
-    .hero-btn-primary,
-    .hero-btn-secondary {
-        height: 38px !important;
-        padding: 0 16px !important;
-        font-size: 12px;
+        &:last-child {
+            border-bottom: none;
+        }
+    }
+
+    .sw-section-band {
+        padding: 48px 0;
+    }
+
+    .categories-grid-row {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .category-media {
+        height: 200px;
+    }
+
+    .product-filters-tabs {
+        width: 100%;
+    }
+
+    .filter-tab-item {
         flex: 1;
-        max-width: 160px;
+        padding: 10px 8px;
+        font-size: 10px;
     }
-    /* Hero graphic: small strip */
-    .hero-graphic-right { height: 140px; width: 100%; }
-    .blue-badge-card { height: 140px; border-radius: 16px; justify-content: flex-start; padding-left: 20px; }
-    .badge-brand-text { font-size: 24px; letter-spacing: 1px; }
-    .shoe-model-container { width: 190px; height: 130px; right: -5px; left: auto; transform: translateY(-50%); }
 
-    /* Features: 2 columns, very compact */
-    .features-grid-bar { grid-template-columns: repeat(2, 1fr); gap: 10px 12px; padding-bottom: 16px; }
-    .feature-item { gap: 8px; }
-    .feature-icon { width: 28px; height: 28px; font-size: 14px; flex-shrink: 0; }
-    .feature-title { font-size: 12px; }
-    .feature-desc { font-size: 10px; }
+    .products-grid-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
 
-    /* Categories: 1 col, shorter */
-    .categories-grid-row { grid-template-columns: 1fr; gap: 10px; }
-    .category-card { height: 120px; padding: 16px; border-radius: 16px; }
-    .category-card .category-title { font-size: 16px; }
-    .category-card .category-desc { font-size: 11px; }
-    .category-card .category-shoe-img { width: 120px; height: 100px; top: -8px; right: -15px; }
+    .card-details-box {
+        padding: 12px;
+    }
 
-    /* Section headings */
-    .section-heading { font-size: 18px; }
-    .heading-see-all-link { font-size: 12px; }
-    .product-filters-tabs { gap: 14px; }
-    .filter-tab-item { font-size: 11px; }
+    .product-name-title {
+        font-size: 13px;
+        min-height: 36px;
+    }
 
-    /* Products: 2 columns, compact cards */
-    .products-grid-row { grid-template-columns: repeat(2, 1fr); gap: 10px; }
-    .product-card-custom { padding: 8px; border-radius: 14px; }
-    .card-image-box { border-radius: 10px; }
-    .card-details-box { padding: 8px 2px 2px; }
-    .product-brand-tag { font-size: 10px; }
-    .product-name-title { font-size: 12px; height: 32px; margin-bottom: 6px; }
-    .current-price-text { font-size: 13px; }
-    .old-price-text { font-size: 10px; }
-    .favorite-heart-btn { width: 24px; height: 24px; }
-    .sale-tag-badge { font-size: 9px; padding: 2px 6px; top: 8px; left: 8px; }
+    .current-price-text {
+        font-size: 13.5px;
+    }
 
-    /* Footer */
-    .footer-custom { height: auto; padding: 16px 14px; margin-top: 32px; }
-    .footer-text-content { font-size: 11px; line-height: 1.7; }
-}
-
-/* Very small phones */
-@media (max-width: 380px) {
-    .section-container { padding: 0 10px; }
-    .hero-title { font-size: 19px; }
-    .hero-btn-primary, .hero-btn-secondary { font-size: 11px; padding: 0 12px !important; }
-    .hero-graphic-right { height: 120px; }
-    .blue-badge-card { height: 120px; justify-content: flex-start; padding-left: 14px; }
-    .badge-brand-text { font-size: 20px; }
-    .shoe-model-container { width: 150px; height: 110px; right: -5px; left: auto; transform: translateY(-50%); }
-    .products-grid-row { gap: 8px; }
-    .product-name-title { font-size: 11px; }
+    .sw-lab-band {
+        padding: 48px 0;
+    }
 }
 </style>

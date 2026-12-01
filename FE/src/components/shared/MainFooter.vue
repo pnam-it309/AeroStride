@@ -1,13 +1,19 @@
 <template>
     <div class="main-footer-wrapper">
-        <!-- 1. Brand Showcase Carousel Section (White background, no logo icon) -->
-        <section class="brand-showcase-section bg-white pt-10 pb-8 border-t border-b">
-            <v-container fluid class="px-4 px-md-8">
-                <div class="text-center mb-6">
-                    <h2 class="brand-section-title font-weight-black text-slate-900 text-uppercase tracking-wider">
-                        Các Thương Hiệu Có Tại AEROSTRIDE
-                    </h2>
-                    <div class="title-accent-bar mx-auto mt-2"></div>
+        <!-- 1. Swiss Architectural Brand Index Section -->
+        <section class="brand-showcase-section">
+            <div class="sw-container">
+                <div class="brand-header-row">
+                    <div>
+                        <span class="sw-kicker">ĐỐI TÁC CHÍNH HÃNG</span>
+                        <h2 class="brand-section-title">
+                            Các thương hiệu tại AeroStride
+                        </h2>
+                    </div>
+                    <router-link :to="PATH.SHOES" class="sw-link-arrow">
+                        Xem toàn bộ danh mục
+                        <v-icon size="15">mdi-arrow-right</v-icon>
+                    </router-link>
                 </div>
 
                 <!-- Infinite Draggable Brand Carousel -->
@@ -37,10 +43,10 @@
                                         :src="brand.image"
                                         :alt="brand.name"
                                         class="brand-bg-image"
-                                        loading="lazy"
+                                        loading="eager"
                                     />
-                                    <div class="brand-overlay d-flex align-center justify-center pa-3">
-                                        <!-- Brand Name Badge -->
+                                    <div class="brand-overlay">
+                                        <span class="brand-idx">{{ String(idx + 1).padStart(2, '0') }}</span>
                                         <span class="brand-name-badge">{{ brand.name }}</span>
                                     </div>
                                 </div>
@@ -60,10 +66,10 @@
                                         :src="brand.image"
                                         :alt="brand.name"
                                         class="brand-bg-image"
-                                        loading="lazy"
+                                        loading="eager"
                                     />
-                                    <div class="brand-overlay d-flex align-center justify-center pa-3">
-                                        <!-- Brand Name Badge -->
+                                    <div class="brand-overlay">
+                                        <span class="brand-idx">{{ String(idx + 1).padStart(2, '0') }}</span>
                                         <span class="brand-name-badge">{{ brand.name }}</span>
                                     </div>
                                 </div>
@@ -71,36 +77,30 @@
                         </div>
                     </div>
                 </div>
-            </v-container>
+            </div>
         </section>
 
-        <!-- 2. Dark Modern 4-Column Footer (100% Tiếng Việt) -->
-        <footer class="main-footer-body dark-footer py-14">
-            <v-container>
+        <!-- 2. Swiss Ink-Black Architectural 4-Column Footer -->
+        <footer class="main-footer-body dark-footer">
+            <div class="sw-container">
                 <v-row class="ga-y-8 justify-space-between">
                     <!-- Cột 1: VỀ AEROSTRIDE -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
-                        <h4 class="footer-col-header text-white font-weight-black mb-5 text-uppercase tracking-wider">
-                            VỀ AEROSTRIDE
-                        </h4>
-                        <p class="footer-desc-text text-slate-400 mb-5 leading-relaxed">
-                            <strong class="text-white">AeroStride</strong> là hệ thống phân phối giày thể thao chính hãng hàng đầu Việt Nam. Tận tâm mang đến trải nghiệm êm ái, bền bỉ và thời thượng cho mọi vận động viên và tín đồ thời trang.
+                        <span class="footer-col-index">01 // THƯƠNG HIỆU</span>
+                        <h4 class="footer-col-header">AEROSTRIDE</h4>
+                        <p class="footer-desc-text">
+                            <strong class="text-white">AeroStride</strong> là hệ thống phân phối giày thể thao chính hãng tại Việt Nam — tập trung vào hiệu năng vận động, công nghệ đệm tối ưu và chuẩn kiểm định minh bạch.
                         </p>
-                        <div class="d-flex align-center ga-2">
-                            <v-chip size="small" color="#38bdf8" variant="outlined" class="font-weight-bold">
-                                100% CHÍNH HÃNG
-                            </v-chip>
-                            <v-chip size="small" color="#38bdf8" variant="outlined" class="font-weight-bold">
-                                ĐỔI TRẢ 30 NGÀY
-                            </v-chip>
+                        <div class="footer-badges">
+                            <span class="footer-spec-tag">100% CHÍNH HÃNG</span>
+                            <span class="footer-spec-tag">ĐỔI TRẢ 30 NGÀY</span>
                         </div>
                     </v-col>
 
                     <!-- Cột 2: SẢN PHẨM -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
-                        <h4 class="footer-col-header text-white font-weight-black mb-5 text-uppercase tracking-wider">
-                            SẢN PHẨM
-                        </h4>
+                        <span class="footer-col-index">02 // DANH MỤC</span>
+                        <h4 class="footer-col-header">SẢN PHẨM</h4>
                         <ul class="footer-nav-list list-unstyled d-flex flex-column ga-2.5">
                             <li>
                                 <router-link :to="{ path: PATH.SHOES, query: { keyword: 'Chạy Bộ' } }" class="footer-dark-link">
@@ -123,8 +123,8 @@
                                 </router-link>
                             </li>
                             <li>
-                                <router-link :to="PATH.SHOES" class="footer-dark-link text-cyan-lighten-3 font-weight-bold">
-                                    Tất Cả Sản Phẩm Mới Nhất
+                                <router-link :to="PATH.SHOES" class="footer-dark-link footer-dark-link--accent">
+                                    Tất cả sản phẩm mới nhất →
                                 </router-link>
                             </li>
                         </ul>
@@ -132,9 +132,8 @@
 
                     <!-- Cột 3: DỊCH VỤ & HỖ TRỢ -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
-                        <h4 class="footer-col-header text-white font-weight-black mb-5 text-uppercase tracking-wider">
-                            DỊCH VỤ & HỖ TRỢ
-                        </h4>
+                        <span class="footer-col-index">03 // HỖ TRỢ</span>
+                        <h4 class="footer-col-header">DỊCH VỤ KHÁCH HÀNG</h4>
                         <ul class="footer-nav-list list-unstyled d-flex flex-column ga-2.5">
                             <li>
                                 <router-link :to="PATH.ORDERS" class="footer-dark-link">
@@ -171,39 +170,39 @@
 
                     <!-- Cột 4: LIÊN HỆ -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
-                        <h4 class="footer-col-header text-white font-weight-black mb-5 text-uppercase tracking-wider">
-                            LIÊN HỆ
-                        </h4>
-                        <div class="d-flex flex-column ga-3 text-slate-400 footer-contact-block">
+                        <span class="footer-col-index">04 // LIÊN HỆ</span>
+                        <h4 class="footer-col-header">FLAGSHIP STORE</h4>
+                        <div class="d-flex flex-column ga-3 footer-contact-block">
                             <div class="d-flex align-start ga-2.5">
-                                <v-icon size="18" color="#38bdf8" class="flex-shrink-0 mt-0.5">mdi-map-marker-outline</v-icon>
-                                <span class="text-slate-300">21A Lê Đức Thọ, Mỹ Đình 2, Nam Từ Liêm, Hà Nội</span>
+                                <v-icon size="16" color="#2563eb" class="flex-shrink-0 mt-1">mdi-map-marker-outline</v-icon>
+                                <span>21A Lê Đức Thọ, Mỹ Đình 2, Nam Từ Liêm, Hà Nội</span>
                             </div>
                             <div class="d-flex align-center ga-2.5">
-                                <v-icon size="18" color="#38bdf8" class="flex-shrink-0">mdi-email-outline</v-icon>
+                                <v-icon size="16" color="#2563eb" class="flex-shrink-0">mdi-email-outline</v-icon>
                                 <a href="mailto:support@aerostride.vn" class="footer-dark-link">support@aerostride.vn</a>
                             </div>
                             <div class="d-flex align-center ga-2.5">
-                                <v-icon size="18" color="#38bdf8" class="flex-shrink-0">mdi-phone-outline</v-icon>
-                                <a href="tel:0986525959" class="text-white font-weight-bold hover:text-cyan">0986 525 959</a>
+                                <v-icon size="16" color="#2563eb" class="flex-shrink-0">mdi-phone-outline</v-icon>
+                                <a href="tel:0986525959" class="footer-phone-link">0986 525 959</a>
                             </div>
                             <div class="d-flex align-center ga-2.5">
-                                <v-icon size="18" color="#38bdf8" class="flex-shrink-0">mdi-clock-time-four-outline</v-icon>
+                                <v-icon size="16" color="#2563eb" class="flex-shrink-0">mdi-clock-time-four-outline</v-icon>
                                 <span>08:00 – 22:00 (Thứ 2 – Chủ Nhật)</span>
                             </div>
                         </div>
                     </v-col>
                 </v-row>
-            </v-container>
+            </div>
         </footer>
 
-        <!-- 3. Bottom Copyright Bar (Tiếng Việt) -->
-        <div class="footer-copyright-bar py-4 text-center border-t border-slate-800">
-            <v-container class="pa-0">
-                <span class="copyright-text text-slate-400">
-                    © 2026 Bản quyền thuộc về: <router-link to="/" class="text-white font-weight-bold text-decoration-none hover:text-cyan">AeroStride.vn</router-link> - Giày Thể Thao Chính Hãng Việt Nam
+        <!-- 3. Bottom Copyright Bar -->
+        <div class="footer-copyright-bar">
+            <div class="sw-container footer-copyright-inner">
+                <span class="copyright-text">
+                    © 2026 <router-link to="/" class="copyright-brand">AEROSTRIDE.VN</router-link> — GIÀY THỂ THAO CHÍNH HÃNG VIỆT NAM
                 </span>
-            </v-container>
+                <span class="copyright-meta">SWISS PERFORMANCE INDEX // SS26</span>
+            </div>
         </div>
     </div>
 </template>
@@ -256,7 +255,7 @@ const brands = ref([
     {
         id: '',
         name: 'MOLTEN',
-        image: 'https://images.unsplash.com/photo-1519766304817-4f37bda74a29?auto=format&fit=crop&q=80&w=500'
+        image: 'https://images.unsplash.com/photo-1551107696-a4b0c5a0d9a2?auto=format&fit=crop&q=80&w=500'
     },
     {
         id: '',
@@ -354,17 +353,31 @@ const onTouchEnd = () => {
     font-family: 'Inter', sans-serif;
 }
 
-/* ── Brand Section ── */
-.brand-section-title {
-    font-size: clamp(1.2rem, 2.2vw, 1.7rem);
-    letter-spacing: 0.08em;
+/* ── Swiss Brand Index Section ── */
+.brand-showcase-section {
+    background: #f5f6f8;
+    border-top: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e2e8f0;
+    padding: 56px 0 48px;
 }
 
-.title-accent-bar {
-    width: 60px;
-    height: 3px;
-    background: #1e257c;
-    border-radius: 3px;
+.brand-header-row {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 28px;
+}
+
+.brand-section-title {
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: clamp(1.35rem, 2.2vw, 1.9rem);
+    font-weight: 800;
+    letter-spacing: -0.025em;
+    color: #0b0f19;
+    margin-top: 8px;
+    line-height: 1.15;
 }
 
 .brand-marquee-container {
@@ -378,7 +391,7 @@ const onTouchEnd = () => {
     &::-webkit-scrollbar {
         display: none;
     }
-    padding: 6px 0;
+    padding: 4px 0;
 
     &:active {
         cursor: grabbing;
@@ -392,10 +405,10 @@ const onTouchEnd = () => {
 
 .brand-track {
     display: flex;
-    gap: 18px;
-    padding-right: 18px;
+    gap: 14px;
+    padding-right: 14px;
     flex-shrink: 0;
-    animation: seamlessScroll 55s linear infinite; /* Chạy chậm lại, êm ái hơn */
+    animation: seamlessScroll 55s linear infinite;
     will-change: transform;
 
     &.is-paused {
@@ -413,26 +426,31 @@ const onTouchEnd = () => {
 }
 
 .brand-card-item {
-    flex: 0 0 210px;
-    width: 210px;
-    height: 190px;
-    border-radius: 14px;
+    flex: 0 0 216px;
+    width: 216px;
+    height: 168px;
+    border-radius: 2px;
     overflow: hidden;
     position: relative;
     cursor: pointer;
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.09);
-    border: 1px solid rgba(226, 232, 240, 0.8);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid #e2e8f0;
+    background: #0b0f19;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 14px 28px rgba(30, 37, 124, 0.16);
+        transform: translateY(-2px);
+        border-color: #0b0f19;
+
+        .brand-name-badge {
+            background: #2563eb;
+            border-color: #2563eb;
+        }
     }
 
     @media (max-width: 600px) {
-        flex: 0 0 155px;
-        width: 155px;
-        height: 145px;
+        flex: 0 0 156px;
+        width: 156px;
+        height: 132px;
     }
 }
 
@@ -447,48 +465,96 @@ const onTouchEnd = () => {
     height: 100%;
     object-fit: cover;
     display: block;
-    transition: transform 0.4s ease;
+    filter: grayscale(35%) contrast(1.05);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 
     .brand-card-item:hover & {
-        transform: scale(1.08);
+        transform: scale(1.06);
+        filter: grayscale(0%) contrast(1.05);
     }
 }
 
 .brand-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(0, 0, 0, 0.15) 0%, rgba(0, 0, 0, 0.75) 100%);
+    background: linear-gradient(180deg, rgba(11, 15, 25, 0.2) 0%, rgba(11, 15, 25, 0.82) 100%);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 14px;
+}
+
+.brand-idx {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    color: rgba(255, 255, 255, 0.7);
 }
 
 .brand-name-badge {
     color: #ffffff;
-    font-size: 1.15rem;
-    font-weight: 900;
-    letter-spacing: 0.1em;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
-    text-shadow: 0 2px 8px rgba(0, 0, 0, 0.9);
-    border: 2px solid rgba(255, 255, 255, 0.85);
-    padding: 6px 16px;
-    border-radius: 8px;
-    background: rgba(0, 0, 0, 0.45);
-    backdrop-filter: blur(2px);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    padding: 4px 10px;
+    border-radius: 2px;
+    background: rgba(11, 15, 25, 0.65);
+    transition: background-color 0.18s ease, border-color 0.18s ease;
 }
 
-/* ── Dark Footer Body (Tone màu thanh lịch theo Ảnh 2) ── */
+/* ── Swiss Ink-Black Footer Body ── */
 .dark-footer {
-    background-color: #1e222b; /* Tone màu than tối như Ảnh 2 */
+    background-color: #0b0f19;
+    padding: 64px 0 56px;
+    color: #94a3b8;
+}
+
+.footer-col-index {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    color: #2563eb;
+    margin-bottom: 8px;
 }
 
 .footer-col-header {
-    font-size: 0.98rem;
+    font-family: 'Be Vietnam Pro', sans-serif;
+    font-size: 0.92rem;
     font-weight: 800;
-    letter-spacing: 0.08em;
+    letter-spacing: 0.06em;
     color: #ffffff;
+    margin-bottom: 18px;
 }
 
 .footer-desc-text {
-    font-size: 0.92rem;
-    line-height: 1.75;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    color: #94a3b8;
+    margin-bottom: 18px;
+}
+
+.footer-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.footer-spec-tag {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: #e2e8f0;
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    padding: 4px 8px;
+    border-radius: 2px;
 }
 
 .footer-nav-list {
@@ -499,27 +565,69 @@ const onTouchEnd = () => {
 .footer-dark-link {
     color: #94a3b8;
     text-decoration: none;
-    font-size: 0.92rem;
-    transition: all 0.2s ease;
+    font-size: 0.875rem;
+    transition: color 0.18s ease, transform 0.18s ease;
     display: inline-block;
 
     &:hover {
         color: #ffffff !important;
         transform: translateX(3px);
     }
+
+    &--accent {
+        color: #60a5fa;
+        font-weight: 600;
+    }
+}
+
+.footer-phone-link {
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+        color: #60a5fa;
+    }
 }
 
 .footer-contact-block {
-    font-size: 0.92rem;
-    line-height: 1.7;
+    font-size: 0.875rem;
+    line-height: 1.65;
+    color: #cbd5e1;
 }
 
-/* ── Copyright Bar (Đậm hơn đúng như Ảnh 2) ── */
+/* ── Copyright Bar ── */
 .footer-copyright-bar {
-    background-color: #13161c; /* Tone màu tối hơn cho copyright bar */
+    background-color: #070a12;
+    border-top: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 18px 0;
 }
 
-.copyright-text {
-    font-size: 0.88rem;
+.footer-copyright-inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.copyright-text,
+.copyright-meta {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.06em;
+    color: #64748b;
+}
+
+.copyright-brand {
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+
+    &:hover {
+        color: #60a5fa;
+    }
 }
 </style>

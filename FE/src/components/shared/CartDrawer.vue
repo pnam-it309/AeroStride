@@ -110,7 +110,7 @@ const handleCheckout = () => {
                     Giỏ hàng
                     <span class="cart-badge-count ml-2">{{ cartStore.cartCount }}</span>
                 </h3>
-                <v-btn icon variant="text" size="small" @click="cartStore.closeDrawer()" class="close-btn">
+                <v-btn icon variant="text" size="small" @click="cartStore.closeDrawer()" class="close-btn" aria-label="Đóng giỏ hàng">
                     <v-icon>mdi-close</v-icon>
                 </v-btn>
             </div>
@@ -358,87 +358,89 @@ const handleCheckout = () => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #ff1744;
+    background: #2563eb;
     color: #ffffff;
-    font-size: 0.75rem;
-    font-weight: 800;
-    min-width: 20px;
-    height: 20px;
-    border-radius: 10px;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    font-size: 0.72rem;
+    font-weight: 700;
+    min-width: 22px;
+    height: 22px;
+    border-radius: 2px;
     padding: 0 6px;
     line-height: 1;
 }
 
 .cart-header {
-    background: #fff;
-    border-bottom: 1px solid #f5f5f5;
+    background: #ffffff;
+    border-bottom: 1px solid #e2e8f0;
 
     .close-btn {
+        border-radius: 2px;
         &:hover {
-            background: #f5f5f5;
+            background: #f5f6f8;
         }
     }
 }
 
 .shipping-progress {
-    background: linear-gradient(135deg, #fff8e1, #fff3e0);
-    border-bottom: 1px solid #ffe0b2;
+    background: #f5f6f8;
+    border-bottom: 1px solid #e2e8f0;
 
     .shipping-bar {
         :deep(.v-progress-linear__background) {
-            background: #ffe0b2 !important;
+            background: #e2e8f0 !important;
         }
     }
 }
 
 .shipping-progress-free {
-    background: linear-gradient(135deg, #e8f5e9, #f1f8e9);
-    border-bottom: 1px solid #c8e6c9;
+    background: #eff6ff;
+    border-bottom: 1px solid #bfdbfe;
 }
 
 .cart-items-container {
     overflow-y: auto;
     scrollbar-width: thin;
-    background: #fafafa;
+    background: #f5f6f8;
 
     &::-webkit-scrollbar {
         width: 4px;
     }
 
     &::-webkit-scrollbar-thumb {
-        background: #e0e0e0;
-        border-radius: 4px;
+        background: #cbd5e1;
+        border-radius: 2px;
     }
 }
 
 .cart-item {
-    background: #fff;
+    background: #ffffff;
     margin: 8px 12px;
-    border-radius: 16px;
-    border: 1px solid #f0f0f0;
-    transition: all 0.3s ease;
+    border-radius: 2px;
+    border: 1px solid #e2e8f0;
+    transition: border-color 0.18s ease;
 
     &:hover {
-        border-color: #e0e0e0;
-        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.04);
+        border-color: #0b0f19;
     }
 
     .qty-circle {
         position: absolute;
-        top: -6px;
-        right: -6px;
-        background: #d32f2f;
-        color: #fff;
+        top: -5px;
+        right: -5px;
+        background: #0b0f19;
+        color: #ffffff;
+        font-family: 'JetBrains Mono', monospace;
         font-size: 0.65rem;
         font-weight: 700;
         width: 20px;
         height: 20px;
-        border-radius: 50%;
+        border-radius: 2px;
         display: flex;
         align-items: center;
         justify-content: center;
         z-index: 2;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
     }
 }
 

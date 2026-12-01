@@ -151,82 +151,41 @@ onMounted(() => {
 }
 
 .hero-text {
-    line-height: 1.1;
-    text-shadow: 0 10px 30px rgba(0, 145, 234, 0.2);
+    font-family: 'Be Vietnam Pro', sans-serif !important;
+    line-height: 1.06;
+    text-shadow: none;
 }
 
 .visual-section {
     position: relative;
-    background-color: #f8fafc;
-    background-image: radial-gradient(#e2e8f0 1px, transparent 1px);
+    background-color: #0b0f19 !important;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
     background-size: 40px 40px;
+    border-right: 1px solid #e2e8f0;
+    color: #ffffff;
 }
 
-.overlay-gradient-blue {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: radial-gradient(circle at top left, rgba(255, 255, 255, 0.9) 0%, rgba(224, 242, 254, 0.7) 100%);
-    z-index: 1;
+.visual-section :deep(.text-black) {
+    color: #ffffff !important;
 }
 
+.overlay-gradient-blue,
 .geometric-shape {
-    position: absolute;
-    background: linear-gradient(45deg, rgba(0, 145, 234, 0.05), rgba(41, 98, 255, 0.1));
-    backdrop-filter: blur(10px);
-    border-radius: 50%;
-    z-index: 1;
-}
-
-.shape-1 {
-    width: 600px;
-    height: 600px;
-    top: -150px;
-    left: -150px;
-    animation: float-slow 20s infinite alternate ease-in-out;
-}
-
-.shape-2 {
-    width: 400px;
-    height: 400px;
-    bottom: -100px;
-    right: -100px;
-    animation: float-slow 15s infinite alternate-reverse ease-in-out;
-}
-
-@keyframes float-slow {
-    0% {
-        transform: translate(0, 0) rotate(0deg);
-    }
-    100% {
-        transform: translate(50px, 50px) rotate(15deg);
-    }
+    display: none;
 }
 
 .floating-shoe-premium {
-    animation: float 6s ease-in-out infinite;
-    transform-origin: center center;
-    box-shadow: 0 30px 60px -12px rgba(0, 0, 0, 0.8) !important;
-}
-
-@keyframes float {
-    0% {
-        transform: translateY(0px) rotate(-2deg);
-    }
-    50% {
-        transform: translateY(-20px) rotate(2deg);
-    }
-    100% {
-        transform: translateY(0px) rotate(-2deg);
-    }
+    border-radius: 2px !important;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    box-shadow: none !important;
 }
 
 .form-section {
     position: relative;
     z-index: 10;
-    box-shadow: -20px 0 40px rgba(0, 0, 0, 0.05);
+    box-shadow: none;
     overflow-y: auto;
 }
 

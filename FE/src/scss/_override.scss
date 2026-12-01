@@ -52,6 +52,13 @@ body,
 }
 
 /* 4. TYPOGRAPHY SYSTEM */
+.text-h1,
+.text-h2,
+.text-h3,
+.text-h4 {
+    font-family: 'Be Vietnam Pro', 'Inter', sans-serif !important;
+}
+
 .text-h1 {
     font-size: 2.25rem !important;
     font-weight: 700 !important;
@@ -80,6 +87,28 @@ body,
 .text-h6 {
     font-size: 1rem !important;
     font-weight: 600 !important;
+}
+
+/* Keyboard accessibility & reduced-motion support */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+    outline: 2px solid #2962ff;
+    outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }
 
 /* 5. TABLE BASE STYLING */

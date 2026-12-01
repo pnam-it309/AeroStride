@@ -104,7 +104,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-container bg-grey-lighten-4 font-body">
+    <div class="app-container news-page sw-page font-body">
         <MainHeader />
 
         <main class="main-content pb-16">
@@ -349,21 +349,27 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-content {
-    padding-top: 60px;
+    padding-top: 108px;
 }
 
 .page-header {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
+    background: #0b0f19 !important;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+    background-size: 40px 40px !important;
     position: relative;
-    box-shadow: 0 4px 20px rgba(30, 37, 124, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    box-shadow: none !important;
     color: #ffffff !important;
 }
 
 .page-header-title {
+    font-family: 'Be Vietnam Pro', sans-serif !important;
     color: #ffffff !important;
-    letter-spacing: -0.5px;
-    font-size: clamp(1.4rem, 2.8vw, 2.2rem) !important;
-    line-height: 1.25 !important;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.6rem, 2.8vw, 2.4rem) !important;
+    line-height: 1.15 !important;
     white-space: nowrap;
 }
 
@@ -374,8 +380,8 @@ onMounted(() => {
 }
 
 .page-header-subtitle {
-    color: rgba(255, 255, 255, 0.85) !important;
-    font-weight: 500;
+    color: #94a3b8 !important;
+    font-weight: 400;
 }
 
 .news-search-field :deep(.v-field) {

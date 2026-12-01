@@ -103,7 +103,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-container bg-white">
+    <div class="app-container ai-quiz-page sw-page">
         <MainHeader />
 
         <main class="main-content">
@@ -369,9 +369,9 @@ onMounted(() => {
 
 <style scoped>
 .main-content {
-    padding-top: 84px;
+    padding-top: 108px;
     min-height: calc(100vh - 150px);
-    background-color: #f8fafc;
+    background-color: #f5f6f8;
 }
 
 .max-w-2xl {
@@ -384,28 +384,34 @@ onMounted(() => {
 }
 
 .page-header {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
+    background: #0b0f19 !important;
+    background-image:
+        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
+    background-size: 40px 40px !important;
     position: relative;
-    box-shadow: 0 4px 20px rgba(30, 37, 124, 0.25);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
+    box-shadow: none !important;
     color: #ffffff !important;
 }
 
 .page-header-title {
+    font-family: 'Be Vietnam Pro', sans-serif !important;
     color: #ffffff !important;
-    letter-spacing: -0.5px;
-    font-size: 2.25rem !important;
-    line-height: 1.25 !important;
+    letter-spacing: -0.03em;
+    font-size: clamp(1.75rem, 3vw, 2.5rem) !important;
+    line-height: 1.15 !important;
 }
 
 .page-header-subtitle {
-    color: rgba(255, 255, 255, 0.9) !important;
-    font-weight: 500;
+    color: #94a3b8 !important;
+    font-weight: 400;
 }
 
 .quiz-card {
-    border-radius: 24px !important;
-    box-shadow: 0 12px 35px rgba(30, 37, 124, 0.08) !important;
-    border: 1.5px solid #e2e8f0 !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    border: 1px solid #0b0f19 !important;
     background-color: #ffffff;
 }
 
@@ -414,7 +420,7 @@ onMounted(() => {
 }
 
 .quiz-progress {
-    border-radius: 8px;
+    border-radius: 0 !important;
 }
 
 .quiz-progress :deep(.v-progress-linear__determinate) {
