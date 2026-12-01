@@ -1,3 +1,10 @@
+# [1.49.0](https://github.com/pnam-it309/AeroStride/compare/v1.48.0...v1.49.0) (2026-12-01)
+
+
+### Features
+
+* **be:** add database keepalive ping job and /api/v1/cron/ping-db endpoint ([2646447](https://github.com/pnam-it309/AeroStride/commit/2646447cf531f976adc063b3b3e3fb1d6881376f))
+
 # [1.48.0](https://github.com/pnam-it309/AeroStride/compare/v1.47.0...v1.48.0) (2026-12-01)
 
 
