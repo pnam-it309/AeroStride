@@ -39,7 +39,7 @@ defineProps({
 
     &:hover {
         .brand-accent {
-            color: #1d4ed8;
+            color: var(--sw-accent-hover, #3b6648);
         }
 
         .logo-img {
@@ -65,6 +65,7 @@ defineProps({
     height: 100%;
     object-fit: contain;
     mix-blend-mode: multiply;
+    filter: grayscale(100%) contrast(1.1);
     transition: transform 0.25s ease;
 }
 
@@ -73,7 +74,7 @@ defineProps({
     padding-right: 4px;
 }
 
-/* Swiss Modernism 2.0 architectural wordmark */
+/* Swiss Modernism 2.0 Warm Graphite + Terracotta wordmark */
 .brand-text-italic {
     font-size: 1.38rem;
     font-weight: 900;
@@ -81,19 +82,19 @@ defineProps({
     letter-spacing: -0.02em;
     text-transform: uppercase;
     font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     display: block;
     line-height: 1;
     padding-right: 4px;
     white-space: nowrap;
 
     &.is-dark {
-        color: #ffffff;
+        color: var(--sw-title, #3a3835);
     }
 }
 
 .brand-accent {
-    color: #2563eb;
+    color: var(--sw-accent, #4a7c59);
     transition: color 0.18s ease;
 }
 

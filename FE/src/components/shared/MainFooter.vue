@@ -80,16 +80,16 @@
             </div>
         </section>
 
-        <!-- 2. Swiss Ink-Black Architectural 4-Column Footer -->
-        <footer class="main-footer-body dark-footer">
+        <!-- 2. Cohesive Light Architectural 4-Column Footer -->
+        <footer class="main-footer-body light-swiss-footer">
             <div class="sw-container">
                 <v-row class="ga-y-8 justify-space-between">
                     <!-- Cột 1: VỀ AEROSTRIDE -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
                         <span class="footer-col-index">01 // THƯƠNG HIỆU</span>
-                        <h4 class="footer-col-header">AEROSTRIDE</h4>
+                        <h4 class="footer-col-header">AERO<span class="footer-brand-accent">STRIDE</span></h4>
                         <p class="footer-desc-text">
-                            <strong class="text-white">AeroStride</strong> là hệ thống phân phối giày thể thao chính hãng tại Việt Nam — tập trung vào hiệu năng vận động, công nghệ đệm tối ưu và chuẩn kiểm định minh bạch.
+                            <strong style="color: var(--sw-title, #3a3835)">AeroStride</strong> là hệ thống phân phối giày thể thao chính hãng tại Việt Nam — tập trung vào hiệu năng vận động, công nghệ đệm tối ưu và chuẩn kiểm định minh bạch.
                         </p>
                         <div class="footer-badges">
                             <span class="footer-spec-tag">100% CHÍNH HÃNG</span>
@@ -174,19 +174,19 @@
                         <h4 class="footer-col-header">FLAGSHIP STORE</h4>
                         <div class="d-flex flex-column ga-3 footer-contact-block">
                             <div class="d-flex align-start ga-2.5">
-                                <v-icon size="16" color="#2563eb" class="flex-shrink-0 mt-1">mdi-map-marker-outline</v-icon>
+                                <v-icon size="16" color="#4a7c59" class="flex-shrink-0 mt-1">mdi-map-marker-outline</v-icon>
                                 <span>21A Lê Đức Thọ, Mỹ Đình 2, Nam Từ Liêm, Hà Nội</span>
                             </div>
                             <div class="d-flex align-center ga-2.5">
-                                <v-icon size="16" color="#2563eb" class="flex-shrink-0">mdi-email-outline</v-icon>
+                                <v-icon size="16" color="#4a7c59" class="flex-shrink-0">mdi-email-outline</v-icon>
                                 <a href="mailto:support@aerostride.vn" class="footer-dark-link">support@aerostride.vn</a>
                             </div>
                             <div class="d-flex align-center ga-2.5">
-                                <v-icon size="16" color="#2563eb" class="flex-shrink-0">mdi-phone-outline</v-icon>
+                                <v-icon size="16" color="#4a7c59" class="flex-shrink-0">mdi-phone-outline</v-icon>
                                 <a href="tel:0986525959" class="footer-phone-link">0986 525 959</a>
                             </div>
                             <div class="d-flex align-center ga-2.5">
-                                <v-icon size="16" color="#2563eb" class="flex-shrink-0">mdi-clock-time-four-outline</v-icon>
+                                <v-icon size="16" color="#4a7c59" class="flex-shrink-0">mdi-clock-time-four-outline</v-icon>
                                 <span>08:00 – 22:00 (Thứ 2 – Chủ Nhật)</span>
                             </div>
                         </div>
@@ -201,7 +201,7 @@
                 <span class="copyright-text">
                     © 2026 <router-link to="/" class="copyright-brand">AEROSTRIDE.VN</router-link> — GIÀY THỂ THAO CHÍNH HÃNG VIỆT NAM
                 </span>
-                <span class="copyright-meta">SWISS PERFORMANCE INDEX // SS26</span>
+                <span class="copyright-meta">SWISS SPORT EDITORIAL // SS26</span>
             </div>
         </div>
     </div>
@@ -355,10 +355,10 @@ const onTouchEnd = () => {
 
 /* ── Swiss Brand Index Section ── */
 .brand-showcase-section {
-    background: #f5f6f8;
-    border-top: 1px solid #e2e8f0;
-    border-bottom: 1px solid #e2e8f0;
-    padding: 56px 0 48px;
+    background: #ffffff;
+    border-top: 1px solid var(--sw-border, #e6e1d8);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
+    padding: 52px 0 44px;
 }
 
 .brand-header-row {
@@ -367,7 +367,7 @@ const onTouchEnd = () => {
     justify-content: space-between;
     gap: 16px;
     flex-wrap: wrap;
-    margin-bottom: 28px;
+    margin-bottom: 24px;
 }
 
 .brand-section-title {
@@ -375,7 +375,7 @@ const onTouchEnd = () => {
     font-size: clamp(1.35rem, 2.2vw, 1.9rem);
     font-weight: 800;
     letter-spacing: -0.025em;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     margin-top: 8px;
     line-height: 1.15;
 }
@@ -428,22 +428,23 @@ const onTouchEnd = () => {
 .brand-card-item {
     flex: 0 0 216px;
     width: 216px;
-    height: 168px;
+    height: 164px;
     border-radius: 2px;
     overflow: hidden;
     position: relative;
     cursor: pointer;
-    border: 1px solid #e2e8f0;
-    background: #0b0f19;
+    border: 1px solid var(--sw-border, #e6e1d8);
+    background: var(--sw-surface, #f1ede5);
     transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
         transform: translateY(-2px);
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
 
         .brand-name-badge {
-            background: #2563eb;
-            border-color: #2563eb;
+            background: var(--sw-accent, #4a7c59);
+            border-color: var(--sw-accent, #4a7c59);
+            color: #ffffff;
         }
     }
 
@@ -465,19 +466,19 @@ const onTouchEnd = () => {
     height: 100%;
     object-fit: cover;
     display: block;
-    filter: grayscale(35%) contrast(1.05);
+    filter: grayscale(40%) contrast(1.04);
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
 
     .brand-card-item:hover & {
         transform: scale(1.06);
-        filter: grayscale(0%) contrast(1.05);
+        filter: grayscale(0%) contrast(1.04);
     }
 }
 
 .brand-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(11, 15, 25, 0.2) 0%, rgba(11, 15, 25, 0.82) 100%);
+    background: linear-gradient(180deg, rgba(58, 56, 53, 0.12) 0%, rgba(58, 56, 53, 0.65) 100%);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
@@ -488,55 +489,60 @@ const onTouchEnd = () => {
 .brand-idx {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.12em;
-    color: rgba(255, 255, 255, 0.7);
+    color: rgba(255, 255, 255, 0.9);
 }
 
 .brand-name-badge {
-    color: #ffffff;
+    color: var(--sw-title, #3a3835);
     font-family: 'Be Vietnam Pro', sans-serif;
-    font-size: 0.95rem;
+    font-size: 0.88rem;
     font-weight: 800;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    border: 1px solid rgba(255, 255, 255, 0.45);
+    border: 1px solid #ffffff;
     padding: 4px 10px;
     border-radius: 2px;
-    background: rgba(11, 15, 25, 0.65);
-    transition: background-color 0.18s ease, border-color 0.18s ease;
+    background: rgba(255, 255, 255, 0.94);
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 
-/* ── Swiss Ink-Black Footer Body ── */
-.dark-footer {
-    background-color: #0b0f19;
-    padding: 64px 0 56px;
-    color: #94a3b8;
+/* ── Cohesive Light Swiss Footer Body ── */
+.light-swiss-footer {
+    background-color: var(--sw-surface, #f1ede5);
+    border-top: 2px solid var(--sw-accent, #4a7c59);
+    padding: 56px 0 48px;
+    color: var(--sw-ink-2, #475569);
 }
 
 .footer-col-index {
     display: block;
     font-family: 'JetBrains Mono', monospace;
-    font-size: 10px;
-    font-weight: 600;
+    font-size: 10.5px;
+    font-weight: 700;
     letter-spacing: 0.14em;
-    color: #2563eb;
+    color: var(--sw-accent, #4a7c59);
     margin-bottom: 8px;
 }
 
 .footer-col-header {
     font-family: 'Be Vietnam Pro', sans-serif;
-    font-size: 0.92rem;
+    font-size: 0.95rem;
     font-weight: 800;
     letter-spacing: 0.06em;
-    color: #ffffff;
-    margin-bottom: 18px;
+    color: var(--sw-title, #3a3835);
+    margin-bottom: 16px;
+}
+
+.footer-brand-accent {
+    color: var(--sw-accent, #4a7c59);
 }
 
 .footer-desc-text {
     font-size: 0.875rem;
     line-height: 1.7;
-    color: #94a3b8;
+    color: var(--sw-ink-2, #475569);
     margin-bottom: 18px;
 }
 
@@ -549,10 +555,11 @@ const onTouchEnd = () => {
 .footer-spec-tag {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.08em;
-    color: #e2e8f0;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    color: var(--sw-title, #3a3835);
+    background: #ffffff;
+    border: 1px solid var(--sw-border, #e6e1d8);
     padding: 4px 8px;
     border-radius: 2px;
 }
@@ -563,46 +570,47 @@ const onTouchEnd = () => {
 }
 
 .footer-dark-link {
-    color: #94a3b8;
+    color: var(--sw-ink-2, #475569);
     text-decoration: none;
     font-size: 0.875rem;
+    font-weight: 500;
     transition: color 0.18s ease, transform 0.18s ease;
     display: inline-block;
 
     &:hover {
-        color: #ffffff !important;
+        color: var(--sw-accent, #4a7c59) !important;
         transform: translateX(3px);
     }
 
     &--accent {
-        color: #60a5fa;
-        font-weight: 600;
+        color: var(--sw-accent, #4a7c59);
+        font-weight: 700;
     }
 }
 
 .footer-phone-link {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
-    color: #ffffff;
+    color: var(--sw-title, #3a3835);
     font-weight: 700;
     text-decoration: none;
 
     &:hover {
-        color: #60a5fa;
+        color: var(--sw-accent, #4a7c59);
     }
 }
 
 .footer-contact-block {
     font-size: 0.875rem;
     line-height: 1.65;
-    color: #cbd5e1;
+    color: var(--sw-ink-2, #475569);
 }
 
 /* ── Copyright Bar ── */
 .footer-copyright-bar {
-    background-color: #070a12;
-    border-top: 1px solid rgba(255, 255, 255, 0.08);
-    padding: 18px 0;
+    background-color: var(--sw-surface-2, #e7e2d7);
+    border-top: 1px solid var(--sw-border, #e6e1d8);
+    padding: 16px 0;
 }
 
 .footer-copyright-inner {
@@ -622,12 +630,12 @@ const onTouchEnd = () => {
 }
 
 .copyright-brand {
-    color: #ffffff;
+    color: var(--sw-accent, #4a7c59);
     font-weight: 700;
     text-decoration: none;
 
     &:hover {
-        color: #60a5fa;
+        text-decoration: underline;
     }
 }
 </style>

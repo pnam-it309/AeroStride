@@ -281,65 +281,78 @@ const progressPercentage = computed(() => {
     bottom: 96px;
     right: 24px;
     z-index: 99;
-    border-radius: 30px;
-    padding: 0 20px;
-    height: 48px;
-    background: linear-gradient(135deg, #1890ff 0%, #001529 100%) !important;
-    color: #fff !important;
+    border-radius: 2px !important;
+    padding: 0 18px;
+    height: 44px;
+    background: #4a7c59 !important;
+    color: #ffffff !important;
     text-transform: none;
-    box-shadow: 0 4px 15px rgba(24, 144, 255, 0.4) !important;
-    transition: all 0.3s ease;
+    box-shadow: 0 8px 20px rgba(74, 124, 89, 0.28) !important;
+    transition: transform 0.2s ease, background-color 0.2s ease;
 }
 
 .recommend-floating-btn:hover {
-    transform: translateY(-3px) scale(1.03);
-    box-shadow: 0 6px 20px rgba(24, 144, 255, 0.6) !important;
+    background: #3b6648 !important;
+    transform: translateY(-2px);
 }
 
 .quiz-card {
-    border-radius: 20px !important;
-    box-shadow: 0 16px 48px rgba(30, 37, 124, 0.18) !important;
+    border-radius: 2px !important;
+    border: 1px solid #e6e1d8;
+    box-shadow: 0 16px 40px rgba(58, 56, 53, 0.12) !important;
 }
 
 .quiz-header {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
-    color: #ffffff !important;
-    box-shadow: 0 4px 16px rgba(30, 37, 124, 0.2);
+    background: #f1ede5 !important;
+    color: #3a3835 !important;
+    border-bottom: 2px solid #4a7c59;
+}
+
+.quiz-header :deep(.text-white) {
+    color: #3a3835 !important;
+}
+
+.quiz-header :deep(.text-slate-200) {
+    color: #64748b !important;
 }
 
 .quiz-header-icon-wrap {
     width: 40px;
     height: 40px;
-    border-radius: 10px;
-    background: rgba(255, 255, 255, 0.2);
+    border-radius: 2px;
+    background: #4a7c59;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.35);
 }
 
 .quiz-close-btn {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
+    background: #ffffff !important;
+    border: 1px solid #e6e1d8;
+    color: #3a3835 !important;
     transition: all 0.2s ease;
 }
 
+.quiz-close-btn :deep(.v-icon) {
+    color: #3a3835 !important;
+}
+
 .quiz-close-btn:hover {
-    background: rgba(255, 255, 255, 0.35) !important;
-    transform: rotate(90deg);
+    background: #edf5f0 !important;
+    border-color: #4a7c59;
 }
 
 .progress-bar-container {
-    background-color: #f8fafc;
-    border-bottom: 1px solid #e2e8f0;
+    background-color: #ffffff;
+    border-bottom: 1px solid #e6e1d8;
 }
 
 .quiz-progress {
-    border-radius: 6px;
+    border-radius: 0;
 }
 
 .quiz-progress :deep(.v-progress-linear__determinate) {
-    background: linear-gradient(90deg, #1e257c 0%, #2563eb 50%, #10b981 100%) !important;
+    background: #4a7c59 !important;
 }
 
 .quiz-content {
@@ -348,17 +361,17 @@ const progressPercentage = computed(() => {
 }
 
 .option-card {
-    border-radius: 14px;
-    border: 2px solid #e2e8f0 !important;
-    background-color: #f8fafc;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 2px !important;
+    border: 1px solid #e6e1d8 !important;
+    background-color: #f1ede5;
+    transition: all 0.18s ease;
 }
 
 .option-card:hover {
-    border-color: #1e257c !important;
-    background-color: #f0f4ff;
-    transform: translateY(-2px);
-    box-shadow: 0 6px 18px rgba(30, 37, 124, 0.14) !important;
+    border-color: #4a7c59 !important;
+    background-color: #edf5f0;
+    transform: translateY(-1px);
+    box-shadow: none !important;
 }
 
 .option-card:hover .option-arrow {
@@ -370,17 +383,17 @@ const progressPercentage = computed(() => {
 }
 
 .result-product-card {
-    border-radius: 14px !important;
-    border: 1.5px solid #e2e8f0;
+    border-radius: 2px !important;
+    border: 1px solid #e6e1d8;
     overflow: hidden;
     cursor: pointer;
-    transition: all 0.3s ease;
+    transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
 .result-product-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 10px 24px rgba(30, 37, 124, 0.14);
-    border-color: #1e257c;
+    transform: translateY(-2px);
+    box-shadow: none;
+    border-color: #4a7c59;
 }
 
 .product-img-wrapper {

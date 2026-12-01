@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 
 import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_STATUS_ICONS } from '@/constants/hoaDonConstants';
@@ -148,89 +149,76 @@ const goToDetail = (id) => {
 </script>
 
 <template>
-    <div class="my-orders-page bg-white min-vh-100">
+    <div class="my-orders-page sw-page bg-white min-vh-100">
         <MainHeader />
-        <div class="header-spacing" style="height: 104px"></div>
+        <div class="sw-header-spacer"></div>
 
-        <!-- Header -->
-        <div class="orders-header">
-            <v-container style="max-width: 1000px">
-                <div class="pa-8">
-                    <div class="d-flex align-center justify-space-between flex-wrap ga-4">
-                        <div class="d-flex align-center">
-                            <div class="header-icon mr-4">
-                                <v-icon size="28" color="white">mdi-package-variant-closed</v-icon>
-                            </div>
-                            <div>
-                                <h1 class="text-h4 font-weight-bold mb-1" style="color: #ffffff !important">Đơn hàng của tôi</h1>
-                                <p class="text-body-2 mb-0" style="color: rgba(255, 255, 255, 0.9) !important">
-                                    Theo dõi và quản lý tất cả đơn hàng của bạn
-                                </p>
-                            </div>
-                        </div>
-                        <v-btn
-                            variant="outlined"
-                            color="white"
-                            rounded="pill"
-                            class="font-weight-bold text-none"
-                            style="color: white !important"
-                            @click="router.push('/shoes')"
-                        >
-                            <v-icon class="mr-2" size="18">mdi-shopping-outline</v-icon>
-                            Mua sắm ngay
-                        </v-btn>
-                    </div>
-                </div>
-            </v-container>
-        </div>
+        <!-- Unified Swiss Header -->
+        <StorePageHeader
+            kicker="01 // ĐƠN HÀNG CÁ NHÂN"
+            title="Đơn hàng của tôi"
+            subtitle="Theo dõi và quản lý tất cả đơn hàng đã đặt tại AeroStride."
+            :breadcrumbs="[{ label: 'Đơn hàng của tôi' }]"
+        >
+            <template #right>
+                <v-btn
+                    variant="flat"
+                    rounded="0"
+                    class="sw-btn sw-btn--primary text-none"
+                    @click="router.push('/shoes')"
+                >
+                    <v-icon class="mr-2" size="18">mdi-shopping-outline</v-icon>
+                    Mua sắm ngay
+                </v-btn>
+            </template>
+        </StorePageHeader>
 
         <!-- Stats (Logged In Only) -->
-        <v-container v-if="isLoggedIn" style="max-width: 1000px" class="mt-n8 position-relative z-index-1">
+        <v-container v-if="isLoggedIn" style="max-width: 1120px" class="pt-6 pb-2">
             <v-row class="stats-row">
-                <v-col cols="3" class="pa-2">
-                    <div class="stats-block text-center pa-4 rounded-xl elevation-2">
-                        <p class="text-h5 font-weight-bold mb-0" style="color: #1e257c">{{ stats.total }}</p>
-                        <p class="text-caption text-grey mb-0">Tổng đơn</p>
+                <v-col cols="6" sm="3" class="pa-2">
+                    <div class="stats-block text-center pa-4">
+                        <p class="text-h5 font-weight-bold mb-0 sw-stat-val">{{ stats.total }}</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Tổng đơn</p>
                     </div>
                 </v-col>
-                <v-col cols="3" class="pa-2">
-                    <div class="stats-block text-center pa-4 rounded-xl elevation-2">
-                        <p class="text-h5 font-weight-bold mb-0" style="color: #1e257c">{{ stats.completed }}</p>
-                        <p class="text-caption text-grey mb-0">Hoàn thành</p>
+                <v-col cols="6" sm="3" class="pa-2">
+                    <div class="stats-block text-center pa-4">
+                        <p class="text-h5 font-weight-bold mb-0 sw-stat-val--accent">{{ stats.completed }}</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Hoàn thành</p>
                     </div>
                 </v-col>
-                <v-col cols="3" class="pa-2">
-                    <div class="stats-block text-center pa-4 rounded-xl elevation-2">
-                        <p class="text-h5 font-weight-bold mb-0" style="color: #1e257c">{{ stats.delivering }}</p>
-                        <p class="text-caption text-grey mb-0">Đang giao</p>
+                <v-col cols="6" sm="3" class="pa-2">
+                    <div class="stats-block text-center pa-4">
+                        <p class="text-h5 font-weight-bold mb-0 sw-stat-val">{{ stats.delivering }}</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Đang giao</p>
                     </div>
                 </v-col>
-                <v-col cols="3" class="pa-2">
-                    <div class="stats-block text-center pa-4 rounded-xl elevation-2">
-                        <p class="text-h5 font-weight-bold mb-0" style="color: #1e257c">{{ stats.cancelled }}</p>
-                        <p class="text-caption text-grey mb-0">Đã hủy</p>
+                <v-col cols="6" sm="3" class="pa-2">
+                    <div class="stats-block text-center pa-4">
+                        <p class="text-h5 font-weight-bold mb-0 sw-stat-val--muted">{{ stats.cancelled }}</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Đã hủy</p>
                     </div>
                 </v-col>
             </v-row>
         </v-container>
 
         <!-- Not Logged In CTA (Prompt user to login) -->
-        <v-container v-if="!isLoggedIn" style="max-width: 600px" class="mt-n8 position-relative z-index-1 mb-12">
-            <v-card class="elevation-4 rounded-2xl pa-8 text-center bg-white border" style="border-top: 4px solid #1e257c !important">
-                <v-avatar size="64" color="#e8eaff" class="mb-4">
-                    <v-icon size="32" color="#1e257c">mdi-account-lock-outline</v-icon>
-                </v-avatar>
-                <h2 class="text-h5 font-weight-bold mb-2 text-slate-800">Vui lòng đăng nhập</h2>
-                <p class="text-body-2 text-slate-600 mb-6">
+        <v-container v-if="!isLoggedIn" style="max-width: 600px" class="py-10 mb-12">
+            <v-card class="pa-8 text-center bg-white sw-login-cta" elevation="0">
+                <div class="sw-cta-icon mx-auto mb-4">
+                    <v-icon size="32" color="#4a7c59">mdi-account-lock-outline</v-icon>
+                </div>
+                <h2 class="text-h5 font-weight-bold mb-2" style="color: var(--sw-title)">Vui lòng đăng nhập</h2>
+                <p class="text-body-2 mb-6" style="color: var(--sw-ink-2)">
                     Đăng nhập tài khoản để theo dõi, quản lý toàn bộ danh sách đơn mua và đánh giá sản phẩm.
                 </p>
                 <div class="d-flex ga-3 justify-center flex-wrap">
                     <v-btn
                         :href="PATH.LOGIN"
                         size="large"
-                        rounded="pill"
-                        class="px-8 font-weight-bold text-none shadow-sm"
-                        style="background: #1e257c; color: white !important"
+                        rounded="0"
+                        class="sw-btn sw-btn--primary px-8 text-none"
                     >
                         Đăng nhập tài khoản
                     </v-btn>
@@ -238,9 +226,8 @@ const goToDetail = (id) => {
                         :href="PATH.TRACK_ORDER"
                         variant="outlined"
                         size="large"
-                        rounded="pill"
-                        class="px-6 font-weight-bold text-none"
-                        color="primary"
+                        rounded="0"
+                        class="sw-btn sw-btn--outline px-6 text-none"
                     >
                         Tra cứu đơn khách
                     </v-btn>
@@ -249,9 +236,9 @@ const goToDetail = (id) => {
         </v-container>
 
         <!-- Main Content (Logged In) -->
-        <v-container v-if="isLoggedIn" class="py-6" style="max-width: 1000px">
+        <v-container v-if="isLoggedIn" class="py-6" style="max-width: 1120px">
             <!-- Status Tabs and Search -->
-            <div class="mb-6 pb-4" style="border-bottom: 1px solid #e0e0e0">
+            <div class="mb-6 pb-4" style="border-bottom: 1px solid var(--sw-border)">
                 <div class="d-flex align-center justify-space-between flex-wrap ga-4">
                     <div class="order-tabs">
                         <v-chip-group v-model="activeTab" mandatory selected-class="active-tab" show-arrows>
@@ -261,7 +248,7 @@ const goToDetail = (id) => {
                                 :value="tab.value"
                                 variant="outlined"
                                 class="tab-chip font-weight-bold text-none"
-                                rounded="pill"
+                                rounded="0"
                                 filter
                             >
                                 <v-icon size="16" class="mr-1">{{ tab.icon }}</v-icon>
@@ -288,26 +275,26 @@ const goToDetail = (id) => {
 
             <!-- Loading -->
             <div v-if="loading" class="text-center py-16">
-                <v-progress-circular indeterminate color="#1e257c" size="48" width="4"></v-progress-circular>
-                <p class="text-body-2 text-grey mt-4">Đang tải đơn hàng...</p>
+                <v-progress-circular indeterminate color="#4a7c59" size="48" width="4"></v-progress-circular>
+                <p class="text-body-2 mt-4" style="color: var(--sw-muted)">Đang tải đơn hàng...</p>
             </div>
 
             <!-- Orders List -->
             <div v-else-if="orders.length > 0" class="orders-list custom-scrollbar">
-                <div v-for="order in orders" :key="order.id" class="order-row pa-5 mb-5 rounded-xl" @click="goToDetail(order.id)">
+                <div v-for="order in orders" :key="order.id" class="order-row pa-5 mb-5" @click="goToDetail(order.id)">
                     <!-- Header -->
                     <div class="d-flex align-center justify-space-between mb-4">
                         <div class="d-flex align-center">
                             <div class="order-status-dot mr-3" :style="{ background: statusColor(order.trangThai) }"></div>
                             <div>
                                 <div class="d-flex align-center ga-2 mb-1">
-                                    <span class="text-body-2 font-weight-bold">{{ order.maHoaDon || 'Đang tạo...' }}</span>
-                                    <v-chip :color="statusColor(order.trangThai)" variant="tonal" size="x-small" class="font-weight-bold">
+                                    <span class="text-body-2 font-weight-bold" style="color: var(--sw-title)">{{ order.maHoaDon || 'Đang tạo...' }}</span>
+                                    <v-chip :color="statusColor(order.trangThai)" variant="tonal" size="x-small" class="font-weight-bold" rounded="0">
                                         <v-icon size="12" class="mr-1">{{ statusIcon(order.trangThai) }}</v-icon>
                                         {{ statusLabel(order.trangThai) }}
                                     </v-chip>
                                 </div>
-                                <div class="d-flex align-center text-caption text-grey">
+                                <div class="d-flex align-center text-caption" style="color: var(--sw-muted)">
                                     <v-icon size="12" class="mr-1">mdi-calendar-outline</v-icon>
                                     {{ formatDateShort(order.ngayTao) }}
                                     <span class="mx-1">•</span>
@@ -316,45 +303,45 @@ const goToDetail = (id) => {
                                 </div>
                             </div>
                         </div>
-                        <v-icon size="20" color="grey-lighten-1" class="flex-shrink-0">mdi-chevron-right</v-icon>
+                        <v-icon size="20" color="#94a3b8" class="flex-shrink-0">mdi-chevron-right</v-icon>
                     </div>
 
                     <!-- Products Preview -->
                     <div class="product-preview d-flex ga-3 mb-3">
-                        <div v-for="(item, i) in (order.items || []).slice(0, 3)" :key="i" class="preview-thumb-wrapper rounded-lg overflow-hidden position-relative" style="width: 52px; height: 52px">
+                        <div v-for="(item, i) in (order.items || []).slice(0, 3)" :key="i" class="preview-thumb-wrapper overflow-hidden position-relative" style="width: 52px; height: 52px">
                             <SafeProductImage :src="item.hinhAnh" :alt="item.tenSanPham" :iconSize="20" />
                             <span class="preview-overlay" v-if="i === 2 && order.items.length > 3">+{{ order.items.length - 3 }}</span>
                         </div>
                         <div v-if="order.items?.length === 1" class="preview-info d-flex flex-column justify-center">
-                            <p class="text-body-2 font-weight-bold mb-0 text-truncate" style="max-width: 200px">
+                            <p class="text-body-2 font-weight-bold mb-0 text-truncate" style="max-width: 240px; color: var(--sw-title)">
                                 {{ order.items[0].tenSanPham }}
                             </p>
-                            <p class="text-caption text-grey mb-0">
+                            <p class="text-caption mb-0" style="color: var(--sw-muted)">
                                 {{ order.items[0].tenMauSac }} / {{ order.items[0].tenKichThuoc }} · x{{ order.items[0].soLuong }}
                             </p>
                         </div>
                     </div>
 
-                    <hr style="border: none; border-top: 1px solid #f0f0f0; margin: 12px 0" />
+                    <hr style="border: none; border-top: 1px solid var(--sw-border); margin: 12px 0" />
 
                     <!-- Footer -->
                     <div class="d-flex align-center justify-space-between mt-3">
                         <div class="d-flex align-center">
-                            <v-icon size="14" color="grey" class="mr-1">mdi-currency-usd</v-icon>
-                            <span class="text-body-2 text-grey-darken-1">Tổng:</span>
+                            <v-icon size="14" color="#64748b" class="mr-1">mdi-currency-usd</v-icon>
+                            <span class="text-body-2" style="color: var(--sw-ink-2)">Tổng:</span>
                         </div>
-                        <span class="text-body-1 font-weight-bold" style="color: #1e257c">{{ formatPrice(order.tongTienSauGiam) }}</span>
+                        <span class="text-body-1 font-weight-bold" style="color: var(--sw-accent)">{{ formatPrice(order.tongTienSauGiam) }}</span>
                     </div>
 
                     <!-- Actions -->
-                    <div class="d-flex justify-end mt-4 ga-2 border-t pt-3" style="border-top: 1px solid #f0f0f0">
+                    <div class="d-flex justify-end mt-4 ga-2 pt-3" style="border-top: 1px solid var(--sw-border)">
                         <v-btn
                             v-if="canRepayOrder(order)"
-                            style="background: #1e257c; color: white !important"
+                            color="#4a7c59"
                             variant="flat"
                             size="small"
-                            rounded="pill"
-                            class="text-none font-weight-bold px-4"
+                            rounded="0"
+                            class="text-none font-weight-bold px-4 text-white"
                             :loading="repayLoadingId === order.id"
                             @click.stop="handleRepay(order)"
                         >
@@ -362,21 +349,22 @@ const goToDetail = (id) => {
                         </v-btn>
                         <v-btn
                             v-if="order.trangThai === 'HOAN_THANH'"
-                            color="#1e257c"
+                            color="#4a7c59"
                             variant="outlined"
                             size="small"
-                            rounded="pill"
+                            rounded="0"
                             class="text-none font-weight-bold px-4"
                             @click.stop="openReviewModal(order)"
                         >
                             <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>Đánh giá
                         </v-btn>
                         <v-btn
-                            color="#1e257c"
+                            :color="order.choPhepThanhToanLai ? '#3a3835' : '#4a7c59'"
                             :variant="order.choPhepThanhToanLai ? 'outlined' : 'flat'"
                             size="small"
-                            rounded="pill"
+                            rounded="0"
                             class="text-none font-weight-bold px-4"
+                            :class="{ 'text-white': !order.choPhepThanhToanLai }"
                             @click.stop="goToDetail(order.id)"
                         >
                             Xem chi tiết
@@ -389,19 +377,18 @@ const goToDetail = (id) => {
             <div v-else class="text-center py-16">
                 <div class="pa-12">
                     <div class="empty-icon-large mx-auto mb-6">
-                        <v-icon size="64" color="grey-lighten-3">mdi-package-variant-closed</v-icon>
+                        <v-icon size="52" color="#4a7c59">mdi-package-variant-closed</v-icon>
                     </div>
-                    <h3 class="text-h6 font-weight-bold text-grey-darken-1 mb-2">
+                    <h3 class="text-h6 font-weight-bold mb-2" style="color: var(--sw-title)">
                         {{ activeTab ? 'Không có đơn hàng nào' : 'Chưa có đơn hàng nào' }}
                     </h3>
-                    <p class="text-body-2 text-grey mb-6">
+                    <p class="text-body-2 mb-6" style="color: var(--sw-muted)">
                         {{ activeTab ? 'Không tìm thấy đơn hàng nào ở trạng thái này.' : 'Hãy bắt đầu mua sắm để tạo đơn hàng đầu tiên!' }}
                     </p>
                     <v-btn
-                        style="background: #1e257c; color: white"
-                        rounded="pill"
+                        rounded="0"
                         size="large"
-                        class="font-weight-bold text-none px-8"
+                        class="sw-btn sw-btn--primary px-8 text-none"
                         @click="router.push('/shoes')"
                     >
                         <v-icon class="mr-2">mdi-cart-outline</v-icon>
@@ -422,70 +409,78 @@ const goToDetail = (id) => {
 
 <style scoped>
 .my-orders-page {
-    padding-top: 64px;
     min-height: 100vh;
 }
 
-.orders-header {
-    background: linear-gradient(135deg, #1e257c 0%, #3b429f 100%);
-    box-shadow: 0 4px 20px rgba(30, 37, 124, 0.15);
-}
-
-.header-icon {
-    width: 52px;
-    height: 52px;
-    background: rgba(255, 255, 255, 0.15);
-    border-radius: 14px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-    backdrop-filter: blur(10px);
-}
-
 .stats-row .stats-block {
-    border: 1px solid rgba(0, 0, 0, 0.03);
-    background: #fff;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03) !important;
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
+    border: 1px solid var(--sw-border);
+    background: var(--sw-bg);
+    border-radius: 2px;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .stats-row .stats-block:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 8px 25px rgba(30, 37, 124, 0.08) !important;
+    transform: translateY(-2px);
+    border-color: var(--sw-accent);
+}
+
+.sw-stat-val {
+    color: var(--sw-title);
+}
+
+.sw-stat-val--accent {
+    color: var(--sw-accent);
+}
+
+.sw-stat-val--muted {
+    color: var(--sw-muted);
+}
+
+.sw-login-cta {
+    border: 1px solid var(--sw-border);
+    border-top: 3px solid var(--sw-accent) !important;
+    border-radius: 2px;
+}
+
+.sw-cta-icon {
+    width: 64px;
+    height: 64px;
+    background: var(--sw-accent-soft);
+    border: 1px solid var(--sw-accent-border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
 }
 
 .order-tabs .tab-chip {
-    border-color: #e0e0e0;
+    border-color: var(--sw-border);
+    color: var(--sw-ink-2);
     font-size: 0.85rem;
-    transition: all 0.3s ease;
+    transition: all 0.2s ease;
     padding: 0 16px;
 }
 .order-tabs .tab-chip:hover {
-    border-color: #1e257c;
-    background: #f5f7ff;
-    transform: translateY(-1px);
+    border-color: var(--sw-accent);
+    color: var(--sw-accent);
+    background: var(--sw-accent-soft);
 }
 
 :deep(.active-tab) {
-    background: linear-gradient(135deg, #1e257c 0%, #3b429f 100%) !important;
+    background: var(--sw-accent) !important;
     color: #fff !important;
-    border-color: transparent !important;
-    box-shadow: 0 4px 12px rgba(30, 37, 124, 0.2);
+    border-color: var(--sw-accent) !important;
 }
 
 .order-row {
-    border: 1px solid rgba(0, 0, 0, 0.04);
+    border: 1px solid var(--sw-border);
+    border-radius: 2px;
     cursor: pointer;
-    transition: all 0.3s ease;
-    background: #fff;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    transition: border-color 0.2s ease, transform 0.2s ease;
+    background: var(--sw-bg);
 }
 .order-row:hover {
-    border-color: #1e257c;
-    box-shadow: 0 8px 24px rgba(30, 37, 124, 0.08);
+    border-color: var(--sw-accent);
     transform: translateY(-2px);
 }
 
@@ -498,28 +493,29 @@ const goToDetail = (id) => {
 
 .product-preview .preview-thumb-wrapper {
     position: relative;
+    border: 1px solid var(--sw-border);
+    border-radius: 2px;
 }
 .product-preview .preview-thumb-wrapper .preview-overlay {
     position: absolute;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
+    background: rgba(58, 56, 53, 0.65);
     color: white;
     font-size: 0.75rem;
     font-weight: 700;
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
 }
 
 .thumb-placeholder {
     width: 52px;
     height: 52px;
-    background: #f5f5f5;
+    background: var(--sw-surface);
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 8px;
+    border-radius: 2px;
 }
 
 .preview-info {
@@ -527,14 +523,14 @@ const goToDetail = (id) => {
 }
 
 .empty-icon-large {
-    width: 100px;
-    height: 100px;
-    background: #fafafa;
-    border-radius: 50%;
+    width: 96px;
+    height: 96px;
+    background: var(--sw-accent-soft);
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 2px dashed #e0e0e0;
+    border: 1px dashed var(--sw-accent-border);
 }
 
 .orders-list {

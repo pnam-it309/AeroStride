@@ -3,6 +3,7 @@ import { ref, onMounted, computed } from 'vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
@@ -69,60 +70,59 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-container bg-grey-lighten-4">
+    <div class="app-container sw-page bg-white min-vh-100">
         <MainHeader />
 
         <main class="main-content">
             <!-- Header Section -->
-            <div class="page-header py-12 bg-white border-b">
-                <v-container>
-                    <h1 class="text-h3 font-weight-black text-center text-grey-darken-4 mb-4">HỆ THỐNG CỬA HÀNG</h1>
-                    <p class="text-center text-grey-darken-1 text-subtitle-1">
-                        Trải nghiệm trực tiếp các mẫu giày mới nhất tại 50+ chi nhánh trên toàn quốc.
-                    </p>
-                </v-container>
-            </div>
+            <StorePageHeader
+                kicker="01 // HỆ THỐNG FLAGSHIP"
+                title="Hệ thống cửa hàng"
+                subtitle="Trải nghiệm trực tiếp các mẫu giày mới nhất tại 50+ chi nhánh trên toàn quốc."
+                :breadcrumbs="[{ label: 'Hệ thống cửa hàng' }]"
+            />
 
-            <v-container class="py-12">
+            <v-container class="py-10" style="max-width: 1280px">
                 <v-row>
                     <!-- Sidebar List -->
                     <v-col cols="12" md="4" class="d-flex flex-column h-md-100">
-                        <v-card class="rounded-xl elevation-2 flex-grow-1 overflow-hidden d-flex flex-column">
-                            <div class="pa-4 bg-primary text-white">
-                                <h3 class="text-h6 font-weight-bold mb-4">Tìm cửa hàng</h3>
+                        <v-card elevation="0" style="border: 1px solid var(--sw-border); border-radius: 2px" class="flex-grow-1 overflow-hidden d-flex flex-column">
+                            <div class="pa-4" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
+                                <h3 class="text-h6 font-weight-bold mb-3" style="color: var(--sw-title)">Tìm cửa hàng</h3>
                                 <v-select
                                     v-model="selectedCity"
                                     :items="cities"
-                                    variant="solo"
+                                    variant="outlined"
                                     density="comfortable"
                                     hide-details
                                     prepend-inner-icon="mdi-map-marker"
-                                    class="bg-white rounded-lg"
+                                    color="#4a7c59"
+                                    bg-color="white"
                                 ></v-select>
                             </div>
 
                             <v-list class="overflow-y-auto flex-grow-1 store-list" max-height="600">
                                 <template v-for="store in filteredStores" :key="store.id">
                                     <v-list-item class="pa-4 store-item border-b">
-                                        <h4 class="text-subtitle-1 font-weight-bold text-primary mb-2">{{ store.name }}</h4>
-                                        <div class="d-flex align-start mb-1 text-caption text-grey-darken-2">
-                                            <v-icon size="14" class="mr-2 mt-1">mdi-map-marker-outline</v-icon>
+                                        <h4 class="text-subtitle-1 font-weight-bold mb-2" style="color: var(--sw-title)">{{ store.name }}</h4>
+                                        <div class="d-flex align-start mb-1 text-caption" style="color: var(--sw-ink-2)">
+                                            <v-icon size="14" class="mr-2 mt-1" color="#4a7c59">mdi-map-marker-outline</v-icon>
                                             {{ store.address }}
                                         </div>
-                                        <div class="d-flex align-center mb-1 text-caption text-grey-darken-2">
-                                            <v-icon size="14" class="mr-2">mdi-phone-outline</v-icon>
+                                        <div class="d-flex align-center mb-1 text-caption" style="color: var(--sw-ink-2)">
+                                            <v-icon size="14" class="mr-2" color="#4a7c59">mdi-phone-outline</v-icon>
                                             {{ store.phone }}
                                         </div>
-                                        <div class="d-flex align-center mb-2 text-caption text-grey-darken-2">
-                                            <v-icon size="14" class="mr-2">mdi-clock-outline</v-icon>
+                                        <div class="d-flex align-center mb-2 text-caption" style="color: var(--sw-ink-2)">
+                                            <v-icon size="14" class="mr-2" color="#4a7c59">mdi-clock-outline</v-icon>
                                             {{ store.time }}
                                         </div>
-                                        <v-btn variant="outlined" color="primary" size="small" class="mt-2 text-none" rounded="lg">
+                                        <v-btn variant="outlined" color="#4a7c59" size="small" class="mt-2 text-none font-weight-bold" rounded="0">
                                             Chỉ đường
                                         </v-btn>
                                     </v-list-item>
                                 </template>
-                                <div v-if="filteredStores.length === 0" class="pa-6 text-center text-grey">
+                                <div v-if="filteredStores.length === 0" class="pa-6 text-center" style="color: var(--sw-muted)">
                                     Không tìm thấy cửa hàng nào tại khu vực này.
                                 </div>
                             </v-list>
@@ -132,7 +132,9 @@ onMounted(() => {
                     <!-- Map / Image Banner -->
                     <v-col cols="12" md="8">
                         <v-card
-                            class="rounded-xl elevation-2 h-100 overflow-hidden d-flex flex-column align-center justify-center bg-white min-h-400"
+                            elevation="0"
+                            style="border: 1px solid var(--sw-border); border-radius: 2px"
+                            class="h-100 overflow-hidden d-flex flex-column align-center justify-center bg-white min-h-400"
                         >
                             <!-- In a real app, this would be a Google Map component -->
                             <v-img
@@ -142,9 +144,9 @@ onMounted(() => {
                             >
                                 <div
                                     class="fill-height d-flex flex-column align-center justify-center"
-                                    style="background: rgba(0, 0, 0, 0.5)"
+                                    style="background: rgba(58, 56, 53, 0.56)"
                                 >
-                                    <v-icon size="64" color="white" class="mb-4">mdi-store-search-outline</v-icon>
+                                    <v-icon size="64" color="#edf5f0" class="mb-4">mdi-store-search-outline</v-icon>
                                     <h2 class="text-h4 font-weight-black text-white text-center px-4">CHỌN CỬA HÀNG ĐỂ XEM TRÊN BẢN ĐỒ</h2>
                                 </div>
                             </v-img>
@@ -162,15 +164,21 @@ onMounted(() => {
 
 <style scoped>
 .main-content {
-    padding-top: 60px;
+    padding-top: var(--sw-header-offset, 108px);
+}
+
+@media (max-width: 959px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
+    }
 }
 
 .store-list::-webkit-scrollbar {
     width: 6px;
 }
 .store-list::-webkit-scrollbar-thumb {
-    background: #cbd5e1;
-    border-radius: 4px;
+    background: var(--sw-border-strong);
+    border-radius: 2px;
 }
 
 .store-item {
@@ -178,7 +186,7 @@ onMounted(() => {
     cursor: pointer;
 }
 .store-item:hover {
-    background: #f1f5f9;
+    background: var(--sw-surface);
 }
 
 .min-h-400 {

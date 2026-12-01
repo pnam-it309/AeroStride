@@ -941,7 +941,7 @@ const openChatImage = (url) => {
                             </div>
                         </div>
                     </div>
-                    <v-btn icon="mdi-minus" variant="text" size="small" color="white" @click="isOpen = false"></v-btn>
+                    <v-btn icon="mdi-minus" variant="text" size="small" color="#3a3835" aria-label="Thu gọn cửa sổ chat" @click="isOpen = false"></v-btn>
                 </div>
 
                 <!-- Guest notice banner (2 min timeout) -->
@@ -974,8 +974,8 @@ const openChatImage = (url) => {
                         <!-- Bot/Staff/User Message -->
                         <template v-else>
                             <v-avatar v-if="msg.sender !== 'user'" size="28" class="msg-avatar">
-                                <v-icon v-if="msg.sender === 'bot'" icon="mdi-robot" size="small" color="black"></v-icon>
-                                <v-icon v-else icon="mdi-account-tie" size="small" color="primary"></v-icon>
+                                <v-icon v-if="msg.sender === 'bot'" icon="mdi-robot" size="small" color="#4a7c59"></v-icon>
+                                <v-icon v-else icon="mdi-account-tie" size="small" color="#4a7c59"></v-icon>
                             </v-avatar>
 
                             <div class="msg-content-wrap">
@@ -1109,8 +1109,9 @@ const openChatImage = (url) => {
                             <v-btn
                                 icon="mdi-send"
                                 variant="text"
+                                aria-label="Gửi tin nhắn"
                                 :disabled="(!message.trim() && !imagePreview) || isSending || isChatLocked"
-                                :color="(message.trim() || imagePreview) && !isSending && !isChatLocked ? 'black' : 'grey-lighten-1'"
+                                :color="(message.trim() || imagePreview) && !isSending && !isChatLocked ? '#4a7c59' : 'grey-lighten-1'"
                                 @click="sendMessage"
                             ></v-btn>
                         </div>
@@ -1124,6 +1125,8 @@ const openChatImage = (url) => {
 
 <style scoped lang="scss">
 .customer-chat-container {
+    --v-theme-primary: 74, 124, 89;
+    --v-theme-on-primary: 255, 255, 255;
     font-family: 'Inter', sans-serif;
 }
 
@@ -1145,7 +1148,7 @@ const openChatImage = (url) => {
         transition: none !important;
 
         .chat-fab {
-            box-shadow: 0 16px 32px rgba(37, 99, 235, 0.5) !important;
+            box-shadow: 0 12px 24px rgba(74, 124, 89, 0.36) !important;
             transform: scale(1.05);
         }
 
@@ -1172,30 +1175,30 @@ const openChatImage = (url) => {
 }
 
 .chat-fab {
-    width: 58px !important;
-    height: 58px !important;
-    border-radius: 50% !important;
-    background: linear-gradient(135deg, #1e257c 0%, #2563eb 100%) !important;
-    box-shadow: 0 10px 25px rgba(37, 99, 235, 0.4) !important;
-    transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    width: 56px !important;
+    height: 56px !important;
+    border-radius: 4px !important;
+    background: #4a7c59 !important;
+    box-shadow: 0 10px 24px rgba(74, 124, 89, 0.32) !important;
+    transition: all 0.25s cubic-bezier(0.22, 1, 0.36, 1);
     user-select: none;
     pointer-events: none;
 }
 
 .chat-tooltip {
     position: absolute;
-    right: 70px;
+    right: 68px;
     top: 12px;
-    background: #000;
+    background: #3a3835;
     color: #fff;
     padding: 6px 14px;
-    border-radius: 8px;
+    border-radius: 2px;
     font-size: 0.8rem;
     font-weight: 600;
     white-space: nowrap;
     opacity: 0;
     transform: translateX(0);
-    transition: all 0.3s ease;
+    transition: all 0.25s ease;
     pointer-events: none;
     user-select: none;
 
@@ -1207,19 +1210,19 @@ const openChatImage = (url) => {
         transform: translateY(-50%);
         border-top: 5px solid transparent;
         border-bottom: 5px solid transparent;
-        border-left: 5px solid #000;
+        border-left: 5px solid #3a3835;
     }
 }
 
 .tooltip-right .chat-tooltip {
     right: auto;
-    left: 70px;
+    left: 68px;
 
     &::after {
         right: auto;
         left: -5px;
         border-left: none;
-        border-right: 5px solid #000;
+        border-right: 5px solid #3a3835;
     }
 }
 
@@ -1233,23 +1236,23 @@ const openChatImage = (url) => {
     height: 600px;
     max-height: calc(100vh - 120px);
     background: #fff;
-    border-radius: 24px;
+    border-radius: 4px;
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    box-shadow: 0 24px 48px rgba(0, 0, 0, 0.16);
-    border: 1px solid rgba(0, 0, 0, 0.05);
+    box-shadow: 0 20px 44px rgba(58, 56, 53, 0.16);
+    border: 1px solid #e6e1d8;
 }
 
 /* Header */
 .chat-header {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
-    padding: 16px 20px;
+    background: #f1ede5 !important;
+    border-bottom: 2px solid #4a7c59;
+    padding: 14px 18px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    color: #ffffff !important;
-    box-shadow: 0 4px 16px rgba(30, 37, 124, 0.2);
+    color: #3a3835 !important;
 
     .header-content {
         display: flex;
@@ -1333,10 +1336,10 @@ const openChatImage = (url) => {
             margin-left: 8px;
         }
         .message-bubble {
-            background: linear-gradient(135deg, #1e257c 0%, #2563eb 100%) !important;
+            background: #4a7c59 !important;
             color: #ffffff !important;
-            border-radius: 18px 18px 0 18px;
-            box-shadow: 0 4px 14px rgba(30, 37, 124, 0.2);
+            border-radius: 4px 4px 0 4px;
+            box-shadow: 0 2px 8px rgba(74, 124, 89, 0.2);
             border: none;
         }
         .message-time {
@@ -1449,11 +1452,11 @@ const openChatImage = (url) => {
         line-height: 1.2;
 
         &:hover {
-            background: #eff6ff;
-            border-color: #3b82f6;
-            color: #1d4ed8;
+            background: #edf5f0;
+            border-color: #c5dec9;
+            color: #4a7c59;
             transform: translateY(-1px);
-            box-shadow: 0 2px 6px rgba(59, 130, 246, 0.15);
+            box-shadow: none;
         }
     }
 }
@@ -1473,13 +1476,13 @@ const openChatImage = (url) => {
     .guest-login-btn {
         background: none;
         border: none;
-        color: #1e257c;
+        color: #4a7c59;
         text-decoration: underline;
         cursor: pointer;
         font-size: 0.72rem;
         padding: 0;
         &:hover {
-            color: #2563eb;
+            color: #3b6648;
         }
     }
 }
@@ -1553,9 +1556,9 @@ const openChatImage = (url) => {
         padding: 5px;
 
         &:focus-within {
-            border-color: #000;
+            border-color: #4a7c59;
             background: #fff;
-            box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.03);
+            box-shadow: 0 0 0 2px rgba(74, 124, 89, 0.08);
         }
     }
 
@@ -1701,11 +1704,11 @@ const openChatImage = (url) => {
 
 .handoff-btn {
     width: 100%;
-    background: #f8fafc;
-    color: #1e257c;
-    border: 1.5px solid #cbd5e1;
+    background: #f1ede5;
+    color: #3a3835;
+    border: 1px solid #e6e1d8;
     padding: 8px 10px;
-    border-radius: 10px;
+    border-radius: 2px;
     font-size: 0.8rem;
     font-weight: 700;
     display: flex;
@@ -1716,11 +1719,10 @@ const openChatImage = (url) => {
     white-space: nowrap;
 
     &:hover {
-        background: #1e257c;
+        background: #4a7c59;
         color: #ffffff;
-        border-color: #1e257c;
+        border-color: #4a7c59;
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(30, 37, 124, 0.2);
     }
 
     &:active {
@@ -1741,7 +1743,7 @@ const openChatImage = (url) => {
 
 .suggestions-title {
     font-size: 0.8rem;
-    color: #1e257c;
+    color: #3a3835;
     font-weight: 700;
     margin-bottom: 8px;
     display: flex;
@@ -1766,11 +1768,11 @@ const openChatImage = (url) => {
 }
 
 .suggestion-pill {
-    background: #f0f4ff;
-    color: #1e257c;
-    border: 1px solid #c7d2fe;
+    background: #edf5f0;
+    color: #4a7c59;
+    border: 1px solid #c5dec9;
     padding: 6px 12px;
-    border-radius: 20px;
+    border-radius: 2px;
     font-size: 0.78rem;
     font-weight: 600;
     cursor: pointer;
@@ -1781,11 +1783,10 @@ const openChatImage = (url) => {
     line-height: 1.25;
 
     &:hover {
-        background: #1e257c;
+        background: #4a7c59;
         color: #ffffff;
-        border-color: #1e257c;
+        border-color: #4a7c59;
         transform: translateY(-1px);
-        box-shadow: 0 3px 8px rgba(30, 37, 124, 0.2);
 
         .text-primary {
             color: #ffffff !important;
@@ -1799,8 +1800,8 @@ const openChatImage = (url) => {
         border-color: #cbd5e1;
 
         &:hover {
-            background: #f1f5f9;
-            color: #1e257c;
+            background: #f1ede5;
+            color: #3a3835;
             border-color: #94a3b8;
         }
     }

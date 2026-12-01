@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
@@ -198,13 +199,20 @@ onMounted(() => {
         <MainHeader />
 
         <main class="main-content">
+            <StorePageHeader
+                kicker="01 // VỀ CHÚNG TÔI"
+                title="Câu chuyện AeroStride"
+                subtitle="Hành trình kiến tạo trải nghiệm giày thể thao chính hãng — chuẩn mực từng bước chạy."
+                :breadcrumbs="[{ label: 'Giới thiệu' }]"
+            />
+
             <!-- Hero Banner Slideshow -->
             <section class="about-hero-carousel position-relative">
                 <v-carousel
                     v-model="currentSlide"
                     cycle
                     :interval="4500"
-                    height="540"
+                    height="460"
                     hide-delimiter-background
                     show-arrows="hover"
                     class="about-carousel"
@@ -220,23 +228,25 @@ onMounted(() => {
                                 <v-chip
                                     variant="outlined"
                                     size="small"
+                                    rounded="0"
                                     class="font-weight-bold mb-4 tracking-wider"
-                                    style="color: #ffffff !important; border-color: rgba(255, 255, 255, 0.5) !important; background: rgba(0,0,0,0.3);"
+                                    style="color: #ffffff !important; border-color: rgba(255, 255, 255, 0.5) !important; background: rgba(58, 56, 53, 0.45);"
                                 >
                                     {{ slide.badge }}
                                 </v-chip>
-                                <h1 class="hero-title font-weight-black mb-4 animate-up">
+                                <h2 class="hero-title font-weight-black mb-4 animate-up">
                                     {{ slide.title }} <span class="text-gradient shimmer-effect">{{ slide.highlight }}</span>
-                                </h1>
+                                </h2>
                                 <p class="hero-subtitle mb-8 max-w-700 mx-auto">
                                     {{ slide.desc }}
                                 </p>
                                 <div class="d-flex justify-center flex-wrap ga-4">
                                     <v-btn
-                                        color="primary"
+                                        color="#4a7c59"
+                                        variant="flat"
                                         size="x-large"
-                                        rounded="pill"
-                                        class="font-weight-bold px-8 shadow-blue text-white"
+                                        rounded="0"
+                                        class="font-weight-bold px-8 text-white"
                                         prepend-icon="mdi-arrow-down"
                                         @click="scrollToSection('story-section')"
                                     >
@@ -245,9 +255,9 @@ onMounted(() => {
                                     <v-btn
                                         variant="outlined"
                                         size="x-large"
-                                        rounded="pill"
+                                        rounded="0"
                                         class="font-weight-bold px-8"
-                                        style="color: #ffffff !important; border-color: rgba(255, 255, 255, 0.6) !important; background: rgba(0,0,0,0.25);"
+                                        style="color: #ffffff !important; border-color: rgba(255, 255, 255, 0.7) !important; background: rgba(58, 56, 53, 0.45);"
                                         append-icon="mdi-shopping-outline"
                                         @click="goToProducts"
                                     >
@@ -261,13 +271,15 @@ onMounted(() => {
             </section>
 
             <!-- Quick Navigation Tabs -->
-            <section class="border-b bg-slate-50 sticky-nav-section" id="story-section">
+            <section class="border-b sticky-nav-section" style="background: var(--sw-surface)" id="story-section">
                 <v-container>
                     <div class="d-flex justify-center flex-wrap ga-2 py-4">
                         <v-btn
                             :variant="activeTab === 'story' ? 'flat' : 'text'"
-                            :color="activeTab === 'story' ? 'primary' : 'default'"
-                            class="rounded-pill font-weight-bold text-none px-6"
+                            :color="activeTab === 'story' ? '#4a7c59' : '#3a3835'"
+                            rounded="0"
+                            class="font-weight-bold text-none px-6"
+                            :class="{ 'text-white': activeTab === 'story' }"
                             prepend-icon="mdi-book-open-page-variant"
                             @click="activeTab = 'story'"
                         >
@@ -275,8 +287,10 @@ onMounted(() => {
                         </v-btn>
                         <v-btn
                             :variant="activeTab === 'values' ? 'flat' : 'text'"
-                            :color="activeTab === 'values' ? 'primary' : 'default'"
-                            class="rounded-pill font-weight-bold text-none px-6"
+                            :color="activeTab === 'values' ? '#4a7c59' : '#3a3835'"
+                            rounded="0"
+                            class="font-weight-bold text-none px-6"
+                            :class="{ 'text-white': activeTab === 'values' }"
                             prepend-icon="mdi-star-outline"
                             @click="activeTab = 'values'"
                         >
@@ -284,8 +298,10 @@ onMounted(() => {
                         </v-btn>
                         <v-btn
                             :variant="activeTab === 'timeline' ? 'flat' : 'text'"
-                            :color="activeTab === 'timeline' ? 'primary' : 'default'"
-                            class="rounded-pill font-weight-bold text-none px-6"
+                            :color="activeTab === 'timeline' ? '#4a7c59' : '#3a3835'"
+                            rounded="0"
+                            class="font-weight-bold text-none px-6"
+                            :class="{ 'text-white': activeTab === 'timeline' }"
                             prepend-icon="mdi-timeline-outline"
                             @click="activeTab = 'timeline'"
                         >
@@ -293,8 +309,10 @@ onMounted(() => {
                         </v-btn>
                         <v-btn
                             :variant="activeTab === 'team' ? 'flat' : 'text'"
-                            :color="activeTab === 'team' ? 'primary' : 'default'"
-                            class="rounded-pill font-weight-bold text-none px-6"
+                            :color="activeTab === 'team' ? '#4a7c59' : '#3a3835'"
+                            rounded="0"
+                            class="font-weight-bold text-none px-6"
+                            :class="{ 'text-white': activeTab === 'team' }"
                             prepend-icon="mdi-account-group-outline"
                             @click="activeTab = 'team'"
                         >
@@ -399,7 +417,7 @@ onMounted(() => {
                                         v-for="(item, idx) in milestones"
                                         :key="idx"
                                         size="large"
-                                        dot-color="#1e257c"
+                                        dot-color="#4a7c59"
                                         fill-dot
                                         class="timeline-item-premium mb-8"
                                     >
@@ -409,7 +427,7 @@ onMounted(() => {
                                             </div>
                                         </template>
 
-                                         <v-card class="timeline-card-premium rounded-2xl overflow-hidden elevation-3 border">
+                                         <v-card class="timeline-card-premium overflow-hidden border" elevation="0">
                                             <v-row no-gutters>
                                                 <!-- Image Column -->
                                                 <v-col cols="12" md="4" class="position-relative">
@@ -421,11 +439,11 @@ onMounted(() => {
                                                         class="timeline-img"
                                                     >
                                                         <div class="img-gradient-overlay d-flex flex-column justify-space-between pa-4">
-                                                            <v-chip size="small" color="#1e257c" variant="flat" class="font-weight-black elevation-2 align-self-start text-white">
+                                                            <v-chip size="small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-black align-self-start text-white">
                                                                 NĂM {{ item.year }}
                                                             </v-chip>
-                                                            <div class="timeline-stats-badge pa-2.5 rounded-lg text-caption font-weight-bold text-white elevation-2">
-                                                                <v-icon size="15" class="mr-1" color="#67e8f9">mdi-trophy-outline</v-icon>
+                                                            <div class="timeline-stats-badge pa-2.5 text-caption font-weight-bold text-white">
+                                                                <v-icon size="15" class="mr-1" color="#edf5f0">mdi-trophy-outline</v-icon>
                                                                 {{ item.stats }}
                                                             </div>
                                                         </div>
@@ -436,19 +454,19 @@ onMounted(() => {
                                                 <v-col cols="12" md="8" class="pa-6 d-flex flex-column justify-space-between bg-white">
                                                     <div>
                                                         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
-                                                            <span class="text-caption font-weight-bold text-primary text-uppercase tracking-wider">
+                                                            <span class="text-caption font-weight-bold text-uppercase tracking-wider" style="color: var(--sw-accent)">
                                                                 {{ item.period }}
                                                             </span>
-                                                            <v-chip size="x-small" variant="flat" color="blue-lighten-4" class="font-weight-bold text-blue-darken-4">
+                                                            <v-chip size="x-small" variant="flat" rounded="0" style="background: var(--sw-accent-soft); color: var(--sw-accent)" class="font-weight-bold">
                                                                 {{ item.badge }}
                                                             </v-chip>
                                                         </div>
 
-                                                        <h3 class="text-h5 font-weight-black text-slate-900 mb-3 leading-snug">
+                                                        <h3 class="text-h5 font-weight-black mb-3 leading-snug" style="color: var(--sw-title)">
                                                             {{ item.title }}
                                                         </h3>
 
-                                                        <p class="text-slate-600 text-body-1 leading-relaxed mb-4">
+                                                        <p class="text-body-1 leading-relaxed mb-4" style="color: var(--sw-ink-2)">
                                                             {{ item.desc }}
                                                         </p>
                                                     </div>
@@ -459,10 +477,11 @@ onMounted(() => {
                                                             :key="tIdx"
                                                             size="small"
                                                             variant="flat"
-                                                            color="blue-grey-lighten-5"
-                                                            class="text-slate-700 font-weight-medium"
+                                                            rounded="0"
+                                                            style="background: var(--sw-surface); color: var(--sw-ink-2)"
+                                                            class="font-weight-medium"
                                                         >
-                                                            <v-icon start size="12" color="#1e257c">mdi-check-circle</v-icon>
+                                                            <v-icon start size="12" color="#4a7c59">mdi-check-circle</v-icon>
                                                             {{ tag }}
                                                         </v-chip>
                                                     </div>
@@ -478,9 +497,9 @@ onMounted(() => {
                     <!-- Tab 4: Team (Bố cục 5 cột vừa vặn, không bị kéo ngang) -->
                     <div v-else-if="activeTab === 'team'" class="animate-fade-in">
                         <div class="text-center max-w-700 mx-auto mb-12">
-                            <v-chip color="primary" variant="tonal" size="small" class="font-weight-bold mb-3">BAN LÃNH ĐẠO</v-chip>
-                            <h2 class="text-h3 font-weight-black text-slate-900 mb-3">Đội Ngũ Quản Lý & Lãnh Đạo</h2>
-                            <p class="text-slate-600">Đội ngũ quản trị viên và lãnh đạo kiến tạo nên trải nghiệm thể thao hàng đầu tại AeroStride</p>
+                            <v-chip color="#4a7c59" variant="tonal" size="small" rounded="0" class="font-weight-bold mb-3">BAN LÃNH ĐẠO</v-chip>
+                            <h2 class="text-h3 font-weight-black mb-3" style="color: var(--sw-title)">Đội Ngũ Quản Lý & Lãnh Đạo</h2>
+                            <p style="color: var(--sw-ink-2)">Đội ngũ quản trị viên và lãnh đạo kiến tạo nên trải nghiệm thể thao hàng đầu tại AeroStride</p>
                         </div>
 
                         <!-- 5 Balanced Columns Grid -->
@@ -495,18 +514,19 @@ onMounted(() => {
                                     class="team-col-5"
                                 >
                                     <v-card
-                                        class="team-card-balanced h-100 rounded-2xl overflow-hidden elevation-3 border bg-white d-flex flex-column"
+                                        class="team-card-balanced h-100 overflow-hidden border bg-white d-flex flex-column"
+                                        elevation="0"
                                     >
                                         <div class="team-img-wrapper position-relative">
                                             <v-img :src="member.image" height="220" cover class="team-avatar-img">
                                                 <template #placeholder>
                                                     <div class="d-flex align-center justify-center fill-height bg-grey-lighten-3">
-                                                        <v-progress-circular indeterminate color="primary" size="24"></v-progress-circular>
+                                                        <v-progress-circular indeterminate color="#4a7c59" size="24"></v-progress-circular>
                                                     </div>
                                                 </template>
                                             </v-img>
                                             <div class="team-avatar-overlay d-flex align-end pa-3">
-                                                <v-chip size="x-small" color="#1e257c" variant="flat" class="font-weight-black text-white elevation-2">
+                                                <v-chip size="x-small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-black text-white">
                                                     QUẢN LÝ #0{{ idx + 1 }}
                                                 </v-chip>
                                             </div>
@@ -514,17 +534,17 @@ onMounted(() => {
 
                                         <v-card-text class="pa-4 d-flex flex-column justify-space-between flex-grow-1">
                                             <div>
-                                                <h3 class="text-subtitle-1 font-weight-black text-slate-900 mb-1 leading-snug">{{ member.name }}</h3>
-                                                <div class="text-caption font-weight-bold text-primary mb-2 line-clamp-1">{{ member.role }}</div>
-                                                <p class="text-caption text-slate-600 italic line-clamp-3 mb-0">"{{ member.quote }}"</p>
+                                                <h3 class="text-subtitle-1 font-weight-black mb-1 leading-snug" style="color: var(--sw-title)">{{ member.name }}</h3>
+                                                <div class="text-caption font-weight-bold mb-2 line-clamp-1" style="color: var(--sw-accent)">{{ member.role }}</div>
+                                                <p class="text-caption italic line-clamp-3 mb-0" style="color: var(--sw-ink-2)">"{{ member.quote }}"</p>
                                             </div>
 
-                                            <div v-if="member.email || member.sdt" class="mt-3 pt-2 border-t text-caption text-slate-500 d-flex flex-column ga-1">
+                                            <div v-if="member.email || member.sdt" class="mt-3 pt-2 border-t text-caption d-flex flex-column ga-1" style="color: var(--sw-muted)">
                                                 <span v-if="member.email" class="text-truncate d-flex align-center" style="font-size: 11px;">
-                                                    <v-icon size="12" class="mr-1" color="#1e257c">mdi-email-outline</v-icon>{{ member.email }}
+                                                    <v-icon size="12" class="mr-1" color="#4a7c59">mdi-email-outline</v-icon>{{ member.email }}
                                                 </span>
                                                 <span v-if="member.sdt" class="d-flex align-center" style="font-size: 11px;">
-                                                    <v-icon size="12" class="mr-1" color="#1e257c">mdi-phone-outline</v-icon>{{ member.sdt }}
+                                                    <v-icon size="12" class="mr-1" color="#4a7c59">mdi-phone-outline</v-icon>{{ member.sdt }}
                                                 </span>
                                             </div>
                                         </v-card-text>
@@ -537,39 +557,40 @@ onMounted(() => {
             </section>
 
             <!-- Animated Stats Bar -->
-            <section class="py-16 bg-slate-900 text-white">
+            <section class="py-16 sw-stats-band">
                 <v-container>
                     <v-row class="text-center">
                         <v-col cols="12" sm="3">
-                            <div class="stat-num text-gradient-blue font-weight-black">{{ statsData.totalProducts }}+</div>
-                            <div class="stat-txt text-grey-lighten-1 font-weight-medium">Mẫu Giày Kinh Doanh</div>
+                            <div class="stat-num font-weight-black" style="color: var(--sw-accent)">{{ statsData.totalProducts }}+</div>
+                            <div class="stat-txt font-weight-bold" style="color: var(--sw-title)">Mẫu Giày Kinh Doanh</div>
                         </v-col>
                         <v-col cols="12" sm="3">
-                            <div class="stat-num text-gradient-blue font-weight-black">{{ statsData.totalBrands }}+</div>
-                            <div class="stat-txt text-grey-lighten-1 font-weight-medium">Thương Hiệu Đối Tác</div>
+                            <div class="stat-num font-weight-black" style="color: var(--sw-accent)">{{ statsData.totalBrands }}+</div>
+                            <div class="stat-txt font-weight-bold" style="color: var(--sw-title)">Thương Hiệu Đối Tác</div>
                         </v-col>
                         <v-col cols="12" sm="3">
-                            <div class="stat-num text-gradient-blue font-weight-black">{{ statsData.totalStores }}+</div>
-                            <div class="stat-txt text-grey-lighten-1 font-weight-medium">Cửa Hàng Toàn Quốc</div>
+                            <div class="stat-num font-weight-black" style="color: var(--sw-accent)">{{ statsData.totalStores }}+</div>
+                            <div class="stat-txt font-weight-bold" style="color: var(--sw-title)">Cửa Hàng Toàn Quốc</div>
                         </v-col>
                         <v-col cols="12" sm="3">
-                            <div class="stat-num text-gradient-blue font-weight-black">{{ statsData.satisfactionRate }}</div>
-                            <div class="stat-txt text-grey-lighten-1 font-weight-medium">Mức Độ Hài Lòng</div>
+                            <div class="stat-num font-weight-black" style="color: var(--sw-accent)">{{ statsData.satisfactionRate }}</div>
+                            <div class="stat-txt font-weight-bold" style="color: var(--sw-title)">Mức Độ Hài Lòng</div>
                         </v-col>
                     </v-row>
                 </v-container>
             </section>
 
             <!-- Bottom CTA -->
-            <section class="py-16 bg-blue-lighten-5 text-center">
+            <section class="py-16 bg-white text-center border-t">
                 <v-container class="max-w-700">
-                    <h2 class="text-h4 font-weight-black text-slate-900 mb-4">Sẵn Sàng Trải Nghiệm Cùng AeroStride?</h2>
-                    <p class="text-body-1 text-slate-600 mb-8">Khám phá hàng ngàn mẫu giày thể thao đỉnh cao đến từ Nike, Adidas, Puma, Mizuno ngay hôm nay!</p>
+                    <h2 class="text-h4 font-weight-black mb-4" style="color: var(--sw-title)">Sẵn Sàng Trải Nghiệm Cùng AeroStride?</h2>
+                    <p class="text-body-1 mb-8" style="color: var(--sw-ink-2)">Khám phá hàng ngàn mẫu giày thể thao đỉnh cao đến từ Nike, Adidas, Puma, Mizuno ngay hôm nay!</p>
                     <v-btn
-                        color="primary"
+                        color="#4a7c59"
+                        variant="flat"
                         size="x-large"
-                        rounded="pill"
-                        class="font-weight-bold px-10 elevation-4 text-white"
+                        rounded="0"
+                        class="font-weight-bold px-10 text-white"
                         @click="goToProducts"
                     >
                         MUA SẮM NGAY
@@ -586,7 +607,13 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-content {
-    padding-top: 60px;
+    padding-top: var(--sw-header-offset, 108px);
+}
+
+@media (max-width: 959px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
+    }
 }
 
 .about-hero-carousel {
@@ -596,13 +623,13 @@ onMounted(() => {
 .carousel-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(15, 23, 42, 0.75) 0%, rgba(15, 23, 42, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(58, 56, 53, 0.62) 0%, rgba(58, 56, 53, 0.78) 100%);
     backdrop-filter: blur(2px);
 }
 
 .about-hero {
-    min-height: 480px;
-    background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #1e3a8a 100%);
+    min-height: 460px;
+    background: var(--sw-surface);
     background-size: cover;
     background-position: center;
     display: flex;
@@ -612,7 +639,7 @@ onMounted(() => {
 .hero-overlay {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 30% 50%, rgba(37, 99, 235, 0.25) 0%, transparent 60%);
+    background: radial-gradient(circle at 30% 50%, rgba(74, 124, 89, 0.22) 0%, transparent 60%);
 }
 
 .hero-title {
@@ -620,7 +647,7 @@ onMounted(() => {
     line-height: 1.25;
     color: #ffffff !important;
     white-space: nowrap;
-    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.4);
+    text-shadow: 0 4px 16px rgba(0, 0, 0, 0.35);
 }
 
 @media (max-width: 600px) {
@@ -630,19 +657,18 @@ onMounted(() => {
 }
 
 .hero-subtitle {
-    color: rgba(255, 255, 255, 0.88) !important;
+    color: rgba(255, 255, 255, 0.9) !important;
     font-size: 1.15rem;
     line-height: 1.6;
 }
 
 .text-gradient {
-    background: linear-gradient(90deg, #60a5fa 0%, #38bdf8 35%, #93c5fd 50%, #60a5fa 75%, #38bdf8 100%);
+    background: linear-gradient(90deg, #edf5f0 0%, #c5dec9 50%, #edf5f0 100%);
     background-size: 200% auto;
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     animation: textShine 4s linear infinite;
     display: inline-block;
-    filter: drop-shadow(0 2px 8px rgba(56, 189, 248, 0.4));
 }
 
 @keyframes textShine {
@@ -651,10 +677,10 @@ onMounted(() => {
     }
 }
 
-.text-gradient-blue {
-    background: linear-gradient(90deg, #38bdf8, #60a5fa);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+.sw-stats-band {
+    background: var(--sw-surface);
+    border-top: 2px solid var(--sw-accent);
+    border-bottom: 1px solid var(--sw-border);
 }
 
 .stat-num {
@@ -666,26 +692,24 @@ onMounted(() => {
 .icon-wrap {
     width: 64px;
     height: 64px;
-    border-radius: 50%;
+    border-radius: 2px;
+    border: 1px solid var(--sw-accent-border);
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .bg-primary-lighten {
-    background: #eff6ff;
+    background: var(--sw-accent-soft);
 }
 
 .hover-lift {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 2px !important;
+    transition: transform 0.2s ease, border-color 0.2s ease;
     &:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 12px 24px rgba(0, 0, 0, 0.08) !important;
+        transform: translateY(-4px);
+        border-color: var(--sw-accent) !important;
     }
-}
-
-.shadow-blue {
-    box-shadow: 0 10px 20px rgba(37, 99, 235, 0.3) !important;
 }
 
 .max-w-700 {
@@ -695,38 +719,37 @@ onMounted(() => {
 /* ── Timeline Premium Styles ── */
 .timeline-premium {
     :deep(.v-timeline-divider__dot) {
-        background: #1e257c !important;
-        box-shadow: 0 0 0 6px rgba(30, 37, 124, 0.15);
+        background: var(--sw-accent) !important;
+        box-shadow: 0 0 0 6px rgba(74, 124, 89, 0.14);
     }
     :deep(.v-timeline-divider__line) {
-        background: linear-gradient(180deg, #1e257c 0%, #3b82f6 100%) !important;
-        width: 3px !important;
+        background: var(--sw-accent-border) !important;
+        width: 2px !important;
     }
 }
 
 .timeline-year-dot {
     width: 38px;
     height: 38px;
-    border-radius: 50%;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    background: linear-gradient(135deg, #1e257c 0%, #2563eb 100%);
-    box-shadow: 0 4px 12px rgba(30, 37, 124, 0.4);
+    background: var(--sw-accent);
 }
 
 .timeline-card-premium {
     background: #ffffff;
-    border: 1px solid rgba(226, 232, 240, 0.9);
-    transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    border: 1px solid var(--sw-border);
+    border-radius: 2px !important;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        transform: translateY(-6px) scale(1.01);
-        box-shadow: 0 20px 40px rgba(30, 37, 124, 0.12) !important;
-        border-color: #93c5fd;
+        transform: translateY(-4px);
+        border-color: var(--sw-accent);
 
         .timeline-img :deep(img) {
-            transform: scale(1.08);
+            transform: scale(1.06);
         }
     }
 }
@@ -741,17 +764,16 @@ onMounted(() => {
 .img-gradient-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, rgba(30, 37, 124, 0.15) 0%, rgba(30, 37, 124, 0.85) 100%);
+    background: linear-gradient(180deg, rgba(58, 56, 53, 0.15) 0%, rgba(58, 56, 53, 0.78) 100%);
 }
 
 .timeline-stats-badge {
-    background: linear-gradient(135deg, rgba(30, 37, 124, 0.9) 0%, rgba(37, 99, 235, 0.9) 100%);
-    backdrop-filter: blur(6px);
-    border: 1px solid rgba(147, 197, 253, 0.5);
-    box-shadow: 0 4px 12px rgba(30, 37, 124, 0.3);
+    background: rgba(74, 124, 89, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.35);
+    border-radius: 2px;
 }
 
-/* ── 5 Balanced Team Grid Styles (Không bị kéo ngang) ── */
+/* ── 5 Balanced Team Grid Styles ── */
 .team-grid-container {
     width: 100%;
 }
@@ -764,15 +786,15 @@ onMounted(() => {
 }
 
 .team-card-balanced {
-    transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+    border-radius: 2px !important;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        transform: translateY(-8px);
-        box-shadow: 0 20px 40px rgba(30, 37, 124, 0.15) !important;
-        border-color: #93c5fd;
+        transform: translateY(-4px);
+        border-color: var(--sw-accent) !important;
 
         .team-avatar-img :deep(img) {
-            transform: scale(1.08);
+            transform: scale(1.06);
         }
     }
 }
@@ -787,6 +809,6 @@ onMounted(() => {
 .team-avatar-overlay {
     position: absolute;
     inset: 0;
-    background: linear-gradient(180deg, transparent 40%, rgba(30, 37, 124, 0.75) 100%);
+    background: linear-gradient(180deg, transparent 45%, rgba(58, 56, 53, 0.72) 100%);
 }
 </style>

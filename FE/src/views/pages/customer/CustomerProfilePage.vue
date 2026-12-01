@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import { dichVuKhachHang } from '@/services/public/dichVuKhachHang';
 import { dichVuFile } from '@/services/core/dichVuFile';
 import { useAuthStore } from '@/stores/authStore';
@@ -318,30 +319,31 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="customer-profile-page bg-slate-50 min-h-screen">
+    <div class="customer-profile-page sw-page bg-white min-h-screen">
         <MainHeader />
+        <div class="sw-header-spacer"></div>
 
-        <v-container class="py-10">
-            <!-- Breadcrumbs -->
-            <div class="d-flex align-center text-body-2 text-grey-darken-1 mb-8">
-                <span class="cursor-pointer hover:text-blue-darken-4 font-weight-medium" @click="router.push(PATH.LANDING)">Trang chủ</span>
-                <v-icon size="16" class="mx-2">mdi-chevron-right</v-icon>
-                <span class="font-weight-bold text-blue-darken-4">Tài khoản của tôi</span>
-            </div>
+        <StorePageHeader
+            kicker="01 // TÀI KHOẢN CÁ NHÂN"
+            title="Hồ sơ cá nhân"
+            subtitle="Quản lý thông tin tài khoản, bảo mật và địa chỉ giao nhận mặc định."
+            :breadcrumbs="[{ label: 'Tài khoản của tôi' }]"
+        />
 
+        <v-container class="py-8" style="max-width: 1200px">
             <v-row>
                 <!-- Sidebar Menu -->
                 <v-col cols="12" md="3">
-                    <v-card class="profile-card rounded-xl text-center pa-6" elevation="0">
+                    <v-card class="profile-card text-center pa-6" elevation="0">
                         <div class="d-flex flex-column align-center justify-center mb-4 position-relative">
                             <div class="avatar-container position-relative">
-                                <v-avatar size="110" color="grey-lighten-4" class="elevation-3 cursor-pointer" @click="triggerAvatarPick">
+                                <v-avatar size="110" color="#f1ede5" class="cursor-pointer" style="border: 1px solid var(--sw-border)" @click="triggerAvatarPick">
                                     <v-img :src="currentAvatarUrl" cover></v-img>
                                 </v-avatar>
                                 <v-btn
                                     icon
                                     size="small"
-                                    color="blue-darken-4"
+                                    color="#4a7c59"
                                     class="avatar-camera-btn elevation-2"
                                     @click="triggerAvatarPick"
                                 >
@@ -360,34 +362,34 @@ onMounted(() => {
                         </div>
 
                         <div class="mb-6 border-bottom pb-4">
-                            <h3 class="text-h5 font-weight-black text-blue-darken-4 mb-1">{{ profileInfo.ten || profileInfo.tenTaiKhoan || 'Khách hàng' }}</h3>
-                            <p class="text-body-2 text-grey-darken-1 mb-0">{{ profileInfo.email || 'Chưa cập nhật Email' }}</p>
+                            <h3 class="text-h6 font-weight-bold mb-1" style="color: var(--sw-title)">{{ profileInfo.ten || profileInfo.tenTaiKhoan || 'Khách hàng' }}</h3>
+                            <p class="text-body-2 mb-0" style="color: var(--sw-muted)">{{ profileInfo.email || 'Chưa cập nhật Email' }}</p>
                         </div>
 
                         <v-list class="bg-transparent" density="compact" nav>
                             <v-list-item
-                                color="blue-darken-4"
+                                color="#4a7c59"
                                 :active="true"
                                 prepend-icon="mdi-account-outline"
                                 title="Hồ sơ cá nhân"
-                                class="rounded-lg mb-1 font-weight-bold"
+                                class="mb-1 font-weight-bold sw-nav-item"
                             ></v-list-item>
                             <v-list-item
                                 prepend-icon="mdi-package-variant-closed"
                                 title="Đơn mua của tôi"
-                                class="rounded-lg mb-1 text-grey-darken-2"
+                                class="mb-1 text-grey-darken-2 sw-nav-item"
                                 @click="router.push(PATH.ORDERS)"
                             ></v-list-item>
                             <v-list-item
                                 prepend-icon="mdi-lock-outline"
                                 title="Đổi mật khẩu"
-                                class="rounded-lg mb-1 text-grey-darken-2"
+                                class="mb-1 text-grey-darken-2 sw-nav-item"
                                 @click="passwordDialog = true"
                             ></v-list-item>
                             <v-list-item
                                 prepend-icon="mdi-logout"
                                 title="Đăng xuất"
-                                class="rounded-lg mt-4 text-red-darken-2 font-weight-bold"
+                                class="mt-4 text-red-darken-2 font-weight-bold sw-nav-item"
                                 @click="handleLogout"
                             ></v-list-item>
                         </v-list>
@@ -396,19 +398,20 @@ onMounted(() => {
 
                 <!-- Profile Content -->
                 <v-col cols="12" md="9">
-                    <v-card class="profile-card rounded-xl pa-8 pa-md-10" elevation="0">
+                    <v-card class="profile-card pa-8 pa-md-10" elevation="0">
                         <div class="d-flex align-center justify-space-between mb-6 pb-6 border-bottom flex-wrap ga-3">
                             <div>
-                                <h2 class="text-h4 font-weight-black text-blue-darken-4 mb-1">Hồ sơ cá nhân</h2>
-                                <p class="text-body-2 text-grey-darken-1 mb-0">Quản lý thông tin hồ sơ và địa chỉ giao nhận</p>
+                                <h2 class="text-h5 font-weight-bold mb-1" style="color: var(--sw-title)">Thông tin chi tiết</h2>
+                                <p class="text-body-2 mb-0" style="color: var(--sw-muted)">Cập nhật thông tin hồ sơ và địa chỉ giao nhận</p>
                             </div>
                             <div class="d-flex align-center ga-3">
                                 <v-btn
                                     v-if="!isEditing"
-                                    color="blue-darken-4"
+                                    color="#4a7c59"
+                                    variant="flat"
                                     size="large"
-                                    rounded="pill"
-                                    class="text-none font-weight-bold elevation-2 px-6"
+                                    rounded="0"
+                                    class="text-none font-weight-bold px-6 text-white"
                                     @click="startEditing"
                                 >
                                     <v-icon start size="18">mdi-account-edit-outline</v-icon>
@@ -416,19 +419,21 @@ onMounted(() => {
                                 </v-btn>
                                 <template v-else>
                                     <v-btn
-                                        color="grey-lighten-1"
+                                        variant="outlined"
+                                        color="#3a3835"
                                         size="large"
-                                        rounded="pill"
+                                        rounded="0"
                                         class="text-none font-weight-bold px-5"
                                         @click="cancelEditing"
                                     >
                                         Hủy
                                     </v-btn>
                                     <v-btn
-                                        color="blue-darken-4"
+                                        color="#4a7c59"
+                                        variant="flat"
                                         size="large"
-                                        rounded="pill"
-                                        class="text-none font-weight-bold elevation-2 px-6"
+                                        rounded="0"
+                                        class="text-none font-weight-bold px-6 text-white"
                                         @click="submitUpdateProfile"
                                     >
                                         <v-icon start size="18">mdi-check</v-icon>
@@ -439,14 +444,14 @@ onMounted(() => {
                         </div>
 
                         <div v-if="loading" class="text-center py-12">
-                            <v-progress-circular indeterminate color="blue-darken-4" size="48"></v-progress-circular>
+                            <v-progress-circular indeterminate color="#4a7c59" size="48"></v-progress-circular>
                         </div>
 
                         <v-form ref="profileFormRef" v-else class="mt-4" :readonly="!isEditing">
                             <v-row>
                                 <!-- Tên tài khoản -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label for="profile-username" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Tên đăng nhập</label>
+                                    <label for="profile-username" class="sw-field-label mb-2 d-block">Tên đăng nhập</label>
                                     <v-text-field
                                         id="profile-username"
                                         v-model="profileInfo.tenTaiKhoan"
@@ -461,14 +466,14 @@ onMounted(() => {
 
                                 <!-- Họ và Tên -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label for="profile-fullname" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Họ và Tên *</label>
+                                    <label for="profile-fullname" class="sw-field-label mb-2 d-block">Họ và Tên *</label>
                                     <v-text-field
                                         id="profile-fullname"
                                         v-model="profileInfo.ten"
                                         variant="outlined"
                                         density="comfortable"
                                         prepend-inner-icon="mdi-card-account-details-outline"
-                                        color="blue-darken-4"
+                                        color="#4a7c59"
                                         hide-details="auto"
                                         class="profile-input"
                                         maxlength="100"
@@ -479,7 +484,7 @@ onMounted(() => {
 
                                 <!-- Email -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label for="profile-email" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Email</label>
+                                    <label for="profile-email" class="sw-field-label mb-2 d-block">Email</label>
                                     <v-text-field
                                         id="profile-email"
                                         v-model="profileInfo.email"
@@ -494,14 +499,14 @@ onMounted(() => {
 
                                 <!-- Số điện thoại -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label for="profile-phone" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Số điện thoại *</label>
+                                    <label for="profile-phone" class="sw-field-label mb-2 d-block">Số điện thoại *</label>
                                     <v-text-field
                                         id="profile-phone"
                                         v-model="profileInfo.sdt"
                                         variant="outlined"
                                         density="comfortable"
                                         prepend-inner-icon="mdi-phone-outline"
-                                        color="blue-darken-4"
+                                        color="#4a7c59"
                                         hide-details="auto"
                                         class="profile-input"
                                         maxlength="10"
@@ -513,7 +518,7 @@ onMounted(() => {
 
                                 <!-- Ngày sinh -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label for="profile-dob" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Ngày sinh</label>
+                                    <label for="profile-dob" class="sw-field-label mb-2 d-block">Ngày sinh</label>
                                     <AppDatePicker
                                         id="profile-dob"
                                         v-model="profileInfo.ngaySinh"
@@ -523,7 +528,7 @@ onMounted(() => {
                                         :text-field-props="{
                                             variant: 'outlined',
                                             density: 'comfortable',
-                                            color: 'blue-darken-4',
+                                            color: '#4a7c59',
                                             'hide-details': 'auto'
                                         }"
                                     />
@@ -531,7 +536,7 @@ onMounted(() => {
 
                                 <!-- Giới tính -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label for="profile-gender" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Giới tính</label>
+                                    <label for="profile-gender" class="sw-field-label mb-2 d-block">Giới tính</label>
                                     <v-select
                                         id="profile-gender"
                                         v-model="profileInfo.gioiTinh"
@@ -544,7 +549,7 @@ onMounted(() => {
                                         variant="outlined"
                                         density="comfortable"
                                         prepend-inner-icon="mdi-gender-male-female"
-                                        color="blue-darken-4"
+                                        color="#4a7c59"
                                         hide-details="auto"
                                         class="profile-input"
                                         :readonly="!isEditing"
@@ -553,8 +558,8 @@ onMounted(() => {
 
                                 <!-- ĐỊA CHỈ PHẦN -->
                                 <v-col cols="12" class="pt-4 pb-1">
-                                    <div class="text-subtitle-1 font-weight-black text-blue-darken-4 border-b pb-2">
-                                        <v-icon size="20" class="mr-1">mdi-map-marker-outline</v-icon>
+                                    <div class="text-subtitle-1 font-weight-bold border-b pb-2" style="color: var(--sw-title)">
+                                        <v-icon size="20" color="#4a7c59" class="mr-1">mdi-map-marker-outline</v-icon>
                                         Địa chỉ mặc định
                                     </div>
                                 </v-col>
@@ -580,7 +585,7 @@ onMounted(() => {
                                 <template v-else>
                                     <!-- Tỉnh / Thành phố -->
                                     <v-col cols="12" sm="4" class="py-2">
-                                        <label for="profile-province" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Tỉnh / Thành phố</label>
+                                        <label for="profile-province" class="sw-field-label-sm mb-1 d-block">Tỉnh / Thành phố</label>
                                         <v-autocomplete
                                             id="profile-province"
                                             v-model="addressForm.tinh"
@@ -590,6 +595,7 @@ onMounted(() => {
                                             placeholder="Chọn Tỉnh/Thành phố"
                                             variant="outlined"
                                             density="comfortable"
+                                            color="#4a7c59"
                                             hide-details
                                             :loading="loadingLocations.provinces"
                                             class="profile-input"
@@ -598,7 +604,7 @@ onMounted(() => {
 
                                     <!-- Quận / Huyện -->
                                     <v-col cols="12" sm="4" class="py-2">
-                                        <label for="profile-district" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Quận / Huyện</label>
+                                        <label for="profile-district" class="sw-field-label-sm mb-1 d-block">Quận / Huyện</label>
                                         <v-autocomplete
                                             id="profile-district"
                                             v-model="addressForm.thanhPho"
@@ -608,6 +614,7 @@ onMounted(() => {
                                             placeholder="Chọn Quận/Huyện"
                                             variant="outlined"
                                             density="comfortable"
+                                            color="#4a7c59"
                                             hide-details
                                             :disabled="!addressForm.tinh"
                                             :loading="loadingLocations.districts"
@@ -617,7 +624,7 @@ onMounted(() => {
 
                                     <!-- Phường / Xã -->
                                     <v-col cols="12" sm="4" class="py-2">
-                                        <label for="profile-ward" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Phường / Xã</label>
+                                        <label for="profile-ward" class="sw-field-label-sm mb-1 d-block">Phường / Xã</label>
                                         <v-autocomplete
                                             id="profile-ward"
                                             v-model="addressForm.phuongXa"
@@ -627,6 +634,7 @@ onMounted(() => {
                                             placeholder="Chọn Phường/Xã"
                                             variant="outlined"
                                             density="comfortable"
+                                            color="#4a7c59"
                                             hide-details
                                             :disabled="!addressForm.thanhPho"
                                             :loading="loadingLocations.wards"
@@ -636,13 +644,14 @@ onMounted(() => {
 
                                     <!-- Địa chỉ chi tiết (Số nhà, tên đường...) -->
                                     <v-col cols="12" class="py-2">
-                                        <label for="profile-address-detail" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Địa chỉ chi tiết (Số nhà, tên đường, ngõ xóm...)</label>
+                                        <label for="profile-address-detail" class="sw-field-label-sm mb-1 d-block">Địa chỉ chi tiết (Số nhà, tên đường, ngõ xóm...)</label>
                                         <v-text-field
                                             id="profile-address-detail"
                                             v-model="addressForm.diaChiChiTiet"
                                             placeholder="VD: Số 123 Đường Nguyễn Trãi..."
                                             variant="outlined"
                                             density="comfortable"
+                                            color="#4a7c59"
                                             prepend-inner-icon="mdi-home-outline"
                                             hide-details
                                             maxlength="255"
@@ -659,11 +668,14 @@ onMounted(() => {
 
         <!-- Đổi mật khẩu dialog -->
         <v-dialog v-model="passwordDialog" max-width="500">
-            <v-card class="rounded-xl pa-4">
-                <v-card-title class="text-h5 font-weight-bold text-center text-blue-darken-4 pt-4"> Đổi Mật Khẩu </v-card-title>
-                <v-card-text>
+            <v-card class="pa-0 overflow-hidden" style="border-radius: 2px; border: 1px solid var(--sw-border)">
+                <div class="pa-5 d-flex align-center justify-space-between" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
+                    <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Đổi mật khẩu</h3>
+                    <v-btn icon="mdi-close" variant="text" size="small" color="#3a3835" @click="passwordDialog = false"></v-btn>
+                </div>
+                <v-card-text class="pa-6">
                     <v-form ref="passwordFormRef">
-                        <label for="profile-pw-old" class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Mật khẩu hiện tại</label>
+                        <label for="profile-pw-old" class="sw-field-label mb-1 d-block">Mật khẩu hiện tại</label>
                         <v-text-field
                             id="profile-pw-old"
                             v-model="passwordData.matKhauCu"
@@ -671,12 +683,12 @@ onMounted(() => {
                             variant="outlined"
                             density="comfortable"
                             prepend-inner-icon="mdi-lock-outline"
-                            color="blue-darken-4"
+                            color="#4a7c59"
                             class="mb-3"
                             :rules="passwordRules"
                         ></v-text-field>
 
-                        <label for="profile-pw-new" class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Mật khẩu mới</label>
+                        <label for="profile-pw-new" class="sw-field-label mb-1 d-block">Mật khẩu mới</label>
                         <v-text-field
                             id="profile-pw-new"
                             v-model="passwordData.matKhauMoi"
@@ -684,12 +696,12 @@ onMounted(() => {
                             variant="outlined"
                             density="comfortable"
                             prepend-inner-icon="mdi-lock-reset"
-                            color="blue-darken-4"
+                            color="#4a7c59"
                             class="mb-3"
                             :rules="passwordRules"
                         ></v-text-field>
 
-                        <label for="profile-pw-confirm" class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Xác nhận mật khẩu mới</label>
+                        <label for="profile-pw-confirm" class="sw-field-label mb-1 d-block">Xác nhận mật khẩu mới</label>
                         <v-text-field
                             id="profile-pw-confirm"
                             v-model="passwordData.xacNhanMatKhau"
@@ -697,7 +709,7 @@ onMounted(() => {
                             variant="outlined"
                             density="comfortable"
                             prepend-inner-icon="mdi-lock-check-outline"
-                            color="blue-darken-4"
+                            color="#4a7c59"
                             :rules="[
                                 ...passwordRules,
                                 (v) => v === passwordData.matKhauMoi || 'Mật khẩu xác nhận không khớp'
@@ -705,9 +717,9 @@ onMounted(() => {
                         ></v-text-field>
                     </v-form>
                 </v-card-text>
-                <v-card-actions class="pa-4 justify-end">
-                    <v-btn variant="text" color="grey-darken-1" class="text-none font-weight-bold" @click="passwordDialog = false">Hủy</v-btn>
-                    <v-btn color="blue-darken-4" variant="flat" class="text-none font-weight-bold px-5 rounded-pill" @click="submitChangePassword">Xác nhận đổi</v-btn>
+                <v-card-actions class="pa-4 justify-end" style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)">
+                    <v-btn variant="outlined" color="#3a3835" rounded="0" class="text-none font-weight-bold" @click="passwordDialog = false">Hủy</v-btn>
+                    <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none font-weight-bold px-5 text-white" @click="submitChangePassword">Xác nhận đổi</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -726,8 +738,24 @@ onMounted(() => {
 
 .profile-card {
     background: #ffffff !important;
-    border: 1px solid rgba(0, 0, 0, 0.06);
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.04) !important;
+    border: 1px solid var(--sw-border);
+    border-radius: 2px !important;
+}
+
+.sw-nav-item {
+    border-radius: 2px !important;
+}
+
+.sw-field-label {
+    font-size: 0.875rem;
+    font-weight: 700;
+    color: var(--sw-title);
+}
+
+.sw-field-label-sm {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--sw-title);
 }
 
 .avatar-container {
@@ -738,15 +766,15 @@ onMounted(() => {
     position: absolute;
     bottom: 0;
     right: 0;
-    border-radius: 50% !important;
+    border-radius: 2px !important;
     width: 32px !important;
     height: 32px !important;
     min-width: 32px !important;
 }
 
 .profile-input :deep(.v-field) {
-    border-radius: 10px !important;
-    background-color: #f8fafc !important;
+    border-radius: 2px !important;
+    background-color: var(--sw-surface) !important;
 }
 
 .profile-input :deep(.v-field--focused) {

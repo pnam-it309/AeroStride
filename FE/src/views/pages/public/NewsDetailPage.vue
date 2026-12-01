@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { dichVuTinTuc } from '@/services/public/dichVuTinTuc';
 import { useSeoMeta } from '@/composables/useSeoMeta';
@@ -150,46 +151,40 @@ onMounted(() => {
 
             <!-- Article Content View -->
             <div v-else>
-                <!-- Breadcrumbs & Category Bar: Brand Blue Gradient + White Text -->
-                <div class="bg-gradient-detail py-4 text-white">
-                    <v-container>
-                        <div class="d-flex align-center flex-wrap ga-2 text-caption text-slate-200">
-                            <span class="cursor-pointer hover-text-amber" @click="router.push('/')">Trang chủ</span>
-                            <v-icon size="14" color="white">mdi-chevron-right</v-icon>
-                            <span class="cursor-pointer hover-text-amber" @click="router.push('/tin-tuc')">Tin tức</span>
-                            <v-icon size="14" color="white">mdi-chevron-right</v-icon>
-                            <span class="text-white font-weight-bold text-truncate" style="max-width: 450px">{{ article.title }}</span>
-                        </div>
-                    </v-container>
-                </div>
+                <StorePageHeader
+                    :kicker="`MAGAZINE // ${article.category || 'TIN TỨC'}`"
+                    :title="article.title"
+                    :subtitle="`${article.author} · ${article.date}`"
+                    :breadcrumbs="[{ label: 'Tin tức', to: '/tin-tuc' }, { label: article.title }]"
+                />
 
                 <v-container class="mt-8 max-w-900">
-                    <v-card class="rounded-2xl pa-6 pa-md-10 bg-white elevation-2">
+                    <v-card class="pa-6 pa-md-10 bg-white" elevation="0" style="border: 1px solid var(--sw-border); border-radius: 2px">
                         <!-- Header Metadata -->
                         <div class="d-flex align-center ga-3 mb-4">
-                            <v-chip color="primary" size="small" class="font-weight-bold px-3 text-white">
+                            <v-chip color="#4a7c59" variant="flat" size="small" rounded="0" class="font-weight-bold px-3 text-white">
                                 {{ article.category }}
                             </v-chip>
-                            <span class="text-caption text-slate-400 d-flex align-center">
+                            <span class="text-caption d-flex align-center" style="color: var(--sw-muted)">
                                 <v-icon size="14" class="mr-1">mdi-calendar-clock</v-icon> {{ article.date }}
                             </span>
-                            <span class="text-caption text-slate-400">&bull; 4 phút đọc</span>
+                            <span class="text-caption" style="color: var(--sw-muted)">&bull; 4 phút đọc</span>
                         </div>
 
                         <!-- Title -->
-                        <h1 class="text-h3 font-weight-black text-slate-900 leading-snug mb-6">
+                        <h2 class="text-h4 font-weight-bold leading-snug mb-6" style="color: var(--sw-title)">
                             {{ article.title }}
-                        </h1>
+                        </h2>
 
                         <!-- Author & Share Bar -->
                         <div class="d-flex align-center justify-space-between flex-wrap ga-4 py-4 border-y mb-8">
                             <div class="d-flex align-center ga-3">
-                                <v-avatar color="primary" size="44" class="elevation-1">
+                                <v-avatar color="#4a7c59" size="44">
                                     <span class="text-white text-h6 font-weight-bold">{{ article.author?.charAt(0) }}</span>
                                 </v-avatar>
                                 <div>
-                                    <div class="font-weight-bold text-slate-900 text-body-1">{{ article.author }}</div>
-                                    <div class="text-caption text-slate-500">Ban biên tập AeroStride</div>
+                                    <div class="font-weight-bold text-body-1" style="color: var(--sw-title)">{{ article.author }}</div>
+                                    <div class="text-caption" style="color: var(--sw-muted)">Ban biên tập AeroStride</div>
                                 </div>
                             </div>
 
@@ -197,7 +192,7 @@ onMounted(() => {
                                 <v-btn
                                     variant="tonal"
                                     color="error"
-                                    rounded="pill"
+                                    rounded="0"
                                     size="small"
                                     class="font-weight-bold px-4"
                                     prepend-icon="mdi-heart"
@@ -207,8 +202,9 @@ onMounted(() => {
                                 </v-btn>
                                 <v-btn
                                     variant="outlined"
-                                    color="grey-darken-2"
+                                    color="#3a3835"
                                     icon="mdi-share-variant"
+                                    rounded="0"
                                     size="small"
                                     @click="copyArticleLink"
                                 >
@@ -219,7 +215,7 @@ onMounted(() => {
                         </div>
 
                         <!-- Excerpt Box -->
-                        <div class="bg-blue-lighten-5 pa-5 rounded-xl text-slate-800 text-subtitle-1 font-italic mb-8 border-l-4 border-primary">
+                        <div class="pa-5 text-subtitle-1 font-italic mb-8" style="background: var(--sw-accent-soft); border-left: 4px solid var(--sw-accent); color: var(--sw-title); border-radius: 2px">
                             "{{ article.excerpt }}"
                         </div>
 
@@ -345,18 +341,12 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-content {
-    padding-top: 60px;
+    padding-top: var(--sw-header-offset, 108px);
 }
 
-.bg-gradient-detail {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
-    box-shadow: 0 4px 16px rgba(30, 37, 124, 0.2);
-}
-
-.hover-text-amber {
-    transition: color 0.2s ease;
-    &:hover {
-        color: #fef08a !important;
+@media (max-width: 959px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
     }
 }
 
@@ -367,15 +357,18 @@ onMounted(() => {
 .hover-text-blue {
     transition: color 0.2s ease;
     &:hover {
-        color: #1e257c !important;
+        color: var(--sw-accent) !important;
     }
 }
 
 .hover-lift {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--sw-border) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    transition: transform 0.2s ease, border-color 0.2s ease;
     &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 10px 20px rgba(0, 0, 0, 0.08) !important;
+        transform: translateY(-4px);
+        border-color: var(--sw-accent) !important;
     }
 }
 
@@ -389,7 +382,7 @@ onMounted(() => {
 .article-detail-body :deep(h3) {
     font-size: 1.35rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--sw-title);
     margin-top: 1.75rem;
     margin-bottom: 0.75rem;
 }
@@ -397,7 +390,7 @@ onMounted(() => {
 .article-detail-body :deep(p) {
     font-size: 1.05rem;
     line-height: 1.8;
-    color: #334155;
+    color: var(--sw-ink-2);
     margin-bottom: 1.25rem;
 }
 
@@ -408,13 +401,5 @@ onMounted(() => {
         margin-bottom: 0.5rem;
         line-height: 1.7;
     }
-}
-
-.bg-blue-lighten-5 {
-    background: #eff6ff;
-}
-
-.border-l-4 {
-    border-left-width: 4px !important;
 }
 </style>

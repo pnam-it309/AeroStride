@@ -750,19 +750,26 @@ const toggleFavorite = () => {
 </script>
 
 <template>
-    <div class="product-detail-page bg-white min-vh-100">
+    <div class="product-detail-page sw-page bg-white min-vh-100">
         <MainHeader />
 
-        <div class="header-spacing"></div>
+        <div class="sw-header-spacer"></div>
         <PromotionBar />
 
         <v-container class="mt-2 mt-md-6" v-if="product">
+            <nav class="sw-breadcrumbs mb-5" aria-label="Breadcrumb">
+                <router-link to="/">Trang chủ</router-link>
+                <span class="sw-sep">/</span>
+                <router-link to="/shoes">Sản phẩm</router-link>
+                <span class="sw-sep">/</span>
+                <span class="sw-current">{{ product.tenSanPham }}</span>
+            </nav>
             <v-row>
                 <!-- Left: Image Gallery -->
                 <v-col cols="12" md="6" lg="6" class="image-gallery">
                     <div class="product-gallery-wrapper">
                         <!-- Main Image Box (Vuông & To) -->
-                        <div class="rounded-2xl bg-grey-lighten-4 mb-4 elevation-1 position-relative overflow-hidden main-image-box-custom">
+                        <div class="bg-grey-lighten-4 mb-4 position-relative overflow-hidden main-image-box-custom" style="border: 1px solid var(--sw-border); border-radius: 2px">
                             <!-- Floating Zoom Button -->
                             <v-btn
                                 icon
@@ -772,7 +779,7 @@ const toggleFavorite = () => {
                                 title="Phóng to xem chi tiết ảnh"
                                 @click.stop="openImageLightbox(activeSlide)"
                             >
-                                <v-icon color="#1e257c" size="20">mdi-magnify-plus-outline</v-icon>
+                                <v-icon color="#4a7c59" size="20">mdi-magnify-plus-outline</v-icon>
                                 <v-tooltip activator="parent" location="bottom">Bấm để phóng to ảnh</v-tooltip>
                             </v-btn>
 
@@ -784,7 +791,7 @@ const toggleFavorite = () => {
                                 class="position-absolute favorite-floating-btn"
                                 @click="toggleFavorite"
                             >
-                                <v-icon :color="isFavorite ? 'red' : 'grey-darken-1'" size="20">
+                                <v-icon :color="isFavorite ? '#4a7c59' : 'grey-darken-1'" size="20">
                                     {{ isFavorite ? 'mdi-heart' : 'mdi-heart-outline' }}
                                 </v-icon>
                             </v-btn>
@@ -801,7 +808,7 @@ const toggleFavorite = () => {
                                     >
                                         <template #placeholder>
                                             <div class="d-flex align-center justify-center fill-height bg-grey-lighten-4">
-                                                <v-progress-circular indeterminate color="#1e257c"></v-progress-circular>
+                                                <v-progress-circular indeterminate color="#4a7c59"></v-progress-circular>
                                             </div>
                                         </template>
                                     </v-carousel-item>
@@ -810,10 +817,10 @@ const toggleFavorite = () => {
 
                             <template v-else>
                                 <div class="d-flex flex-column align-center justify-center fill-height text-center pa-6">
-                                    <div class="mb-3 pa-4 rounded-circle" style="background: #f0f4ff">
-                                        <v-icon size="48" style="color: #1e257c">mdi-shoe-sneaker</v-icon>
+                                    <div class="mb-3 pa-4" style="background: var(--sw-accent-soft); border: 1px solid var(--sw-accent-border); border-radius: 2px">
+                                        <v-icon size="48" color="#4a7c59">mdi-shoe-sneaker</v-icon>
                                     </div>
-                                    <h4 class="text-subtitle-1 font-weight-bold mb-1" style="color: #1e257c">{{ product.tenSanPham }}</h4>
+                                    <h4 class="text-subtitle-1 font-weight-bold mb-1" style="color: var(--sw-title)">{{ product.tenSanPham }}</h4>
                                     <p class="text-caption text-grey">Chưa có hình ảnh trực quan</p>
                                 </div>
                             </template>
@@ -822,11 +829,11 @@ const toggleFavorite = () => {
                         <!-- Multi-Slot Thumbnail Strip (To lên ~20px) -->
                         <div class="thumbnail-strip-section mb-4">
                             <div class="d-flex align-center justify-space-between mb-3">
-                                <span class="text-caption font-weight-bold" style="color: #1e257c">
-                                    <v-icon size="15" class="mr-1" style="color: #1e257c">mdi-view-grid-outline</v-icon>
+                                <span class="text-caption font-weight-bold" style="color: var(--sw-title)">
+                                    <v-icon size="15" class="mr-1" color="#4a7c59">mdi-view-grid-outline</v-icon>
                                     Bộ sưu tập hình ảnh ({{ allImages.length }} hình ảnh)
                                 </span>
-                                <span class="text-caption text-slate-500 font-weight-medium">
+                                <span class="text-caption font-weight-medium" style="color: var(--sw-muted)">
                                     <v-icon size="13" class="mr-0.5">mdi-cursor-default-click-outline</v-icon>
                                     Bấm vào ảnh để xem chi tiết
                                 </span>
@@ -837,8 +844,8 @@ const toggleFavorite = () => {
                                     <v-card
                                         v-for="(img, i) in allImages"
                                         :key="'img-' + i"
-                                        class="thumbnail-card rounded-xl overflow-hidden position-relative"
-                                        :elevation="activeSlide === i ? 3 : 0"
+                                        class="thumbnail-card overflow-hidden position-relative"
+                                        elevation="0"
                                         :class="{ 'thumbnail-active': activeSlide === i }"
                                         @click="activeSlide = i"
                                     >
@@ -863,10 +870,11 @@ const toggleFavorite = () => {
                                     <v-card
                                         v-for="(angleLabel, idx) in placeholderAngles.slice(allImages.length)"
                                         :key="'angle-' + idx"
-                                        class="placeholder-card rounded-xl bg-grey-lighten-5 overflow-hidden d-flex flex-column align-center justify-center text-center pa-1"
+                                        class="placeholder-card bg-grey-lighten-5 overflow-hidden d-flex flex-column align-center justify-center text-center pa-1"
+                                        elevation="0"
                                         style="opacity: 0.85"
                                     >
-                                        <v-icon color="#1e257c" size="22" class="mb-1">mdi-camera-outline</v-icon>
+                                        <v-icon color="#4a7c59" size="22" class="mb-1">mdi-camera-outline</v-icon>
                                         <span style="font-size: 0.7rem; color: #64748b; font-weight: 600; line-height: 1.1">{{
                                             angleLabel
                                         }}</span>
@@ -1003,8 +1011,9 @@ const toggleFavorite = () => {
                                 <!-- Add to Cart Button -->
                                 <v-btn
                                     flat
-                                    color="#2962FF"
-                                    class="add-to-cart-btn-new flex-grow-1"
+                                    rounded="0"
+                                    color="#4a7c59"
+                                    class="add-to-cart-btn-new flex-grow-1 text-white"
                                     :loading="addingToCart"
                                     @click="addToCart"
                                 >
@@ -1013,7 +1022,7 @@ const toggleFavorite = () => {
                             </div>
 
                             <!-- Buy Now Button -->
-                            <v-btn flat color="#0B1329" class="buy-now-btn-new block w-100" @click="buyNow"> MUA NGAY </v-btn>
+                            <v-btn flat rounded="0" color="#3a3835" class="buy-now-btn-new block w-100 text-white" @click="buyNow"> MUA NGAY </v-btn>
                         </div>
 
                         <!-- Description Details Section -->
@@ -1231,7 +1240,7 @@ const toggleFavorite = () => {
             <v-icon size="80" color="grey-lighten-1" class="mb-4">mdi-shoe-sneaker</v-icon>
             <h2 class="text-h5 font-weight-bold mb-2">Sản phẩm không tồn tại hoặc đã bị gỡ bỏ</h2>
             <p class="text-body-1 text-grey-darken-1 mb-6">Rất tiếc, mẫu giày bạn đang tìm kiếm không có sẵn trong hệ thống.</p>
-            <v-btn color="#2962FF" class="rounded-xl px-8 text-none font-weight-bold" height="48" @click="router.push(PATH.SHOES)">
+            <v-btn color="#4a7c59" variant="flat" rounded="0" class="px-8 text-none font-weight-bold text-white" height="48" @click="router.push(PATH.SHOES)">
                 Khám phá danh sách giày
             </v-btn>
         </v-container>
@@ -1267,33 +1276,33 @@ const toggleFavorite = () => {
 
         <!-- Image Detail / Lightbox Modal -->
         <v-dialog v-model="showImageLightbox" max-width="1000" class="image-lightbox-dialog">
-            <v-card class="bg-slate-950 text-white rounded-2xl overflow-hidden elevation-24 position-relative">
+            <v-card class="bg-white overflow-hidden elevation-24 position-relative" style="border-radius: 2px; border: 1px solid var(--sw-border)">
                 <!-- Header Toolbar -->
-                <div class="d-flex align-center justify-space-between px-4 py-3 bg-slate-900 border-b border-slate-800">
+                <div class="d-flex align-center justify-space-between px-4 py-3" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
                     <div class="d-flex align-center ga-2">
-                        <v-icon color="#60a5fa" size="22">mdi-image-search-outline</v-icon>
-                        <span class="text-subtitle-2 font-weight-bold text-white text-truncate" style="max-width: 500px">
+                        <v-icon color="#4a7c59" size="22">mdi-image-search-outline</v-icon>
+                        <span class="text-subtitle-2 font-weight-bold text-truncate" style="max-width: 500px; color: var(--sw-title)">
                             {{ product?.tenSanPham || 'Chi tiết hình ảnh' }}
                         </span>
-                        <v-chip size="x-small" color="primary" variant="flat" class="font-weight-bold ml-2">
+                        <v-chip size="x-small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-bold ml-2 text-white">
                             {{ lightboxIndex + 1 }} / {{ allImages.length }}
                         </v-chip>
                     </div>
-                    <v-btn icon="mdi-close" variant="text" color="white" size="small" @click="showImageLightbox = false"></v-btn>
+                    <v-btn icon="mdi-close" variant="text" color="#3a3835" size="small" @click="showImageLightbox = false"></v-btn>
                 </div>
 
                 <!-- Main Preview Area -->
-                <div class="position-relative d-flex align-center justify-center bg-black pa-4" style="min-height: 520px; max-height: 72vh">
+                <div class="position-relative d-flex align-center justify-center pa-4" style="min-height: 520px; max-height: 72vh; background: var(--sw-surface)">
                     <v-img
                         v-if="allImages[lightboxIndex]"
                         :src="allImages[lightboxIndex].duongDanAnh"
                         contain
                         max-height="68vh"
-                        class="w-100 rounded-lg"
+                        class="w-100"
                     >
                         <template #placeholder>
                             <div class="d-flex align-center justify-center fill-height">
-                                <v-progress-circular indeterminate color="primary"></v-progress-circular>
+                                <v-progress-circular indeterminate color="#4a7c59"></v-progress-circular>
                             </div>
                         </template>
                     </v-img>
@@ -1303,18 +1312,18 @@ const toggleFavorite = () => {
                         <v-btn
                             icon="mdi-chevron-left"
                             variant="flat"
-                            color="rgba(15, 23, 42, 0.75)"
-                            class="position-absolute text-white"
-                            style="left: 16px; top: 50%; transform: translateY(-50%)"
+                            color="white"
+                            class="position-absolute"
+                            style="left: 16px; top: 50%; transform: translateY(-50%); border: 1px solid var(--sw-border); color: var(--sw-title)"
                             size="large"
                             @click="prevLightboxImage"
                         ></v-btn>
                         <v-btn
                             icon="mdi-chevron-right"
                             variant="flat"
-                            color="rgba(15, 23, 42, 0.75)"
-                            class="position-absolute text-white"
-                            style="right: 16px; top: 50%; transform: translateY(-50%)"
+                            color="white"
+                            class="position-absolute"
+                            style="right: 16px; top: 50%; transform: translateY(-50%); border: 1px solid var(--sw-border); color: var(--sw-title)"
                             size="large"
                             @click="nextLightboxImage"
                         ></v-btn>
@@ -1324,12 +1333,13 @@ const toggleFavorite = () => {
                 <!-- Footer Strip of Thumbnails -->
                 <div
                     v-if="allImages.length > 1"
-                    class="px-4 py-3 bg-slate-900 border-t border-slate-800 d-flex justify-center ga-3 overflow-x-auto"
+                    class="px-4 py-3 d-flex justify-center ga-3 overflow-x-auto"
+                    style="background: #ffffff; border-top: 1px solid var(--sw-border)"
                 >
                     <div
                         v-for="(img, idx) in allImages"
                         :key="'lb-thumb-' + idx"
-                        class="lightbox-thumb-item rounded-lg overflow-hidden cursor-pointer"
+                        class="lightbox-thumb-item overflow-hidden cursor-pointer"
                         :class="{ 'lightbox-thumb-active': lightboxIndex === idx }"
                         @click="lightboxIndex = idx"
                     >
@@ -1346,18 +1356,18 @@ const toggleFavorite = () => {
 
 <style scoped lang="scss">
 .product-detail-page {
-    padding-top: 64px;
+    padding-top: 0;
 }
 
 .image-placeholder-large {
     width: 100%;
     aspect-ratio: 1;
-    background: #f6f6f6;
+    background: var(--sw-surface);
     display: flex;
     align-items: center;
     justify-content: center;
     position: relative;
-    border-radius: 4px;
+    border-radius: 2px;
 
     .index-label {
         position: absolute;
@@ -1380,7 +1390,7 @@ const toggleFavorite = () => {
     font-size: clamp(1.75rem, 2.8vw, 2.35rem) !important;
     font-weight: 800 !important;
     letter-spacing: -0.03em;
-    color: #0b0f19;
+    color: var(--sw-title);
 }
 
 .product-cat {
@@ -1388,31 +1398,31 @@ const toggleFavorite = () => {
     font-size: 11.5px;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #64748b;
+    color: var(--sw-muted);
 }
 
 .product-price {
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
-    color: #0b0f19;
+    color: var(--sw-title);
 }
 
 .size-guide {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.8rem;
-    color: #475569;
+    color: var(--sw-ink-2);
     text-decoration: none;
     font-weight: 600;
-    border-bottom: 1px solid #cbd5e1;
+    border-bottom: 1px solid var(--sw-border-strong);
 
     &:hover {
-        border-bottom-color: #2563eb;
-        color: #2563eb;
+        border-bottom-color: var(--sw-accent);
+        color: var(--sw-accent);
     }
 }
 
 .size-box {
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--sw-border-strong);
     border-radius: 2px;
     padding: 11px;
     text-align: center;
@@ -1420,19 +1430,19 @@ const toggleFavorite = () => {
     font-variant-numeric: tabular-nums;
     font-size: 0.9rem;
     font-weight: 600;
-    color: #0b0f19;
+    color: var(--sw-title);
     background: #ffffff;
     cursor: pointer;
     transition: all 0.16s ease;
 
     &:hover {
-        border-color: #0b0f19;
-        background: #f5f6f8;
+        border-color: var(--sw-accent);
+        background: var(--sw-accent-soft);
     }
 
     &.active {
-        border-color: #0b0f19;
-        background: #0b0f19;
+        border-color: var(--sw-accent);
+        background: var(--sw-accent);
         color: #ffffff;
     }
 }
@@ -1440,7 +1450,7 @@ const toggleFavorite = () => {
 .desc-text {
     font-size: 1.05rem;
     line-height: 1.8;
-    color: #374151;
+    color: var(--sw-ink-2);
 }
 
 .spec-list {
@@ -1449,7 +1459,7 @@ const toggleFavorite = () => {
     li {
         font-size: 0.9rem;
         margin-bottom: 8px;
-        color: #374151;
+        color: var(--sw-ink-2);
         font-weight: 500;
     }
 }
@@ -1458,7 +1468,7 @@ const toggleFavorite = () => {
     font-weight: 600;
     font-size: 1.1rem;
     padding: 24px 0;
-    color: #1e257c;
+    color: var(--sw-title);
 }
 
 :deep(.v-expansion-panel-text__wrapper) {
@@ -1526,21 +1536,21 @@ const toggleFavorite = () => {
     width: 84px;
     height: 84px;
     aspect-ratio: 1;
-    border: 2px solid #e2e8f0;
+    border: 2px solid var(--sw-border);
+    border-radius: 2px;
     cursor: pointer;
     transition: all 0.2s ease;
     flex-shrink: 0;
     background: #ffffff;
 
     &:hover {
-        border-color: #1e257c;
+        border-color: var(--sw-accent);
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(30, 37, 124, 0.18) !important;
     }
 
     &.thumbnail-active {
-        border-color: #1e257c !important;
-        box-shadow: 0 4px 14px rgba(30, 37, 124, 0.3) !important;
+        border-color: var(--sw-accent) !important;
+        box-shadow: 0 4px 12px rgba(74, 124, 89, 0.2) !important;
     }
 }
 
@@ -1548,23 +1558,25 @@ const toggleFavorite = () => {
     width: 84px;
     height: 84px;
     aspect-ratio: 1;
-    border: 1.5px dashed #cbd5e1;
+    border: 1px dashed var(--sw-border-strong);
+    border-radius: 2px;
     flex-shrink: 0;
 }
 
 .lightbox-thumb-item {
-    border: 2px solid transparent;
-    opacity: 0.6;
+    border: 2px solid var(--sw-border);
+    border-radius: 2px;
+    opacity: 0.7;
     transition: all 0.2s ease;
 
     &:hover {
-        opacity: 0.9;
+        opacity: 1;
     }
 
     &.lightbox-thumb-active {
-        border-color: #60a5fa !important;
+        border-color: var(--sw-accent) !important;
         opacity: 1 !important;
-        transform: scale(1.05);
+        transform: scale(1.04);
     }
 }
 
@@ -1620,12 +1632,11 @@ const toggleFavorite = () => {
     border: 1px solid #e2e8f0;
 
     &:hover {
-        background: #f8fafc;
-        box-shadow: 0 12px 24px -10px rgba(30, 37, 124, 0.15);
+        background: var(--sw-surface);
         transform: translateY(-4px);
 
         .product-name {
-            color: #2563eb;
+            color: var(--sw-accent);
         }
     }
 }
@@ -1633,8 +1644,8 @@ const toggleFavorite = () => {
 .image-box-placeholder {
     width: 100%;
     height: 180px;
-    background: #f8fafc;
-    border-radius: 12px;
+    background: var(--sw-surface);
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1643,7 +1654,6 @@ const toggleFavorite = () => {
 
     @media (max-width: 600px) {
         height: 125px !important;
-        border-radius: 10px;
     }
 }
 
@@ -1651,7 +1661,7 @@ const toggleFavorite = () => {
     padding: 6px 2px 0;
 
     .promo-label {
-        color: #2962ff;
+        color: var(--sw-accent);
         font-size: 0.75rem;
         font-weight: 800;
         display: block;
@@ -1663,7 +1673,7 @@ const toggleFavorite = () => {
     .product-name {
         font-size: 0.925rem;
         font-weight: 700;
-        color: #0f172a;
+        color: var(--sw-title);
         margin-bottom: 4px;
         transition: color 0.3s ease;
 
@@ -1675,7 +1685,7 @@ const toggleFavorite = () => {
     .product-price {
         font-size: 0.95rem;
         font-weight: 800;
-        color: #e53935;
+        color: var(--sw-accent);
 
         @media (max-width: 600px) {
             font-size: 0.85rem;
@@ -1688,7 +1698,7 @@ const toggleFavorite = () => {
     font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
     font-size: 13px;
     font-weight: 700;
-    color: #2962ff;
+    color: var(--sw-accent);
     letter-spacing: 1.5px;
     text-transform: uppercase;
 }
@@ -1698,17 +1708,17 @@ const toggleFavorite = () => {
     font-size: clamp(1.35rem, 3vw, 2rem);
     font-weight: 800;
     line-height: 1.25;
-    color: #0a1329;
+    color: var(--sw-title);
 }
 
 .product-meta-row {
     font-size: 13px;
-    color: #64748b;
+    color: var(--sw-muted);
     font-weight: 500;
 
     .rating-value-text {
         font-weight: 700;
-        color: #0a1329;
+        color: var(--sw-title);
     }
 
     .reviews-count-text,
@@ -1752,14 +1762,14 @@ const toggleFavorite = () => {
 
 .selection-label-row {
     font-size: 14px;
-    color: #0a1329;
+    color: var(--sw-title);
 
     .label-title {
         font-weight: 600;
     }
 
     .label-selected-value {
-        color: #64748b;
+        color: var(--sw-muted);
         font-weight: 500;
     }
 }
@@ -1794,15 +1804,15 @@ const toggleFavorite = () => {
     }
 
     &.active {
-        border-color: #2962ff;
-        box-shadow: 0 4px 12px rgba(41, 98, 255, 0.25);
+        border-color: var(--sw-accent);
+        box-shadow: 0 4px 12px rgba(74, 124, 89, 0.24);
     }
 }
 
 /* Size Box Selectors */
 .size-guide-link {
     font-size: 13px;
-    color: #2962ff;
+    color: var(--sw-accent);
     font-weight: 600;
     text-decoration: none;
     transition: opacity 0.2s;
@@ -1817,10 +1827,10 @@ const toggleFavorite = () => {
     min-width: 48px;
     height: 48px;
     padding: 0 12px;
-    border-radius: 12px;
-    background-color: #f8fafc;
-    border: 1px solid #e2e8f0;
-    color: #0a1329;
+    border-radius: 2px;
+    background-color: var(--sw-surface);
+    border: 1px solid var(--sw-border);
+    color: var(--sw-title);
     font-size: 14px;
     font-weight: 600;
     display: flex;
@@ -1830,16 +1840,15 @@ const toggleFavorite = () => {
     transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
 
     &:hover {
-        border-color: #2962ff;
-        color: #2962ff;
-        background-color: #f0f4ff;
+        border-color: var(--sw-accent);
+        color: var(--sw-accent);
+        background-color: var(--sw-accent-soft);
     }
 
     &.active {
-        background-color: #2962ff !important;
-        border-color: #2962ff !important;
+        background-color: var(--sw-accent) !important;
+        border-color: var(--sw-accent) !important;
         color: #ffffff !important;
-        box-shadow: 0 4px 12px rgba(41, 98, 255, 0.25);
     }
 }
 
@@ -1874,7 +1883,7 @@ const toggleFavorite = () => {
         border-radius: 8px;
         border: none;
         background: transparent;
-        color: #0a1329;
+        color: var(--sw-title);
         display: flex;
         align-items: center;
         justify-content: center;
@@ -1882,7 +1891,7 @@ const toggleFavorite = () => {
         transition: background-color 0.2s;
 
         &:hover:not(:disabled) {
-            background-color: #e2e8f0;
+            background-color: var(--sw-surface-2);
         }
 
         &:disabled {
@@ -1895,7 +1904,7 @@ const toggleFavorite = () => {
     .qty-input {
         font-size: 16px;
         font-weight: 700;
-        color: #0a1329;
+        color: var(--sw-title);
         width: 48px;
         text-align: center;
         border: none;
@@ -1914,11 +1923,10 @@ const toggleFavorite = () => {
 
 .add-to-cart-btn-new {
     height: 48px !important;
-    border-radius: 999px !important;
+    border-radius: 2px !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     letter-spacing: 0.5px !important;
-    box-shadow: 0 4px 14px rgba(41, 98, 255, 0.25) !important;
     color: #ffffff !important;
     transition: transform 0.2s !important;
 
@@ -1929,11 +1937,10 @@ const toggleFavorite = () => {
 
 .buy-now-btn-new {
     height: 48px !important;
-    border-radius: 999px !important;
+    border-radius: 2px !important;
     font-size: 14px !important;
     font-weight: 700 !important;
     letter-spacing: 0.5px !important;
-    box-shadow: 0 4px 14px rgba(11, 19, 41, 0.2) !important;
     color: #ffffff !important;
     transition: transform 0.2s !important;
 
@@ -1947,7 +1954,7 @@ const toggleFavorite = () => {
     right: 16px;
     z-index: 10;
     box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1) !important;
-    border-radius: 50% !important;
+    border-radius: 2px !important;
     width: 44px !important;
     height: 44px !important;
 
@@ -1959,7 +1966,7 @@ const toggleFavorite = () => {
 .desc-section-title {
     font-size: 16px;
     font-weight: 700;
-    color: #0a1329;
+    color: var(--sw-title);
 }
 
 .desc-text-new {

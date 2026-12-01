@@ -2,7 +2,7 @@
   <div class="social-auth-container w-100">
     <div class="divider-text d-flex align-center my-4">
       <v-divider class="border-opacity-25"></v-divider>
-      <span class="px-4 text-caption text-grey-darken-1 font-weight-medium text-uppercase tracking-wider">
+      <span class="px-4 text-caption text-grey-darken-1 font-weight-medium text-uppercase tracking-wider text-no-wrap flex-shrink-0">
         {{ label || 'Hoặc tiếp tục với' }}
       </span>
       <v-divider class="border-opacity-25"></v-divider>
@@ -162,32 +162,30 @@ const handleError = (error, providerName) => {
 
 .social-action-btn {
   height: 48px !important;
-  border-radius: 12px !important;
-  border-color: #e2e8f0 !important;
+  border-radius: 2px !important;
+  border-color: #e6e1d8 !important;
   background-color: #ffffff !important;
-  transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
   text-transform: none !important;
 }
 
 .social-btn-text {
   font-size: 14px;
   font-weight: 600;
-  color: #1e293b;
+  color: #3a3835;
   letter-spacing: 0.2px;
 }
 
 .google-btn:hover {
-  background-color: #f8fafc !important;
-  border-color: #cbd5e1 !important;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(66, 133, 244, 0.15) !important;
+  background-color: #f1ede5 !important;
+  border-color: #4a7c59 !important;
+  transform: translateY(-1px);
 }
 
 .facebook-btn:hover {
-  background-color: #f0f7ff !important;
-  border-color: #93c5fd !important;
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgba(24, 119, 242, 0.15) !important;
+  background-color: #edf5f0 !important;
+  border-color: #4a7c59 !important;
+  transform: translateY(-1px);
 }
 
 .tracking-wider {

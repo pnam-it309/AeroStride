@@ -26,7 +26,7 @@ const promotions = [
             'Cơ hội duy nhất để sở hữu X1 với mức giá ưu đãi nhất. Đi kèm là gói bảo hành mở rộng 24 tháng và bộ kit vệ sinh giày Carbon-Nano.',
         status: 'ĐANG DIỄN RA',
         icon: 'mdi-fire',
-        color: '#2962FF',
+        color: '#4a7c59',
         specs: ['500 Suất', 'Giảm 20%', 'Bảo hành mở rộng']
     },
     {
@@ -336,7 +336,7 @@ const currentPromo = computed(() => promotions[activeIndex.value]);
                 transform: scale(1.5);
             }
             .p-code {
-                color: #000;
+                color: #3a3835;
             }
         }
     }
@@ -351,7 +351,7 @@ const currentPromo = computed(() => promotions[activeIndex.value]);
                 }
             }
             .p-code {
-                color: #000;
+                color: #3a3835;
                 font-size: 0.8rem;
             }
             .p-label {
@@ -441,7 +441,7 @@ const currentPromo = computed(() => promotions[activeIndex.value]);
         .card-title {
             font-size: 1.8rem;
             font-weight: 950;
-            color: #000;
+            color: #3a3835;
             line-height: 1.1;
             margin-bottom: 10px;
         }
@@ -533,7 +533,7 @@ const currentPromo = computed(() => promotions[activeIndex.value]);
 /* Status Bar */
 .system-status-bar {
     width: 100%;
-    background: #000;
+    background: #3a3835;
     color: #fff;
     display: flex;
     padding: 12px 40px;

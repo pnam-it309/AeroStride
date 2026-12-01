@@ -365,7 +365,7 @@ const scrollToCategories = () => {
 
                             <div class="stage-bottom-bar">
                                 <span class="stage-hint">
-                                    <v-icon size="14" color="#60a5fa">mdi-rotate-3d-variant</v-icon>
+                                    <v-icon size="14" color="#4a7c59">mdi-rotate-3d-variant</v-icon>
                                     Kéo để xoay 360° • Cuộn để phóng cận đế
                                 </span>
                                 <button type="button" class="stage-cta-link" @click="router.push(PATH.VOUCHERS)">
@@ -385,7 +385,7 @@ const scrollToCategories = () => {
                             <span class="feature-idx">01</span>
                             <div class="feature-body">
                                 <div class="feature-head">
-                                    <v-icon color="#2563eb" size="18">mdi-shield-check-outline</v-icon>
+                                    <v-icon color="#4a7c59" size="18">mdi-shield-check-outline</v-icon>
                                     <span class="feature-title">100% chính hãng</span>
                                 </div>
                                 <span class="feature-desc">Kiểm định nguồn gốc minh bạch từng đôi</span>
@@ -395,7 +395,7 @@ const scrollToCategories = () => {
                             <span class="feature-idx">02</span>
                             <div class="feature-body">
                                 <div class="feature-head">
-                                    <v-icon color="#2563eb" size="18">mdi-truck-fast-outline</v-icon>
+                                    <v-icon color="#4a7c59" size="18">mdi-truck-fast-outline</v-icon>
                                     <span class="feature-title">Giao hàng nhanh</span>
                                 </div>
                                 <span class="feature-desc">Toàn quốc 2–4 ngày, kiểm hàng trước thanh toán</span>
@@ -405,7 +405,7 @@ const scrollToCategories = () => {
                             <span class="feature-idx">03</span>
                             <div class="feature-body">
                                 <div class="feature-head">
-                                    <v-icon color="#2563eb" size="18">mdi-refresh</v-icon>
+                                    <v-icon color="#4a7c59" size="18">mdi-refresh</v-icon>
                                     <span class="feature-title">Đổi trả 30 ngày</span>
                                 </div>
                                 <span class="feature-desc">Hỗ trợ đổi size nhanh, hoàn toàn miễn phí</span>
@@ -415,7 +415,7 @@ const scrollToCategories = () => {
                             <span class="feature-idx">04</span>
                             <div class="feature-body">
                                 <div class="feature-head">
-                                    <v-icon color="#2563eb" size="18">mdi-shield-lock-outline</v-icon>
+                                    <v-icon color="#4a7c59" size="18">mdi-shield-lock-outline</v-icon>
                                     <span class="feature-title">Thanh toán an toàn</span>
                                 </div>
                                 <span class="feature-desc">COD, chuyển khoản & cổng thanh toán bảo mật</span>
@@ -585,7 +585,7 @@ const scrollToCategories = () => {
                                     :aria-label="isFavorite(product.id) ? 'Bỏ khỏi yêu thích' : 'Thêm vào yêu thích'"
                                     @click.stop="(e) => toggleFavorite(product.id, e)"
                                 >
-                                    <v-icon :color="isFavorite(product.id) ? '#dc2626' : '#0b0f19'" size="18">
+                                    <v-icon :color="isFavorite(product.id) ? '#dc2626' : '#3a3835'" size="18">
                                         {{ isFavorite(product.id) ? 'mdi-heart' : 'mdi-heart-outline' }}
                                     </v-icon>
                                 </button>
@@ -609,15 +609,15 @@ const scrollToCategories = () => {
                                     class="d-flex align-center justify-space-between mb-2 text-caption text-slate-500"
                                     v-if="product.daBan > 0 || product.diemDanhGia > 0"
                                 >
-                                    <span class="d-inline-flex align-center font-weight-bold" style="color: #0b0f19" v-if="product.diemDanhGia > 0">
-                                        <v-icon size="13" color="#2563eb" class="mr-1">mdi-star</v-icon>
+                                    <span class="d-inline-flex align-center font-weight-bold" style="color: #3a3835" v-if="product.diemDanhGia > 0">
+                                        <v-icon size="13" color="#4a7c59" class="mr-1">mdi-star</v-icon>
                                         {{ product.diemDanhGia }}
                                     </span>
                                     <span class="sw-mono-num" v-if="product.daBan > 0">Đã bán {{ product.daBan }}</span>
                                 </div>
 
                                 <div class="price-section-row">
-                                    <span class="current-price-text" :class="{ 'text-discount-cobalt': product.phanTramGiam > 0 }">
+                                    <span class="current-price-text" :class="{ 'text-discount-accent': product.phanTramGiam > 0 }">
                                         {{ formatPrice(product.giaBanThapNhat) }}
                                     </span>
                                     <span v-if="product.phanTramGiam > 0 && product.giaGoc" class="old-price-text">
@@ -638,24 +638,24 @@ const scrollToCategories = () => {
                 </div>
             </section>
 
-            <!-- 5. SWISS INK-BLACK AI FIT ENGINE EDITORIAL BAND (03 / AEROSTRIDE LAB) -->
+            <!-- 5. SWISS ARCHITECTURAL AI FIT ENGINE EDITORIAL BAND (03 / AEROSTRIDE LAB) -->
             <section class="sw-lab-band">
                 <div class="sw-container">
                     <div class="sw-lab-grid">
                         <div class="sw-lab-left">
-                            <span class="sw-kicker sw-kicker--light">03 / AEROSTRIDE LAB — AI FIT ENGINE</span>
+                            <span class="sw-kicker">03 / AEROSTRIDE LAB — AI FIT ENGINE</span>
                             <h2 class="sw-lab-title">
-                                Chưa biết đôi nào hợp dáng chân của bạn?
+                                Chưa biết đôi nào hợp dáng chân của bạn<span class="hero-dot">?</span>
                             </h2>
                             <p class="sw-lab-desc">
                                 Trả lời nhanh 4 câu hỏi về mục đích vận động, dáng bàn chân và cự ly chạy. Hệ thống AI sẽ đề xuất chính xác đôi giày tối ưu nhất cho bạn trong 30 giây.
                             </p>
                             <div class="sw-lab-actions">
-                                <button type="button" class="sw-btn sw-btn--accent" @click="router.push(PATH.AI_RECOMMEND)">
+                                <button type="button" class="sw-btn sw-btn--primary" @click="router.push(PATH.AI_RECOMMEND)">
                                     <span>Bắt đầu tư vấn AI</span>
                                     <v-icon size="16">mdi-arrow-right</v-icon>
                                 </button>
-                                <button type="button" class="sw-btn sw-btn--outline-light" @click="router.push(PATH.VOUCHERS)">
+                                <button type="button" class="sw-btn sw-btn--outline" @click="router.push(PATH.VOUCHERS)">
                                     Kho mã giảm giá
                                 </button>
                             </div>
@@ -699,10 +699,10 @@ const scrollToCategories = () => {
 
 <style scoped lang="scss">
 .landing-page-root {
-    background: #ffffff;
+    background: var(--sw-bg, #f7f5f0);
     min-height: 100vh;
     font-family: 'Inter', sans-serif;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     overflow-x: hidden;
 }
 
@@ -713,34 +713,34 @@ const scrollToCategories = () => {
 }
 
 .header-spacing {
-    height: 108px; /* 34px announcement + 74px navbar */
+    height: var(--sw-header-offset, 109px);
 
     @media (max-width: 960px) {
-        height: 92px;
+        height: var(--sw-header-offset-mobile, 105px);
     }
 }
 
 /* ── 1. SWISS ARCHITECTURAL HERO SPLIT ───────────────────────────────── */
 .sw-hero-band {
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-bg, #f7f5f0);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .sw-hero-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.12fr) minmax(0, 0.88fr);
-    min-height: 560px;
-    border-left: 1px solid #e2e8f0;
-    border-right: 1px solid #e2e8f0;
+    min-height: 550px;
+    border-left: 1px solid var(--sw-border, #e6e1d8);
+    border-right: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .sw-hero-left {
-    padding: 56px 48px 40px;
+    padding: 52px 48px 40px;
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border-right: 1px solid #e2e8f0;
-    background: #ffffff;
+    border-right: 1px solid var(--sw-border, #e6e1d8);
+    background: var(--sw-bg, #f7f5f0);
 }
 
 .sw-hero-meta-row {
@@ -754,11 +754,12 @@ const scrollToCategories = () => {
 .sw-hero-edition {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.12em;
-    color: #64748b;
+    color: var(--sw-muted, #64748b);
     padding: 4px 8px;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
 }
 
@@ -767,19 +768,19 @@ const scrollToCategories = () => {
     font-size: clamp(2rem, 2.85vw, 2.72rem);
     font-weight: 900;
     line-height: 1.1;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     letter-spacing: -0.035em;
     margin: 0 0 20px;
 }
 
 .hero-dot {
-    color: #2563eb;
+    color: var(--sw-accent, #4a7c59);
 }
 
 .hero-subtitle {
     font-size: 15.5px;
     line-height: 1.65;
-    color: #475569;
+    color: var(--sw-ink-2, #475569);
     max-width: 500px;
     margin: 0 0 32px;
 }
@@ -795,7 +796,7 @@ const scrollToCategories = () => {
 .sw-hero-specs {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--sw-border, #e6e1d8);
     margin: 0 -48px -40px;
 }
 
@@ -804,7 +805,7 @@ const scrollToCategories = () => {
     display: flex;
     flex-direction: column;
     gap: 4px;
-    border-right: 1px solid #e2e8f0;
+    border-right: 1px solid var(--sw-border, #e6e1d8);
     background: #ffffff;
     text-align: left;
 
@@ -820,7 +821,7 @@ const scrollToCategories = () => {
         transition: background-color 0.18s ease;
 
         &:hover {
-            background: #f5f6f8;
+            background: var(--sw-accent-soft, #edf5f0);
         }
     }
 }
@@ -828,7 +829,7 @@ const scrollToCategories = () => {
 .spec-code {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.12em;
     color: #64748b;
 }
@@ -837,30 +838,30 @@ const scrollToCategories = () => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 13px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
 
     &--accent {
-        color: #2563eb;
+        color: var(--sw-accent, #4a7c59);
     }
 }
 
-/* Right 3D Studio Stage */
+/* Right 3D Studio Stage (Crisp Cool Stone Studio — zero black) */
 .sw-hero-stage {
     position: relative;
-    background: #0b0f19;
+    background: var(--sw-surface, #f1ede5);
     display: flex;
     flex-direction: column;
     justify-content: space-between;
     overflow: hidden;
-    min-height: 520px;
+    min-height: 510px;
 }
 
 .stage-grid-bg {
     position: absolute;
     inset: 0;
     background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        linear-gradient(to right, rgba(58, 56, 53, 0.05) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(58, 56, 53, 0.05) 1px, transparent 1px);
     background-size: 40px 40px;
     pointer-events: none;
 }
@@ -875,7 +876,7 @@ const scrollToCategories = () => {
     font-weight: 900;
     font-style: italic;
     letter-spacing: 0.04em;
-    color: rgba(255, 255, 255, 0.045);
+    color: rgba(58, 56, 53, 0.05);
     white-space: nowrap;
     pointer-events: none;
     user-select: none;
@@ -887,8 +888,9 @@ const scrollToCategories = () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 18px 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+    padding: 16px 24px;
+    background: rgba(255, 255, 255, 0.85);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .stage-live-pill {
@@ -897,24 +899,25 @@ const scrollToCategories = () => {
     gap: 8px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.12em;
-    color: #e2e8f0;
+    color: var(--sw-title, #3a3835);
 }
 
 .stage-dot {
     width: 7px;
     height: 7px;
     border-radius: 50%;
-    background: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.35);
+    background: var(--sw-accent, #4a7c59);
+    box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.22);
 }
 
 .stage-model-id {
     font-family: 'JetBrains Mono', monospace;
     font-size: 10.5px;
+    font-weight: 600;
     letter-spacing: 0.1em;
-    color: #94a3b8;
+    color: #64748b;
 }
 
 .shoe-model-container {
@@ -950,8 +953,8 @@ const scrollToCategories = () => {
     justify-content: space-between;
     gap: 12px;
     padding: 14px 24px;
-    border-top: 1px solid rgba(255, 255, 255, 0.09);
-    background: rgba(7, 10, 18, 0.75);
+    border-top: 1px solid var(--sw-border, #e6e1d8);
+    background: rgba(255, 255, 255, 0.9);
 }
 
 .stage-hint {
@@ -960,7 +963,7 @@ const scrollToCategories = () => {
     gap: 8px;
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
-    color: #94a3b8;
+    color: var(--sw-ink-2, #475569);
 }
 
 .stage-cta-link {
@@ -971,25 +974,25 @@ const scrollToCategories = () => {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #60a5fa;
+    color: var(--sw-accent, #4a7c59);
     cursor: pointer;
 
     &:hover {
-        color: #ffffff;
+        color: var(--sw-accent-hover, #3b6648);
     }
 }
 
 /* ── 2. SWISS TRUST SPEC STRIP ───────────────────────────────────────── */
 .sw-trust-band {
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .features-grid-bar {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
-    border-left: 1px solid #e2e8f0;
-    border-right: 1px solid #e2e8f0;
+    border-left: 1px solid var(--sw-border, #e6e1d8);
+    border-right: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .feature-item {
@@ -997,8 +1000,8 @@ const scrollToCategories = () => {
     align-items: flex-start;
     gap: 14px;
     padding: 24px 22px;
-    border-right: 1px solid #e2e8f0;
-    background: #f5f6f8;
+    border-right: 1px solid var(--sw-border, #e6e1d8);
+    background: var(--sw-surface, #f1ede5);
 
     &:last-child {
         border-right: none;
@@ -1009,7 +1012,7 @@ const scrollToCategories = () => {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
     font-weight: 700;
-    color: #94a3b8;
+    color: var(--sw-accent, #4a7c59);
     padding-top: 2px;
 }
 
@@ -1029,7 +1032,7 @@ const scrollToCategories = () => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 13.5px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
 }
 
 .feature-desc {
@@ -1041,11 +1044,11 @@ const scrollToCategories = () => {
 /* ── SHARED SECTION BANDS ────────────────────────────────────────────── */
 .sw-section-band {
     padding: 72px 0;
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-bg, #f7f5f0);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 
     &--surface {
-        background: #f5f6f8;
+        background: var(--sw-surface, #f1ede5);
     }
 }
 
@@ -1063,7 +1066,7 @@ const scrollToCategories = () => {
     font-size: clamp(1.55rem, 2.4vw, 2.15rem);
     font-weight: 800;
     letter-spacing: -0.03em;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     margin: 8px 0 0;
     line-height: 1.12;
 }
@@ -1077,7 +1080,7 @@ const scrollToCategories = () => {
 
 .category-card {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
     overflow: hidden;
     cursor: pointer;
@@ -1086,7 +1089,7 @@ const scrollToCategories = () => {
     transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
         transform: translateY(-2px);
 
         .category-shoe-img {
@@ -1094,8 +1097,8 @@ const scrollToCategories = () => {
         }
 
         .category-arrow {
-            background: #2563eb;
-            border-color: #2563eb;
+            background: var(--sw-accent, #4a7c59);
+            border-color: var(--sw-accent, #4a7c59);
             color: #ffffff;
         }
     }
@@ -1104,8 +1107,8 @@ const scrollToCategories = () => {
 .category-media {
     position: relative;
     height: 240px;
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
     overflow: hidden;
 }
 
@@ -1118,8 +1121,9 @@ const scrollToCategories = () => {
     font-size: 10px;
     font-weight: 700;
     letter-spacing: 0.1em;
-    color: #ffffff;
-    background: #0b0f19;
+    color: var(--sw-title, #3a3835);
+    background: rgba(255, 255, 255, 0.94);
+    border: 1px solid var(--sw-border, #e6e1d8);
     padding: 4px 8px;
     border-radius: 2px;
 }
@@ -1145,7 +1149,7 @@ const scrollToCategories = () => {
     font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: 0.02em;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     margin: 0 0 4px;
 }
 
@@ -1159,11 +1163,11 @@ const scrollToCategories = () => {
     width: 38px;
     height: 38px;
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     flex-shrink: 0;
     transition: all 0.18s ease;
 }
@@ -1172,7 +1176,7 @@ const scrollToCategories = () => {
 .product-filters-tabs {
     display: inline-flex;
     align-items: center;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
     background: #ffffff;
     overflow: hidden;
@@ -1186,9 +1190,9 @@ const scrollToCategories = () => {
     font-size: 11px;
     font-weight: 700;
     letter-spacing: 0.08em;
-    color: #475569;
+    color: var(--sw-ink-2, #475569);
     cursor: pointer;
-    border-right: 1px solid #e2e8f0;
+    border-right: 1px solid var(--sw-border, #e6e1d8);
     transition: background-color 0.16s ease, color 0.16s ease;
 
     &:last-child {
@@ -1196,12 +1200,12 @@ const scrollToCategories = () => {
     }
 
     &:hover {
-        color: #0b0f19;
-        background: #f5f6f8;
+        color: var(--sw-accent, #4a7c59);
+        background: var(--sw-accent-soft, #edf5f0);
     }
 
     &.active {
-        background: #0b0f19;
+        background: var(--sw-accent, #4a7c59);
         color: #ffffff;
     }
 }
@@ -1214,7 +1218,7 @@ const scrollToCategories = () => {
 
 .product-card-custom {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
     overflow: hidden;
     cursor: pointer;
@@ -1223,7 +1227,7 @@ const scrollToCategories = () => {
     transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
         transform: translateY(-2px);
 
         .product-card-img {
@@ -1235,8 +1239,8 @@ const scrollToCategories = () => {
 .card-image-box {
     position: relative;
     aspect-ratio: 4 / 3;
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
     overflow: hidden;
 }
 
@@ -1262,16 +1266,15 @@ const scrollToCategories = () => {
     color: #ffffff;
 
     &.badge-discount {
-        background: #2563eb;
+        background: var(--sw-accent, #4a7c59);
     }
 
     &.badge-new {
-        background: #0b0f19;
+        background: var(--sw-title, #3a3835);
     }
 
     &.badge-hot {
-        background: #0b0f19;
-        border-left: 3px solid #2563eb;
+        background: var(--sw-accent, #4a7c59);
     }
 }
 
@@ -1282,7 +1285,7 @@ const scrollToCategories = () => {
     width: 34px;
     height: 34px;
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     background: rgba(255, 255, 255, 0.94);
     display: flex;
     align-items: center;
@@ -1291,7 +1294,7 @@ const scrollToCategories = () => {
     transition: border-color 0.16s ease, background-color 0.16s ease;
 
     &:hover {
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
         background: #ffffff;
     }
 }
@@ -1328,9 +1331,9 @@ const scrollToCategories = () => {
     border-radius: 2px;
 
     &.chip-discount {
-        background: #eff6ff;
-        color: #2563eb;
-        border: 1px solid #bfdbfe;
+        background: var(--sw-accent-soft, #edf5f0);
+        color: var(--sw-accent, #4a7c59);
+        border: 1px solid var(--sw-accent-border, #c5dec9);
     }
 }
 
@@ -1339,7 +1342,7 @@ const scrollToCategories = () => {
     font-size: 14.5px;
     font-weight: 700;
     line-height: 1.35;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     margin: 0 0 10px;
     min-height: 40px;
     display: -webkit-box;
@@ -1362,10 +1365,10 @@ const scrollToCategories = () => {
     font-variant-numeric: tabular-nums;
     font-size: 15px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
 
-    &.text-discount-cobalt {
-        color: #2563eb;
+    &.text-discount-accent {
+        color: var(--sw-accent, #4a7c59);
     }
 }
 
@@ -1379,7 +1382,7 @@ const scrollToCategories = () => {
 
 .no-products-placeholder {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
     padding: 56px 24px;
     display: flex;
@@ -1393,16 +1396,16 @@ const scrollToCategories = () => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 15px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     margin: 4px 0 0;
 }
 
-/* ── 5. SWISS INK-BLACK AI FIT LAB BAND ──────────────────────────────── */
+/* ── 5. SWISS ARCHITECTURAL AI FIT LAB BAND (Light Stone + Terracotta) ─ */
 .sw-lab-band {
-    background: #0b0f19;
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--sw-title, #3a3835);
     padding: 72px 0;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .sw-lab-grid {
@@ -1410,22 +1413,31 @@ const scrollToCategories = () => {
     grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
     gap: 48px;
     align-items: center;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
+    border-left: 4px solid var(--sw-accent, #4a7c59);
+    padding: 48px;
+    border-radius: 2px;
+
+    @media (max-width: 768px) {
+        padding: 28px 20px;
+    }
 }
 
 .sw-lab-title {
     font-family: 'Be Vietnam Pro', sans-serif;
-    font-size: clamp(1.65rem, 2.7vw, 2.45rem);
+    font-size: clamp(1.65rem, 2.7vw, 2.35rem);
     font-weight: 800;
     letter-spacing: -0.03em;
     line-height: 1.12;
-    color: #ffffff;
+    color: var(--sw-title, #3a3835);
     margin: 12px 0 16px;
 }
 
 .sw-lab-desc {
     font-size: 15px;
     line-height: 1.68;
-    color: #94a3b8;
+    color: var(--sw-ink-2, #475569);
     max-width: 520px;
     margin: 0 0 28px;
 }
@@ -1440,9 +1452,9 @@ const scrollToCategories = () => {
 .sw-lab-steps {
     display: flex;
     flex-direction: column;
-    border: 1px solid rgba(255, 255, 255, 0.14);
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
-    background: rgba(255, 255, 255, 0.02);
+    background: #ffffff;
 }
 
 .sw-lab-step {
@@ -1450,7 +1462,7 @@ const scrollToCategories = () => {
     align-items: flex-start;
     gap: 18px;
     padding: 20px 24px;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 
     &:last-child {
         border-bottom: none;
@@ -1461,9 +1473,10 @@ const scrollToCategories = () => {
     font-family: 'JetBrains Mono', monospace;
     font-size: 13px;
     font-weight: 700;
-    color: #60a5fa;
+    color: var(--sw-accent, #4a7c59);
+    background: var(--sw-accent-soft, #edf5f0);
     padding: 4px 8px;
-    border: 1px solid rgba(96, 165, 250, 0.35);
+    border: 1px solid var(--sw-accent-border, #c5dec9);
     border-radius: 2px;
     flex-shrink: 0;
 }
@@ -1472,14 +1485,14 @@ const scrollToCategories = () => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 14.5px;
     font-weight: 700;
-    color: #ffffff;
+    color: var(--sw-title, #3a3835);
     margin: 0 0 4px;
 }
 
 .lab-step-text {
     font-size: 13px;
     line-height: 1.55;
-    color: #94a3b8;
+    color: var(--sw-ink-2, #475569);
     margin: 0;
 }
 

@@ -197,6 +197,7 @@ onUnmounted(() => {
     <header class="main-header-system" :class="{ scrolled: isScrolled, 'header-hidden': isHidden }" @mouseenter="handleMouseEnter">
         <!-- Top Announcement Bar -->
         <div class="top-announcement-bar">
+            <span class="announcement-dot" aria-hidden="true"></span>
             <span class="announcement-text">Hàng chính hãng 100% • Giao hàng miễn phí toàn quốc • Đổi trả trong vòng 30 ngày</span>
         </div>
 
@@ -241,7 +242,7 @@ onUnmounted(() => {
                     <!-- Dropdown results -->
                     <div v-if="isSearchOpen && (searchResults.length > 0 || isSearchLoading)" class="search-dropdown-custom">
                         <div v-if="isSearchLoading" class="search-loading">
-                            <v-progress-circular size="16" width="2" indeterminate color="blue-darken-3"></v-progress-circular>
+                            <v-progress-circular size="16" width="2" indeterminate color="#4a7c59"></v-progress-circular>
                             <span>Đang tìm...</span>
                         </div>
                         <div
@@ -339,7 +340,7 @@ onUnmounted(() => {
                 <!-- Mobile search dropdown -->
                 <div v-if="isSearchOpen && (searchResults.length > 0 || isSearchLoading)" class="mobile-search-dropdown">
                     <div v-if="isSearchLoading" class="search-loading">
-                        <v-progress-circular size="16" width="2" indeterminate color="blue-darken-3"></v-progress-circular>
+                        <v-progress-circular size="16" width="2" indeterminate color="#4a7c59"></v-progress-circular>
                         <span>Đang tìm...</span>
                     </div>
                     <div
@@ -428,12 +429,15 @@ onUnmounted(() => {
     left: 0;
     width: 100%;
     z-index: 1000;
-    background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    background: rgba(247, 245, 240, 0.94);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-top: 2px solid var(--sw-accent, #4a7c59);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
     transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
 
     &.scrolled {
-        border-bottom-color: #cbd5e1;
+        border-bottom-color: var(--sw-border-strong, #c9c1b4);
     }
 
     &.header-hidden {
@@ -450,30 +454,40 @@ onUnmounted(() => {
     z-index: 1001;
 }
 
-/* ── Announcement Bar (Swiss Technical Utility Strip) ──────────────── */
+/* ── Announcement Bar (Cohesive Light Cool Stone Utility Strip) ───── */
 .top-announcement-bar {
     width: 100%;
-    height: 34px;
-    background: #0b0f19;
-    color: #e2e8f0;
+    height: 32px;
+    background: var(--sw-surface, #f1ede5);
+    color: var(--sw-ink-2, #475569);
     display: flex;
     align-items: center;
     justify-content: center;
+    gap: 8px;
     padding: 0 16px;
     overflow: hidden;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
+}
+
+.announcement-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--sw-accent, #4a7c59);
+    flex-shrink: 0;
 }
 
 .announcement-text {
     font-family: 'JetBrains Mono', ui-monospace, monospace;
     font-size: 11px;
-    font-weight: 500;
+    font-weight: 600;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
     text-align: center;
+    color: var(--sw-title, #3a3835);
 }
 
 /* ── Main Navbar ──────────────────────────────────────────────────── */
@@ -486,7 +500,7 @@ onUnmounted(() => {
     justify-content: space-between;
     gap: 24px;
     padding: 0 32px;
-    background: #ffffff;
+    background: transparent;
 }
 
 .logo-wrap {
@@ -512,7 +526,7 @@ onUnmounted(() => {
     font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
     font-size: 12px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     text-decoration: none;
     letter-spacing: 0.08em;
     white-space: nowrap;
@@ -528,19 +542,19 @@ onUnmounted(() => {
         left: 0;
         width: 100%;
         height: 2px;
-        background: #2563eb;
+        background: var(--sw-accent, #4a7c59);
         transform: scaleX(0);
         transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
         transform-origin: left;
     }
 
     &:hover {
-        color: #2563eb;
+        color: var(--sw-accent, #4a7c59);
         &::after { transform: scaleX(1); }
     }
 
     &.active {
-        color: #2563eb;
+        color: var(--sw-accent, #4a7c59);
         &::after { transform: scaleX(1); }
     }
 }
@@ -562,18 +576,18 @@ onUnmounted(() => {
     position: relative;
     width: 210px;
     height: 38px;
-    background: #f5f6f8;
+    background: var(--sw-surface, #f1ede5);
     border-radius: 2px;
     display: flex;
     align-items: center;
     padding: 0 12px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     margin-right: 6px;
     transition: border-color 0.18s ease, background-color 0.18s ease;
 
     &:focus-within {
         background: #ffffff;
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
     }
 }
 
@@ -588,7 +602,7 @@ onUnmounted(() => {
     font-family: 'Inter', sans-serif;
     font-size: 12.5px;
     font-weight: 500;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
 
     &::placeholder { color: #64748b; }
 }
@@ -608,8 +622,8 @@ onUnmounted(() => {
     width: 360px;
     background: #ffffff;
     border-radius: 2px;
-    border: 1px solid #0b0f19;
-    box-shadow: 0 12px 32px rgba(11, 15, 25, 0.08);
+    border: 1px solid var(--sw-accent, #4a7c59);
+    box-shadow: 0 12px 28px rgba(58, 56, 53, 0.08);
     overflow: hidden;
     z-index: 2000;
 }
@@ -632,15 +646,15 @@ onUnmounted(() => {
     border-bottom: 1px solid #f1f5f9;
     transition: background 0.15s;
 
-    &:hover { background: #f5f6f8; }
+    &:hover { background: var(--sw-surface, #f1ede5); }
 }
 
 .result-img-wrap {
     width: 44px;
     height: 44px;
     border-radius: 2px;
-    background: #f5f6f8;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     overflow: hidden;
     flex-shrink: 0;
     display: flex;
@@ -664,7 +678,7 @@ onUnmounted(() => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 0.85rem;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -691,7 +705,7 @@ onUnmounted(() => {
     font-variant-numeric: tabular-nums;
     font-size: 0.78rem;
     font-weight: 700;
-    color: #2563eb;
+    color: var(--sw-accent, #4a7c59);
 }
 
 .search-footer {
@@ -701,16 +715,16 @@ onUnmounted(() => {
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: #0b0f19;
-    background: #f5f6f8;
+    color: var(--sw-title, #3a3835);
+    background: var(--sw-surface, #f1ede5);
     cursor: pointer;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--sw-border, #e6e1d8);
     display: flex;
     align-items: center;
     justify-content: space-between;
 
     &:hover {
-        background: #0b0f19;
+        background: var(--sw-accent, #4a7c59);
         color: #ffffff;
     }
 }
@@ -725,13 +739,13 @@ onUnmounted(() => {
     border-radius: 2px;
     border: 1px solid transparent;
     background: transparent;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
 
     &:hover {
-        background-color: #f5f6f8;
-        border-color: #e2e8f0;
-        color: #2563eb;
+        background-color: var(--sw-accent-soft, #edf5f0);
+        border-color: var(--sw-accent-border, #c5dec9);
+        color: var(--sw-accent, #4a7c59);
     }
 }
 
@@ -744,7 +758,7 @@ onUnmounted(() => {
 /* ── Mobile Search Bar ────────────────────────────────────────────── */
 .mobile-search-bar {
     background: #ffffff;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--sw-border, #e6e1d8);
     padding: 10px 16px 12px;
 }
 
@@ -752,16 +766,16 @@ onUnmounted(() => {
     display: flex;
     align-items: center;
     gap: 10px;
-    background: #f5f6f8;
+    background: var(--sw-surface, #f1ede5);
     border-radius: 2px;
     padding: 0 14px;
     height: 42px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     transition: border-color 0.18s;
 
     &:focus-within {
         background: #ffffff;
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
     }
 }
 
@@ -772,7 +786,7 @@ onUnmounted(() => {
     outline: none;
     font-family: 'Inter', sans-serif;
     font-size: 14px;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
 
     &::placeholder { color: #64748b; }
 }
@@ -781,7 +795,7 @@ onUnmounted(() => {
     margin-top: 8px;
     background: #ffffff;
     border-radius: 2px;
-    border: 1px solid #0b0f19;
+    border: 1px solid var(--sw-accent, #4a7c59);
     overflow: hidden;
 }
 
@@ -789,7 +803,7 @@ onUnmounted(() => {
 .mobile-nav-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(11, 15, 25, 0.55);
+    background: rgba(58, 56, 53, 0.36);
     z-index: 1200;
     backdrop-filter: blur(2px);
 }
@@ -801,7 +815,7 @@ onUnmounted(() => {
     width: min(320px, 86vw);
     height: 100%;
     background: #ffffff;
-    border-left: 1px solid #0b0f19;
+    border-left: 2px solid var(--sw-accent, #4a7c59);
     display: flex;
     flex-direction: column;
     overflow-y: auto;
@@ -813,12 +827,12 @@ onUnmounted(() => {
     align-items: center;
     justify-content: space-between;
     padding: 18px 20px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .drawer-close-btn {
-    background: #f5f6f8;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     width: 38px;
     height: 38px;
     border-radius: 2px;
@@ -826,12 +840,12 @@ onUnmounted(() => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     transition: all 0.16s;
 
     &:hover {
-        background: #0b0f19;
-        border-color: #0b0f19;
+        background: var(--sw-accent, #4a7c59);
+        border-color: var(--sw-accent, #4a7c59);
         color: #ffffff;
     }
 }
@@ -852,36 +866,36 @@ onUnmounted(() => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 13px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     letter-spacing: 0.08em;
     cursor: pointer;
     transition: background 0.15s, color 0.15s, border-color 0.15s;
 
     &:hover {
-        background: #f5f6f8;
-        color: #2563eb;
-        border-left-color: #2563eb;
+        background: var(--sw-surface, #f1ede5);
+        color: var(--sw-accent, #4a7c59);
+        border-left-color: var(--sw-accent, #4a7c59);
     }
 
     &.active {
-        background: #eff6ff;
-        color: #2563eb;
-        border-left-color: #2563eb;
+        background: var(--sw-accent-soft, #edf5f0);
+        color: var(--sw-accent, #4a7c59);
+        border-left-color: var(--sw-accent, #4a7c59);
     }
 }
 
 .mobile-drawer-footer {
     padding: 16px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--sw-border, #e6e1d8);
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 8px;
-    background: #f5f6f8;
+    background: var(--sw-surface, #f1ede5);
 }
 
 .mobile-footer-btn {
     background: #ffffff;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
     padding: 12px 6px;
     display: flex;
@@ -892,12 +906,12 @@ onUnmounted(() => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 11px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     transition: all 0.16s;
 
     &:hover {
-        border-color: #0b0f19;
-        color: #2563eb;
+        border-color: var(--sw-accent, #4a7c59);
+        color: var(--sw-accent, #4a7c59);
     }
 }
 

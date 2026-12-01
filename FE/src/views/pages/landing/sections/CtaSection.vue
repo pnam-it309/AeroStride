@@ -7,11 +7,11 @@ const props = defineProps({ active: Boolean, warm: Boolean });
         <template v-if="props.active || props.warm">
             <div class="cta-bg"></div>
             <v-container class="z-index-10" :class="{ 'animate-in-up': props.active }">
-                <h2 class="text-h1 font-weight-black text-blue-darken-4 mb-8">Sẵn Sàng Bứt Phá?</h2>
+                <h2 class="text-h1 font-weight-black mb-8" style="color: var(--sw-title)">Sẵn Sàng Bứt Phá?</h2>
                 <v-btn
                     size="x-large"
-                    color="#2962ff"
-                    rounded="xl"
+                    color="#4a7c59"
+                    rounded="0"
                     variant="flat"
                     height="72"
                     class="px-16 text-h5 text-white font-weight-bold"

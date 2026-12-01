@@ -270,26 +270,37 @@ onBeforeUnmount(() => {
 
 <style scoped>
 .flash-sale-container {
-    background: #0b0f19;
-    border: 1px solid #0b0f19;
+    background: #ffffff;
+    border: 1px solid #e6e1d8;
+    border-top: 3px solid #4a7c59;
     border-radius: 2px !important;
     box-shadow: none !important;
 }
 
 .flash-sale-banner {
-    background: #0b0f19;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+    background: #f1ede5;
+    border-bottom: 1px solid #e6e1d8;
+    color: #3a3835 !important;
+}
+
+.flash-sale-banner :deep(.text-white) {
+    color: #3a3835 !important;
+}
+
+.flash-sale-banner :deep(.text-amber-100),
+.flash-sale-banner :deep(.text-amber-200) {
+    color: #475569 !important;
 }
 
 .lightning-badge {
-    width: 52px;
-    height: 52px;
-    background: #2563eb;
+    width: 48px;
+    height: 48px;
+    background: #4a7c59;
     border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
-    border: 1px solid rgba(255, 255, 255, 0.2);
+    border: 1px solid #4a7c59;
 }
 
 .lightning-pulse {
@@ -298,92 +309,93 @@ onBeforeUnmount(() => {
 
 @keyframes flashGlow {
     0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.18); filter: drop-shadow(0 0 12px #f59e0b); }
+    50% { transform: scale(1.06); }
 }
 
 .countdown-wrapper {
-    background: rgba(15, 23, 42, 0.6);
-    padding: 8px 18px;
-    border-radius: 9999px;
-    border: 1px solid rgba(254, 240, 138, 0.3);
-    backdrop-filter: blur(8px);
+    background: #ffffff;
+    padding: 8px 14px;
+    border-radius: 2px;
+    border: 1px solid #e6e1d8;
 }
 
 .timer-boxes {
-    font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
 }
 
 .timer-unit {
-    background: #0f172a;
-    color: #ffffff;
-    border-radius: 10px;
+    background: #edf5f0;
+    color: #4a7c59;
+    border-radius: 2px;
     padding: 6px 10px;
     text-align: center;
     min-width: 48px;
-    border: 1px solid rgba(245, 158, 11, 0.5);
-    box-shadow: inset 0 2px 4px rgba(0,0,0,0.5);
+    border: 1px solid #c5dec9;
+    box-shadow: none;
 }
 
 .timer-number {
-    font-size: 1.25rem;
-    font-weight: 900;
+    font-size: 1.2rem;
+    font-weight: 800;
     line-height: 1.1;
-    color: #fbbf24;
+    color: #4a7c59;
 }
 
 .timer-label {
-    font-size: 0.65rem;
+    font-size: 0.62rem;
     text-transform: uppercase;
-    color: #94a3b8;
+    color: #64748b;
     font-weight: 700;
 }
 
 .timer-colon {
-    font-size: 1.25rem;
-    font-weight: 900;
-    color: #fbbf24;
+    font-size: 1.2rem;
+    font-weight: 800;
+    color: #4a7c59;
 }
 
 .flash-sale-products-body {
-    background: #0f172a;
+    background: #ffffff;
 }
 
 .flash-product-card {
-    border: 1px solid #1e293b;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    border: 1px solid #e6e1d8;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .flash-product-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 12px 24px -6px rgba(239, 68, 68, 0.35) !important;
+    transform: translateY(-2px);
+    border-color: #4a7c59;
+    box-shadow: none !important;
 }
 
 .flash-product-card:hover .product-img {
-    transform: scale(1.06);
+    transform: scale(1.05);
 }
 
 .product-img-wrapper {
-    background: #f8fafc;
+    background: #f1ede5;
+    border-bottom: 1px solid #e6e1d8;
 }
 
 .product-img {
-    transition: transform 0.4s ease;
+    transition: transform 0.35s ease;
 }
 
 .discount-badge {
     position: absolute;
-    top: 12px;
-    right: 12px;
-    background: #dc2626;
-    color: white;
+    top: 10px;
+    right: 10px;
+    background: #4a7c59;
+    color: #ffffff;
     padding: 4px 8px;
-    border-radius: 8px;
+    border-radius: 2px;
     display: flex;
     flex-direction: column;
     align-items: center;
     line-height: 1;
-    box-shadow: 0 4px 10px rgba(220, 38, 38, 0.5);
-    border: 1px solid rgba(255, 255, 255, 0.4);
     z-index: 2;
 }
 
@@ -391,17 +403,16 @@ onBeforeUnmount(() => {
     position: absolute;
     bottom: 10px;
     left: 10px;
-    background: linear-gradient(135deg, #ea580c 0%, #dc2626 100%);
-    color: white;
+    background: #3a3835;
+    color: #ffffff;
     font-size: 0.65rem;
-    font-weight: 900;
-    letter-spacing: 0.5px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
     padding: 3px 8px;
-    border-radius: 6px;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     gap: 3px;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.3);
     z-index: 2;
 }
 
@@ -412,36 +423,38 @@ onBeforeUnmount(() => {
 }
 
 .stock-progress-box {
-    background: #fffbeb;
-    border: 1px solid #fef3c7;
-    border-radius: 8px;
+    background: #edf5f0;
+    border: 1px solid #c5dec9;
+    border-radius: 2px;
     padding: 6px 10px;
 }
 
 .progress-bar-track {
     width: 100%;
-    height: 7px;
-    background: #fde68a;
-    border-radius: 9999px;
+    height: 6px;
+    background: #f8d8ce;
+    border-radius: 0;
     overflow: hidden;
 }
 
 .progress-bar-fill {
     height: 100%;
-    background: linear-gradient(90deg, #f59e0b 0%, #ef4444 100%);
-    border-radius: 9999px;
+    background: #4a7c59;
+    border-radius: 0;
     transition: width 0.5s ease;
 }
 
 .buy-now-btn {
-    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%) !important;
-    letter-spacing: 0.5px;
-    transition: transform 0.2s ease, filter 0.2s ease;
+    background: #4a7c59 !important;
+    border-radius: 2px !important;
+    letter-spacing: 0.06em;
+    transition: background-color 0.18s ease;
 }
 
 .buy-now-btn:hover {
-    filter: brightness(1.1);
-    transform: scale(1.02);
+    background: #3b6648 !important;
+    filter: none;
+    transform: none;
 }
 
 .line-clamp-1 {

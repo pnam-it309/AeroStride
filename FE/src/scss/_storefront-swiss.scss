@@ -1,24 +1,31 @@
 // ============================================================================
-// AEROSTRIDE CUSTOMER STOREFRONT — SWISS MODERNISM 2.0 (PALETTE A)
-// Palette A: Ink Black (#0B0F19) + Crisp White (#FFFFFF) + Cool Grey (#F5F6F8)
-//            + Hairline Rules (#E2E8F0) + Electric Cobalt (#2563EB)
+// AEROSTRIDE CUSTOMER STOREFRONT — SWISS MODERNISM 2.0 (WARM ALABASTER & SAGE)
+// Palette: Warm Alabaster (#F7F5F0) + Crisp White Cards (#FFFFFF) + Pebble Stone (#F1EDE5)
+//          + Warm Hairline (#E6E1D8) + Warm Espresso Title (#3A3835) + Botanical Sage (#4A7C59)
+// Zero heavy black, zero dark navy, zero harsh red — calm canvas so shoes stand out.
 // Scoped exclusively to Customer Storefront; Admin (.main-content-area) untouched.
 // ============================================================================
 
 :root {
-    --sw-ink: #0b0f19;
-    --sw-ink-2: #334155;
-    --sw-muted: #64748b;
-    --sw-bg: #ffffff;
-    --sw-surface: #f5f6f8;
-    --sw-surface-2: #eaeef3;
-    --sw-border: #e2e8f0;
-    --sw-border-strong: #0b0f19;
-    --sw-accent: #2563eb;
-    --sw-accent-hover: #1d4ed8;
-    --sw-accent-soft: #eff6ff;
-    --sw-danger: #dc2626;
-    --sw-success: #059669;
+    --sw-ink: #3a3835;
+    --sw-title: #3a3835;
+    --sw-ink-2: #5c5852;
+    --sw-muted: #757069;
+    --sw-bg: #f7f5f0;
+    --sw-card: #ffffff;
+    --sw-surface: #f1ede5;
+    --sw-surface-2: #e7e2d7;
+    --sw-border: #e6e1d8;
+    --sw-border-strong: #c9c1b4;
+    --sw-accent: #4a7c59;
+    --sw-accent-hover: #3b6648;
+    --sw-accent-soft: #edf5f0;
+    --sw-accent-border: #c5dec9;
+    --sw-danger: #c2410c;
+    --sw-success: #4a7c59;
+
+    --sw-header-offset: 109px;
+    --sw-header-offset-mobile: 105px;
 
     --sw-font-display: 'Be Vietnam Pro', 'Inter', sans-serif;
     --sw-font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -38,6 +45,14 @@
     font-family: var(--sw-font-body);
     min-height: 100vh;
     -webkit-font-smoothing: antialiased;
+}
+
+.sw-header-spacer {
+    height: var(--sw-header-offset);
+
+    @media (max-width: 960px) {
+        height: var(--sw-header-offset-mobile);
+    }
 }
 
 .sw-container {
@@ -63,7 +78,7 @@
     gap: 10px;
     font-family: var(--sw-font-mono);
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.14em;
     text-transform: uppercase;
     color: var(--sw-accent);
@@ -82,15 +97,7 @@
     color: var(--sw-ink);
 
     &::before {
-        background: var(--sw-ink);
-    }
-}
-
-.sw-kicker--light {
-    color: #93c5fd;
-
-    &::before {
-        background: #2563eb;
+        background: var(--sw-accent);
     }
 }
 
@@ -106,7 +113,7 @@
 .sw-display {
     font-family: var(--sw-font-display);
     font-weight: 800;
-    color: var(--sw-ink);
+    color: var(--sw-title);
     letter-spacing: -0.035em;
     line-height: 1.06;
 }
@@ -114,9 +121,13 @@
 .sw-heading {
     font-family: var(--sw-font-display);
     font-weight: 800;
-    color: var(--sw-ink);
+    color: var(--sw-title);
     letter-spacing: -0.025em;
     line-height: 1.15;
+}
+
+.sw-title-dot {
+    color: var(--sw-accent);
 }
 
 .sw-mono-num {
@@ -130,29 +141,19 @@
     margin: 0;
 }
 
-// Editorial Page Header Band (for all sub-pages: Shoes, Orders, About, News, Contact, Vouchers, Favorites...)
+// Unified Editorial Page Header Band (Light Cool Stone + Terracotta Accent Rule)
 .sw-page-header {
-    background: var(--sw-surface);
+    background-color: var(--sw-surface);
+    background-image:
+        linear-gradient(to right, rgba(58, 56, 53, 0.04) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(58, 56, 53, 0.04) 1px, transparent 1px);
+    background-size: 40px 40px;
+    border-top: 2px solid var(--sw-accent);
     border-bottom: 1px solid var(--sw-border);
-    padding: 56px 0 40px;
+    padding: 40px 0 32px;
 
     @media (max-width: 768px) {
-        padding: 36px 0 28px;
-    }
-
-    &--ink {
-        background: var(--sw-ink);
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-        color: #ffffff;
-
-        .sw-heading,
-        h1 {
-            color: #ffffff !important;
-        }
-
-        .sw-page-subtitle {
-            color: #94a3b8 !important;
-        }
+        padding: 28px 0 24px;
     }
 }
 
@@ -164,23 +165,58 @@
     flex-wrap: wrap;
 }
 
+.sw-breadcrumbs {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    font-family: var(--sw-font-mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--sw-muted);
+    margin-bottom: 12px;
+
+    a,
+    .sw-crumb-link {
+        color: var(--sw-muted);
+        text-decoration: none;
+        cursor: pointer;
+        transition: color 0.16s ease;
+
+        &:hover {
+            color: var(--sw-accent);
+        }
+    }
+
+    .sw-crumb-sep {
+        color: var(--sw-border-strong);
+    }
+
+    .sw-crumb-active {
+        color: var(--sw-title);
+        font-weight: 700;
+    }
+}
+
 .sw-page-title {
-    font-family: var(--sw-font-display);
-    font-size: clamp(1.85rem, 3.2vw, 2.85rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.08;
-    color: var(--sw-ink);
-    margin: 10px 0 0;
+    font-family: var(--sw-font-display) !important;
+    font-size: clamp(1.75rem, 3vw, 2.55rem) !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.03em !important;
+    line-height: 1.1 !important;
+    color: var(--sw-title) !important;
+    margin: 8px 0 0;
 }
 
 .sw-page-subtitle {
     font-family: var(--sw-font-body);
     font-size: 0.95rem;
     line-height: 1.6;
-    color: var(--sw-muted);
-    max-width: 620px;
+    color: var(--sw-ink-2);
+    max-width: 640px;
     margin-top: 10px;
+    margin-bottom: 0;
 }
 
 // Swiss Sharp Buttons
@@ -189,17 +225,17 @@
     align-items: center;
     justify-content: center;
     gap: 10px;
-    height: 48px;
-    padding: 0 26px;
+    height: 46px;
+    padding: 0 24px;
     border-radius: var(--sw-radius);
     font-family: var(--sw-font-display);
-    font-size: 13px;
+    font-size: 12.5px;
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
     text-decoration: none;
     cursor: pointer;
-    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.18s ease;
+    transition: background-color 0.18s ease, color 0.18s ease, border-color 0.18s ease;
     border: 1px solid transparent;
     white-space: nowrap;
 
@@ -208,17 +244,7 @@
         outline-offset: 2px;
     }
 
-    &--primary {
-        background: var(--sw-ink);
-        color: #ffffff !important;
-        border-color: var(--sw-ink);
-
-        &:hover {
-            background: var(--sw-accent);
-            border-color: var(--sw-accent);
-        }
-    }
-
+    &--primary,
     &--accent {
         background: var(--sw-accent);
         color: #ffffff !important;
@@ -231,32 +257,32 @@
     }
 
     &--outline {
-        background: transparent;
-        color: var(--sw-ink) !important;
-        border-color: var(--sw-ink);
+        background: #ffffff;
+        color: var(--sw-title) !important;
+        border-color: var(--sw-border-strong);
 
         &:hover {
-            background: var(--sw-ink);
-            color: #ffffff !important;
+            border-color: var(--sw-accent);
+            color: var(--sw-accent) !important;
+            background: var(--sw-accent-soft);
         }
     }
 
-    &--outline-light {
-        background: transparent;
-        color: #ffffff !important;
-        border-color: rgba(255, 255, 255, 0.35);
+    &--subtle {
+        background: var(--sw-surface);
+        color: var(--sw-title) !important;
+        border-color: var(--sw-border);
 
         &:hover {
-            background: #ffffff;
-            color: var(--sw-ink) !important;
-            border-color: #ffffff;
+            border-color: var(--sw-accent);
+            color: var(--sw-accent) !important;
         }
     }
 
     &--sm {
-        height: 40px;
-        padding: 0 18px;
-        font-size: 12px;
+        height: 38px;
+        padding: 0 16px;
+        font-size: 11.5px;
     }
 }
 
@@ -265,31 +291,36 @@
     align-items: center;
     gap: 8px;
     font-family: var(--sw-font-mono);
-    font-size: 12px;
-    font-weight: 600;
+    font-size: 11.5px;
+    font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
-    color: var(--sw-ink);
+    color: var(--sw-title);
     text-decoration: none;
     padding-bottom: 4px;
-    border-bottom: 1px solid var(--sw-ink);
+    border-bottom: 2px solid var(--sw-accent);
     transition: color 0.18s ease, border-color 0.18s ease, gap 0.18s ease;
 
     &:hover {
         color: var(--sw-accent);
-        border-bottom-color: var(--sw-accent);
         gap: 12px;
     }
 }
 
 // ----------------------------------------------------------------------------
-// 2. UNIFIED SWISS MODERNISM 2.0 STYLING ACROSS CUSTOMER STOREFRONT PAGES
-//    (Strictly scoped away from Admin .main-content-area)
+// 2. UNIFIED SWISS THEME SCOPED OVERRIDES ACROSS ALL CUSTOMER PAGES
+//    (Remaps Vuetify primary & legacy dark-blue/black classes cleanly inside storefront;
+//     Admin .main-content-area keeps #1e257c untouched!)
 // ----------------------------------------------------------------------------
-$sw-customer-roots: '.sw-page, .app-container, .landing-page-wrapper, .shoe-listing-page, .product-detail-page, .checkout-page, .order-tracking-page, .my-orders-page, .order-detail-page, .order-success-page, .success-page, .favorites-page, .profile-page, .customer-profile-page, .voucher-page, .voucher-listing-page, .ai-quiz-page, .about-page, .news-page, .news-detail-page, .contact-page, .help-page, .store-locator-page, .client-auth-wrapper, .sw-storefront-root';
+$sw-customer-roots: '.sw-page, .app-container, .landing-page-root, .landing-page-wrapper, .shoe-listing-page, .product-detail-page, .checkout-page, .order-tracking-page, .my-orders-page, .order-detail-page, .order-success-page, .success-page, .favorites-page, .profile-page, .customer-profile-page, .voucher-page, .voucher-listing-page, .ai-quiz-page, .about-page, .news-page, .news-detail-page, .contact-page, .help-page, .store-locator-page, .client-auth-wrapper, .sw-storefront-root';
 
 #{$sw-customer-roots} {
-    background-color: var(--sw-bg);
+    --v-theme-primary: 74, 124, 89;
+    --v-theme-on-primary: 255, 255, 255;
+    --v-theme-secondary: 92, 88, 82;
+    --v-theme-on-secondary: 255, 255, 255;
+
+    background-color: var(--sw-bg) !important;
     color: var(--sw-ink);
     font-family: var(--sw-font-body);
 
@@ -297,12 +328,26 @@ $sw-customer-roots: '.sw-page, .app-container, .landing-page-wrapper, .shoe-list
     .text-h1, .text-h2, .text-h3, .text-h4, .text-h5 {
         font-family: var(--sw-font-display) !important;
         letter-spacing: -0.025em;
+        color: var(--sw-title);
     }
 
-    // Crisp architectural cards instead of bubbly rounded boxes
+    // Legacy Vuetify dark-blue utility mappings inside customer views only
+    .text-blue-darken-4,
+    .text-blue-darken-3 {
+        color: var(--sw-accent) !important;
+    }
+
+    .bg-blue-darken-4,
+    .bg-blue-darken-3,
+    .bg-blue-grey-darken-4 {
+        background-color: var(--sw-surface) !important;
+        color: var(--sw-title) !important;
+    }
+
+    // Floating crisp white gallery cards on soft Warm Alabaster canvas
     .v-card {
         border-radius: var(--sw-radius-md) !important;
-        box-shadow: none !important;
+        box-shadow: 0 4px 18px rgba(58, 56, 53, 0.035) !important;
         border: 1px solid var(--sw-border);
     }
 
@@ -322,11 +367,11 @@ $sw-customer-roots: '.sw-page, .app-container, .landing-page-wrapper, .shoe-list
         }
     }
 
-    // Consistent Swiss primary buttons inside storefront pages
+    // Consistent Swiss buttons
     .v-btn:not(.v-btn--icon) {
         border-radius: var(--sw-radius) !important;
         font-family: var(--sw-font-display);
-        letter-spacing: 0.02em;
+        letter-spacing: 0.03em;
     }
 
     .v-chip {
@@ -348,7 +393,7 @@ $sw-customer-roots: '.sw-page, .app-container, .landing-page-wrapper, .shoe-list
         font-variant-numeric: tabular-nums;
     }
 
-    // Clean pagination
+    // Clean light pagination with Terracotta active state
     .v-pagination__item .v-btn,
     .v-pagination__prev .v-btn,
     .v-pagination__next .v-btn {
@@ -356,13 +401,13 @@ $sw-customer-roots: '.sw-page, .app-container, .landing-page-wrapper, .shoe-list
         border: 1px solid var(--sw-border) !important;
         font-family: var(--sw-font-mono);
         font-weight: 600;
-        color: var(--sw-ink) !important;
+        color: var(--sw-title) !important;
         background: #ffffff !important;
     }
 
     .v-pagination__item--is-active .v-btn {
-        background: var(--sw-ink) !important;
-        border-color: var(--sw-ink) !important;
+        background: var(--sw-accent) !important;
+        border-color: var(--sw-accent) !important;
         color: #ffffff !important;
     }
 }

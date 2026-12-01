@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 
 import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { ORDER_STATUS, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_STATUS_ICONS } from '@/constants/hoaDonConstants';
@@ -326,64 +327,66 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="order-detail-page min-vh-100 pb-12 bg-white">
+    <div class="order-detail-page sw-page min-vh-100 pb-12 bg-white">
         <MainHeader />
-        <div class="header-spacing" style="height: 104px"></div>
+        <div class="sw-header-spacer"></div>
+
+        <StorePageHeader
+            kicker="02 // CHI TIẾT ĐƠN HÀNG"
+            :title="order?.maHoaDon ? `Đơn hàng ${order.maHoaDon}` : 'Chi tiết đơn hàng'"
+            :subtitle="order?.ngayTao ? `Đặt lúc ${formatDateFull(order.ngayTao)}` : 'Theo dõi trạng thái xử lý, giao vận và thông tin thanh toán.'"
+            :breadcrumbs="[{ label: 'Đơn hàng của tôi', to: '/my-orders' }, { label: order?.maHoaDon || 'Chi tiết' }]"
+        >
+            <template #right>
+                <div class="d-flex align-center flex-wrap ga-2">
+                    <v-chip v-if="order" color="#4a7c59" variant="flat" size="default" rounded="0" class="font-weight-bold px-4 text-white">
+                        <v-icon :icon="statusIcon(order.trangThai)" class="mr-2" size="18"></v-icon>
+                        {{ statusLabel(order.trangThai) }}
+                    </v-chip>
+                    <v-btn
+                        variant="outlined"
+                        rounded="0"
+                        class="sw-btn sw-btn--outline text-none"
+                        @click="router.push('/my-orders')"
+                    >
+                        <v-icon class="mr-1" size="18">mdi-arrow-left</v-icon>
+                        Danh sách đơn
+                    </v-btn>
+                </div>
+            </template>
+        </StorePageHeader>
 
         <v-container class="py-8" style="max-width: 1400px">
-            <!-- Back -->
-            <v-btn
-                variant="text"
-                class="font-weight-bold text-none mb-6 back-btn"
-                style="color: #1e257c"
-                @click="router.push('/my-orders')"
-            >
-                <v-icon class="mr-2" size="18" style="color: #1e257c">mdi-arrow-left</v-icon>
-                Quay lại danh sách đơn hàng
-            </v-btn>
-
             <div v-if="loading" class="text-center py-16">
-                <v-progress-circular indeterminate color="#1e257c" size="48" width="4"></v-progress-circular>
-                <p class="text-body-2 text-grey mt-4">Đang tải thông tin đơn hàng...</p>
+                <v-progress-circular indeterminate color="#4a7c59" size="48" width="4"></v-progress-circular>
+                <p class="text-body-2 mt-4" style="color: var(--sw-muted)">Đang tải thông tin đơn hàng...</p>
             </div>
 
             <div v-else-if="order">
-                <!-- Order Header -->
-                <div class="order-header mb-8 pb-6" style="border-bottom: 2px solid #1e257c">
-                    <div class="d-flex align-center justify-space-between flex-wrap ga-4">
-                        <div>
-                            <p class="text-overline mb-1 font-weight-bold" style="color: #1e257c">MÃ ĐƠN HÀNG</p>
-                            <h1 class="text-h4 font-weight-bold mb-2" style="color: #1e257c">{{ order.maHoaDon || 'Đang tạo...' }}</h1>
-                            <div class="d-flex align-center flex-wrap ga-4">
-                                <div class="d-flex align-center">
-                                    <v-icon size="16" class="mr-2" style="color: #1e257c">mdi-calendar-clock</v-icon>
-                                    <span class="text-body-2">Đặt lúc {{ formatDateFull(order.ngayTao) }}</span>
-                                </div>
-                                <div v-if="order.ngayDuKienNhan" class="d-flex align-center">
-                                    <v-icon size="16" class="mr-2" style="color: #1e257c">mdi-truck-fast-outline</v-icon>
-                                    <span class="text-body-2">Dự kiến nhận: {{ formatDate(order.ngayDuKienNhan) }}</span>
-                                </div>
-                            </div>
+                <!-- Order Meta Sub-bar -->
+                <div class="order-header mb-8 pb-5 d-flex align-center justify-space-between flex-wrap ga-4" style="border-bottom: 1px solid var(--sw-border)">
+                    <div class="d-flex align-center flex-wrap ga-6">
+                        <div class="d-flex align-center">
+                            <v-icon size="16" class="mr-2" color="#4a7c59">mdi-calendar-clock</v-icon>
+                            <span class="text-body-2" style="color: var(--sw-ink-2)">Đặt lúc {{ formatDateFull(order.ngayTao) }}</span>
                         </div>
-                        <div class="text-right d-flex flex-column align-end ga-2">
-                            <v-chip style="background: #1e257c; color: white" variant="flat" size="large" class="font-weight-bold px-4">
-                                <v-icon :icon="statusIcon(order.trangThai)" class="mr-2" size="22"></v-icon>
-                                {{ statusLabel(order.trangThai) }}
-                            </v-chip>
-                            <v-btn
-                                v-if="order.trangThai === 'HOAN_THANH'"
-                                color="#1e257c"
-                                variant="flat"
-                                size="small"
-                                rounded="pill"
-                                class="font-weight-bold text-none mt-1 shadow-sm"
-                                @click="openReviewModal"
-                            >
-                                <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>
-                                Đánh giá sản phẩm
-                            </v-btn>
+                        <div v-if="order.ngayDuKienNhan" class="d-flex align-center">
+                            <v-icon size="16" class="mr-2" color="#4a7c59">mdi-truck-fast-outline</v-icon>
+                            <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">Dự kiến nhận: {{ formatDate(order.ngayDuKienNhan) }}</span>
                         </div>
                     </div>
+                    <v-btn
+                        v-if="order.trangThai === 'HOAN_THANH'"
+                        color="#4a7c59"
+                        variant="flat"
+                        size="small"
+                        rounded="0"
+                        class="font-weight-bold text-none text-white"
+                        @click="openReviewModal"
+                    >
+                        <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>
+                        Đánh giá sản phẩm
+                    </v-btn>
                 </div>
 
                 <!-- Horizontal Progress Stepper -->
@@ -392,7 +395,7 @@ onMounted(async () => {
                         <template v-for="(step, i) in timelineSteps" :key="step">
                             <div class="stepper-step" :class="{ 'is-done': i <= currentStepIndex, 'is-current': i === currentStepIndex }">
                                 <div class="stepper-circle">
-                                    <v-icon size="18" :color="i <= currentStepIndex ? 'white' : '#b0b5e0'">{{ statusIcon(step) }}</v-icon>
+                                    <v-icon size="18" :color="i <= currentStepIndex ? 'white' : '#94a3b8'">{{ statusIcon(step) }}</v-icon>
                                 </div>
                                 <span class="stepper-label">{{ statusLabel(step) }}</span>
                             </div>
@@ -414,9 +417,9 @@ onMounted(async () => {
                         v-if="order.trangThai === ORDER_STATUS.DA_HUY"
                         variant="flat"
                         size="small"
-                        rounded="pill"
-                        class="text-none font-weight-bold"
-                        style="background: #1e257c; color: white"
+                        rounded="0"
+                        color="#4a7c59"
+                        class="text-none font-weight-bold text-white"
                         :loading="reorderLoading"
                         @click="handleClientReorder"
                     >
@@ -440,12 +443,12 @@ onMounted(async () => {
                         <div class="section-block pa-6">
                             <div class="d-flex align-center justify-space-between mb-6">
                                 <div class="d-flex align-center">
-                                    <div class="card-icon mr-4" style="background: #f0f4ff">
-                                        <v-icon style="color: #1e257c" size="22">mdi-package-variant</v-icon>
+                                    <div class="card-icon mr-4 sw-icon-box">
+                                        <v-icon color="#4a7c59" size="22">mdi-package-variant</v-icon>
                                     </div>
                                     <div>
-                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: #1e257c">Sản phẩm đã đặt</h3>
-                                        <p class="text-caption mb-0">{{ order.items?.length || 0 }} sản phẩm</p>
+                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Sản phẩm đã đặt</h3>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">{{ order.items?.length || 0 }} sản phẩm</p>
                                     </div>
                                 </div>
                                 <div v-if="order.choPhepSuaSanPham">
@@ -453,9 +456,9 @@ onMounted(async () => {
                                         v-if="!editingItems"
                                         variant="tonal"
                                         size="small"
-                                        rounded="pill"
+                                        rounded="0"
                                         class="text-none font-weight-bold"
-                                        style="color: #1e257c; background: #f0f4ff"
+                                        style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                         @click="startEditItems"
                                     >
                                         <v-icon size="16" class="mr-1">mdi-pencil</v-icon>Sửa số lượng
@@ -464,25 +467,24 @@ onMounted(async () => {
                                         <v-btn
                                             variant="text"
                                             size="small"
-                                            rounded="pill"
+                                            rounded="0"
                                             class="text-none font-weight-bold mr-1"
                                             :disabled="itemsLoading"
-                                            style="color: #1e257c"
+                                            style="color: var(--sw-ink-2)"
                                             @click="cancelEditItems"
                                             >Hủy</v-btn
                                         >
                                         <v-btn
                                             variant="flat"
                                             size="small"
-                                            rounded="pill"
-                                            color="#1e257c"
+                                            rounded="0"
+                                            color="#4a7c59"
                                             class="text-none font-weight-bold text-white"
-                                            style="background: #1e257c !important; color: #ffffff !important;"
                                             :loading="itemsLoading"
                                             @click="handleSaveItems"
                                         >
-                                            <v-icon size="16" class="mr-1" style="color: #ffffff !important;">mdi-content-save</v-icon>
-                                            <span style="color: #ffffff !important;">Lưu</span>
+                                            <v-icon size="16" class="mr-1" color="white">mdi-content-save</v-icon>
+                                            <span class="text-white">Lưu</span>
                                         </v-btn>
                                     </template>
                                 </div>
@@ -493,7 +495,7 @@ onMounted(async () => {
                                 class="detail-product d-flex align-center ga-4 py-4"
                                 :class="{ 'border-top': i > 0 }"
                             >
-                                <div class="detail-thumb-wrapper rounded-xl overflow-hidden" style="width: 76px; height: 76px">
+                                <div class="detail-thumb-wrapper overflow-hidden" style="width: 76px; height: 76px; border: 1px solid var(--sw-border); border-radius: 2px">
                                     <SafeProductImage
                                         :src="item.hinhAnh"
                                         :fallbackSrc="DEFAULT_SHOE_IMAGE"
@@ -502,31 +504,34 @@ onMounted(async () => {
                                     />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
-                                    <p class="text-body-1 font-weight-bold mb-1 text-truncate">{{ item.tenSanPham }}</p>
-                                    <div class="d-flex align-center flex-wrap ga-3">
+                                    <p class="text-body-1 font-weight-bold mb-1 text-truncate" style="color: var(--sw-title)">{{ item.tenSanPham }}</p>
+                                    <div class="d-flex align-center flex-wrap ga-2">
                                         <v-chip
                                             size="x-small"
                                             variant="tonal"
+                                            rounded="0"
                                             class="font-weight-medium"
-                                            style="color: #1e257c; background: #f0f4ff"
+                                            style="color: var(--sw-title); background: var(--sw-surface)"
                                         >
-                                            <v-icon size="12" class="mr-1">mdi-palette</v-icon>{{ item.tenMauSac }}
+                                            <v-icon size="12" class="mr-1" color="#4a7c59">mdi-palette</v-icon>{{ item.tenMauSac }}
                                         </v-chip>
                                         <v-chip
                                             size="x-small"
                                             variant="tonal"
+                                            rounded="0"
                                             class="font-weight-medium"
-                                            style="color: #1e257c; background: #f0f4ff"
+                                            style="color: var(--sw-title); background: var(--sw-surface)"
                                         >
-                                            <v-icon size="12" class="mr-1">mdi-ruler</v-icon>{{ item.tenKichThuoc }}
+                                            <v-icon size="12" class="mr-1" color="#4a7c59">mdi-ruler</v-icon>{{ item.tenKichThuoc }}
                                         </v-chip>
                                         <div v-if="editingItems" class="qty-stepper d-flex align-center">
                                             <v-btn
                                                 icon
                                                 size="x-small"
                                                 variant="tonal"
+                                                rounded="0"
                                                 :disabled="(parseInt(editQuantities[item.idChiTietSanPham], 10) || 1) <= 1"
-                                                style="color: #1e257c; background: #f0f4ff"
+                                                style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                                 @click="changeQty(item.idChiTietSanPham, -1)"
                                             >
                                                 <v-icon size="16">mdi-minus</v-icon>
@@ -540,36 +545,37 @@ onMounted(async () => {
                                                 :value="editQuantities[item.idChiTietSanPham]"
                                                 @input="handleQuantityInput(item.idChiTietSanPham, $event)"
                                                 @blur="handleQuantityBlur(item.idChiTietSanPham)"
-                                                style="width: 48px; height: 28px; border: 1.5px solid #cbd5e1; border-radius: 8px; text-align: center; font-size: 13px; font-weight: 700; color: #1e257c; outline: none; background: #ffffff;"
+                                                style="width: 48px; height: 28px; border: 1px solid var(--sw-border-strong); border-radius: 2px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sw-title); outline: none; background: #ffffff;"
                                             />
                                             <v-btn
                                                 icon
                                                 size="x-small"
                                                 variant="tonal"
-                                                style="color: #1e257c; background: #f0f4ff"
+                                                rounded="0"
+                                                style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                                 @click="changeQty(item.idChiTietSanPham, 1)"
                                             >
                                                 <v-icon size="16">mdi-plus</v-icon>
                                             </v-btn>
                                         </div>
-                                        <span v-else class="text-caption text-grey">x{{ item.soLuong }}</span>
+                                        <span v-else class="text-caption" style="color: var(--sw-muted)">x{{ item.soLuong }}</span>
                                     </div>
                                     <div class="d-flex align-center ga-2 mt-1">
-                                        <p class="text-caption text-grey mb-0">{{ formatPrice(item.donGia) }} / sản phẩm</p>
-                                        <v-chip v-if="item.phanTramGiam && item.phanTramGiam > 0" size="x-small" color="error" variant="flat" class="font-weight-bold px-1" style="height: 16px; font-size: 10px">-{{ item.phanTramGiam }}%</v-chip>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">{{ formatPrice(item.donGia) }} / sản phẩm</p>
+                                        <v-chip v-if="item.phanTramGiam && item.phanTramGiam > 0" size="x-small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-bold px-1 text-white" style="height: 16px; font-size: 10px">-{{ item.phanTramGiam }}%</v-chip>
                                     </div>
                                     <div
                                         v-if="isPriceChanged(item)"
-                                        class="price-change-note d-flex align-center ga-2 mt-1 pa-2 rounded-lg"
-                                        style="background: #f5f7ff; border: 1px dashed #1e257c"
+                                        class="price-change-note d-flex align-center ga-2 mt-1 pa-2"
+                                        style="background: var(--sw-accent-soft); border: 1px dashed var(--sw-accent); border-radius: 2px"
                                     >
-                                        <v-icon size="14" style="color: #1e257c">mdi-alert-outline</v-icon>
-                                        <span class="text-caption" style="color: #1e257c">
+                                        <v-icon size="14" color="#4a7c59">mdi-alert-outline</v-icon>
+                                        <span class="text-caption" style="color: var(--sw-accent)">
                                             Giá đã đổi: <s>{{ formatPrice(item.donGia) }}</s> → <b>{{ formatPrice(item.giaHienTai) }}</b>
                                         </span>
                                     </div>
                                 </div>
-                                <span class="text-body-1 font-weight-bold text-right flex-shrink-0">{{ formatPrice(item.thanhTien) }}</span>
+                                <span class="text-body-1 font-weight-bold text-right flex-shrink-0" style="color: var(--sw-title)">{{ formatPrice(item.thanhTien) }}</span>
                             </div>
                         </div>
 
@@ -577,12 +583,12 @@ onMounted(async () => {
                         <div v-if="uniqueOrderStatusHistories.length" class="section-block pa-6">
                             <div class="d-flex align-center justify-space-between mb-4">
                                 <div class="d-flex align-center">
-                                    <div class="card-icon mr-4" style="background: #f0f4ff">
-                                        <v-icon style="color: #1e257c" size="22">mdi-timeline-clock-outline</v-icon>
+                                    <div class="card-icon mr-4 sw-icon-box">
+                                        <v-icon color="#4a7c59" size="22">mdi-timeline-clock-outline</v-icon>
                                     </div>
                                     <div>
-                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: #1e257c">Lịch sử đơn hàng</h3>
-                                        <p class="text-caption mb-0 text-grey">Các cập nhật trạng thái đơn hàng ({{ uniqueOrderStatusHistories.length }})</p>
+                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Lịch sử đơn hàng</h3>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">Các cập nhật trạng thái đơn hàng ({{ uniqueOrderStatusHistories.length }})</p>
                                     </div>
                                 </div>
                             </div>
@@ -592,21 +598,21 @@ onMounted(async () => {
                                         v-for="(ls, i) in uniqueOrderStatusHistories"
                                         :key="i"
                                         size="small"
-                                        dot-color="#1e257c"
+                                        dot-color="#4a7c59"
                                         :icon="statusIcon(ls.trangThai)"
                                         icon-color="white"
                                         class="timeline-item-custom"
                                     >
                                         <div>
-                                            <p class="text-body-2 font-weight-bold mb-0">{{ statusLabel(ls.trangThai) }}</p>
-                                            <p class="text-caption text-grey mb-1 d-flex align-center">
+                                            <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">{{ statusLabel(ls.trangThai) }}</p>
+                                            <p class="text-caption mb-1 d-flex align-center" style="color: var(--sw-muted)">
                                                 <v-icon size="12" class="mr-1">mdi-clock-outline</v-icon>
                                                 {{ formatDateFull(ls.thoiGian) }}
                                             </p>
                                             <p
                                                 v-if="ls.ghiChu"
-                                                class="text-caption text-grey-darken-1 mb-0 pa-3 rounded-lg mt-1"
-                                                style="background: #f5f7ff"
+                                                class="text-caption mb-0 pa-3 mt-1"
+                                                style="background: var(--sw-surface); border-left: 2px solid var(--sw-accent); color: var(--sw-ink-2)"
                                             >
                                                 <v-icon size="12" class="mr-1">mdi-comment-text-outline</v-icon>
                                                 {{ formatStatusNote(ls.ghiChu) }}
@@ -624,18 +630,18 @@ onMounted(async () => {
                         <div class="section-block pa-6">
                             <div class="d-flex align-center justify-space-between mb-6">
                                 <div class="d-flex align-center">
-                                    <div class="card-icon mr-4" style="background: #f0f4ff">
-                                        <v-icon style="color: #1e257c" size="22">mdi-truck-outline</v-icon>
+                                    <div class="card-icon mr-4 sw-icon-box">
+                                        <v-icon color="#4a7c59" size="22">mdi-truck-outline</v-icon>
                                     </div>
-                                    <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: #1e257c">Thông tin giao hàng</h3>
+                                    <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Thông tin giao hàng</h3>
                                 </div>
                                 <v-btn
                                     v-if="order.choPhepSuaThongTin"
                                     variant="tonal"
                                     size="small"
-                                    rounded="pill"
+                                    rounded="0"
                                     class="text-none font-weight-bold"
-                                    style="color: #1e257c; background: #f0f4ff"
+                                    style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                     @click="openEditDialog"
                                 >
                                     <v-icon size="16" class="mr-1">mdi-pencil</v-icon>Sửa
@@ -645,6 +651,7 @@ onMounted(async () => {
                                     size="x-small"
                                     color="grey"
                                     variant="tonal"
+                                    rounded="0"
                                     class="font-weight-bold"
                                 >
                                     Đã sửa thông tin (1/1 lần)
@@ -652,28 +659,28 @@ onMounted(async () => {
                             </div>
                             <div class="shipping-details">
                                 <div class="shipping-row">
-                                    <div class="shipping-label text-caption text-grey mb-1">
+                                    <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
                                         <v-icon size="14" class="mr-1">mdi-account-outline</v-icon>Người nhận
                                     </div>
-                                    <p class="text-body-2 font-weight-bold mb-0">{{ order.tenNguoiNhan }}</p>
+                                    <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">{{ order.tenNguoiNhan }}</p>
                                 </div>
                                 <div class="shipping-row">
-                                    <div class="shipping-label text-caption text-grey mb-1">
+                                    <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
                                         <v-icon size="14" class="mr-1">mdi-phone-outline</v-icon>Điện thoại
                                     </div>
-                                    <p class="text-body-2 font-weight-bold mb-0">{{ order.soDienThoaiNguoiNhan }}</p>
+                                    <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">{{ order.soDienThoaiNguoiNhan }}</p>
                                 </div>
                                 <div class="shipping-row">
-                                    <div class="shipping-label text-caption text-grey mb-1">
+                                    <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
                                         <v-icon size="14" class="mr-1">mdi-map-marker-outline</v-icon>Địa chỉ
                                     </div>
-                                    <p class="text-body-2 font-weight-medium mb-0">{{ order.diaChiNguoiNhan }}</p>
+                                    <p class="text-body-2 font-weight-medium mb-0" style="color: var(--sw-ink-2)">{{ order.diaChiNguoiNhan }}</p>
                                 </div>
                                 <div v-if="order.ngayDuKienNhan" class="shipping-row">
-                                    <div class="shipping-label text-caption text-grey mb-1">
+                                    <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
                                         <v-icon size="14" class="mr-1">mdi-calendar-check-outline</v-icon>Dự kiến nhận
                                     </div>
-                                    <p class="text-body-2 font-weight-bold mb-0" style="color: #1e257c">
+                                    <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-accent)">
                                         {{ formatDateFull(order.ngayDuKienNhan) }}
                                     </p>
                                 </div>
@@ -683,65 +690,67 @@ onMounted(async () => {
                         <!-- Payment Summary -->
                         <div class="section-block pa-6">
                             <div class="d-flex align-center mb-6">
-                                <div class="card-icon mr-4" style="background: #f0f4ff">
-                                    <v-icon style="color: #1e257c" size="22">mdi-receipt-text-outline</v-icon>
+                                <div class="card-icon mr-4 sw-icon-box">
+                                    <v-icon color="#4a7c59" size="22">mdi-receipt-text-outline</v-icon>
                                 </div>
-                                <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: #1e257c">Chi tiết thanh toán</h3>
+                                <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Chi tiết thanh toán</h3>
                             </div>
-                            <div class="payment-details pa-4" style="background: #f8f9fa">
+                            <div class="payment-details pa-4" style="background: var(--sw-surface); border: 1px solid var(--sw-border)">
                                 <div class="d-flex justify-space-between mb-3">
-                                    <span class="text-body-2 text-grey-darken-1">Tạm tính</span>
-                                    <span class="text-body-2 font-weight-medium">{{ formatPrice(order.tongTien) }}</span>
+                                    <span class="text-body-2" style="color: var(--sw-ink-2)">Tạm tính</span>
+                                    <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">{{ formatPrice(order.tongTien) }}</span>
                                 </div>
                                 <div class="d-flex justify-space-between mb-3">
-                                    <span class="text-body-2 text-grey-darken-1">Phí vận chuyển</span>
+                                    <span class="text-body-2" style="color: var(--sw-ink-2)">Phí vận chuyển</span>
                                     <span
                                         class="text-body-2 font-weight-medium"
-                                        :class="!order.phiVanChuyen || order.phiVanChuyen == 0 ? 'text-blue-darken-4' : ''"
+                                        :style="!order.phiVanChuyen || order.phiVanChuyen == 0 ? 'color: var(--sw-accent)' : 'color: var(--sw-title)'"
                                     >
-                                        <v-icon v-if="!order.phiVanChuyen || order.phiVanChuyen == 0" size="14" color="#1e257c" class="mr-1"
+                                        <v-icon v-if="!order.phiVanChuyen || order.phiVanChuyen == 0" size="14" color="#4a7c59" class="mr-1"
                                             >mdi-check-circle</v-icon
                                         >
                                         {{ !order.phiVanChuyen || order.phiVanChuyen == 0 ? 'Miễn phí' : formatPrice(order.phiVanChuyen) }}
                                     </span>
                                 </div>
                                 <div v-if="order.tienGiam > 0" class="d-flex justify-space-between mb-3">
-                                    <span class="text-body-2" style="color: #1e257c">
-                                        <v-icon size="14" class="mr-1" style="color: #1e257c">mdi-ticket-percent</v-icon>Giảm giá
+                                    <span class="text-body-2" style="color: var(--sw-accent)">
+                                        <v-icon size="14" class="mr-1" color="#4a7c59">mdi-ticket-percent</v-icon>Giảm giá
                                     </span>
-                                    <span class="text-body-2 font-weight-medium" style="color: #1e257c"
+                                    <span class="text-body-2 font-weight-medium" style="color: var(--sw-accent)"
                                         >-{{ formatPrice(order.tienGiam) }}</span
                                     >
                                 </div>
-                                <hr style="border: none; border-top: 1px solid #e0e0e0; margin: 12px 0" />
+                                <hr style="border: none; border-top: 1px solid var(--sw-border); margin: 12px 0" />
                                 <div class="d-flex justify-space-between align-center mb-2">
-                                    <span class="text-body-1 font-weight-bold">Tổng cộng</span>
-                                    <span class="text-h6 font-weight-bold" style="color: #1e257c">{{
+                                    <span class="text-body-1 font-weight-bold" style="color: var(--sw-title)">Tổng cộng</span>
+                                    <span class="text-h6 font-weight-bold" style="color: var(--sw-accent)">{{
                                         formatPrice(order.tongTienSauGiam)
                                     }}</span>
                                 </div>
-                                <div class="d-flex align-center mt-3">
+                                <div class="d-flex align-center flex-wrap ga-2 mt-3">
                                     <v-chip
                                         variant="tonal"
                                         size="small"
+                                        rounded="0"
                                         class="font-weight-bold"
-                                        style="color: #1e257c; background: #f0f4ff"
+                                        style="color: var(--sw-title); background: #ffffff; border: 1px solid var(--sw-border)"
                                     >
-                                        <v-icon size="14" class="mr-1">mdi-credit-card-outline</v-icon>
+                                        <v-icon size="14" class="mr-1" color="#4a7c59">mdi-credit-card-outline</v-icon>
                                         {{ formatPaymentMethod(order.phuongThucThanhToan) }}
                                     </v-chip>
                                     <v-chip
                                         v-if="order.maVoucher"
                                         variant="tonal"
                                         size="small"
-                                        class="font-weight-bold ml-2"
-                                        style="color: #1e257c; background: #f0f4ff"
+                                        rounded="0"
+                                        class="font-weight-bold"
+                                        style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                     >
                                         <v-icon size="14" class="mr-1">mdi-ticket-percent</v-icon>
                                         {{ order.maVoucher }}
                                     </v-chip>
                                 </div>
-                                <div v-if="order.tienHoanTraTruoc" class="pa-3 rounded-lg mt-3" style="background: #ecfdf5; border: 1px solid #a7f3d0">
+                                <div v-if="order.tienHoanTraTruoc" class="pa-3 mt-3" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 2px">
                                     <div class="d-flex align-center text-success font-weight-bold text-caption">
                                         <v-icon size="16" class="mr-1" color="success">mdi-cash-refund</v-icon>
                                         Đơn hàng có khoản hoàn tiền thừa: {{ formatPrice(order.tienHoanTraTruoc) }}
@@ -754,17 +763,17 @@ onMounted(async () => {
                         <!-- Repay VNPay Button -->
                         <div v-if="canRepayOrder" class="section-block pa-6 text-center">
                             <div class="repay-icon-wrapper mx-auto mb-4">
-                                <v-icon size="32" style="color: #1e257c">mdi-credit-card-sync-outline</v-icon>
+                                <v-icon size="32" color="#4a7c59">mdi-credit-card-sync-outline</v-icon>
                             </div>
-                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: #1e257c">Hoàn tất thanh toán</h4>
-                            <p class="text-caption mb-4">
+                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">Hoàn tất thanh toán</h4>
+                            <p class="text-caption mb-4" style="color: var(--sw-ink-2)">
                                 Đơn hàng chuyển khoản chưa được thanh toán. Bạn có thể thanh toán lại qua VNPay.
                             </p>
                             <v-btn
-                                style="background: #1e257c; color: white"
+                                color="#4a7c59"
                                 variant="flat"
-                                rounded="pill"
-                                class="font-weight-bold text-none"
+                                rounded="0"
+                                class="font-weight-bold text-none text-white"
                                 block
                                 :loading="repayLoading"
                                 @click="handleRepay"
@@ -777,14 +786,14 @@ onMounted(async () => {
                         <!-- Cancel Button -->
                         <div v-if="canCancel" class="section-block pa-6 text-center">
                             <div class="cancel-icon-wrapper mx-auto mb-4">
-                                <v-icon size="32" style="color: #1e257c">mdi-alert-circle-outline</v-icon>
+                                <v-icon size="32" color="#4a7c59">mdi-alert-circle-outline</v-icon>
                             </div>
-                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: #1e257c">Cần hủy đơn hàng?</h4>
-                            <p class="text-caption mb-4">Đơn hàng của bạn đang chờ xác nhận, bạn có thể hủy nếu cần.</p>
+                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">Cần hủy đơn hàng?</h4>
+                            <p class="text-caption mb-4" style="color: var(--sw-ink-2)">Đơn hàng của bạn đang chờ xác nhận, bạn có thể hủy nếu cần.</p>
                             <v-btn
-                                style="color: #1e257c; border-color: #1e257c"
+                                style="color: var(--sw-accent); border-color: var(--sw-accent)"
                                 variant="outlined"
-                                rounded="pill"
+                                rounded="0"
                                 class="font-weight-bold text-none"
                                 block
                                 @click="showCancelDialog = true"
@@ -800,13 +809,13 @@ onMounted(async () => {
 
         <!-- Edit Shipping Info Dialog -->
         <v-dialog v-model="showEditDialog" max-width="520">
-            <v-card class="pa-6 border" elevation="10" style="border-radius: 20px !important; background: #ffffff !important;">
+            <v-card class="pa-6 border" elevation="10" style="border-radius: 2px !important; border-top: 3px solid #4a7c59 !important; background: #ffffff !important;">
                 <div class="d-flex align-center justify-space-between mb-5">
                     <div class="d-flex align-center">
-                        <div class="card-icon mr-3" style="background: #f0f4ff">
-                            <v-icon style="color: #1e257c" size="22">mdi-truck-outline</v-icon>
+                        <div class="card-icon mr-3 sw-icon-box">
+                            <v-icon color="#4a7c59" size="22">mdi-truck-outline</v-icon>
                         </div>
-                        <h3 class="text-h6 font-weight-bold mb-0" style="color: #1e257c">Sửa thông tin nhận hàng</h3>
+                        <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Sửa thông tin nhận hàng</h3>
                     </div>
                     <v-btn icon="mdi-close" variant="text" size="small" density="comfortable" @click="showEditDialog = false"></v-btn>
                 </div>
@@ -816,9 +825,9 @@ onMounted(async () => {
                     label="Tên người nhận *"
                     variant="outlined"
                     density="comfortable"
-                    bg-color="#f8fafc"
-                    color="#1e257c"
-                    class="mb-3 rounded-lg"
+                    bg-color="#f1ede5"
+                    color="#4a7c59"
+                    class="mb-3"
                     hide-details="auto"
                     prepend-inner-icon="mdi-account-outline"
                     maxlength="100"
@@ -830,9 +839,9 @@ onMounted(async () => {
                     label="Số điện thoại người nhận *"
                     variant="outlined"
                     density="comfortable"
-                    bg-color="#f8fafc"
-                    color="#1e257c"
-                    class="mb-3 rounded-lg"
+                    bg-color="#f1ede5"
+                    color="#4a7c59"
+                    class="mb-3"
                     hide-details="auto"
                     prepend-inner-icon="mdi-phone-outline"
                     maxlength="10"
@@ -844,11 +853,11 @@ onMounted(async () => {
                     label="Địa chỉ nhận hàng *"
                     variant="outlined"
                     density="comfortable"
-                    bg-color="#f8fafc"
-                    color="#1e257c"
+                    bg-color="#f1ede5"
+                    color="#4a7c59"
                     rows="2"
                     auto-grow
-                    class="mb-3 rounded-lg"
+                    class="mb-3"
                     hide-details="auto"
                     prepend-inner-icon="mdi-map-marker-outline"
                     maxlength="255"
@@ -860,11 +869,11 @@ onMounted(async () => {
                     label="Ghi chú (tùy chọn)"
                     variant="outlined"
                     density="comfortable"
-                    bg-color="#f8fafc"
-                    color="#1e257c"
+                    bg-color="#f1ede5"
+                    color="#4a7c59"
                     rows="2"
                     auto-grow
-                    class="mb-2 rounded-lg"
+                    class="mb-2"
                     hide-details="auto"
                     prepend-inner-icon="mdi-note-text-outline"
                     maxlength="500"
@@ -876,7 +885,7 @@ onMounted(async () => {
                     type="info"
                     variant="tonal"
                     density="compact"
-                    class="mb-4 text-caption rounded-lg"
+                    class="mb-4 text-caption"
                     icon="mdi-information-outline"
                 >
                     Đổi địa chỉ không làm thay đổi phí vận chuyển đã chốt của đơn.
@@ -885,24 +894,23 @@ onMounted(async () => {
                 <div class="d-flex ga-3 mt-2">
                     <v-btn
                         variant="outlined"
-                        rounded="pill"
+                        rounded="0"
                         class="font-weight-bold text-none flex-grow-1"
-                        style="color: #64748b; border-color: #cbd5e1"
+                        style="color: var(--sw-ink-2); border-color: var(--sw-border-strong)"
                         :disabled="editLoading"
                         @click="showEditDialog = false"
                     >
                         Hủy
                     </v-btn>
                     <v-btn
-                        rounded="pill"
-                        color="#1e257c"
+                        rounded="0"
+                        color="#4a7c59"
                         variant="flat"
                         class="font-weight-bold text-none flex-grow-1 text-white"
-                        style="background: #1e257c !important; color: #ffffff !important;"
                         :loading="editLoading"
                         @click="handleSaveShipping"
                     >
-                        <span style="color: #ffffff !important; font-weight: 700;">Lưu thay đổi</span>
+                        <span class="text-white font-weight-bold">Lưu thay đổi</span>
                     </v-btn>
                 </div>
             </v-card>
@@ -910,38 +918,37 @@ onMounted(async () => {
 
         <!-- Cancel Dialog -->
         <v-dialog v-model="showCancelDialog" max-width="440">
-            <v-card class="pa-6 border" elevation="10" style="border-radius: 20px !important; background: #ffffff !important;">
+            <v-card class="pa-6 border" elevation="10" style="border-radius: 2px !important; border-top: 3px solid #4a7c59 !important; background: #ffffff !important;">
                 <div class="text-center mb-6">
                     <div class="cancel-dialog-icon mx-auto mb-4">
-                        <v-icon size="40" style="color: #1e257c">mdi-alert-circle-outline</v-icon>
+                        <v-icon size="40" color="#4a7c59">mdi-alert-circle-outline</v-icon>
                     </div>
-                    <h3 class="text-h6 font-weight-bold mb-2">Xác nhận hủy đơn hàng</h3>
-                    <p class="text-body-2 text-grey">
+                    <h3 class="text-h6 font-weight-bold mb-2" style="color: var(--sw-title)">Xác nhận hủy đơn hàng</h3>
+                    <p class="text-body-2" style="color: var(--sw-ink-2)">
                         Bạn có chắc chắn muốn hủy đơn hàng
-                        <strong class="text-black">{{ order?.maHoaDon }}</strong
+                        <strong style="color: var(--sw-title)">{{ order?.maHoaDon }}</strong
                         >? <br />Thao tác này không thể hoàn tác.
                     </p>
                 </div>
                 <div class="d-flex ga-3">
                     <v-btn
                         variant="outlined"
-                        rounded="pill"
+                        rounded="0"
                         class="font-weight-bold text-none flex-grow-1"
-                        style="color: #64748b; border-color: #cbd5e1"
+                        style="color: var(--sw-ink-2); border-color: var(--sw-border-strong)"
                         @click="showCancelDialog = false"
                     >
                         Giữ lại đơn hàng
                     </v-btn>
                     <v-btn
-                        rounded="pill"
-                        color="#1e257c"
+                        rounded="0"
+                        color="#4a7c59"
                         variant="flat"
                         class="font-weight-bold text-none flex-grow-1 text-white"
-                        style="background: #1e257c !important; color: #ffffff !important;"
                         :loading="cancelLoading"
                         @click="handleCancel"
                     >
-                        <span style="color: #ffffff !important; font-weight: 700;">Xác nhận hủy</span>
+                        <span class="text-white font-weight-bold">Xác nhận hủy</span>
                     </v-btn>
                 </div>
             </v-card>
@@ -958,28 +965,84 @@ onMounted(async () => {
 
 <style scoped>
 .order-detail-page {
-    padding-top: 64px;
+    min-height: 100vh;
 }
 
 .section-block {
     background: #fff;
-    border-radius: 16px;
-    border: 1px solid #e0e0e0;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+    border-radius: 2px;
+    border: 1px solid var(--sw-border);
+}
+
+.sw-icon-box,
+.card-icon {
+    width: 42px;
+    height: 42px;
+    background: var(--sw-accent-soft);
+    border: 1px solid var(--sw-accent-border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.progress-stepper {
+    padding: 24px 28px;
+}
+
+.stepper-track {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.stepper-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    min-width: 84px;
+}
+
+.stepper-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 2px;
+    border: 1px solid var(--sw-border);
+    background: var(--sw-surface);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.stepper-label {
+    font-size: 0.78rem;
+    font-weight: 700;
+    color: var(--sw-muted);
+    text-align: center;
+}
+
+.stepper-line {
+    flex: 1;
+    height: 2px;
+    background: var(--sw-border);
+    margin: 0 8px 24px;
 }
 
 .stepper-step.is-done .stepper-circle {
-    background: #1e257c;
-    border-color: #1e257c;
+    background: var(--sw-accent);
+    border-color: var(--sw-accent);
 }
 .stepper-step.is-current .stepper-circle {
-    box-shadow: 0 0 0 4px rgba(30, 37, 124, 0.15);
+    box-shadow: 0 0 0 4px rgba(74, 124, 89, 0.16);
 }
 .stepper-step.is-done .stepper-label {
-    color: #1e257c;
+    color: var(--sw-accent);
 }
 .stepper-line.is-done {
-    background: #1e257c;
+    background: var(--sw-accent);
 }
 .cancelled-banner {
     display: flex;
@@ -1005,22 +1068,22 @@ onMounted(async () => {
         width: 6px;
     }
     &::-webkit-scrollbar-track {
-        background: #f1f5f9;
-        border-radius: 4px;
+        background: var(--sw-surface);
+        border-radius: 2px;
     }
     &::-webkit-scrollbar-thumb {
-        background: #cbd5e1;
-        border-radius: 4px;
+        background: var(--sw-border-strong);
+        border-radius: 2px;
     }
     &::-webkit-scrollbar-thumb:hover {
-        background: #94a3b8;
+        background: var(--sw-muted);
     }
 }
 
 .timeline-dot {
     width: 32px;
     height: 32px;
-    border-radius: 50%;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1028,33 +1091,25 @@ onMounted(async () => {
 
 .shipping-details .shipping-row {
     padding: 10px 12px;
-    border-radius: 10px;
+    border-radius: 2px;
     transition: background 0.2s;
     margin-bottom: 4px;
 }
 .shipping-details .shipping-row:hover {
-    background: #f8fbff;
+    background: var(--sw-surface);
 }
 .shipping-details .shipping-row .shipping-label {
     display: flex;
     align-items: center;
 }
 
-.cancel-icon-wrapper {
-    width: 56px;
-    height: 56px;
-    background: #f5f7ff;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-}
-
+.cancel-icon-wrapper,
 .repay-icon-wrapper {
     width: 56px;
     height: 56px;
-    background: #f5f7ff;
-    border-radius: 50%;
+    background: var(--sw-accent-soft);
+    border: 1px solid var(--sw-accent-border);
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -1063,15 +1118,16 @@ onMounted(async () => {
 .cancel-dialog-icon {
     width: 64px;
     height: 64px;
-    background: #f5f7ff;
-    border-radius: 50%;
+    background: var(--sw-accent-soft);
+    border: 1px solid var(--sw-accent-border);
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .dialog-content {
-    border: 1px solid #e0e0e0;
+    border: 1px solid var(--sw-border);
 }
 
 .content-grid {
@@ -1083,10 +1139,10 @@ onMounted(async () => {
 }
 
 .qty-stepper {
-    background: #f8fbff;
-    border: 1px solid #e0e0e0;
-    border-radius: 999px;
-    padding: 2px 6px;
+    background: var(--sw-surface);
+    border: 1px solid var(--sw-border);
+    border-radius: 2px;
+    padding: 2px 4px;
 }
 
 .qty-value {

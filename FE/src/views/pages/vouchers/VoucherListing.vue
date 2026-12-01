@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import { dichVuVoucher } from '@/services/public/dichVuVoucher';
@@ -103,18 +104,15 @@ onMounted(() => {
     <div class="voucher-listing-page sw-page min-vh-100">
         <MainHeader />
 
-        <div class="header-spacing" style="height: 108px"></div>
+        <div class="sw-header-spacer"></div>
 
-        <!-- Swiss Editorial Page Header -->
-        <section class="sw-page-header sw-page-header--ink">
-            <div class="sw-container">
-                <span class="sw-kicker sw-kicker--light">01 // KHO MÃ GIẢM GIÁ</span>
-                <h1 class="sw-page-title">Kho Voucher Ưu Đãi</h1>
-                <p class="sw-page-subtitle">
-                    Săn mã giảm giá chính hãng được cập nhật liên tục — sao chép và áp dụng trực tiếp tại bước thanh toán.
-                </p>
-            </div>
-        </section>
+        <!-- Unified Swiss Editorial Page Header -->
+        <StorePageHeader
+            kicker="01 // KHO MÃ GIẢM GIÁ"
+            title="Kho Voucher Ưu Đãi"
+            subtitle="Săn mã giảm giá chính hãng được cập nhật liên tục — sao chép và áp dụng trực tiếp tại bước thanh toán."
+            :breadcrumbs="[{ label: 'Kho Voucher' }]"
+        />
 
         <v-container class="py-12" style="max-width: 1400px">
             <!-- Banner cảnh báo khi có voucher bị thay đổi -->
@@ -150,7 +148,7 @@ onMounted(() => {
                             Đã cập nhật
                         </div>
 
-                        <div class="voucher-left" :style="{ background: v.phanTramGiamGia ? '#0B0F19' : '#2563EB' }">
+                        <div class="voucher-left" :style="{ background: v.phanTramGiamGia ? '#4a7c59' : '#3a3835' }">
                             <span class="voucher-type-code">{{ v.phanTramGiamGia ? 'GIẢM %' : 'GIẢM TIỀN' }}</span>
                             <span class="discount-val">
                                 {{ v.phanTramGiamGia ? v.phanTramGiamGia + '%' : formatPrice(v.soTienGiam) }}
@@ -169,7 +167,7 @@ onMounted(() => {
                                     <span class="code">{{ v.ma }}</span>
                                     <v-btn icon="mdi-content-copy" variant="text" size="small" aria-label="Sao chép mã" @click="copyToClipboard(v.ma)"></v-btn>
                                 </div>
-                                <v-btn color="#0b0f19" block class="mt-2 font-weight-bold text-white" @click="copyToClipboard(v.ma)"
+                                <v-btn color="#4a7c59" block class="mt-2 font-weight-bold text-white" @click="copyToClipboard(v.ma)"
                                     >SAO CHÉP MÃ</v-btn
                                 >
                             </div>
@@ -180,8 +178,8 @@ onMounted(() => {
 
             <div v-else class="voucher-empty-box text-center py-16">
                 <v-icon size="56" color="grey-lighten-1">mdi-ticket-outline</v-icon>
-                <p class="text-h6 font-weight-bold mt-4" style="color: #0b0f19">Hiện tại chưa có mã giảm giá nào khả dụng.</p>
-                <v-btn color="#0b0f19" class="mt-6 px-8 text-white font-weight-bold" height="46" to="/shoes">TIẾP TỤC MUA SẮM</v-btn>
+                <p class="text-h6 font-weight-bold mt-4" style="color: var(--sw-title, #3a3835)">Hiện tại chưa có mã giảm giá nào khả dụng.</p>
+                <v-btn color="#4a7c59" class="mt-6 px-8 text-white font-weight-bold" height="46" to="/shoes">TIẾP TỤC MUA SẮM</v-btn>
             </div>
         </v-container>
 
@@ -202,14 +200,14 @@ onMounted(() => {
     display: flex;
     min-height: 204px;
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     overflow: hidden;
     position: relative;
     transition: border-color 0.2s ease, transform 0.2s ease;
 
     &:hover {
         transform: translateY(-2px);
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
     }
 }
 
@@ -223,14 +221,14 @@ onMounted(() => {
     color: #ffffff;
     padding: 18px 14px;
     flex-shrink: 0;
-    border-right: 1px dashed rgba(255, 255, 255, 0.28);
+    border-right: 1px dashed rgba(255, 255, 255, 0.35);
 
     .voucher-type-code {
         font-family: 'JetBrains Mono', monospace;
         font-size: 10px;
         font-weight: 700;
         letter-spacing: 0.12em;
-        opacity: 0.8;
+        opacity: 0.88;
     }
 
     .discount-val {
@@ -255,7 +253,7 @@ onMounted(() => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 1rem;
     font-weight: 800;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     margin-bottom: 6px;
     display: -webkit-box;
     -webkit-line-clamp: 2;
@@ -271,7 +269,7 @@ onMounted(() => {
 }
 
 .code-box {
-    background: #f5f6f8;
+    background: var(--sw-surface, #f1ede5);
     border: 1px dashed #cbd5e1;
     border-radius: 2px;
     padding: 2px 10px;
@@ -285,13 +283,13 @@ onMounted(() => {
         font-weight: 700;
         font-size: 0.95rem;
         letter-spacing: 0.06em;
-        color: #0b0f19;
+        color: var(--sw-title, #3a3835);
     }
 }
 
 .voucher-empty-box {
-    background: #f5f6f8;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
 }
 
@@ -300,7 +298,7 @@ onMounted(() => {
 }
 
 .voucher-card--updated {
-    border: 2px solid #2563eb;
+    border: 2px solid var(--sw-accent, #4a7c59);
 }
 
 .updated-badge {
@@ -308,7 +306,7 @@ onMounted(() => {
     top: 10px;
     right: 10px;
     z-index: 5;
-    background: #2563eb;
+    background: var(--sw-accent, #4a7c59);
     color: #ffffff;
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.65rem;

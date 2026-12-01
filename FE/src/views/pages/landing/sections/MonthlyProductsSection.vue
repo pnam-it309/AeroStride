@@ -183,7 +183,7 @@ const addToCart = (e, product) => {
 
                                             <div class="premium-attributes mt-auto">
                                                 <div v-if="product.tenMauSac" class="attr-pill">
-                                                    <span class="color-dot" :style="{ backgroundColor: product.maMauHex || '#000' }"></span>
+                                                    <span class="color-dot" :style="{ backgroundColor: product.maMauHex || '#3a3835' }"></span>
                                                     {{ product.tenMauSac }}
                                                 </div>
                                                 <div v-if="product.sizes[0]" class="attr-pill">
@@ -274,7 +274,7 @@ const addToCart = (e, product) => {
         }
 
         .premium-title {
-            color: #2962ff;
+            color: #4a7c59;
         }
     }
 }
@@ -357,18 +357,18 @@ const addToCart = (e, product) => {
 
 .hover-btn {
     background: #ffffff !important;
-    color: #1e293b !important;
+    color: #3a3835 !important;
     box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1) !important;
     transition: all 0.3s ease !important;
 
     &:hover {
-        background: #2962ff !important;
+        background: #4a7c59 !important;
         color: #ffffff !important;
         transform: scale(1.1);
     }
 
     &.cart-btn:hover {
-        background: #d32f2f !important;
+        background: #3b6648 !important;
     }
 }
 
@@ -382,7 +382,7 @@ const addToCart = (e, product) => {
 .premium-brand {
     font-size: 0.75rem;
     font-weight: 800;
-    color: #2962ff;
+    color: #4a7c59;
     letter-spacing: 1px;
     text-transform: uppercase;
 }
@@ -407,7 +407,7 @@ const addToCart = (e, product) => {
 .premium-title {
     font-size: 1.05rem;
     font-weight: 700;
-    color: #0f172a;
+    color: #3a3835;
     line-height: 1.4;
     margin: 4px 0 0;
     display: -webkit-box;

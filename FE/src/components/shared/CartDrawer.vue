@@ -105,8 +105,8 @@ const handleCheckout = () => {
         <div class="d-flex flex-column h-100">
             <!-- Header -->
             <div class="cart-header d-flex align-center justify-space-between px-6 py-4">
-                <h3 class="text-h6 font-weight-black d-flex align-center">
-                    <v-icon class="mr-2" size="22" color="black">mdi-bag-outline</v-icon>
+                <h3 class="text-h6 font-weight-black d-flex align-center" style="color: var(--sw-title, #3a3835)">
+                    <v-icon class="mr-2" size="22" color="#4a7c59">mdi-bag-outline</v-icon>
                     Giỏ hàng
                     <span class="cart-badge-count ml-2">{{ cartStore.cartCount }}</span>
                 </h3>
@@ -183,7 +183,7 @@ const handleCheckout = () => {
                                 </p>
                                 <div class="mt-auto">
                                     <div class="d-flex align-center flex-wrap ga-2 mb-2">
-                                        <p class="cart-item-price text-body-1 font-weight-bold mb-0" :style="{ color: item.phanTramGiam > 0 ? '#dc2626' : '#1e257c' }">{{ formatPrice(item.giaBan) }}</p>
+                                        <p class="cart-item-price text-body-1 font-weight-bold mb-0" :style="{ color: item.phanTramGiam > 0 ? '#dc2626' : '#4a7c59' }">{{ formatPrice(item.giaBan) }}</p>
                                         <template v-if="item.phanTramGiam > 0 && item.giaGoc && Number(item.giaGoc) > Number(item.giaBan)">
                                             <span class="text-caption text-grey text-decoration-line-through">{{ formatPrice(item.giaGoc) }}</span>
                                             <v-chip size="x-small" color="error" variant="flat" class="font-weight-bold px-1" style="height: 16px; font-size: 10px">-{{ item.phanTramGiam }}%</v-chip>
@@ -255,10 +255,9 @@ const handleCheckout = () => {
                 <h4 class="text-h6 font-weight-bold text-grey-darken-1 mb-2">Giỏ hàng trống</h4>
                 <p class="text-body-2 text-grey text-center mb-6">Hãy khám phá bộ sưu tập giày mới nhất của chúng tôi!</p>
                 <v-btn
-                    color="black"
-                    rounded="pill"
+                    color="#4a7c59"
                     size="large"
-                    class="font-weight-bold text-none px-8"
+                    class="font-weight-bold text-white text-none px-8"
                     @click="
                         cartStore.closeDrawer();
                         router.push(PATH.SHOES);
@@ -332,10 +331,9 @@ const handleCheckout = () => {
                 </v-card-text>
                 <v-card-actions class="justify-center pb-2">
                     <v-btn
-                        color="black"
+                        color="#4a7c59"
                         variant="flat"
-                        rounded="pill"
-                        class="px-8 font-weight-bold text-none"
+                        class="px-8 font-weight-bold text-white text-none"
                         @click="stockAlertModal.show = false"
                     >
                         Đã hiểu
@@ -348,6 +346,8 @@ const handleCheckout = () => {
 
 <style scoped lang="scss">
 .cart-drawer {
+    --v-theme-primary: 74, 124, 89;
+    --v-theme-on-primary: 255, 255, 255;
     :deep(.v-navigation-drawer__content) {
         display: flex;
         flex-direction: column;
@@ -358,7 +358,7 @@ const handleCheckout = () => {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    background: #2563eb;
+    background: #4a7c59;
     color: #ffffff;
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
@@ -373,36 +373,36 @@ const handleCheckout = () => {
 
 .cart-header {
     background: #ffffff;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid #e6e1d8;
 
     .close-btn {
         border-radius: 2px;
         &:hover {
-            background: #f5f6f8;
+            background: #f1ede5;
         }
     }
 }
 
 .shipping-progress {
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: #f1ede5;
+    border-bottom: 1px solid #e6e1d8;
 
     .shipping-bar {
         :deep(.v-progress-linear__background) {
-            background: #e2e8f0 !important;
+            background: #e6e1d8 !important;
         }
     }
 }
 
 .shipping-progress-free {
-    background: #eff6ff;
-    border-bottom: 1px solid #bfdbfe;
+    background: #edf5f0;
+    border-bottom: 1px solid #c5dec9;
 }
 
 .cart-items-container {
     overflow-y: auto;
     scrollbar-width: thin;
-    background: #f5f6f8;
+    background: #f1ede5;
 
     &::-webkit-scrollbar {
         width: 4px;
@@ -418,18 +418,18 @@ const handleCheckout = () => {
     background: #ffffff;
     margin: 8px 12px;
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e6e1d8;
     transition: border-color 0.18s ease;
 
     &:hover {
-        border-color: #0b0f19;
+        border-color: #4a7c59;
     }
 
     .qty-circle {
         position: absolute;
         top: -5px;
         right: -5px;
-        background: #0b0f19;
+        background: #4a7c59;
         color: #ffffff;
         font-family: 'JetBrains Mono', monospace;
         font-size: 0.65rem;
@@ -463,11 +463,11 @@ const handleCheckout = () => {
 
 .quantity-controls {
     .qty-btn {
-        border-color: #e0e0e0;
+        border-color: #e6e1d8;
         background: #fff;
 
         &:hover {
-            border-color: #000;
+            border-color: #4a7c59;
         }
     }
 }
@@ -475,7 +475,7 @@ const handleCheckout = () => {
 .quantity-input {
     width: 44px;
     border: 1px solid transparent;
-    border-radius: 4px;
+    border-radius: 2px;
     outline: none;
     background: transparent;
     appearance: textfield;
@@ -483,7 +483,7 @@ const handleCheckout = () => {
     transition: all 0.2s ease;
 
     &:focus {
-        border-color: #000;
+        border-color: #4a7c59;
         background: #f8f8f8;
     }
 }
@@ -517,41 +517,41 @@ const handleCheckout = () => {
 }
 
 .checkout-btn-custom {
-    background-color: #e8f5e9 !important;
-    border: 1.5px solid #4caf50 !important;
-    color: #1b5e20 !important;
-    height: 52px !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #4a7c59 !important;
+    border: 1px solid #4a7c59 !important;
+    color: #ffffff !important;
+    border-radius: 2px !important;
+    height: 48px !important;
+    transition: background-color 0.18s ease;
 
     &:hover {
-        background-color: #c8e6c9 !important;
-        border-color: #388e3c !important;
-        color: #1b5e20 !important;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(27, 94, 32, 0.15);
+        background-color: #3b6648 !important;
+        border-color: #3b6648 !important;
+        color: #ffffff !important;
     }
 }
 
 .continue-btn-custom {
-    background-color: #f0f1ff !important;
-    border: 1.5px solid #1e257c !important;
-    color: #1e257c !important;
-    height: 52px !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    background-color: #ffffff !important;
+    border: 1px solid #94a3b8 !important;
+    color: #3a3835 !important;
+    border-radius: 2px !important;
+    height: 48px !important;
+    transition: border-color 0.18s ease, color 0.18s ease;
 
     &:hover {
-        background-color: #e2e4ff !important;
-        border-color: #1a206a !important;
-        color: #1a206a !important;
-        transform: translateY(-2px);
-        box-shadow: 0 6px 16px rgba(30, 37, 124, 0.15);
+        background-color: #edf5f0 !important;
+        border-color: #4a7c59 !important;
+        color: #4a7c59 !important;
     }
 }
 
 .cart-item-price,
 .item-total-price,
 .total-summary-price {
-    color: #1e257c !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-variant-numeric: tabular-nums;
+    color: #4a7c59 !important;
 }
 
 .empty-icon-wrap {

@@ -82,15 +82,15 @@ const submitReview = async () => {
 
 <template>
     <v-dialog v-model="showModal" max-width="600" persistent>
-        <v-card class="rounded-xl overflow-hidden">
-            <v-card-title class="d-flex align-center py-3 bg-indigo-darken-4 text-white">
-                <v-icon icon="mdi-star-circle-outline" class="mr-2"></v-icon>
-                Đánh giá sản phẩm
+        <v-card class="overflow-hidden" style="border-radius: 2px !important; border: 1px solid #e6e1d8">
+            <v-card-title class="d-flex align-center py-3 px-5" style="background: #f1ede5; color: #3a3835; border-bottom: 2px solid #4a7c59">
+                <v-icon icon="mdi-star-circle-outline" color="#4a7c59" class="mr-2"></v-icon>
+                <span class="font-weight-bold">Đánh giá sản phẩm</span>
                 <v-spacer></v-spacer>
                 <v-btn
                     icon="mdi-close"
                     variant="text"
-                    color="white"
+                    color="#3a3835"
                     @click="showModal = false"
                     density="compact"
                     :disabled="isSubmitting"
@@ -105,9 +105,9 @@ const submitReview = async () => {
                             <v-col cols="12" v-for="item in order.items" :key="item.idChiTietSanPham">
                                 <v-item v-slot="{ isSelected, toggle }" :value="item">
                                     <v-card
-                                        :color="isSelected ? 'indigo-lighten-5' : ''"
-                                        :style="isSelected ? 'border: 1px solid #1e257c;' : 'border: 1px solid #e0e0e0;'"
-                                        class="d-flex align-center pa-2 rounded-lg cursor-pointer"
+                                        :color="isSelected ? '#edf5f0' : ''"
+                                        :style="isSelected ? 'border: 1px solid #4a7c59;' : 'border: 1px solid #e6e1d8;'"
+                                        class="d-flex align-center pa-2 cursor-pointer"
                                         flat
                                         @click="toggle"
                                     >
@@ -116,8 +116,8 @@ const submitReview = async () => {
                                             width="48"
                                             height="48"
                                             cover
-                                            class="rounded mr-3"
-                                            style="flex: none"
+                                            class="mr-3"
+                                            style="flex: none; border-radius: 2px"
                                         ></v-img>
                                         <div class="flex-grow-1">
                                             <div class="text-body-2 font-weight-bold text-truncate" style="max-width: 300px">
@@ -125,7 +125,7 @@ const submitReview = async () => {
                                             </div>
                                             <div class="text-caption text-grey">{{ item.tenMauSac }} / {{ item.tenKichThuoc }}</div>
                                         </div>
-                                        <v-icon v-if="isSelected" color="#1e257c">mdi-check-circle</v-icon>
+                                        <v-icon v-if="isSelected" color="#4a7c59">mdi-check-circle</v-icon>
                                     </v-card>
                                 </v-item>
                             </v-col>
@@ -158,9 +158,9 @@ const submitReview = async () => {
                 <v-spacer></v-spacer>
                 <v-btn variant="text" class="text-none font-weight-bold" @click="showModal = false" :disabled="isSubmitting">Hủy</v-btn>
                 <v-btn
-                    color="indigo-darken-4"
+                    color="#4a7c59"
                     variant="flat"
-                    class="text-none font-weight-bold px-6 rounded-pill"
+                    class="text-none font-weight-bold px-6 text-white"
                     :loading="isSubmitting"
                     @click="submitReview"
                 >

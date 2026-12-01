@@ -80,7 +80,7 @@ onMounted(() => {
     position: absolute;
     width: 150%;
     height: 150%;
-    background: radial-gradient(circle at center, rgba(41, 98, 255, 0.05) 0%, transparent 70%);
+    background: radial-gradient(circle at center, rgba(74, 124, 89, 0.05) 0%, transparent 70%);
     animation: drift 15s linear infinite;
 }
 
@@ -124,16 +124,16 @@ onMounted(() => {
     position: relative;
     width: 100%;
     height: 100%;
-    background: rgba(41, 98, 255, 0.05); /* Màu nền mờ của track */
+    background: rgba(74, 124, 89, 0.08);
 }
 
 .progress-fill {
     position: absolute;
     bottom: 0;
     left: 0;
-    width: 100%; /* Luôn lấy đầy chiều rộng của container */
-    background: #2962ff; /* Màu xanh chủ đạo */
-    box-shadow: 0 0 15px rgba(41, 98, 255, 0.5);
+    width: 100%;
+    background: #4a7c59;
+    box-shadow: 0 0 12px rgba(74, 124, 89, 0.35);
     transition: height 0.1s ease;
 }
 
@@ -145,7 +145,7 @@ onMounted(() => {
 .brand-name {
     font-size: 5rem;
     font-weight: 950;
-    color: #1e293b;
+    color: #3a3835;
     letter-spacing: 20px;
     margin: 0;
     line-height: 1;
@@ -154,7 +154,7 @@ onMounted(() => {
 .version {
     font-size: 0.8rem;
     letter-spacing: 6px;
-    color: #2962ff;
+    color: #4a7c59;
     margin-top: 15px;
     font-weight: 700;
 }
@@ -166,7 +166,7 @@ onMounted(() => {
     color: #64748b;
 
     .pulse {
-        color: #2962ff;
+        color: #4a7c59;
         animation: blink 1s infinite;
     }
 }
@@ -190,7 +190,7 @@ onMounted(() => {
 }
 
 .percent-container {
-    color: #1e293b;
+    color: #3a3835;
     font-weight: 900;
     line-height: 1;
 
@@ -199,7 +199,7 @@ onMounted(() => {
     }
     .unit {
         font-size: 2rem;
-        color: #2962ff;
+        color: #4a7c59;
         margin-left: 5px;
     }
 }

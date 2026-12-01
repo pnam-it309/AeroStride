@@ -142,7 +142,7 @@ onUnmounted(() => {
                             </div>
                             <div class="box-content text-center py-4">
                                 <div class="cube-icon">
-                                    <v-icon size="60" color="#2962FF">mdi-cube-scan</v-icon>
+                                    <v-icon size="60" color="#4a7c59">mdi-cube-scan</v-icon>
                                 </div>
                                 <div class="mt-4 text-caption font-weight-bold opacity-50">{{ activeProduct.category }}</div>
                             </div>
@@ -224,15 +224,15 @@ onUnmounted(() => {
                                         class="mr-2"
                                         @click="prevProduct"
                                     ></v-btn>
-                                    <v-btn icon="mdi-chevron-right" variant="flat" color="black" rounded="lg" @click="nextProduct"></v-btn>
+                                    <v-btn icon="mdi-chevron-right" variant="flat" color="#3a3835" rounded="0" class="text-white" @click="nextProduct"></v-btn>
                                 </div>
                                 <div class="mt-4" style="width: 100%">
                                     <v-btn
                                         block
-                                        color="blue-darken-4"
+                                        color="#4a7c59"
                                         size="large"
-                                        rounded="lg"
-                                        class="mt-4"
+                                        rounded="0"
+                                        class="mt-4 text-white"
                                         :to="`/product/${activeProduct.id}`"
                                     >
                                         MUA NGAY

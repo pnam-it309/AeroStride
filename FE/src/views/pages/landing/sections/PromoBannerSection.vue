@@ -61,7 +61,7 @@ const formatPrice = (v) => {
                                     <span class="section-tag reveal-item delay-1">Sản phẩm đặc sắc</span>
                                     <h2 class="section-title reveal-item delay-2">Nổi Bật Tháng Này</h2>
                                 </div>
-                                <v-btn variant="text" color="blue-darken-3" class="reveal-item delay-2 see-all-btn" to="/shoes">
+                                <v-btn variant="text" color="#4a7c59" class="reveal-item delay-2 see-all-btn" to="/shoes">
                                     Xem tất cả <v-icon>mdi-arrow-right</v-icon>
                                 </v-btn>
                             </div>

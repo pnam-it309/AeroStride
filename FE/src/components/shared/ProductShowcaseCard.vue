@@ -149,14 +149,14 @@ const originalPrice = computed(() => {
 
     &:hover {
         transform: translateY(-2px);
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
 
         .product-image {
             transform: scale(1.06);
         }
 
         .view-btn {
-            background: #2563eb !important;
+            background: var(--sw-accent-hover, #3b6648) !important;
         }
     }
 }
@@ -165,8 +165,8 @@ const originalPrice = computed(() => {
     position: relative;
     height: 140px;
     overflow: hidden;
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 
     .product-image {
         height: 100%;
@@ -178,7 +178,7 @@ const originalPrice = computed(() => {
         position: absolute;
         top: 8px;
         left: 8px;
-        background: #0b0f19;
+        background: var(--sw-title, #3a3835);
         color: #ffffff;
         padding: 3px 7px;
         border-radius: 2px;
@@ -193,7 +193,7 @@ const originalPrice = computed(() => {
         position: absolute;
         top: 8px;
         right: 8px;
-        background: #2563eb;
+        background: var(--sw-accent, #4a7c59);
         color: #ffffff;
         padding: 3px 6px;
         border-radius: 2px;
@@ -208,7 +208,7 @@ const originalPrice = computed(() => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 0.84rem;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     line-height: 1.3;
     height: 2.2rem;
     display: -webkit-box;
@@ -225,7 +225,7 @@ const originalPrice = computed(() => {
         font-variant-numeric: tabular-nums;
         font-size: 0.92rem;
         font-weight: 700;
-        color: #0b0f19;
+        color: var(--sw-title, #3a3835);
     }
     .old-price {
         font-family: 'JetBrains Mono', monospace;
@@ -240,17 +240,17 @@ const originalPrice = computed(() => {
 .attr-chip {
     font-family: 'JetBrains Mono', monospace;
     font-size: 0.62rem;
-    background: #f5f6f8;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     color: #475569;
     padding: 2px 6px;
     border-radius: 2px;
     font-weight: 600;
 
     &.discount-chip {
-        background: #eff6ff;
-        color: #2563eb;
-        border-color: #bfdbfe;
+        background: var(--sw-accent-soft, #edf5f0);
+        color: var(--sw-accent, #4a7c59);
+        border-color: var(--sw-accent-border, #c5dec9);
         font-weight: 700;
     }
 
@@ -268,7 +268,7 @@ const originalPrice = computed(() => {
     font-size: 0.72rem !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase !important;
-    background: #0b0f19 !important;
+    background: var(--sw-accent, #4a7c59) !important;
     color: #ffffff !important;
     transition: background-color 0.18s ease;
 }

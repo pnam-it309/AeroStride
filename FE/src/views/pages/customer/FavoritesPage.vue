@@ -11,6 +11,7 @@ import shoe4Img from '@/assets/images/products/s4.jpg';
 import shoe5Img from '@/assets/images/products/s7.jpg';
 import shoe6Img from '@/assets/images/products/s11.jpg';
 import MainHeader from '@/components/shared/MainHeader.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 
@@ -133,18 +134,16 @@ const removeFavorite = (id, event) => {
 <template>
     <div class="favorites-page sw-page min-vh-100 d-flex flex-column">
         <MainHeader />
-        <div class="header-spacing" style="height: 108px"></div>
+        <div class="sw-header-spacer"></div>
 
-        <!-- Swiss Editorial Header -->
-        <section class="sw-page-header">
-            <div class="sw-container sw-page-header-grid">
-                <div>
-                    <span class="sw-kicker">01 // BỘ SƯU TẬP CÁ NHÂN</span>
-                    <h1 class="sw-page-title">Danh Sách Yêu Thích</h1>
-                    <p class="sw-page-subtitle mb-0">
-                        Lưu giữ các mẫu giày bạn quan tâm để so sánh và đặt hàng nhanh (<span class="sw-mono-num">{{ favoriteProducts.length }}</span> sản phẩm).
-                    </p>
-                </div>
+        <!-- Unified Swiss Editorial Page Header -->
+        <StorePageHeader
+            kicker="01 // BỘ SƯU TẬP CÁ NHÂN"
+            title="Danh Sách Yêu Thích"
+            :subtitle="`Lưu giữ các mẫu giày bạn quan tâm để so sánh và đặt hàng nhanh (${favoriteProducts.length} sản phẩm).`"
+            :breadcrumbs="[{ label: 'Yêu thích' }]"
+        >
+            <template #right>
                 <button
                     v-if="favoriteProducts.length > 0"
                     type="button"
@@ -153,8 +152,8 @@ const removeFavorite = (id, event) => {
                 >
                     Xem thêm mẫu khác →
                 </button>
-            </div>
-        </section>
+            </template>
+        </StorePageHeader>
 
         <v-container class="py-10 flex-grow-1" style="max-width: 1400px">
             <!-- Loading State -->
@@ -197,16 +196,16 @@ const removeFavorite = (id, event) => {
                             <div class="sw-index text-uppercase mb-1">
                                 {{ p.tenThuongHieu || 'AEROSTRIDE' }}
                             </div>
-                            <h3 class="text-subtitle-1 font-weight-bold mb-2 text-truncate" style="color: #0b0f19" :title="p.tenSanPham">
+                            <h3 class="text-subtitle-1 font-weight-bold mb-2 text-truncate" style="color: var(--sw-title, #3a3835)" :title="p.tenSanPham">
                                 {{ p.tenSanPham }}
                             </h3>
                             <div class="d-flex align-center justify-space-between pt-2 border-t">
-                                <span class="sw-mono-num font-weight-bold" style="font-size: 1rem; color: #0b0f19">
+                                <span class="sw-mono-num font-weight-bold" style="font-size: 1rem; color: var(--sw-title, #3a3835)">
                                     {{ formatPrice(getProductPrice(p)) }}
                                 </span>
                                 <v-btn
                                     size="small"
-                                    color="#0b0f19"
+                                    color="#4a7c59"
                                     variant="flat"
                                     class="px-3 text-caption font-weight-bold text-white"
                                     @click.stop="goToDetail(p.id)"
@@ -222,7 +221,7 @@ const removeFavorite = (id, event) => {
             <!-- Empty State -->
             <div v-else class="fav-empty-state text-center py-16 px-6 mt-2">
                 <v-icon size="56" color="grey-lighten-1" class="mb-4">mdi-heart-broken-outline</v-icon>
-                <h2 class="text-h5 font-weight-black mb-2" style="color: #0b0f19">Chưa có sản phẩm yêu thích nào</h2>
+                <h2 class="text-h5 font-weight-black mb-2" style="color: var(--sw-title, #3a3835)">Chưa có sản phẩm yêu thích nào</h2>
                 <p class="text-body-2 text-slate-600 mb-6 max-w-500 mx-auto">
                     Bạn chưa thả tim mẫu giày nào. Hãy khám phá ngay bộ sưu tập giày thể thao AeroStride để chọn cho mình đôi giày ưng ý nhất.
                 </p>
@@ -254,12 +253,12 @@ const removeFavorite = (id, event) => {
 
 .product-fav-card:hover {
     transform: translateY(-2px);
-    border-color: #0b0f19;
+    border-color: var(--sw-accent, #4a7c59);
 }
 
 .product-img-box {
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
 }
 
 .fav-remove-btn {
@@ -270,7 +269,7 @@ const removeFavorite = (id, event) => {
     width: 34px;
     height: 34px;
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     background: rgba(255, 255, 255, 0.94);
     display: flex;
     align-items: center;
@@ -279,13 +278,13 @@ const removeFavorite = (id, event) => {
 }
 
 .fav-empty-state {
-    background: #f5f6f8;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     border-radius: 2px;
 }
 
 .fav-remove-btn:hover {
-    border-color: #0b0f19;
+    border-color: var(--sw-accent, #4a7c59);
     background-color: #ffffff;
 }
 

@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
@@ -108,52 +109,41 @@ onMounted(() => {
         <MainHeader />
 
         <main class="main-content pb-16">
-            <!-- Header Section: Logo Blue Gradient + Crisp White Text -->
-            <div class="page-header py-14 mb-10 text-white">
-                <v-container>
-                    <div class="d-flex justify-center mb-3">
-                        <v-chip
-                            variant="flat"
-                            size="small"
-                            class="font-weight-black px-4 shadow-sm"
-                            style="background-color: rgba(255, 255, 255, 0.15) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.25) !important;"
-                        >
-                            <v-icon start size="16" color="white">mdi-newspaper-variant-outline</v-icon>
-                            AEROSTRIDE MAGAZINE
-                        </v-chip>
-                    </div>
-                    <h1 class="page-header-title text-h3 font-weight-black text-center mb-3">TIN TỨC & XU HƯỚNG AEROSTRIDE</h1>
-                    <p class="page-header-subtitle text-center text-subtitle-1 max-w-600 mx-auto">
-                        Cập nhật các bài viết đánh giá giày thể thao, mẹo chăm sóc sản phẩm và các sự kiện ưu đãi độc quyền mới nhất.
-                    </p>
-
-                    <!-- Search Bar -->
-                    <div class="max-w-500 mx-auto mt-6">
+            <!-- Unified Store Page Header -->
+            <StorePageHeader
+                kicker="01 // AEROSTRIDE MAGAZINE"
+                title="Tin tức & xu hướng"
+                subtitle="Cập nhật các bài viết đánh giá giày thể thao, mẹo chăm sóc sản phẩm và các sự kiện ưu đãi mới nhất."
+                :breadcrumbs="[{ label: 'Tin tức' }]"
+            >
+                <template #right>
+                    <div style="min-width: 280px; width: 340px; max-width: 100%">
                         <v-text-field
                             v-model="searchKeyword"
                             placeholder="Tìm kiếm bài viết, tin tức..."
                             prepend-inner-icon="mdi-magnify"
-                            variant="solo"
+                            variant="outlined"
                             bg-color="white"
-                            density="comfortable"
-                            rounded="pill"
+                            color="#4a7c59"
+                            density="compact"
+                            rounded="0"
                             hide-details
                             clearable
                             class="news-search-field"
                         ></v-text-field>
                     </div>
-                </v-container>
-            </div>
+                </template>
+            </StorePageHeader>
 
-            <v-container>
+            <v-container class="pt-10" style="max-width: 1280px">
                 <!-- Categories -->
                 <div class="d-flex justify-center flex-wrap ga-3 mb-10">
                     <v-btn
                         v-for="cat in categories"
                         :key="cat"
                         :variant="activeCategory === cat ? 'flat' : 'outlined'"
-                        :color="activeCategory === cat ? 'primary' : 'grey-darken-2'"
-                        rounded="pill"
+                        :color="activeCategory === cat ? '#4a7c59' : '#475569'"
+                        rounded="0"
                         class="text-none font-weight-bold px-6 category-btn"
                         :class="{ 'category-active-btn': activeCategory === cat }"
                         @click="activeCategory = cat"
@@ -241,14 +231,14 @@ onMounted(() => {
 
         <!-- Article Detail Modal -->
         <v-dialog v-model="showDetailModal" max-width="850" scrollable>
-            <v-card v-if="selectedArticle" class="rounded-xl overflow-hidden">
+            <v-card v-if="selectedArticle" style="border-radius: 2px" class="overflow-hidden">
                 <v-card-title class="modal-news-header d-flex align-center justify-space-between px-6 py-4">
                     <div class="d-flex align-center ga-2">
-                        <v-chip color="amber-accent-2" size="small" class="font-weight-black text-slate-900">{{ selectedArticle.category }}</v-chip>
-                        <span class="text-caption text-slate-200">{{ selectedArticle.date }}</span>
+                        <v-chip color="#4a7c59" variant="flat" size="small" rounded="0" class="font-weight-bold text-white">{{ selectedArticle.category }}</v-chip>
+                        <span class="text-caption" style="color: var(--sw-muted)">{{ selectedArticle.date }}</span>
                     </div>
-                    <v-btn icon variant="text" size="small" class="modal-close-btn rounded-circle" @click="showDetailModal = false">
-                        <v-icon color="#ffffff" size="20">mdi-close</v-icon>
+                    <v-btn icon variant="text" size="small" class="modal-close-btn" @click="showDetailModal = false">
+                        <v-icon color="#3a3835" size="20">mdi-close</v-icon>
                     </v-btn>
                 </v-card-title>
 
@@ -349,73 +339,49 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-content {
-    padding-top: 108px;
+    padding-top: var(--sw-header-offset, 108px);
 }
 
-.page-header {
-    background: #0b0f19 !important;
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-    background-size: 40px 40px !important;
-    position: relative;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: none !important;
-    color: #ffffff !important;
-}
-
-.page-header-title {
-    font-family: 'Be Vietnam Pro', sans-serif !important;
-    color: #ffffff !important;
-    letter-spacing: -0.03em;
-    font-size: clamp(1.6rem, 2.8vw, 2.4rem) !important;
-    line-height: 1.15 !important;
-    white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-    .page-header-title {
-        white-space: normal;
+@media (max-width: 959px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
     }
 }
 
-.page-header-subtitle {
-    color: #94a3b8 !important;
-    font-weight: 400;
-}
-
 .news-search-field :deep(.v-field) {
-    border-radius: 9999px !important;
-    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12) !important;
+    border-radius: 2px !important;
 }
 
 .category-btn {
-    border: 1.5px solid #cbd5e1 !important;
+    border: 1px solid var(--sw-border) !important;
     background: #ffffff;
-    transition: all 0.25s ease;
+    border-radius: 2px !important;
+    transition: all 0.2s ease;
 }
 
 .category-active-btn {
-    background: #1e257c !important;
+    background: var(--sw-accent) !important;
     color: #ffffff !important;
-    border-color: #1e257c !important;
-    box-shadow: 0 4px 14px rgba(30, 37, 124, 0.3) !important;
+    border-color: var(--sw-accent) !important;
 }
 
 .modal-news-header {
-    background: linear-gradient(135deg, #1e257c 0%, #23318c 50%, #1d4ed8 100%) !important;
-    color: #ffffff !important;
+    background: var(--sw-surface) !important;
+    border-bottom: 2px solid var(--sw-accent) !important;
+    color: var(--sw-title) !important;
 }
 
 .modal-close-btn {
-    background: rgba(255, 255, 255, 0.18) !important;
-    color: #ffffff !important;
+    background: #ffffff !important;
+    border: 1px solid var(--sw-border) !important;
+    color: var(--sw-title) !important;
+    border-radius: 2px !important;
     transition: all 0.2s ease;
 }
 
 .modal-close-btn:hover {
-    background: rgba(255, 255, 255, 0.35) !important;
-    transform: rotate(90deg);
+    background: var(--sw-accent-soft) !important;
+    border-color: var(--sw-accent) !important;
 }
 
 .max-w-600 {
@@ -442,10 +408,13 @@ onMounted(() => {
 
 .featured-post,
 .news-card {
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border: 1px solid var(--sw-border) !important;
+    border-radius: 2px !important;
+    box-shadow: none !important;
+    transition: transform 0.2s ease, border-color 0.2s ease;
     &:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 14px 28px rgba(30, 37, 124, 0.12) !important;
+        transform: translateY(-4px);
+        border-color: var(--sw-accent) !important;
     }
 }
 
@@ -467,7 +436,8 @@ onMounted(() => {
     top: 12px;
     left: 12px;
     font-weight: 700;
-    background: #1e257c !important;
+    border-radius: 2px !important;
+    background: var(--sw-accent) !important;
     color: #ffffff !important;
 }
 
@@ -475,14 +445,15 @@ onMounted(() => {
     transition: color 0.2s ease;
 }
 
-.news-card:hover .title-hover {
-    color: #1e257c !important;
+.news-card:hover .title-hover,
+.featured-post:hover .title-hover {
+    color: var(--sw-accent) !important;
 }
 
 .article-body :deep(h3) {
     font-size: 1.25rem;
     font-weight: 800;
-    color: #0f172a;
+    color: var(--sw-title);
     margin-top: 1.5rem;
     margin-bottom: 0.75rem;
 }
@@ -490,7 +461,7 @@ onMounted(() => {
 .article-body :deep(p) {
     font-size: 1rem;
     line-height: 1.7;
-    color: #334155;
+    color: var(--sw-ink-2);
     margin-bottom: 1rem;
 }
 

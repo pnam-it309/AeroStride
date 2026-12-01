@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 
 import { useCartStore } from '@/stores/cartStore';
 import { useAuthStore } from '@/stores/authStore';
@@ -781,31 +782,18 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="checkout-page bg-white min-vh-100 pb-16">
+    <div class="checkout-page sw-page bg-white min-vh-100 pb-16">
         <MainHeader />
-        <div class="header-spacing"></div>
+        <div class="sw-header-spacer"></div>
 
-        <v-container style="max-width: 1480px" class="pt-2">
-            <!-- Breadcrumb -->
-            <div class="d-flex align-center mb-6 pt-4">
-                <router-link to="/" class="breadcrumb-link">Trang chủ</router-link>
-                <v-icon size="14" class="mx-2 text-grey">mdi-chevron-right</v-icon>
-                <router-link :to="PATH.SHOES" class="breadcrumb-link">Sản phẩm</router-link>
-                <v-icon size="14" class="mx-2 text-grey">mdi-chevron-right</v-icon>
-                <span class="text-body-1 font-weight-bold text-black">Thanh toán</span>
-            </div>
+        <StorePageHeader
+            kicker="03 // THANH TOÁN ĐƠN HÀNG"
+            title="Thanh toán đơn hàng"
+            subtitle="Kiểm tra thông tin giao nhận, áp dụng ưu đãi và xác nhận thanh toán an toàn."
+            :breadcrumbs="[{ label: 'Sản phẩm', to: PATH.SHOES }, { label: 'Thanh toán' }]"
+        />
 
-            <!-- Page Title -->
-            <div class="d-flex align-center mb-8">
-                <div class="section-icon mr-3">
-                    <v-icon size="18" style="color: #ffffff !important">mdi-credit-card-check-outline</v-icon>
-                </div>
-                <div>
-                    <h1 class="text-h4 font-weight-black mb-1">Thanh toán đơn hàng</h1>
-                    <p class="text-body-2 text-grey-darken-1 mb-0">Kiểm tra và xác nhận thông tin đặt hàng</p>
-                </div>
-            </div>
-
+        <v-container style="max-width: 1480px" class="pt-8">
             <v-row>
                 <!-- Left Column -->
                 <v-col cols="12" md="7">
@@ -818,8 +806,8 @@ onUnmounted(() => {
                                         <v-icon color="white">mdi-map-marker-outline</v-icon>
                                     </div>
                                     <div>
-                                        <h2 class="text-h5 font-weight-bold mb-1">Thông tin giao hàng</h2>
-                                        <p class="text-caption text-grey mb-0">Nhập địa chỉ nơi bạn muốn nhận hàng</p>
+                                        <h2 class="text-h5 font-weight-bold mb-1" style="color: var(--sw-title)">Thông tin giao hàng</h2>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">Nhập địa chỉ nơi bạn muốn nhận hàng</p>
                                     </div>
                                 </div>
                                 <div v-if="authStore.isLoggedIn" class="d-flex flex-wrap ga-2">
@@ -827,8 +815,9 @@ onUnmounted(() => {
                                         v-if="userAddresses.length > 0"
                                         variant="tonal"
                                         size="small"
-                                        color="#1e257c"
-                                        class="rounded-pill text-none font-weight-bold"
+                                        color="#4a7c59"
+                                        rounded="0"
+                                        class="text-none font-weight-bold"
                                         @click="showAddressSelectorModal = true"
                                     >
                                         <v-icon class="mr-1" size="16">mdi-book-account-outline</v-icon>
@@ -837,8 +826,9 @@ onUnmounted(() => {
                                     <v-btn
                                         variant="outlined"
                                         size="small"
-                                        color="#1e257c"
-                                        class="rounded-pill text-none font-weight-bold"
+                                        color="#4a7c59"
+                                        rounded="0"
+                                        class="text-none font-weight-bold"
                                         @click="openAddAddressModal"
                                     >
                                         <v-icon class="mr-1" size="16">mdi-plus-circle-outline</v-icon>
@@ -983,8 +973,9 @@ onUnmounted(() => {
                                     <v-chip
                                         v-if="paymentMethod === 'COD'"
                                         size="x-small"
-                                        color="#1e257c"
+                                        color="#4a7c59"
                                         variant="flat"
+                                        rounded="0"
                                         class="font-weight-bold text-white"
                                         >ĐÃ CHỌN</v-chip
                                     >
@@ -1005,8 +996,9 @@ onUnmounted(() => {
                                     <v-chip
                                         v-if="paymentMethod === 'VNPAY'"
                                         size="x-small"
-                                        color="#1e257c"
+                                        color="#4a7c59"
                                         variant="flat"
+                                        rounded="0"
                                         class="font-weight-bold text-white"
                                         >ĐÃ CHỌN</v-chip
                                     >
@@ -1023,17 +1015,17 @@ onUnmounted(() => {
                                     <v-icon color="white">mdi-truck-fast-outline</v-icon>
                                 </div>
                                 <div>
-                                    <h2 class="text-h5 font-weight-bold mb-1">Thông tin giao hàng dự kiến</h2>
+                                    <h2 class="text-h5 font-weight-bold mb-1" style="color: var(--sw-title)">Thông tin giao hàng dự kiến</h2>
                                 </div>
                             </div>
                             <div class="delivery-estimate pa-5">
                                 <div v-if="estimatedDelivery" class="d-flex align-center">
                                     <div class="delivery-icon mr-4">
-                                        <v-icon size="32" color="#1e257c">mdi-truck-fast-outline</v-icon>
+                                        <v-icon size="32" color="#4a7c59">mdi-truck-fast-outline</v-icon>
                                     </div>
                                     <div>
-                                        <p class="text-body-2 font-weight-bold mb-1">Dự kiến giao hàng vào</p>
-                                        <p class="text-h6 font-weight-bold mb-1" style="color: #1e257c">{{ estimatedDelivery }}</p>
+                                        <p class="text-body-2 font-weight-bold mb-1" style="color: var(--sw-title)">Dự kiến giao hàng vào</p>
+                                        <p class="text-h6 font-weight-bold mb-1" style="color: var(--sw-accent)">{{ estimatedDelivery }}</p>
                                         <p class="text-caption text-grey-darken-1 mb-0 d-flex align-center">
                                             <v-icon size="14" class="mr-1">mdi-clock-outline</v-icon>
                                             Thời gian giao hàng từ 8:00 - 20:00 tất cả các ngày trong tuần
@@ -1115,14 +1107,14 @@ onUnmounted(() => {
                                                 <v-icon size="20" color="white">mdi-ticket-percent</v-icon>
                                             </div>
                                             <div>
-                                                <span class="text-body-2 font-weight-bold d-block" style="color: #1e257c">{{
+                                                <span class="text-body-2 font-weight-bold d-block" style="color: var(--sw-accent)">{{
                                                     selectedVoucher.ten ||
                                                     selectedVoucher.ma ||
                                                     selectedVoucher.maPhieu ||
                                                     selectedVoucher.maPhieuGiamGia ||
                                                     'Mã Voucher'
                                                 }}</span>
-                                                <div class="text-caption" style="color: #1e257c">
+                                                <div class="text-caption" style="color: var(--sw-accent)">
                                                     Giảm {{ formatPrice(voucherDiscount) }}
                                                     <span v-if="selectedVoucher.donHangToiThieu" class="text-grey-darken-1">
                                                         • Đơn tối thiểu: {{ formatPrice(selectedVoucher.donHangToiThieu) }}
@@ -1135,8 +1127,9 @@ onUnmounted(() => {
                                             <v-btn
                                                 variant="text"
                                                 size="small"
+                                                rounded="0"
                                                 class="text-none font-weight-bold"
-                                                style="color: #1e257c"
+                                                style="color: var(--sw-accent)"
                                                 @click="openVoucherModal"
                                             >
                                                 Đổi mã
@@ -1150,8 +1143,9 @@ onUnmounted(() => {
                                         v-else
                                         variant="outlined"
                                         block
+                                        rounded="0"
                                         class="voucher-btn text-none"
-                                        color="#1e257c"
+                                        color="#4a7c59"
                                         @click="openVoucherModal"
                                     >
                                         <span class="font-weight-bold d-flex align-center flex-grow-1">
@@ -1164,14 +1158,14 @@ onUnmounted(() => {
                                     <!-- Gợi ý voucher tốt nhất đã đủ điều kiện áp dụng ngay -->
                                     <div
                                         v-if="bestVoucher && !isBestSelected && bestVoucherDiscount > 0"
-                                        class="best-voucher-suggest d-flex align-center justify-space-between pa-3 mt-3 rounded-lg"
-                                        style="border: 1px dashed #1e257c; background: #f5f7ff"
+                                        class="best-voucher-suggest d-flex align-center justify-space-between pa-3 mt-3"
+                                        style="border: 1px dashed var(--sw-accent); background: var(--sw-accent-soft); border-radius: 2px"
                                     >
                                         <div class="d-flex align-center ga-2 flex-grow-1 pr-2">
-                                            <v-icon size="20" style="color: #1e257c" class="flex-shrink-0">mdi-lightbulb-on-outline</v-icon>
+                                            <v-icon size="20" color="#4a7c59" class="flex-shrink-0">mdi-lightbulb-on-outline</v-icon>
                                             <div class="flex-grow-1">
                                                 <div class="d-flex align-center flex-wrap ga-1">
-                                                    <span class="text-caption font-weight-bold" style="color: #1e257c">
+                                                    <span class="text-caption font-weight-bold" style="color: var(--sw-accent)">
                                                         Gợi ý tốt nhất: {{ bestVoucher.ten || bestVoucher.ma }}
                                                     </span>
                                                     <v-chip
@@ -1179,6 +1173,7 @@ onUnmounted(() => {
                                                         size="x-small"
                                                         variant="tonal"
                                                         color="primary"
+                                                        rounded="0"
                                                         class="font-weight-medium px-1"
                                                         style="font-size: 10.5px; height: 18px"
                                                     >
@@ -1197,9 +1192,9 @@ onUnmounted(() => {
                                         <v-btn
                                             size="small"
                                             variant="flat"
-                                            style="background: #1e257c; color: white"
-                                            rounded="pill"
-                                            class="text-none font-weight-bold flex-shrink-0"
+                                            color="#4a7c59"
+                                            rounded="0"
+                                            class="text-none font-weight-bold flex-shrink-0 text-white"
                                             @click="selectVoucher(bestVoucher)"
                                         >
                                             Áp dụng
@@ -1209,15 +1204,15 @@ onUnmounted(() => {
                                     <!-- Gợi ý mua thêm để áp dụng voucher giá trị cao hơn -->
                                     <div
                                         v-if="upsellSuggestion"
-                                        class="upsell-voucher-suggest d-flex align-start ga-2 pa-3 mt-3 rounded-lg"
-                                        style="border: 1px dashed #f59e0b; background: #fffbeb"
+                                        class="upsell-voucher-suggest d-flex align-start ga-2 pa-3 mt-3"
+                                        style="border: 1px dashed #f59e0b; background: #fffbeb; border-radius: 2px"
                                     >
                                         <v-icon size="18" style="color: #d97706" class="mt-0.5 flex-shrink-0">mdi-sparkles</v-icon>
                                         <div class="text-caption text-slate-800" style="line-height: 1.45">
                                             <span>Mua thêm </span>
                                             <strong style="color: #d97706">{{ formatPrice(upsellSuggestion.remainingAmount) }}</strong>
                                             <span> để áp dụng mã </span>
-                                            <strong style="color: #1e257c">{{ upsellSuggestion.voucher?.ten || upsellSuggestion.voucher?.ma }}</strong>
+                                            <strong style="color: var(--sw-accent)">{{ upsellSuggestion.voucher?.ten || upsellSuggestion.voucher?.ma }}</strong>
                                             <span> (giảm <strong>{{ formatPrice(upsellSuggestion.discountAmount) }}</strong> cho đơn từ <strong>{{ formatPrice(upsellSuggestion.minimumOrderValue) }}</strong>)</span>
                                             <span v-if="selectedVoucher && upsellSuggestion.extraDiscountAmount > 0" class="font-weight-bold text-success">
                                                 — Lợi hơn {{ formatPrice(upsellSuggestion.extraDiscountAmount) }}
@@ -1267,8 +1262,8 @@ onUnmounted(() => {
                                         </span>
                                         <span
                                             class="text-body-2 font-weight-medium"
+                                            :style="shippingFee === 0 ? 'color: var(--sw-accent)' : ''"
                                             :class="{
-                                                'text-blue-darken-4': shippingFee === 0,
                                                 'text-grey-darken-1': shippingFee === null || shippingFeeLoading
                                             }"
                                         >
@@ -1284,7 +1279,7 @@ onUnmounted(() => {
                                             </template>
                                             <template v-else-if="shippingFee === null"> Chưa tính </template>
                                             <template v-else>
-                                                <v-icon v-if="shippingFee === 0" size="14" color="#1e257c" class="mr-1"
+                                                <v-icon v-if="shippingFee === 0" size="14" color="#4a7c59" class="mr-1"
                                                     >mdi-check-circle</v-icon
                                                 >
                                                 {{ shippingFee === 0 ? 'Miễn phí' : formatPrice(shippingFee) }}
@@ -1292,11 +1287,11 @@ onUnmounted(() => {
                                         </span>
                                     </div>
                                     <div v-if="voucherDiscount > 0" class="d-flex justify-space-between mb-1">
-                                        <span class="text-body-2" style="color: #1e257c">
-                                            <v-icon size="14" class="mr-1" style="color: #1e257c">mdi-ticket-percent</v-icon>
+                                        <span class="text-body-2" style="color: var(--sw-accent)">
+                                            <v-icon size="14" class="mr-1" color="#4a7c59">mdi-ticket-percent</v-icon>
                                             Giảm giá
                                         </span>
-                                        <span class="text-body-2 font-weight-bold" style="color: #1e257c">
+                                        <span class="text-body-2 font-weight-bold" style="color: var(--sw-accent)">
                                             -{{ formatPrice(voucherDiscount) }}
                                         </span>
                                     </div>
@@ -1305,15 +1300,15 @@ onUnmounted(() => {
                                 <!-- Total -->
                                 <div class="d-flex justify-space-between align-center mb-4 pa-4 total-bar">
                                     <span class="text-body-1 font-weight-bold total-label">Tổng thanh toán</span>
-                                    <span class="text-h5 font-weight-bold total-label">{{ formatPrice(totalAmount) }}</span>
+                                    <span class="text-h5 font-weight-bold total-label" style="color: var(--sw-accent) !important">{{ formatPrice(totalAmount) }}</span>
                                 </div>
 
                                 <v-btn
-                                    style="background: #1e257c; color: white"
-                                    rounded="pill"
+                                    color="#4a7c59"
+                                    rounded="0"
                                     size="x-large"
                                     block
-                                    class="font-weight-bold text-none place-order-btn"
+                                    class="font-weight-bold text-none place-order-btn text-white"
                                     :loading="loading"
                                     :disabled="!isShippingValid"
                                     @click="openConfirmModal"
@@ -1330,60 +1325,60 @@ onUnmounted(() => {
 
         <!-- Order Confirmation Modal -->
         <v-dialog v-model="showConfirmDialog" max-width="520" class="confirm-order-dialog">
-            <div class="modal-content overflow-hidden rounded-xl bg-white elevation-10" style="border: 1px solid #e2e8f0">
-                <div class="confirm-dialog-header pa-5 d-flex align-center justify-space-between" style="background: #1e257c !important; color: #ffffff !important">
+            <div class="modal-content overflow-hidden bg-white elevation-10" style="border: 1px solid var(--sw-border); border-radius: 2px">
+                <div class="confirm-dialog-header pa-5 d-flex align-center justify-space-between">
                     <div class="d-flex align-center">
-                        <v-icon size="24" class="mr-3" style="color: #ffffff !important">mdi-clipboard-check-outline</v-icon>
-                        <h3 class="text-h6 font-weight-bold mb-0" style="color: #ffffff !important">Xác nhận thông tin đặt hàng</h3>
+                        <v-icon size="24" class="mr-3" color="#4a7c59">mdi-clipboard-check-outline</v-icon>
+                        <h3 class="text-h6 font-weight-bold mb-0">Xác nhận thông tin đặt hàng</h3>
                     </div>
-                    <v-btn icon variant="text" size="small" @click="showConfirmDialog = false" style="color: #ffffff !important">
-                        <v-icon style="color: #ffffff !important">mdi-close</v-icon>
+                    <v-btn icon variant="text" size="small" @click="showConfirmDialog = false" color="#3a3835">
+                        <v-icon>mdi-close</v-icon>
                     </v-btn>
                 </div>
 
                 <div class="pa-6 bg-white">
                     <!-- Delivery Info Block -->
-                    <div class="mb-4 pa-4 rounded-lg" style="background: #f8fafc; border: 1px solid #f1f5f9">
+                    <div class="mb-4 pa-4" style="background: var(--sw-surface); border: 1px solid var(--sw-border); border-radius: 2px">
                         <div class="d-flex align-center mb-2">
-                            <v-icon size="18" style="color: #1e257c" class="mr-2">mdi-account-outline</v-icon>
-                            <span class="text-body-2 font-weight-bold" style="color: #1e257c">Người nhận:</span>
-                            <span class="text-body-2 font-weight-bold ml-2 text-dark"
+                            <v-icon size="18" color="#4a7c59" class="mr-2">mdi-account-outline</v-icon>
+                            <span class="text-body-2 font-weight-bold" style="color: var(--sw-title)">Người nhận:</span>
+                            <span class="text-body-2 font-weight-bold ml-2" style="color: var(--sw-ink)"
                                 >{{ shippingInfo.tenNguoiNhan }} ({{ shippingInfo.soDienThoai }})</span
                             >
                         </div>
                         <div class="d-flex align-start mb-2">
-                            <v-icon size="18" style="color: #1e257c" class="mr-2 mt-1">mdi-map-marker-outline</v-icon>
-                            <div class="text-body-2 text-grey-darken-2">
+                            <v-icon size="18" color="#4a7c59" class="mr-2 mt-1">mdi-map-marker-outline</v-icon>
+                            <div class="text-body-2" style="color: var(--sw-ink-2)">
                                 {{ fullAddressString }}
                             </div>
                         </div>
                         <div class="d-flex align-center">
-                            <v-icon size="18" style="color: #1e257c" class="mr-2">mdi-wallet-outline</v-icon>
-                            <span class="text-body-2 font-weight-medium text-grey-darken-2">Thanh toán:</span>
-                            <v-chip size="x-small" class="ml-2 font-weight-bold" style="background: #1e257c; color: white">
+                            <v-icon size="18" color="#4a7c59" class="mr-2">mdi-wallet-outline</v-icon>
+                            <span class="text-body-2 font-weight-medium" style="color: var(--sw-ink-2)">Thanh toán:</span>
+                            <v-chip size="x-small" color="#4a7c59" variant="flat" rounded="0" class="ml-2 font-weight-bold text-white">
                                 {{ paymentMethod === 'VNPAY' ? 'VNPay (Thanh toán trực tuyến)' : 'COD (Thanh toán khi nhận hàng)' }}
                             </v-chip>
                         </div>
                     </div>
 
                     <!-- Order Total Breakdown -->
-                    <div class="pa-4 rounded-lg border mb-6" style="border-color: #e2e8f0 !important">
-                        <div class="d-flex justify-space-between text-body-2 mb-2 text-grey-darken-1">
+                    <div class="pa-4 border mb-6" style="border-color: var(--sw-border) !important; border-radius: 2px">
+                        <div class="d-flex justify-space-between text-body-2 mb-2" style="color: var(--sw-ink-2)">
                             <span>Sản phẩm trong đơn:</span>
-                            <span class="font-weight-bold text-black">{{ cartStore.cartCount }} sản phẩm</span>
+                            <span class="font-weight-bold" style="color: var(--sw-title)">{{ cartStore.cartCount }} sản phẩm</span>
                         </div>
                         <div v-if="voucherDiscount > 0" class="d-flex justify-space-between text-body-2 mb-2 text-error font-weight-medium">
                             <span>Giảm giá Voucher:</span>
                             <span>-{{ formatPrice(voucherDiscount) }}</span>
                         </div>
-                        <div class="d-flex justify-space-between text-body-2 mb-3 text-grey-darken-1">
+                        <div class="d-flex justify-space-between text-body-2 mb-3" style="color: var(--sw-ink-2)">
                             <span>Phí vận chuyển (GHN):</span>
                             <span>{{ shippingFee === 0 ? 'Miễn phí' : formatPrice(shippingFee) }}</span>
                         </div>
                         <v-divider class="mb-3"></v-divider>
                         <div class="d-flex justify-space-between align-center">
-                            <span class="text-subtitle-1 font-weight-bold" style="color: #1e257c">Tổng thanh toán:</span>
-                            <span class="text-h5 font-weight-bold" style="color: #1e257c">{{ formatPrice(totalAmount) }}</span>
+                            <span class="text-subtitle-1 font-weight-bold" style="color: var(--sw-title)">Tổng thanh toán:</span>
+                            <span class="text-h5 font-weight-bold" style="color: var(--sw-accent)">{{ formatPrice(totalAmount) }}</span>
                         </div>
                     </div>
 
@@ -1391,8 +1386,8 @@ onUnmounted(() => {
                     <div class="d-flex ga-3">
                         <v-btn
                             variant="outlined"
-                            color="grey-darken-1"
-                            rounded="pill"
+                            color="#3a3835"
+                            rounded="0"
                             class="font-weight-bold text-none flex-grow-1"
                             height="46"
                             @click="showConfirmDialog = false"
@@ -1400,9 +1395,10 @@ onUnmounted(() => {
                             Quay lại sửa
                         </v-btn>
                         <v-btn
-                            style="background: #1e257c; color: white"
-                            rounded="pill"
-                            class="font-weight-bold text-none flex-grow-1"
+                            color="#4a7c59"
+                            variant="flat"
+                            rounded="0"
+                            class="font-weight-bold text-none flex-grow-1 text-white"
                             height="46"
                             :loading="loading"
                             @click="confirmAndExecuteCheckout"
@@ -1416,40 +1412,40 @@ onUnmounted(() => {
 
         <!-- Voucher Dialog -->
         <v-dialog v-model="showVoucherDialog" max-width="520" class="voucher-dialog">
-            <div class="modal-content">
-                <div class="pa-6" style="background: #1e257c">
+            <div class="modal-content" style="border: 1px solid var(--sw-border); border-radius: 2px; overflow: hidden">
+                <div class="pa-5" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
                     <div class="d-flex align-center justify-space-between">
                         <div class="d-flex align-center">
-                            <v-icon size="24" class="mr-3" style="color: #ffffff !important">mdi-ticket-percent</v-icon>
-                            <h3 class="text-h6 font-weight-bold mb-0" style="color: #e0f7fa !important">Chọn mã giảm giá</h3>
+                            <v-icon size="24" class="mr-3" color="#4a7c59">mdi-ticket-percent</v-icon>
+                            <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Chọn mã giảm giá</h3>
                         </div>
-                        <v-btn icon variant="text" size="small" @click="showVoucherDialog = false" style="color: #ffffff !important">
+                        <v-btn icon variant="text" size="small" @click="showVoucherDialog = false" color="#3a3835">
                             <v-icon>mdi-close</v-icon>
                         </v-btn>
                     </div>
                 </div>
                 <div class="pa-6 bg-white">
                     <div v-if="voucherLoading" class="text-center py-10">
-                        <v-progress-circular indeterminate color="#1e257c" size="40"></v-progress-circular>
-                        <p class="text-body-2 text-grey mt-4">Đang tải mã giảm giá...</p>
+                        <v-progress-circular indeterminate color="#4a7c59" size="40"></v-progress-circular>
+                        <p class="text-body-2 mt-4" style="color: var(--sw-muted)">Đang tải mã giảm giá...</p>
                     </div>
                     <div v-else-if="availableVouchers.length === 0" class="text-center py-10">
                         <div class="empty-voucher-icon mx-auto mb-4">
-                            <v-icon size="48" color="grey-lighten-2">mdi-ticket-outline</v-icon>
+                            <v-icon size="48" color="#94a3b8">mdi-ticket-outline</v-icon>
                         </div>
-                        <p class="text-body-1 text-grey-darken-1 font-weight-medium mb-2">Không có mã giảm giá</p>
-                        <p class="text-caption text-grey">Bạn chưa có mã giảm giá nào phù hợp với đơn hàng này.</p>
+                        <p class="text-body-1 font-weight-medium mb-2" style="color: var(--sw-title)">Không có mã giảm giá</p>
+                        <p class="text-caption" style="color: var(--sw-muted)">Bạn chưa có mã giảm giá nào phù hợp với đơn hàng này.</p>
                     </div>
                     <div v-else class="voucher-list">
                         <div
                             v-for="v in availableVouchers"
                             :key="v.id"
-                            class="voucher-item d-flex pa-4 mb-3 rounded-lg border"
+                            class="voucher-item d-flex pa-4 mb-3 border"
                             :class="{ 
                                 selected: selectedVoucher?.id === v.id,
                                 'opacity-60': v.donHangToiThieu && cartStore.cartTotal < v.donHangToiThieu 
                             }"
-                            style="cursor: pointer; transition: all 0.2s ease"
+                            style="cursor: pointer; transition: all 0.2s ease; border-radius: 2px"
                             @click="selectVoucher(v)"
                         >
                             <div class="voucher-badge mr-4 px-2">
@@ -1459,10 +1455,10 @@ onUnmounted(() => {
                             </div>
                             <div class="flex-grow-1">
                                 <div class="d-flex align-center justify-space-between mb-1">
-                                    <h4 class="text-body-2 font-weight-bold">
+                                    <h4 class="text-body-2 font-weight-bold" style="color: var(--sw-title)">
                                         {{ v.ten || v.ma || v.maPhieu || v.maPhieuGiamGia || 'Mã Voucher' }}
                                     </h4>
-                                    <v-icon v-if="selectedVoucher?.id === v.id" style="color: #1e257c" size="22">mdi-check-circle</v-icon>
+                                    <v-icon v-if="selectedVoucher?.id === v.id" color="#4a7c59" size="22">mdi-check-circle</v-icon>
                                     <div v-else class="unselected-radio"></div>
                                 </div>
                                 <p class="text-caption text-grey-darken-1 mb-1">
@@ -1475,8 +1471,8 @@ onUnmounted(() => {
                                     <span v-else>Giảm {{ formatPrice(v.soTienGiam || v.discountAmount || v.giamGia) }} trực tiếp</span>
                                 </p>
                                 <div class="d-flex align-center justify-space-between flex-wrap ga-1 mt-1">
-                                    <p v-if="v.donHangToiThieu" class="text-caption font-weight-bold mb-0" style="color: #1e257c">
-                                        <v-icon size="13" class="mr-1" style="color: #1e257c">mdi-cart-outline</v-icon>
+                                    <p v-if="v.donHangToiThieu" class="text-caption font-weight-bold mb-0" style="color: var(--sw-accent)">
+                                        <v-icon size="13" class="mr-1" color="#4a7c59">mdi-cart-outline</v-icon>
                                         Đơn tối thiểu: {{ formatPrice(v.donHangToiThieu) }}
                                     </p>
                                     <p v-else class="text-caption font-weight-bold mb-0 text-success">
@@ -1553,15 +1549,15 @@ onUnmounted(() => {
 
         <!-- Address Selector Modal -->
         <v-dialog v-model="showAddressSelectorModal" max-width="650">
-            <v-card class="rounded-xl overflow-hidden">
-                <v-card-title class="d-flex align-center py-4 px-6 bg-indigo-darken-4 text-white" style="background: #1e257c">
-                    <v-icon icon="mdi-book-account-outline" class="mr-3" color="white"></v-icon>
+            <v-card style="border-radius: 2px" class="overflow-hidden">
+                <v-card-title class="d-flex align-center py-4 px-6" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)">
+                    <v-icon icon="mdi-book-account-outline" class="mr-3" color="#4a7c59"></v-icon>
                     Sổ địa chỉ đã lưu
                     <v-spacer></v-spacer>
                     <v-btn
                         icon="mdi-close"
                         variant="text"
-                        color="white"
+                        color="#3a3835"
                         density="compact"
                         @click="showAddressSelectorModal = false"
                     ></v-btn>
@@ -1569,11 +1565,13 @@ onUnmounted(() => {
 
                 <v-card-text class="pa-6">
                     <div v-if="userAddresses.length === 0" class="text-center py-8">
-                        <v-icon size="48" color="grey">mdi-map-marker-off-outline</v-icon>
-                        <p class="text-body-1 text-grey mt-2">Bạn chưa lưu địa chỉ nào trong sổ địa chỉ</p>
+                        <v-icon size="48" color="#94a3b8">mdi-map-marker-off-outline</v-icon>
+                        <p class="text-body-1 mt-2" style="color: var(--sw-muted)">Bạn chưa lưu địa chỉ nào trong sổ địa chỉ</p>
                         <v-btn
-                            style="background: #1e257c; color: white"
-                            class="rounded-pill mt-2 font-weight-bold"
+                            color="#4a7c59"
+                            variant="flat"
+                            rounded="0"
+                            class="mt-2 font-weight-bold text-white"
                             @click="
                                 showAddressSelectorModal = false;
                                 openAddAddressModal();
@@ -1587,32 +1585,32 @@ onUnmounted(() => {
                             v-for="addr in userAddresses"
                             :key="addr.id"
                             variant="outlined"
-                            class="pa-4 rounded-lg cursor-pointer"
-                            style="border: 1.5px solid #e2e8f0; transition: all 0.2s ease"
+                            class="pa-4 cursor-pointer"
+                            style="border: 1px solid var(--sw-border); border-radius: 2px; transition: all 0.2s ease"
                             @click="applySavedAddress(addr)"
                         >
                             <div class="d-flex align-center justify-space-between mb-1">
                                 <div class="d-flex align-center">
-                                    <span class="font-weight-bold text-subtitle-1 text-slate-900 mr-2">{{ addr.tenNguoiNhan }}</span>
-                                    <span class="text-body-2 text-grey-darken-1">({{ addr.sdtNguoiNhan }})</span>
+                                    <span class="font-weight-bold text-subtitle-1 mr-2" style="color: var(--sw-title)">{{ addr.tenNguoiNhan }}</span>
+                                    <span class="text-body-2" style="color: var(--sw-muted)">({{ addr.sdtNguoiNhan }})</span>
                                 </div>
-                                <v-chip v-if="addr.laMacDinh" color="amber-darken-3" size="x-small" variant="flat" class="font-weight-bold">
+                                <v-chip v-if="addr.laMacDinh" color="#4a7c59" size="x-small" variant="flat" rounded="0" class="font-weight-bold text-white">
                                     Mặc định
                                 </v-chip>
                             </div>
-                            <p class="text-body-2 text-grey-darken-3 mb-0">
-                                <v-icon size="16" color="#1e257c" class="mr-1">mdi-map-marker</v-icon>
+                            <p class="text-body-2 mb-0" style="color: var(--sw-ink-2)">
+                                <v-icon size="16" color="#4a7c59" class="mr-1">mdi-map-marker</v-icon>
                                 {{ formatFullAddressString(addr) }}
                             </p>
                         </v-card>
                     </div>
                 </v-card-text>
 
-                <v-card-actions class="pa-4 bg-grey-lighten-4 d-flex justify-space-between">
+                <v-card-actions class="pa-4 d-flex justify-space-between" style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)">
                     <v-btn
                         variant="text"
                         class="text-none font-weight-bold"
-                        style="color: #1e257c"
+                        style="color: var(--sw-accent)"
                         @click="
                             showAddressSelectorModal = false;
                             openAddAddressModal();
@@ -1620,7 +1618,7 @@ onUnmounted(() => {
                     >
                         + Thêm địa chỉ mới
                     </v-btn>
-                    <v-btn variant="outlined" class="text-none font-weight-bold rounded-pill" @click="showAddressSelectorModal = false">
+                    <v-btn variant="outlined" rounded="0" class="text-none font-weight-bold" @click="showAddressSelectorModal = false">
                         Đóng
                     </v-btn>
                 </v-card-actions>
@@ -1629,15 +1627,15 @@ onUnmounted(() => {
 
         <!-- Quick Add Address Modal -->
         <v-dialog v-model="showNewAddressModal" max-width="600" persistent>
-            <v-card class="rounded-xl overflow-hidden">
-                <v-card-title class="d-flex align-center py-4 px-6 text-white" style="background: #1e257c">
-                    <v-icon icon="mdi-map-marker-plus-outline" class="mr-3" color="white"></v-icon>
+            <v-card style="border-radius: 2px" class="overflow-hidden">
+                <v-card-title class="d-flex align-center py-4 px-6" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)">
+                    <v-icon icon="mdi-map-marker-plus-outline" class="mr-3" color="#4a7c59"></v-icon>
                     Thêm nhanh địa chỉ giao hàng mới
                     <v-spacer></v-spacer>
                     <v-btn
                         icon="mdi-close"
                         variant="text"
-                        color="white"
+                        color="#3a3835"
                         density="compact"
                         :disabled="newAddressLoading"
                         @click="showNewAddressModal = false"
@@ -1740,14 +1738,14 @@ onUnmounted(() => {
                             <v-checkbox
                                 v-model="newAddressForm.laMacDinh"
                                 label="Đặt làm địa chỉ mặc định"
-                                color="#1e257c"
+                                color="#4a7c59"
                                 hide-details
                             ></v-checkbox>
                         </v-col>
                     </v-row>
                 </v-card-text>
 
-                <v-card-actions class="pa-4 bg-grey-lighten-4 d-flex justify-end ga-2">
+                <v-card-actions class="pa-4 d-flex justify-end ga-2" style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)">
                     <v-btn
                         variant="text"
                         class="text-none font-weight-bold"
@@ -1757,9 +1755,10 @@ onUnmounted(() => {
                         Hủy
                     </v-btn>
                     <v-btn
-                        style="background: #1e257c; color: white"
+                        color="#4a7c59"
                         variant="flat"
-                        class="text-none font-weight-bold px-6 rounded-pill"
+                        rounded="0"
+                        class="text-none font-weight-bold px-6 text-white"
                         :loading="newAddressLoading"
                         @click="handleSaveNewAddress"
                     >
@@ -1771,16 +1770,16 @@ onUnmounted(() => {
 
         <!-- Modal Cảnh báo Voucher Chưa đủ điều kiện tối thiểu -->
         <v-dialog v-model="showVoucherIneligibleModal" max-width="480" persistent>
-            <v-card class="rounded-xl overflow-hidden shadow-2xl">
-                <div class="pa-4 d-flex align-center justify-space-between text-white" style="background: #1e257c">
+            <v-card style="border-radius: 2px" class="overflow-hidden shadow-2xl">
+                <div class="pa-4 d-flex align-center justify-space-between" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)">
                     <div class="d-flex align-center">
-                        <v-icon class="mr-2" color="amber-lighten-2">mdi-alert-circle</v-icon>
+                        <v-icon class="mr-2" color="#4a7c59">mdi-alert-circle</v-icon>
                         <span class="font-weight-bold text-subtitle-1">Chưa đạt đơn hàng tối thiểu</span>
                     </div>
-                    <v-btn icon="mdi-close" variant="text" size="small" color="white" @click="showVoucherIneligibleModal = false"></v-btn>
+                    <v-btn icon="mdi-close" variant="text" size="small" color="#3a3835" @click="showVoucherIneligibleModal = false"></v-btn>
                 </div>
                 <v-card-text class="pa-6">
-                    <div class="pa-4 rounded-xl mb-4" style="background: #fffbeb; border: 1px solid #fde68a">
+                    <div class="pa-4 mb-4" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 2px">
                         <div class="d-flex align-center mb-2">
                             <v-icon color="#b45309" size="20" class="mr-2">mdi-ticket-percent</v-icon>
                             <strong style="color: #92400e">{{ ineligibleVoucherInfo?.voucher?.ten || ineligibleVoucherInfo?.voucher?.ma }}</strong>
@@ -1821,9 +1820,10 @@ onUnmounted(() => {
                         Gỡ phiếu giảm giá
                     </v-btn>
                     <v-btn
-                        style="background: #1e257c; color: white !important"
+                        color="#4a7c59"
                         variant="flat"
-                        class="flex-grow-1 font-weight-bold rounded-pill text-none"
+                        rounded="0"
+                        class="flex-grow-1 font-weight-bold text-none text-white"
                         @click="handleContinueShopping"
                     >
                         <v-icon start size="16">mdi-cart-plus</v-icon>
@@ -1908,52 +1908,92 @@ onUnmounted(() => {
 <style scoped>
 .checkout-page {
     background: #ffffff !important;
-    color: #0b0f19;
+    color: var(--sw-ink);
 }
 
+.checkout-page :deep(.section-block),
 .checkout-page :deep(.checkout-card),
 .checkout-page :deep(.summary-card) {
     border-radius: 2px !important;
-    border: 1px solid #e2e8f0 !important;
+    border: 1px solid var(--sw-border) !important;
     box-shadow: none !important;
+    background: #ffffff;
+}
+
+.checkout-page :deep(.step-number),
+.checkout-page :deep(.summary-icon),
+.checkout-page :deep(.voucher-icon-small) {
+    width: 40px;
+    height: 40px;
+    background: var(--sw-accent) !important;
+    border-radius: 2px !important;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.checkout-page :deep(.delivery-icon) {
+    width: 48px;
+    height: 48px;
+    background: var(--sw-accent-soft);
+    border: 1px solid var(--sw-accent-border);
+    border-radius: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.checkout-page :deep(.voucher-applied) {
+    background: var(--sw-accent-soft);
+    border: 1px solid var(--sw-accent-border);
+    border-radius: 2px;
+}
+
+.checkout-page :deep(.price-breakdown) {
+    background: var(--sw-surface);
+    border: 1px solid var(--sw-border);
+    border-radius: 2px;
 }
 
 .checkout-page :deep(.total-bar) {
-    background: #f5f6f8 !important;
-    border: 1px solid #e2e8f0 !important;
+    background: var(--sw-surface) !important;
+    border: 1px solid var(--sw-border) !important;
+    border-left: 3px solid var(--sw-accent) !important;
     border-radius: 2px !important;
 }
 
 .checkout-page :deep(.total-label) {
-    color: #0b0f19 !important;
+    color: var(--sw-title) !important;
     font-family: 'JetBrains Mono', monospace;
     font-variant-numeric: tabular-nums;
 }
 
 .checkout-page :deep(.place-order-btn) {
-    background: #0b0f19 !important;
+    background: var(--sw-accent) !important;
     color: #ffffff !important;
     border-radius: 2px !important;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.04em;
     text-transform: uppercase;
 }
 
 .checkout-page :deep(.place-order-btn:hover) {
-    background: #2563eb !important;
+    background: var(--sw-accent-hover) !important;
 }
 
 :deep(.v-field) {
     font-size: 0.95rem;
 }
 
-.confirm-dialog-header,
-.confirm-dialog-header h3,
-.confirm-dialog-header .text-white,
-.confirm-dialog-header :deep(.v-icon),
-.confirm-dialog-header :deep(i),
-.confirm-dialog-header :deep(svg) {
-    color: #ffffff !important;
-    fill: #ffffff !important;
+.confirm-dialog-header {
+    background: var(--sw-surface) !important;
+    border-bottom: 2px solid var(--sw-accent) !important;
+    color: var(--sw-title) !important;
+}
+
+.confirm-dialog-header h3 {
+    color: var(--sw-title) !important;
 }
 
 @media (max-width: 768px) {

@@ -22,7 +22,7 @@ const decoratedShoes = computed(() => {
     return props.products.map((p, index) => ({
         title: p.title || 'AEROSTRIDE',
         tag: p.category || p.subtitle || 'PREMIUM',
-        color: index === 0 ? '#2962FF' : index === 1 ? '#D50000' : '#6200EA',
+        color: index === 0 ? '#4a7c59' : index === 1 ? '#D50000' : '#475569',
         bgType: index === 0 ? 'rain' : index === 1 ? 'cubes' : 'orbits',
         rotation:
             index === 0 ? 'rotate(-22deg) translateY(-8px)' : index === 1 ? 'rotate(12deg) translateX(10px)' : 'rotate(0deg) scale(1.05)',
@@ -259,7 +259,7 @@ watch(
                         </div>
 
                         <div class="controls-overlay">
-                            <v-btn icon size="x-large" variant="plain" color="blue-darken-4" class="nav-btn" @click="prevCard">
+                            <v-btn icon size="x-large" variant="plain" color="#4a7c59" class="nav-btn" @click="prevCard">
                                 <v-icon size="48">mdi-chevron-left</v-icon>
                             </v-btn>
 
@@ -273,7 +273,7 @@ watch(
                                 ></span>
                             </div>
 
-                            <v-btn icon size="x-large" variant="plain" color="blue-darken-4" class="nav-btn" @click="nextCard">
+                            <v-btn icon size="x-large" variant="plain" color="#4a7c59" class="nav-btn" @click="nextCard">
                                 <v-icon size="48">mdi-chevron-right</v-icon>
                             </v-btn>
                         </div>

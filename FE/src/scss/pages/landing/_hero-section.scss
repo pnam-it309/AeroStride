@@ -126,18 +126,18 @@
 }
 
 .hero-btn {
-    background: linear-gradient(135deg, #0c3866 0%, #1e40af 50%, #2563eb 100%) !important;
+    background: linear-gradient(135deg, #4a7c59 0%, #3b6648 100%) !important;
     color: #ffffff !important;
     border: none !important;
     font-weight: 700 !important;
     font-size: 1.05rem !important;
     letter-spacing: 0.5px !important;
-    box-shadow: 0 10px 25px -5px rgba(12, 56, 102, 0.45) !important;
+    box-shadow: 0 10px 25px -5px rgba(74, 124, 89, 0.35) !important;
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1) !important;
 
     &:hover {
         transform: translateY(-3px) scale(1.03) !important;
-        box-shadow: 0 15px 30px -5px rgba(12, 56, 102, 0.6) !important;
+        box-shadow: 0 15px 30px -5px rgba(74, 124, 89, 0.48) !important;
     }
 
     &:active {

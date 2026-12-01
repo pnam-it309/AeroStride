@@ -3,6 +3,7 @@ import { ref, onMounted } from 'vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
@@ -12,7 +13,7 @@ const searchQuery = ref('');
 const categories = [
     { icon: 'mdi-truck-delivery-outline', title: 'Vận chuyển & Giao nhận' },
     { icon: 'mdi-sync', title: 'Đổi trả 30 ngày' },
-    { icon: 'mdi-lock-shield-outline', title: 'Chính sách bảo mật' },
+    { icon: 'mdi-shield-lock-outline', title: 'Chính sách bảo mật' },
     { icon: 'mdi-file-document-check-outline', title: 'Điều khoản dịch vụ' }
 ];
 
@@ -85,54 +86,63 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="app-container bg-grey-lighten-4">
+    <div class="app-container sw-page bg-white min-vh-100">
         <MainHeader />
 
         <main class="main-content">
-            <!-- Search Hero Section -->
-            <div class="help-hero py-16 bg-primary text-white text-center">
-                <v-container maxWidth="800">
-                    <h1 class="text-h3 font-weight-black mb-6">XIN CHÀO, CHÚNG TÔI CÓ THỂ GIÚP GÌ CHO BẠN?</h1>
-                    <v-text-field
-                        v-model="searchQuery"
-                        placeholder="Nhập câu hỏi của bạn (VD: đổi trả, vận chuyển...)"
-                        variant="solo"
-                        rounded="xl"
-                        prepend-inner-icon="mdi-magnify"
-                        hide-details
-                        class="search-input mx-auto"
-                        bg-color="white"
-                        color="primary"
-                        maxlength="100"
-                    ></v-text-field>
-                </v-container>
-            </div>
+            <!-- Unified Store Page Header -->
+            <StorePageHeader
+                kicker="01 // TRUNG TÂM HỖ TRỢ"
+                title="Trung tâm trợ giúp"
+                subtitle="Giải đáp nhanh chóng các thắc mắc về vận chuyển, đổi trả 30 ngày và bảo mật tài khoản."
+                :breadcrumbs="[{ label: 'Trung tâm hỗ trợ' }]"
+            >
+                <template #right>
+                    <div style="min-width: 280px; width: 340px; max-width: 100%">
+                        <v-text-field
+                            v-model="searchQuery"
+                            placeholder="Tìm câu hỏi (đổi trả, giao hàng...)"
+                            variant="outlined"
+                            rounded="0"
+                            density="compact"
+                            prepend-inner-icon="mdi-magnify"
+                            hide-details
+                            class="search-input"
+                            bg-color="white"
+                            color="#4a7c59"
+                            maxlength="100"
+                        ></v-text-field>
+                    </div>
+                </template>
+            </StorePageHeader>
 
-            <v-container class="py-12">
+            <v-container class="py-12" style="max-width: 1120px">
                 <!-- Categories Grid -->
                 <v-row class="mb-12" justify="center">
                     <v-col v-for="(cat, i) in categories" :key="i" cols="6" sm="3">
                         <v-card
-                            class="text-center pa-6 rounded-xl hover-card cursor-pointer h-100 d-flex flex-column align-center justify-center elevation-2"
+                            class="text-center pa-6 hover-card cursor-pointer h-100 d-flex flex-column align-center justify-center"
+                            elevation="0"
+                            style="border: 1px solid var(--sw-border); border-radius: 2px; background: var(--sw-surface)"
                         >
-                            <v-icon size="48" color="primary" class="mb-4">{{ cat.icon }}</v-icon>
-                            <h3 class="text-subtitle-1 font-weight-bold text-grey-darken-3">{{ cat.title }}</h3>
+                            <v-icon size="42" color="#4a7c59" class="mb-3">{{ cat.icon }}</v-icon>
+                            <h3 class="text-subtitle-1 font-weight-bold" style="color: var(--sw-title)">{{ cat.title }}</h3>
                         </v-card>
                     </v-col>
                 </v-row>
 
                 <!-- FAQ Section -->
                 <div class="max-w-800 mx-auto">
-                    <h2 class="text-h4 font-weight-black text-center mb-10 text-grey-darken-4">CÂU HỎI THƯỜNG GẶP</h2>
+                    <h2 class="text-h4 font-weight-bold text-center mb-10" style="color: var(--sw-title)">Câu hỏi thường gặp</h2>
 
                     <div v-for="(section, idx) in faqs" :key="idx" class="mb-10">
-                        <h3 class="text-h5 font-weight-bold mb-6 text-primary">{{ section.title }}</h3>
-                        <v-expansion-panels variant="accordion" class="rounded-xl overflow-hidden elevation-2">
-                            <v-expansion-panel v-for="(item, itemIdx) in section.items" :key="itemIdx" class="mb-1 border-b">
-                                <v-expansion-panel-title class="font-weight-bold text-body-1 py-4">
+                        <h3 class="text-h6 font-weight-bold mb-4" style="color: var(--sw-accent)">{{ section.title }}</h3>
+                        <v-expansion-panels variant="accordion" class="overflow-hidden" style="border: 1px solid var(--sw-border); border-radius: 2px">
+                            <v-expansion-panel v-for="(item, itemIdx) in section.items" :key="itemIdx" elevation="0" class="border-b">
+                                <v-expansion-panel-title class="font-weight-bold text-body-1 py-4" style="color: var(--sw-title)">
                                     {{ item.q }}
                                 </v-expansion-panel-title>
-                                <v-expansion-panel-text class="text-body-1 text-grey-darken-2 bg-grey-lighten-5 pt-4 pb-4 leading-relaxed">
+                                <v-expansion-panel-text class="text-body-1 pt-4 pb-4 leading-relaxed" style="background: var(--sw-surface); color: var(--sw-ink-2)">
                                     {{ item.a }}
                                 </v-expansion-panel-text>
                             </v-expansion-panel>
@@ -140,11 +150,11 @@ onMounted(() => {
                     </div>
 
                     <!-- Contact Banner -->
-                    <v-card class="bg-blue-grey-darken-4 text-white rounded-xl pa-8 text-center mt-12">
-                        <v-icon size="48" class="mb-4">mdi-headset</v-icon>
-                        <h3 class="text-h5 font-weight-bold mb-2">Vẫn cần hỗ trợ?</h3>
-                        <p class="text-body-1 mb-6 opacity-80">Đội ngũ chăm sóc khách hàng của chúng tôi luôn sẵn sàng 24/7</p>
-                        <v-btn color="white" variant="flat" size="large" rounded="xl" class="text-primary font-weight-bold" to="/lien-he">
+                    <v-card class="pa-8 text-center mt-12" elevation="0" style="background: var(--sw-surface); border: 1px solid var(--sw-border); border-top: 3px solid var(--sw-accent); border-radius: 2px">
+                        <v-icon size="48" color="#4a7c59" class="mb-4">mdi-headset</v-icon>
+                        <h3 class="text-h5 font-weight-bold mb-2" style="color: var(--sw-title)">Vẫn cần hỗ trợ?</h3>
+                        <p class="text-body-1 mb-6" style="color: var(--sw-ink-2)">Đội ngũ chăm sóc khách hàng của chúng tôi luôn sẵn sàng 24/7</p>
+                        <v-btn color="#4a7c59" variant="flat" size="large" rounded="0" class="font-weight-bold text-none text-white px-8" to="/lien-he">
                             Liên hệ ngay
                         </v-btn>
                     </v-card>
@@ -160,26 +170,25 @@ onMounted(() => {
 
 <style scoped>
 .main-content {
-    padding-top: 60px;
+    padding-top: var(--sw-header-offset, 108px);
+}
+
+@media (max-width: 959px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
+    }
 }
 
 .search-input {
     max-width: 600px;
 }
-.search-input :deep(.v-field__input) {
-    padding-top: 16px;
-    padding-bottom: 16px;
-    font-size: 1.1rem;
-}
 
 .hover-card {
-    transition:
-        transform 0.3s ease,
-        box-shadow 0.3s ease;
+    transition: transform 0.2s ease, border-color 0.2s ease;
 }
 .hover-card:hover {
-    transform: translateY(-8px);
-    box-shadow: 0 12px 24px rgba(0, 0, 0, 0.1) !important;
+    transform: translateY(-4px);
+    border-color: var(--sw-accent) !important;
 }
 
 .max-w-800 {

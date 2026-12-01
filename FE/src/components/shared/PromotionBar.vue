@@ -55,23 +55,23 @@ onUnmounted(() => {
 .promo-text {
     font-size: 0.85rem;
     font-weight: 700;
-    color: #111;
+    color: #3a3835;
 }
 
 .promo-link,
 .promo-details {
     font-size: 0.85rem;
     font-weight: 800;
-    color: #111;
+    color: #4a7c59;
     text-decoration: underline;
     &:hover {
-        opacity: 0.7;
+        opacity: 0.8;
     }
 }
 
 .promo-details {
     text-decoration: none;
-    border-bottom: 1px solid #111;
+    border-bottom: 1px solid #4a7c59;
     padding-bottom: 1px;
 }
 

@@ -73,13 +73,13 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="success-page bg-white min-vh-100">
+    <div class="success-page sw-page bg-white min-vh-100">
         <MainHeader />
-        <div style="height: 104px"></div>
+        <div class="sw-header-spacer"></div>
 
         <div class="success-wrapper">
             <div v-if="loading" class="text-center py-16">
-                <v-progress-circular indeterminate color="#1e257c" size="48" width="4"></v-progress-circular>
+                <v-progress-circular indeterminate color="#4a7c59" size="48" width="4"></v-progress-circular>
                 <p class="text-body-2 text-grey mt-4">Đang tải thông tin đơn hàng...</p>
             </div>
 
@@ -91,16 +91,15 @@ onMounted(async () => {
                 <h1 class="success-title">Đặt hàng thành công!</h1>
 
                 <p class="order-code">
-                    <strong>Mã đơn hàng: #{{ order.maHoaDon }}</strong>
+                    <strong>Mã đơn hàng: #<span class="sw-mono-num">{{ order.maHoaDon }}</span></strong>
                 </p>
                 <p class="order-status">Trạng thái: {{ order.trangThaiDisplay }}</p>
-                <p class="order-total">Tổng thanh toán: {{ formatPrice(order.tongTienSauGiam) }}</p>
+                <p class="order-total sw-mono-num">Tổng thanh toán: {{ formatPrice(order.tongTienSauGiam) }}</p>
 
                 <p class="order-desc">Đơn hàng của bạn đã được ghi nhận. Chúng tôi sẽ xác nhận và giao hàng trong thời gian sớm nhất.</p>
 
                 <v-btn
-                    style="background: #1e257c; color: white"
-                    rounded="pill"
+                    style="background: #4a7c59; color: white"
                     size="large"
                     class="font-weight-bold text-none px-8"
                     @click="router.push('/')"
@@ -118,8 +117,7 @@ onMounted(async () => {
                 <p class="order-desc">Đơn hàng của bạn đã được ghi nhận vào hệ thống. Cảm ơn bạn đã tin tưởng và mua sắm tại AeroStride!</p>
 
                 <v-btn
-                    style="background: #1e257c; color: white"
-                    rounded="pill"
+                    style="background: #4a7c59; color: white"
                     size="large"
                     class="font-weight-bold text-none px-8 mt-2"
                     @click="router.push('/')"
@@ -141,23 +139,25 @@ onMounted(async () => {
     display: flex;
     justify-content: center;
     align-items: flex-start;
-    padding: 48px 16px 80px;
+    padding: 56px 16px 80px;
 }
 
 .success-block {
-    border: 1px solid #e0e0e0;
+    border: 1px solid #e6e1d8;
+    border-top: 3px solid #4a7c59;
     background: #fff;
     padding: 48px 40px;
     max-width: 480px;
     width: 100%;
     text-align: center;
+    border-radius: 2px;
 }
 
 .check-circle {
     width: 72px;
     height: 72px;
-    background: #1e257c;
-    border-radius: 50%;
+    background: #4a7c59;
+    border-radius: 2px;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -175,32 +175,32 @@ onMounted(async () => {
 .success-title {
     font-size: 1.5rem;
     font-weight: 800;
-    color: #1e257c;
+    color: #3a3835;
     margin-bottom: 20px;
 }
 
 .order-code {
     font-size: 1rem;
-    color: #111;
+    color: #3a3835;
     margin-bottom: 8px;
 }
 
 .order-status {
     font-size: 0.95rem;
-    color: #444;
+    color: #475569;
     margin-bottom: 8px;
 }
 
 .order-total {
     font-size: 1rem;
-    color: #1e257c;
-    font-weight: 600;
+    color: #4a7c59;
+    font-weight: 700;
     margin-bottom: 20px;
 }
 
 .order-desc {
     font-size: 0.9rem;
-    color: #666;
+    color: #64748b;
     line-height: 1.6;
     margin-bottom: 32px;
 }

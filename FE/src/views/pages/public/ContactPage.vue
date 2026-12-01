@@ -1,6 +1,7 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
@@ -91,28 +92,15 @@ onMounted(() => {
         <MainHeader />
 
         <main class="main-content">
-            <!-- Header Section: Logo Blue Gradient + Crisp White Text -->
-            <div class="page-header py-14 mb-10 text-white">
-                <v-container>
-                    <div class="d-flex justify-center mb-3">
-                        <v-chip
-                            variant="flat"
-                            size="small"
-                            class="font-weight-black px-4 shadow-sm"
-                            style="background-color: rgba(255, 255, 255, 0.15) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.25) !important;"
-                        >
-                            <v-icon start size="16" color="white">mdi-phone-in-talk-outline</v-icon>
-                            AEROSTRIDE SUPPORT
-                        </v-chip>
-                    </div>
-                    <h1 class="page-header-title font-weight-black text-center mb-3">LIÊN HỆ VỚI AEROSTRIDE</h1>
-                    <p class="page-header-subtitle text-center text-subtitle-1 max-w-600 mx-auto">
-                        Chúng tôi luôn sẵn sàng lắng nghe, giải đáp thắc mắc và hỗ trợ bạn 24/7.
-                    </p>
-                </v-container>
-            </div>
+            <!-- Unified Swiss Editorial Page Header -->
+            <StorePageHeader
+                kicker="01 // AEROSTRIDE SUPPORT"
+                title="Liên Hệ Với AeroStride"
+                subtitle="Chúng tôi luôn sẵn sàng lắng nghe, giải đáp thắc mắc về sản phẩm, size giày và hỗ trợ đơn hàng 24/7."
+                :breadcrumbs="[{ label: 'Liên hệ' }]"
+            />
 
-            <v-container class="py-16">
+            <v-container class="py-12">
                 <!-- Direct Info Cards -->
                 <v-row class="mb-12">
                     <v-col cols="12" sm="6" md="3">
@@ -313,7 +301,13 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .main-content {
-    padding-top: 108px;
+    padding-top: var(--sw-header-offset, 108px);
+}
+
+@media (max-width: 960px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
+    }
 }
 
 .max-w-600 {
@@ -324,14 +318,14 @@ onMounted(() => {
     width: 52px;
     height: 52px;
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid #e6e1d8;
     display: flex;
     align-items: center;
     justify-content: center;
 }
 
 .bg-blue-lighten {
-    background: #eff6ff;
+    background: #edf5f0;
 }
 
 .bg-green-lighten {
@@ -350,7 +344,7 @@ onMounted(() => {
     transition: border-color 0.2s ease, transform 0.2s ease;
     &:hover {
         transform: translateY(-2px);
-        border-color: #0b0f19 !important;
+        border-color: #4a7c59 !important;
     }
 }
 
@@ -359,11 +353,11 @@ onMounted(() => {
 }
 
 .shadow-blue {
-    background: #0b0f19 !important;
+    background: #4a7c59 !important;
     color: #ffffff !important;
     box-shadow: none !important;
     &:hover {
-        background: #2563eb !important;
+        background: #3b6648 !important;
     }
 }
 
@@ -374,37 +368,5 @@ onMounted(() => {
 
 .map-container iframe {
     display: block;
-}
-
-.page-header {
-    background: #0b0f19 !important;
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-    background-size: 40px 40px !important;
-    position: relative;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: none !important;
-    color: #ffffff !important;
-}
-
-.page-header-title {
-    font-family: 'Be Vietnam Pro', sans-serif !important;
-    color: #ffffff !important;
-    letter-spacing: -0.03em;
-    font-size: clamp(1.6rem, 2.8vw, 2.4rem) !important;
-    line-height: 1.15 !important;
-    white-space: nowrap;
-}
-
-@media (max-width: 600px) {
-    .page-header-title {
-        white-space: normal;
-    }
-}
-
-.page-header-subtitle {
-    color: #94a3b8 !important;
-    font-weight: 400;
 }
 </style>

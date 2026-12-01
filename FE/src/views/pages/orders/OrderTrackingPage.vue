@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import { dichVuDatHang } from '@/services/public/dichVuDatHang';
@@ -74,31 +75,28 @@ const handleTrackOrder = async () => {
 <template>
     <div class="order-tracking-page sw-page min-vh-100 d-flex flex-column">
         <MainHeader />
-        <div style="height: 108px"></div>
+        <div class="sw-header-spacer"></div>
 
-        <!-- Swiss Architectural Ink-Black Banner Header -->
-        <div class="tracking-banner sw-page-header sw-page-header--ink">
-            <div class="sw-container text-center">
-                <span class="sw-kicker sw-kicker--light mb-3">01 // TRA CỨU VẬN ĐƠN</span>
-                <h1 class="sw-page-title text-white" style="color: #ffffff !important">Tra Cứu Đơn Hàng</h1>
-                <p class="sw-page-subtitle mx-auto mb-0">
-                    Theo dõi hành trình đơn hàng chính xác theo mã hóa đơn hoặc số điện thoại nhận hàng.
-                </p>
-            </div>
-        </div>
+        <!-- Unified Swiss Editorial Page Header -->
+        <StorePageHeader
+            kicker="01 // TRA CỨU VẬN ĐƠN"
+            title="Tra Cứu Đơn Hàng"
+            subtitle="Theo dõi hành trình đơn hàng chính xác theo mã hóa đơn hoặc số điện thoại nhận hàng."
+            :breadcrumbs="[{ label: 'Tra cứu đơn hàng' }]"
+        />
 
         <!-- Tracking Form Box -->
-        <v-container style="max-width: 700px" class="mt-n6 mb-12 flex-grow-1 position-relative z-index-1">
+        <v-container style="max-width: 720px" class="py-10 flex-grow-1 position-relative z-index-1">
             <v-card class="pa-8 bg-white tracking-form-card">
-                <div v-if="authStore.isLoggedIn" class="d-flex align-center justify-space-between flex-wrap ga-3 pa-4 mb-6 border" style="background: #f5f6f8; border-color: #e2e8f0 !important; border-radius: 2px">
+                <div v-if="authStore.isLoggedIn" class="d-flex align-center justify-space-between flex-wrap ga-3 pa-4 mb-6 border" style="background: #f1ede5; border-color: #e6e1d8 !important; border-radius: 2px">
                     <div class="d-flex align-center ga-3">
-                        <v-icon color="#0b0f19" size="24">mdi-account-check-outline</v-icon>
+                        <v-icon color="#4a7c59" size="24">mdi-account-check-outline</v-icon>
                         <div>
-                            <div class="text-subtitle-2 font-weight-bold" style="color: #0b0f19">Bạn đang đăng nhập tài khoản</div>
+                            <div class="text-subtitle-2 font-weight-bold" style="color: #3a3835">Bạn đang đăng nhập tài khoản</div>
                             <div class="text-caption text-slate-600">Xem toàn bộ lịch sử đơn hàng đã mua tại Đơn hàng của tôi.</div>
                         </div>
                     </div>
-                    <v-btn :to="PATH.ORDERS" variant="flat" style="background: #0b0f19; color: #ffffff !important" class="text-none font-weight-bold">
+                    <v-btn :to="PATH.ORDERS" variant="flat" style="background: #4a7c59; color: #ffffff !important" class="text-none font-weight-bold">
                         Đến Đơn hàng của tôi
                     </v-btn>
                 </div>
@@ -158,9 +156,9 @@ const handleTrackOrder = async () => {
                 <div class="text-center mt-8 pt-6 border-t">
                     <p class="text-body-2 text-slate-600 mb-0">
                         Đã có tài khoản?
-                        <a :href="PATH.LOGIN" class="font-weight-bold" style="color: #2563eb">Đăng nhập</a>
+                        <a :href="PATH.LOGIN" class="font-weight-bold" style="color: #4a7c59">Đăng nhập</a>
                         để xem toàn bộ lịch sử
-                        <a :href="PATH.ORDERS" class="font-weight-bold" style="color: #0b0f19">Đơn mua của tôi</a>.
+                        <a :href="PATH.ORDERS" class="font-weight-bold" style="color: #3a3835">Đơn mua của tôi</a>.
                     </p>
                 </div>
             </v-card>
@@ -173,20 +171,13 @@ const handleTrackOrder = async () => {
 
 <style scoped>
 .order-tracking-page {
-    background: #f5f6f8;
-}
-
-.tracking-banner {
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-    background-size: 40px 40px !important;
+    background: #ffffff;
 }
 
 .tracking-form-card {
     border-radius: 2px !important;
-    border: 1px solid #0b0f19 !important;
-    border-top: 3px solid #2563eb !important;
+    border: 1px solid #e6e1d8 !important;
+    border-top: 3px solid #4a7c59 !important;
     box-shadow: none !important;
 }
 
@@ -201,7 +192,7 @@ const handleTrackOrder = async () => {
 }
 
 .tracking-submit-btn {
-    background: #0b0f19 !important;
+    background: #4a7c59 !important;
     color: #ffffff !important;
     border-radius: 2px !important;
     letter-spacing: 0.08em;
@@ -209,6 +200,6 @@ const handleTrackOrder = async () => {
 }
 
 .tracking-submit-btn:hover {
-    background: #2563eb !important;
+    background: #3b6648 !important;
 }
 </style>

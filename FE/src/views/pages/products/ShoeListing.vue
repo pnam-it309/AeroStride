@@ -2,6 +2,7 @@
 import { ref, onMounted, onUnmounted, watch, computed, nextTick } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import { dichVuSanPhamPublic } from '@/services/public/dichVuSanPhamPublic';
@@ -403,27 +404,20 @@ const closeMobileFilter = () => {
 </script>
 
 <template>
-    <div class="shoe-listing-page bg-layout min-vh-100">
+    <div class="shoe-listing-page sw-page min-vh-100">
         <!-- Global Header -->
         <MainHeader />
 
         <div class="header-spacing"></div>
 
-        <v-container fluid class="main-catalog-container py-8">
-            <!-- Breadcrumbs -->
-            <div class="breadcrumbs-row mb-2">
-                <span class="crumb-link" @click="router.push('/')">Trang chủ</span>
-                <span class="crumb-sep">/</span>
-                <span class="crumb-active">Giày thể thao</span>
-            </div>
-
-            <!-- Page Title + Sort row -->
-            <div class="title-sort-row mb-6">
-                <div class="title-details">
-                    <h1 class="page-catalog-title">Giày thể thao</h1>
-                    <span class="product-count-label">{{ totalElements }} sản phẩm</span>
-                </div>
-
+        <!-- Unified Swiss Editorial Page Header -->
+        <StorePageHeader
+            kicker="01 // DANH MỤC SẢN PHẨM"
+            title="Giày thể thao"
+            :subtitle="`Khám phá ${totalElements} mẫu giày chính hãng tuyển chọn theo hiệu năng và phong cách.`"
+            :breadcrumbs="[{ label: 'Giày thể thao' }]"
+        >
+            <template #right>
                 <div class="title-row-actions">
                     <!-- Mobile: Filter trigger button -->
                     <button class="mobile-filter-btn" @click="isMobileFilterOpen = true">
@@ -453,7 +447,10 @@ const closeMobileFilter = () => {
                         </v-list>
                     </v-menu>
                 </div>
-            </div>
+            </template>
+        </StorePageHeader>
+
+        <v-container fluid class="main-catalog-container py-8">
 
             <v-row class="mt-2">
                 <!-- Left Sidebar Filters — desktop only -->
@@ -612,7 +609,7 @@ const closeMobileFilter = () => {
                             :length="Math.ceil(totalElements / pageSize)"
                             :total-visible="5"
                             @update:model-value="onPageChange"
-                            color="#2962FF"
+                            color="#4a7c59"
                             class="custom-nav-pagination"
                         ></v-pagination>
                     </div>
@@ -730,15 +727,15 @@ const closeMobileFilter = () => {
     background: #ffffff;
     min-height: 100vh;
     font-family: 'Inter', sans-serif;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
 }
 
 /* ── Header spacing (matches MainHeader height at each breakpoint) ── */
 .header-spacing {
-    height: 108px;
+    height: var(--sw-header-offset, 108px);
 
     @media (max-width: 960px) {
-        height: 92px;
+        height: var(--sw-header-offset-mobile, 92px);
     }
 }
 
@@ -761,67 +758,11 @@ const closeMobileFilter = () => {
     }
 }
 
-/* ── Breadcrumbs ──────────────────────────────────────────────────── */
-.breadcrumbs-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #64748b;
-}
-
-.crumb-link {
-    cursor: pointer;
-    transition: color 0.16s;
-    &:hover { color: #2563eb; }
-}
-
-.crumb-sep { color: #94a3b8; }
-.crumb-active { font-weight: 700; color: #0b0f19; }
-
-/* ── Title + Sort row ─────────────────────────────────────────────── */
-.title-sort-row {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 16px;
-    padding-bottom: 24px;
-    border-bottom: 1px solid #e2e8f0;
-}
-
 .title-row-actions {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-shrink: 0;
-}
-
-.title-details {
-    display: flex;
-    flex-direction: column;
-}
-
-.page-catalog-title {
-    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
-    font-size: clamp(1.75rem, 3vw, 2.5rem);
-    font-weight: 800;
-    letter-spacing: -0.03em;
-    line-height: 1.1;
-    color: #0b0f19;
-}
-
-.product-count-label {
-    font-family: 'JetBrains Mono', monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 12px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: #64748b;
-    margin-top: 6px;
 }
 
 /* ── Custom Sort button ────────────────────────────────────────────── */
@@ -833,15 +774,15 @@ const closeMobileFilter = () => {
     font-size: 11.5px;
     font-weight: 600;
     letter-spacing: 0.04em;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     cursor: pointer;
-    border: 1px solid #cbd5e1;
+    border: 1px solid var(--sw-border, #e6e1d8);
     display: flex;
     align-items: center;
     transition: border-color 0.16s, color 0.16s;
     white-space: nowrap;
 
-    &:hover { border-color: #0b0f19; color: #2563eb; }
+    &:hover { border-color: var(--sw-accent, #4a7c59); color: var(--sw-accent, #4a7c59); }
 
     @media (max-width: 480px) {
         padding: 8px 12px;
@@ -851,16 +792,16 @@ const closeMobileFilter = () => {
 
 .sort-dropdown-menu {
     border-radius: 2px;
-    box-shadow: 0 10px 24px rgba(11, 15, 25, 0.08);
-    border: 1px solid #0b0f19;
+    box-shadow: 0 10px 24px rgba(58, 56, 53, 0.08);
+    border: 1px solid var(--sw-accent, #4a7c59);
 }
 
 .sort-menu-item {
     font-size: 13px;
     font-weight: 500;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     cursor: pointer;
-    &:hover { background-color: #f5f6f8; color: #2563eb; }
+    &:hover { background-color: var(--sw-accent-soft, #edf5f0); color: var(--sw-accent, #4a7c59); }
 }
 
 /* ── Mobile filter trigger button ──────────────────────────────────── */
@@ -868,8 +809,8 @@ const closeMobileFilter = () => {
     display: none;
     align-items: center;
     gap: 6px;
-    background: #0b0f19;
-    border: 1px solid #0b0f19;
+    background: var(--sw-accent, #4a7c59);
+    border: 1px solid var(--sw-accent, #4a7c59);
     border-radius: 2px;
     padding: 9px 14px;
     font-family: 'JetBrains Mono', monospace;
@@ -882,15 +823,15 @@ const closeMobileFilter = () => {
     position: relative;
     transition: background-color 0.16s;
 
-    &:hover { background: #2563eb; border-color: #2563eb; }
+    &:hover { background: var(--sw-accent-hover, #3b6648); border-color: var(--sw-accent-hover, #3b6648); }
 
     @media (max-width: 959px) { display: flex; }
     @media (max-width: 480px) { padding: 8px 12px; font-size: 11px; }
 }
 
 .filter-badge {
-    background: #2563eb;
-    color: #ffffff;
+    background: #ffffff;
+    color: var(--sw-accent, #4a7c59);
     font-family: 'JetBrains Mono', monospace;
     font-size: 10px;
     font-weight: 700;
@@ -909,10 +850,10 @@ const closeMobileFilter = () => {
 
 /* ── Swiss Architectural Sidebar Filters ──────────────────────────── */
 .sidebar-filter-panel {
-    background: #f5f6f8;
+    background: var(--sw-surface, #f1ede5);
     border-radius: 2px;
     padding: 22px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     position: sticky;
     top: 124px;
 }
@@ -921,7 +862,7 @@ const closeMobileFilter = () => {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
     padding-bottom: 14px;
 }
 
@@ -929,17 +870,17 @@ const closeMobileFilter = () => {
     font-family: 'JetBrains Mono', monospace;
     font-size: 12px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     letter-spacing: 0.12em;
 }
 
 .filter-reset-action {
     font-family: 'JetBrains Mono', monospace;
     font-size: 11px;
-    font-weight: 600;
+    font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #2563eb;
+    color: var(--sw-accent, #4a7c59);
     cursor: pointer;
     transition: opacity 0.16s;
     &:hover { opacity: 0.75; }
@@ -971,7 +912,7 @@ const closeMobileFilter = () => {
     width: 15px;
     height: 15px;
     cursor: pointer;
-    accent-color: #0b0f19;
+    accent-color: var(--sw-accent, #4a7c59);
 }
 
 .checkbox-label-text {
@@ -979,7 +920,7 @@ const closeMobileFilter = () => {
     font-weight: 500;
     color: #334155;
     transition: color 0.16s;
-    &:hover { color: #0b0f19; }
+    &:hover { color: var(--sw-title, #3a3835); }
 }
 
 .empty-list-indicator {
@@ -1011,8 +952,8 @@ const closeMobileFilter = () => {
     background: #ffffff;
     transition: all 0.15s ease;
 
-    &:hover { border-color: #0b0f19; color: #0b0f19; }
-    &.active { background: #0b0f19; border-color: #0b0f19; color: #ffffff; font-weight: 700; }
+    &:hover { border-color: var(--sw-accent, #4a7c59); color: var(--sw-accent, #4a7c59); }
+    &.active { background: var(--sw-accent, #4a7c59); border-color: var(--sw-accent, #4a7c59); color: #ffffff; font-weight: 700; }
 }
 
 /* ── Product Grid (Swiss Gallery Cards) ───────────────────────────── */
@@ -1054,7 +995,7 @@ const closeMobileFilter = () => {
     max-width: none;
     height: 100%;
     cursor: pointer;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     display: flex;
     flex-direction: column;
     overflow: hidden;
@@ -1063,7 +1004,7 @@ const closeMobileFilter = () => {
 
     &:hover {
         transform: translateY(-2px);
-        border-color: #0b0f19;
+        border-color: var(--sw-accent, #4a7c59);
 
         .card-shoe-img {
             transform: scale(1.05);
@@ -1072,8 +1013,8 @@ const closeMobileFilter = () => {
 }
 
 .card-image-wrapper {
-    background: #f5f6f8;
-    border-bottom: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
     width: 100%;
     aspect-ratio: 4 / 3;
     position: relative;
@@ -1094,7 +1035,7 @@ const closeMobileFilter = () => {
     position: absolute;
     top: 8px;
     left: 8px;
-    background: #2563eb;
+    background: var(--sw-accent, #4a7c59);
     color: #ffffff;
     padding: 3px 7px;
     border-radius: 2px;
@@ -1113,13 +1054,13 @@ const closeMobileFilter = () => {
     width: 32px;
     height: 32px;
     background: rgba(255, 255, 255, 0.94);
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 2px;
     transition: border-color 0.16s, background-color 0.16s;
-    &:hover { border-color: #0b0f19; background: #ffffff; }
+    &:hover { border-color: var(--sw-accent, #4a7c59); background: #ffffff; }
 }
 
 .card-info-wrapper {
@@ -1147,7 +1088,7 @@ const closeMobileFilter = () => {
     font-family: 'Be Vietnam Pro', sans-serif;
     font-size: 14px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     line-height: 1.35;
     min-height: 38px;
     display: -webkit-box;
@@ -1174,7 +1115,7 @@ const closeMobileFilter = () => {
     font-variant-numeric: tabular-nums;
     font-size: 14.5px;
     font-weight: 700;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     @media (max-width: 768px) { font-size: 13px; }
 }
 
@@ -1219,13 +1160,13 @@ const closeMobileFilter = () => {
         }
 
         &.v-field--focused .v-field__outline {
-            border-color: #0b0f19 !important;
+            border-color: var(--sw-accent, #4a7c59) !important;
         }
     }
     :deep(.v-field__input),
     :deep(.v-field__input input),
     :deep(.v-select__selection-text) {
-        color: #0b0f19 !important;
+        color: var(--sw-title, #3a3835) !important;
         font-size: 13px !important;
         font-weight: 500 !important;
     }
@@ -1233,16 +1174,16 @@ const closeMobileFilter = () => {
 
 /* ── Empty state ──────────────────────────────────────────────────── */
 .empty-state-card {
-    background: #f5f6f8;
+    background: var(--sw-surface, #f1ede5);
     border-radius: 2px;
-    border: 1px solid #e2e8f0;
+    border: 1px solid var(--sw-border, #e6e1d8);
 }
 
 /* ── Mobile Filter Drawer ─────────────────────────────────────────── */
 .mobile-filter-overlay {
     position: fixed;
     inset: 0;
-    background: rgba(11, 15, 25, 0.55);
+    background: rgba(58, 56, 53, 0.38);
     z-index: 1300;
     backdrop-filter: blur(2px);
 }
@@ -1255,7 +1196,7 @@ const closeMobileFilter = () => {
     width: 100%;
     max-height: 88vh;
     background: #ffffff;
-    border-top: 2px solid #0b0f19;
+    border-top: 2px solid var(--sw-accent, #4a7c59);
     border-radius: 0;
     display: flex;
     flex-direction: column;
@@ -1267,7 +1208,7 @@ const closeMobileFilter = () => {
     align-items: center;
     justify-content: space-between;
     padding: 16px 20px;
-    border-bottom: 1px solid #e2e8f0;
+    border-bottom: 1px solid var(--sw-border, #e6e1d8);
     flex-shrink: 0;
 }
 
@@ -1278,8 +1219,8 @@ const closeMobileFilter = () => {
 }
 
 .drawer-close-btn {
-    background: #f5f6f8;
-    border: 1px solid #e2e8f0;
+    background: var(--sw-surface, #f1ede5);
+    border: 1px solid var(--sw-border, #e6e1d8);
     width: 34px;
     height: 34px;
     border-radius: 2px;
@@ -1287,9 +1228,9 @@ const closeMobileFilter = () => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    color: #0b0f19;
+    color: var(--sw-title, #3a3835);
     transition: all 0.16s;
-    &:hover { background: #0b0f19; color: #ffffff; border-color: #0b0f19; }
+    &:hover { background: var(--sw-accent, #4a7c59); color: #ffffff; border-color: var(--sw-accent, #4a7c59); }
 }
 
 .mobile-filter-body {
@@ -1302,14 +1243,14 @@ const closeMobileFilter = () => {
 
 .mobile-filter-drawer-footer {
     padding: 14px 20px 20px;
-    border-top: 1px solid #e2e8f0;
+    border-top: 1px solid var(--sw-border, #e6e1d8);
     flex-shrink: 0;
 }
 
 .filter-apply-btn {
     width: 100%;
     height: 48px;
-    background: #0b0f19;
+    background: var(--sw-accent, #4a7c59);
     color: #ffffff;
     border: none;
     border-radius: 2px;
@@ -1320,7 +1261,7 @@ const closeMobileFilter = () => {
     text-transform: uppercase;
     cursor: pointer;
     transition: background-color 0.18s;
-    &:hover { background: #2563eb; }
+    &:hover { background: var(--sw-accent-hover, #3b6648); }
 }
 
 /* ── Mobile Drawer Transitions ────────────────────────────────────── */

@@ -121,7 +121,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             placeholder="Nguyễn Văn A"
                             prepend-inner-icon="mdi-account-outline"
                             :disabled="loading"
@@ -138,7 +138,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             placeholder="username123"
                             prepend-inner-icon="mdi-at"
                             :disabled="loading"
@@ -155,7 +155,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             placeholder="example@email.com"
                             prepend-inner-icon="mdi-email-outline"
                             type="email"
@@ -173,7 +173,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             placeholder="0912 345 678"
                             prepend-inner-icon="mdi-phone-outline"
                             :disabled="loading"
@@ -191,7 +191,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             prepend-inner-icon="mdi-calendar"
                             :disabled="loading"
                         />
@@ -213,7 +213,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             prepend-inner-icon="mdi-gender-male-female"
                             :disabled="loading"
                         />
@@ -229,7 +229,7 @@ const handleRegister = async () => {
                             variant="outlined"
                             class="modern-input"
                             hide-details
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             placeholder="••••••••"
                             prepend-inner-icon="mdi-lock-outline"
                             :type="showPassword ? 'text' : 'password'"
@@ -251,7 +251,7 @@ const handleRegister = async () => {
                             :class="{ 'input-error': passwordMismatch }"
                             :hint="passwordMismatch ? 'Mật khẩu không khớp' : ''"
                             :persistent-hint="passwordMismatch"
-                            color="blue-darken-3"
+                            color="#4a7c59"
                             placeholder="••••••••"
                             prepend-inner-icon="mdi-lock-check-outline"
                             :type="showConfirmPassword ? 'text' : 'password'"
@@ -267,20 +267,20 @@ const handleRegister = async () => {
                     <v-btn
                         id="btn-register-submit"
                         size="x-large"
-                        color="blue-darken-3"
+                        color="#4a7c59"
                         class="modern-register-btn text-white font-weight-bold text-button"
                         block
                         type="submit"
                         :loading="loading"
                         :disabled="loading || passwordMismatch"
-                        elevation="2"
+                        elevation="0"
                     >
                         Tạo tài khoản
                         <v-icon end icon="mdi-account-plus" class="ml-2" />
                     </v-btn>
 
                     <div class="text-center mt-3">
-                        <v-btn variant="text" color="blue-darken-3" class="text-caption font-weight-bold premium-link" to="/">
+                        <v-btn variant="text" color="#4a7c59" class="text-caption font-weight-bold premium-link" to="/">
                             Tiếp tục với tư cách khách
                         </v-btn>
                     </div>
@@ -297,21 +297,21 @@ const handleRegister = async () => {
 
 <style scoped>
 .modern-input :deep(.v-field) {
-    border-radius: 8px !important;
-    background: #f9fafb !important;
-    transition: all 0.3s ease;
-    border-color: #e5e7eb !important;
+    border-radius: 2px !important;
+    background: #f1ede5 !important;
+    transition: all 0.2s ease;
+    border-color: #e6e1d8 !important;
 }
 
 .modern-input :deep(.v-field:hover) {
     background: #ffffff !important;
-    border-color: #d1d5db !important;
+    border-color: #94a3b8 !important;
 }
 
 .modern-input :deep(.v-field--focused) {
     background: #ffffff !important;
-    box-shadow: 0 0 0 4px rgba(25, 118, 210, 0.05);
-    border-color: #1565c0 !important;
+    box-shadow: 0 0 0 3px rgba(74, 124, 89, 0.1);
+    border-color: #4a7c59 !important;
 }
 
 .input-error :deep(.v-field) {
@@ -323,19 +323,17 @@ const handleRegister = async () => {
 }
 
 .modern-register-btn {
-    height: 54px !important;
-    border-radius: 12px !important;
-    background-color: #0d47a1 !important;
+    height: 52px !important;
+    border-radius: 2px !important;
+    background-color: #4a7c59 !important;
     color: #ffffff !important;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.2s ease;
     letter-spacing: 0.5px !important;
-    box-shadow: 0 4px 15px rgba(13, 71, 161, 0.2) !important;
 }
 
 .modern-register-btn:hover {
     transform: translateY(-2px);
-    box-shadow: 0 8px 25px rgba(13, 71, 161, 0.35) !important;
-    background-color: #1565c0 !important;
+    background-color: #3b6648 !important;
 }
 
 .animate-fade-in {

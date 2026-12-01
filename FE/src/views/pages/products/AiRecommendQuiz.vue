@@ -2,6 +2,7 @@
 import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import MainHeader from '@/components/shared/MainHeader.vue';
+import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
@@ -107,26 +108,13 @@ onMounted(() => {
         <MainHeader />
 
         <main class="main-content">
-            <!-- Header Section: Logo Blue Gradient + Crisp White Text -->
-            <div class="page-header py-12 border-b text-white">
-                <v-container>
-                    <div class="d-flex justify-center mb-3">
-                        <v-chip
-                            variant="flat"
-                            size="small"
-                            class="font-weight-black px-4 shadow-sm"
-                            style="background-color: rgba(255, 255, 255, 0.15) !important; color: #ffffff !important; border: 1px solid rgba(255, 255, 255, 0.25) !important;"
-                        >
-                            <v-icon start size="16" color="white">mdi-robot-excited-outline</v-icon>
-                            AEROSTRIDE AI ASSISTANT
-                        </v-chip>
-                    </div>
-                    <h1 class="page-header-title text-h3 font-weight-black text-center mb-3">GỢI Ý CHỌN SẢN PHẨM</h1>
-                    <p class="page-header-subtitle text-center text-subtitle-1 max-w-2xl mx-auto mb-0">
-                        Hãy hoàn thành bài trắc nghiệm ngắn dưới đây để AeroStride AI phân tích phong cách và nhu cầu để tìm ra những đôi giày hoàn hảo nhất cho bạn.
-                    </p>
-                </v-container>
-            </div>
+            <!-- Unified Swiss Editorial Page Header -->
+            <StorePageHeader
+                kicker="01 // AEROSTRIDE AI FIT LAB"
+                title="Gợi Ý Chọn Sản Phẩm"
+                subtitle="Hoàn thành trắc nghiệm ngắn để AI phân tích dáng chân và mục đích chạy, chọn ra đôi giày tối ưu nhất cho bạn."
+                :breadcrumbs="[{ label: 'Gợi ý AI' }]"
+            />
 
             <!-- Quiz Layout Container: Dynamic Wide Grid on Results -->
             <v-container :class="['py-10', { 'max-w-1300': recommendedProducts.length > 0 }]">
@@ -369,9 +357,15 @@ onMounted(() => {
 
 <style scoped>
 .main-content {
-    padding-top: 108px;
+    padding-top: var(--sw-header-offset, 108px);
     min-height: calc(100vh - 150px);
-    background-color: #f5f6f8;
+    background-color: #ffffff;
+}
+
+@media (max-width: 960px) {
+    .main-content {
+        padding-top: var(--sw-header-offset-mobile, 92px);
+    }
 }
 
 .max-w-2xl {
@@ -383,35 +377,11 @@ onMounted(() => {
     margin-right: auto;
 }
 
-.page-header {
-    background: #0b0f19 !important;
-    background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px) !important;
-    background-size: 40px 40px !important;
-    position: relative;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.12) !important;
-    box-shadow: none !important;
-    color: #ffffff !important;
-}
-
-.page-header-title {
-    font-family: 'Be Vietnam Pro', sans-serif !important;
-    color: #ffffff !important;
-    letter-spacing: -0.03em;
-    font-size: clamp(1.75rem, 3vw, 2.5rem) !important;
-    line-height: 1.15 !important;
-}
-
-.page-header-subtitle {
-    color: #94a3b8 !important;
-    font-weight: 400;
-}
-
 .quiz-card {
     border-radius: 2px !important;
     box-shadow: none !important;
-    border: 1px solid #0b0f19 !important;
+    border: 1px solid #e6e1d8 !important;
+    border-top: 3px solid #4a7c59 !important;
     background-color: #ffffff;
 }
 
@@ -424,7 +394,7 @@ onMounted(() => {
 }
 
 .quiz-progress :deep(.v-progress-linear__determinate) {
-    background: linear-gradient(90deg, #1e257c 0%, #2563eb 50%, #10b981 100%) !important;
+    background: #4a7c59 !important;
 }
 
 .quiz-content {
@@ -433,21 +403,21 @@ onMounted(() => {
 
 .question-text {
     line-height: 1.35;
-    letter-spacing: -0.2px;
+    letter-spacing: -0.02em;
 }
 
 .option-card {
-    border-radius: 16px !important;
-    border: 2px solid #e2e8f0 !important;
-    background-color: #f8fafc;
-    transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    border-radius: 2px !important;
+    border: 1px solid #e6e1d8 !important;
+    background-color: #f1ede5;
+    transition: all 0.2s ease;
 }
 
 .option-card:hover {
-    border-color: #1e257c !important;
-    background-color: #f0f4ff;
-    transform: translateY(-3px);
-    box-shadow: 0 8px 24px rgba(30, 37, 124, 0.16) !important;
+    border-color: #4a7c59 !important;
+    background-color: #edf5f0;
+    transform: translateY(-2px);
+    box-shadow: none !important;
 }
 
 .option-card:hover .option-arrow {
@@ -459,18 +429,18 @@ onMounted(() => {
 }
 
 .result-product-card {
-    border-radius: 18px !important;
-    border: 1.5px solid #e2e8f0;
+    border-radius: 2px !important;
+    border: 1px solid #e6e1d8;
     overflow: hidden;
     cursor: pointer;
     background-color: #ffffff;
-    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
 .result-product-card:hover {
-    transform: translateY(-6px);
-    box-shadow: 0 16px 36px rgba(30, 37, 124, 0.15) !important;
-    border-color: #1e257c;
+    transform: translateY(-2px);
+    box-shadow: none !important;
+    border-color: #4a7c59;
 }
 
 .product-img-wrapper {
@@ -478,21 +448,21 @@ onMounted(() => {
 }
 
 .product-img {
-    transition: transform 0.6s ease;
+    transition: transform 0.45s ease;
 }
 
 .result-product-card:hover .product-img {
-    transform: scale(1.06);
+    transform: scale(1.05);
 }
 
 .brand-badge {
-    background-color: #1e257c !important;
+    background-color: #4a7c59 !important;
     color: #ffffff !important;
-    box-shadow: 0 4px 10px rgba(30, 37, 124, 0.3);
+    box-shadow: none;
 }
 
 .quiz-footer {
-    background-color: #f8fafc;
+    background-color: #f1ede5;
 }
 
 .animate-fade-in {

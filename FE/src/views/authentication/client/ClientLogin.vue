@@ -24,7 +24,7 @@ onMounted(() => {
         <!-- Main Container -->
         <v-container fluid class="pa-0 h-100vh">
             <v-row no-gutters class="h-100vh">
-                <!-- Left Side: Swiss Architectural Ink-Black Studio -->
+                <!-- Left Side: Swiss Architectural Warm Stone Studio -->
                 <v-col
                     cols="12"
                     md="6"
@@ -33,18 +33,18 @@ onMounted(() => {
                 >
                     <div class="content-wrapper text-left z-index-2 w-100 px-12" style="max-width: 640px">
                         <div class="mb-10 logo-container">
-                            <LogoClient class="mega-logo subtle-logo" dark />
+                            <LogoClient class="mega-logo" />
                         </div>
 
-                        <span class="sw-kicker sw-kicker--light mb-4">AEROSTRIDE // MEMBER ACCESS</span>
+                        <span class="sw-kicker mb-4">AEROSTRIDE // MEMBER ACCESS</span>
 
                         <h1
-                            class="text-h2 font-weight-black text-white mb-5 tracking-tight hero-text text-uppercase"
-                            style="letter-spacing: -0.03em; color: #ffffff !important"
+                            class="text-h2 font-weight-black mb-5 tracking-tight hero-text text-uppercase"
+                            style="letter-spacing: -0.03em; color: var(--sw-title)"
                         >
-                            BƯỚC ĐI<br /><span style="color: #60a5fa">ĐỘT PHÁ.</span>
+                            BƯỚC ĐI<br /><span style="color: var(--sw-accent)">ĐỘT PHÁ.</span>
                         </h1>
-                        <p class="text-body-1 max-w-md mb-8 leading-relaxed" style="color: #94a3b8">
+                        <p class="text-body-1 max-w-md mb-8 leading-relaxed" style="color: var(--sw-ink-2)">
                             Khám phá bộ sưu tập giày thể thao chính hãng chuẩn hiệu năng. Quản lý đơn hàng, lưu yêu thích và nhận ưu đãi thành viên.
                         </p>
 
@@ -78,8 +78,8 @@ onMounted(() => {
 
                         <!-- Header -->
                         <div class="mb-10 text-center">
-                            <h2 class="text-h4 font-weight-black mb-3 text-black">Chào mừng trở lại</h2>
-                            <p class="text-body-1 text-grey-darken-1">Đăng nhập để tiếp tục mua sắm và quản lý đơn hàng của bạn.</p>
+                            <h2 class="text-h4 font-weight-black mb-3" style="color: var(--sw-title)">Chào mừng trở lại</h2>
+                            <p class="text-body-1" style="color: var(--sw-ink-2)">Đăng nhập để tiếp tục mua sắm và quản lý đơn hàng của bạn.</p>
                         </div>
 
                         <!-- Form Component -->
@@ -87,11 +87,12 @@ onMounted(() => {
 
                         <!-- Footer -->
                         <div class="mt-12 text-center">
-                            <p class="text-body-1 text-grey-darken-2">
+                            <p class="text-body-1" style="color: var(--sw-ink-2)">
                                 Bạn chưa có tài khoản?
                                 <RouterLink
                                     :to="PATH.REGISTER"
-                                    class="text-blue-darken-3 text-decoration-none font-weight-bold ml-2 premium-link border-b-2 border-blue-darken-3 pb-1 hover-effect"
+                                    class="text-decoration-none font-weight-bold ml-2 premium-link pb-1 hover-effect"
+                                    style="color: var(--sw-accent); border-bottom: 2px solid var(--sw-accent)"
                                 >
                                     Đăng ký ngay
                                 </RouterLink>
@@ -126,11 +127,7 @@ onMounted(() => {
 }
 
 .text-primary-accent {
-    color: #2962ff;
-    /* Blue Accent 4 */
-    background: linear-gradient(135deg, #0091ea 0%, #2962ff 100%);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+    color: var(--sw-accent);
 }
 
 .hero-text {
@@ -141,17 +138,17 @@ onMounted(() => {
 
 .visual-section {
     position: relative;
-    background-color: #0b0f19;
+    background-color: var(--sw-surface);
     background-image:
-        linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+        linear-gradient(to right, rgba(58, 56, 53, 0.06) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(58, 56, 53, 0.06) 1px, transparent 1px);
     background-size: 40px 40px;
-    border-right: 1px solid #e2e8f0;
+    border-right: 1px solid var(--sw-border);
 }
 
 .floating-shoe-premium {
     border-radius: 2px !important;
-    border: 1px solid rgba(255, 255, 255, 0.16);
+    border: 1px solid var(--sw-border);
     box-shadow: none !important;
 }
 
@@ -166,8 +163,8 @@ onMounted(() => {
 }
 
 .hover-effect:hover {
-    color: #0d47a1 !important;
-    border-color: #0d47a1 !important;
+    color: var(--sw-accent-hover) !important;
+    border-color: var(--sw-accent-hover) !important;
 }
 
 /* New Styles for Slider and Logo */
