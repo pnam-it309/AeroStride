@@ -17,8 +17,13 @@ export const normalizeSearchText = (value) =>
 // Làm sạch chuỗi kích thước: bỏ HTML, ký tự lạ, các từ khóa thừa ("size", "sz"...)
 export const cleanSizeString = (str) => {
     let s = (str || '').toString();
-    // Bảo mật: loại bỏ HTML tags để chống XSS
-    s = s.replace(/<[^>]*>?/gm, '');
+    // Bảo mật: loại bỏ hoàn toàn HTML tags (kể cả thẻ lồng nhau) để chống XSS
+    let prev;
+    do {
+        prev = s;
+        s = s.replace(/<[^>]*>/g, '');
+    } while (s !== prev);
+    s = s.replace(/[<>]/g, '');
     // Chỉ giữ chữ, số, khoảng trắng và . , -
     s = s.replace(/[^a-zA-Z0-9.,\-\s]/g, '');
     // Bỏ các từ khóa thừa

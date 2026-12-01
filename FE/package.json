@@ -51,5 +51,10 @@
         "vite": "^6.4.6",
         "vite-plugin-compression": "^0.5.1",
         "vitest": "^4.1.11"
+    },
+    "overrides": {
+        "cross-spawn": ">=7.1.0",
+        "minimatch": ">=11.0.1",
+        "glob": ">=14.0.6"
     }
 }

@@ -271,7 +271,7 @@ const isInvalidImage = (v) => {
     if (!v || typeof v !== 'string') return true;
     const lower = v.toLowerCase().trim();
     if (!lower || lower === 'null' || lower === 'undefined' || lower === '[object object]' || lower === 'string') return true;
-    return lower.includes('via.placeholder.com') || lower.includes('placeholder.com') || lower.includes('dummyimage.com');
+    return isPlaceholderImageUrl(v);
 };
 
 const resolveImg = (v) => {
@@ -282,7 +282,7 @@ const resolveImg = (v) => {
     return dichVuFile.layUrlFile(clean.replace(/^\/+/, ''));
 };
 
-import { optimizeImageUrl } from '@/utils/imageDisplay';
+import { optimizeImageUrl, isPlaceholderImageUrl } from '@/utils/imageDisplay';
 
 const getValidImgUrl = (raw, width = 800, quality = 75) => {
     if (!raw) return null;

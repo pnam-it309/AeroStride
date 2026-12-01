@@ -11,10 +11,11 @@ import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import { useRefreshHandler } from '@/composables/useRefreshHandler';
 import { AdminConfirm, AdminBreadcrumbs } from '@/components/common';
 import { dichVuFile } from '@/services/core/dichVuFile';
+import { getUrlHostname, isHostMatch } from '@/utils/imageDisplay';
 import defaultAvatar from '@/assets/images/profile/default-avatar.svg';
 
 const resolveAvatar = (avatar) => {
-    if (!avatar || avatar.length <= 2 || avatar.includes('blank-profile-picture') || avatar.includes('pixabay.com')) {
+    if (!avatar || avatar.length <= 2 || avatar.includes('blank-profile-picture') || isHostMatch(getUrlHostname(avatar), 'pixabay.com')) {
         return defaultAvatar;
     }
     if (/^(https?:)?\/\//i.test(avatar) || avatar.startsWith('data:') || avatar.startsWith('blob:')) {

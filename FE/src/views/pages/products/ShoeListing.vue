@@ -288,10 +288,11 @@ const isAbsoluteUrl = (v) =>
     v.startsWith('blob:') ||
     (v.startsWith('/') && !v.startsWith('/uploads/'));
 
+import { isPlaceholderImageUrl } from '@/utils/imageDisplay';
+
 const isInvalidImage = (v) => {
     if (!v || typeof v !== 'string') return true;
-    const lower = v.toLowerCase();
-    return lower.includes('via.placeholder.com') || lower.includes('placeholder.com') || lower.includes('dummyimage.com');
+    return isPlaceholderImageUrl(v);
 };
 
 const resolveImg = (v) => {

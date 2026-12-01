@@ -1,6 +1,7 @@
 <script setup>
 import { computed } from 'vue';
 import { dichVuFile } from '@/services/core/dichVuFile';
+import { isPlaceholderImageUrl } from '@/utils/imageDisplay';
 import defaultShoeImg from '@/assets/images/products/cat_running.jpg';
 
 const props = defineProps({
@@ -25,7 +26,7 @@ const isInvalidImage = (v) => {
     if (!v || typeof v !== 'string') return true;
     const lower = v.toLowerCase().trim();
     if (!lower || lower === 'null' || lower === 'undefined' || lower === '[object object]' || lower === 'string') return true;
-    return lower.includes('via.placeholder.com') || lower.includes('placeholder.com') || lower.includes('dummyimage.com');
+    return isPlaceholderImageUrl(v);
 };
 
 const resolveImg = (v) => {

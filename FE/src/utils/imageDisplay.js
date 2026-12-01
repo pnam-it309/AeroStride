@@ -1,5 +1,37 @@
 import dichVuFile from '@/services/core/dichVuFile';
 
+const PLACEHOLDER_DOMAINS = ['placeholder.com', 'dummyimage.com'];
+
+export const parseSafeUrl = (url) => {
+    if (!url || typeof url !== 'string') return null;
+    const trimmed = url.trim();
+    if (!trimmed) return null;
+    try {
+        const normalized = trimmed.startsWith('//') ? `https:${trimmed}` : trimmed;
+        return new URL(normalized);
+    } catch {
+        return null;
+    }
+};
+
+export const getUrlHostname = (url) => {
+    const parsed = parseSafeUrl(url);
+    return parsed ? parsed.hostname.toLowerCase() : '';
+};
+
+export const isHostMatch = (hostname, domain) => {
+    if (!hostname || !domain) return false;
+    const host = hostname.toLowerCase();
+    const target = domain.toLowerCase();
+    return host === target || host.endsWith(`.${target}`);
+};
+
+export const isPlaceholderImageUrl = (url) => {
+    const host = getUrlHostname(url);
+    if (!host) return false;
+    return PLACEHOLDER_DOMAINS.some((domain) => isHostMatch(host, domain));
+};
+
 /**
  * Tối ưu URL hình ảnh (Unsplash, Cloudinary, etc.) để tải cực nhanh với kích thước & chất lượng phù hợp
  */
@@ -10,24 +42,24 @@ export const optimizeImageUrl = (url, width = 800, quality = 75) => {
     // Nếu là base64 hoặc local blob -> giữ nguyên
     if (clean.startsWith('data:') || clean.startsWith('blob:')) return clean;
 
+    const parsed = parseSafeUrl(clean);
+    if (!parsed) return clean;
+    const host = parsed.hostname.toLowerCase();
+
     // 1. Tối ưu Unsplash CDN: tự động chỉnh w, q, auto=format, fit=crop (giảm từ 4MB xuống ~40KB)
-    if (clean.includes('images.unsplash.com')) {
-        try {
-            const parsed = new URL(clean);
-            parsed.searchParams.set('w', String(width));
-            parsed.searchParams.set('q', String(quality));
-            parsed.searchParams.set('auto', 'format');
-            parsed.searchParams.set('fit', 'crop');
-            return parsed.toString();
-        } catch (e) {
-            return clean.replace(/w=\d+/, `w=${width}`).replace(/q=\d+/, `q=${quality}`);
-        }
+    if (host === 'images.unsplash.com') {
+        parsed.searchParams.set('w', String(width));
+        parsed.searchParams.set('q', String(quality));
+        parsed.searchParams.set('auto', 'format');
+        parsed.searchParams.set('fit', 'crop');
+        return parsed.toString();
     }
 
     // 2. Tối ưu Cloudinary CDN
-    if (clean.includes('res.cloudinary.com') && clean.includes('/upload/')) {
-        if (!clean.includes('/upload/f_auto,q_auto')) {
-            return clean.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
+    if (host === 'res.cloudinary.com' && parsed.pathname.includes('/upload/')) {
+        if (!parsed.pathname.includes('/upload/f_auto,q_auto')) {
+            parsed.pathname = parsed.pathname.replace('/upload/', `/upload/f_auto,q_auto,w_${width}/`);
+            return parsed.toString();
         }
     }
 

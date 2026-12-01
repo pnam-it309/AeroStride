@@ -388,13 +388,25 @@ public class AiChatServiceImpl implements AiChatService {
         return score;
     }
 
+    private static final java.util.regex.Pattern DECIMAL_MILLION_PATTERN =
+            java.util.regex.Pattern.compile("(?<!\\d)(\\d{1,6})[.,](\\d{1,3})\\s{0,4}(?:tr|trieu|triệu|m|cu|củ)");
+    private static final java.util.regex.Pattern SHORT_MILLION_SUB_PATTERN =
+            java.util.regex.Pattern.compile("(?<!\\d)(\\d{1,6})\\s{0,4}(?:tr|trieu|triệu|cu|củ)\\s{0,4}(?:(\\d{1,3})|rưỡi|ruoi)");
+    private static final java.util.regex.Pattern WHOLE_MILLION_PATTERN =
+            java.util.regex.Pattern.compile("(?<!\\d)(\\d{1,6})\\s{0,4}(?:tr|trieu|triệu|m|cu|củ)\\b");
+    private static final java.util.regex.Pattern K_PRICE_PATTERN =
+            java.util.regex.Pattern.compile("(?<!\\d)(\\d{1,9})\\s{0,4}(?:k|nghìn|ngàn)");
+
     private BigDecimal extractTargetPrice(String text) {
         if (text == null || text.isBlank()) return null;
         String t = text.toLowerCase().trim();
+        if (t.length() > 500) {
+            t = t.substring(0, 500);
+        }
 
         try {
             // 1. Dạng số thập phân triệu (ví dụ: 2.5tr, 2,5tr, 2.5 triệu, 2,5 triệu, 1.2m, 2.5 củ)
-            java.util.regex.Matcher decimalMillion = java.util.regex.Pattern.compile("(\\d+)[.,](\\d+)\\s*(?:tr|trieu|triệu|m|cu|củ)").matcher(t);
+            java.util.regex.Matcher decimalMillion = DECIMAL_MILLION_PATTERN.matcher(t);
             if (decimalMillion.find()) {
                 String whole = decimalMillion.group(1);
                 String fraction = decimalMillion.group(2);
@@ -403,7 +415,7 @@ public class AiChatServiceImpl implements AiChatService {
             }
 
             // 2. Dạng "2tr5", "1tr2", "2 củ 5", "2 triệu 5", "2 triệu rưỡi", "2 củ rưỡi"
-            java.util.regex.Matcher shortMillionAndSub = java.util.regex.Pattern.compile("(\\d+)\\s*(?:tr|trieu|triệu|cu|củ)\\s*(?:(\\d+)|rưỡi|ruoi)").matcher(t);
+            java.util.regex.Matcher shortMillionAndSub = SHORT_MILLION_SUB_PATTERN.matcher(t);
             if (shortMillionAndSub.find()) {
                 long whole = Long.parseLong(shortMillionAndSub.group(1));
                 String sub = shortMillionAndSub.group(2);
@@ -418,14 +430,14 @@ public class AiChatServiceImpl implements AiChatService {
             }
 
             // 3. Dạng số nguyên triệu / củ / tr / m (ví dụ: 2tr, 2 triệu, 2 củ, 2m)
-            java.util.regex.Matcher wholeMillion = java.util.regex.Pattern.compile("(\\d+)\\s*(?:tr|trieu|triệu|m|cu|củ)\\b").matcher(t);
+            java.util.regex.Matcher wholeMillion = WHOLE_MILLION_PATTERN.matcher(t);
             if (wholeMillion.find()) {
                 long whole = Long.parseLong(wholeMillion.group(1));
                 return BigDecimal.valueOf(whole * 1000000);
             }
 
             // 4. Dạng nghìn / k (ví dụ: 500k, 500 nghìn, 500 ngàn)
-            java.util.regex.Matcher kMatcher = java.util.regex.Pattern.compile("(\\d+)\\s*(?:k|nghìn|ngàn)").matcher(t);
+            java.util.regex.Matcher kMatcher = K_PRICE_PATTERN.matcher(t);
             if (kMatcher.find()) {
                 long num = Long.parseLong(kMatcher.group(1));
                 return BigDecimal.valueOf(num * 1000);

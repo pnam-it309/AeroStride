@@ -185,7 +185,13 @@ const getItemName = (item) => String(pickFirst(item, currentMeta.value.nameKeys)
 // Chuẩn hóa riêng cho kích thước: người dùng có thể nhập "42", "Size 42" hoặc "size 42".
 // Khi gửi lên backend, tên vẫn theo quy ước cũ "Size 42", còn giaTriKichThuoc chỉ giữ phần số.
 const normalizeSizeInput = (value) => {
-    let sizeText = String(value || '').replace(/<[^>]*>?/gm, '');
+    let sizeText = String(value || '');
+    let prev;
+    do {
+        prev = sizeText;
+        sizeText = sizeText.replace(/<[^>]*>/g, '');
+    } while (sizeText !== prev);
+    sizeText = sizeText.replace(/[<>]/g, '');
     sizeText = sizeText.replace(/[^a-zA-Z0-9.,\s-]/g, '');
     sizeText = sizeText.replace(/(?:^|\s)(?:kich thuoc|size|sz)\s*/gi, '');
     sizeText = sizeText.replace(/(?:^|\s)s\s*(?=\d)/gi, '');
