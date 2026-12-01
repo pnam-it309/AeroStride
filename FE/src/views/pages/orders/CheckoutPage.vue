@@ -110,7 +110,7 @@ const onConfirmPaidOnline = async () => {
         cartStore.clearCart();
         router.push(`${PATH.ORDER_SUCCESS}/${vnpayDialog.value.orderId}`);
     } catch (error) {
-        alert('Xác nhận thanh toán thất bại hoặc chưa nhận được tiền.');
+        toastStore.error('Xác nhận thanh toán thất bại hoặc chưa nhận được tiền.');
     } finally {
         vnpayDialog.value.checking = false;
     }
@@ -500,7 +500,7 @@ const fullAddressString = computed(() => {
 
 const openConfirmModal = () => {
     if (!isShippingValid.value) {
-        alert('Vui lòng điền đầy đủ thông tin giao hàng trước khi tiếp tục.');
+        toastStore.warning('Vui lòng điền đầy đủ thông tin giao hàng trước khi tiếp tục.');
         return;
     }
     showConfirmDialog.value = true;
@@ -522,7 +522,7 @@ const checkVoucherEligibilityBeforeCheckout = async () => {
     if (!currentVoucherInList) {
         const removed = selectedVoucher.value;
         selectedVoucher.value = null;
-        alert(`Phiếu giảm giá "${removed.ten || removed.ma}" không còn khả dụng hoặc đã hết lượt và đã được gỡ bỏ.`);
+        toastStore.warning(`Phiếu giảm giá "${removed.ten || removed.ma}" không còn khả dụng hoặc đã hết lượt và đã được gỡ bỏ.`);
         return false;
     }
 
@@ -561,7 +561,7 @@ const handleCheckout = async () => {
     try {
         await cartStore.syncWithBackend();
         if (cartStore.isEmpty) {
-            alert('Giỏ hàng của bạn đã thay đổi hoặc hết hàng. Vui lòng kiểm tra lại.');
+            toastStore.warning('Giỏ hàng của bạn đã thay đổi hoặc hết hàng. Vui lòng kiểm tra lại.');
             router.push(PATH.SHOES);
             return;
         }
@@ -631,7 +631,7 @@ const handleCheckout = async () => {
         }
     } catch (error) {
         console.error('Checkout error:', error);
-        alert(error.response?.data?.message || 'Đặt hàng thất bại. Vui lòng thử lại.');
+        toastStore.error(error.response?.data?.message || 'Đặt hàng thất bại. Vui lòng thử lại.');
         await cartStore.syncWithBackend();
     } finally {
         loading.value = false;
@@ -728,7 +728,7 @@ const handleSaveNewAddress = async () => {
         !newAddressForm.value.phuongXa ||
         !newAddressForm.value.diaChiChiTiet
     ) {
-        alert('Vui lòng điền đầy đủ thông tin địa chỉ mới');
+        toastStore.warning('Vui lòng điền đầy đủ thông tin địa chỉ mới');
         return;
     }
 
@@ -757,7 +757,7 @@ const handleSaveNewAddress = async () => {
         }
     } catch (e) {
         console.error('Lỗi khi thêm địa chỉ:', e);
-        alert(e.response?.data?.message || 'Không thể thêm địa chỉ mới');
+        toastStore.error(e.response?.data?.message || 'Không thể thêm địa chỉ mới');
     } finally {
         newAddressLoading.value = false;
     }

@@ -10,11 +10,13 @@ import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { ORDER_STATUS, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_STATUS_ICONS } from '@/constants/hoaDonConstants';
 import defaultShoeImg from '@/assets/images/products/cat_running.jpg';
 import SafeProductImage from '@/views/modules/san-pham/components/SafeProductImage.vue';
+import { useToastStore } from '@/stores/toastStore';
 
 const DEFAULT_SHOE_IMAGE = defaultShoeImg || new URL('/src/assets/images/products/cat_running.jpg', import.meta.url).href;
 
 const route = useRoute();
 const router = useRouter();
+const toastStore = useToastStore();
 const order = ref(null);
 const loading = ref(true);
 const cancelLoading = ref(false);
@@ -146,11 +148,11 @@ const handleRepay = async () => {
         if (url) {
             window.location.href = url;
         } else {
-            alert('Không lấy được URL thanh toán. Vui lòng thử lại.');
+            toastStore.error('Không lấy được URL thanh toán. Vui lòng thử lại.');
         }
     } catch (error) {
         console.error('Error creating VNPay URL:', error);
-        alert(error.response?.data?.message || 'Tạo thanh toán thất bại');
+        toastStore.error(error.response?.data?.message || 'Tạo thanh toán thất bại');
     } finally {
         repayLoading.value = false;
     }
@@ -163,14 +165,14 @@ const handleVnPayReturn = async () => {
         // Gửi callback về backend để verify chữ ký và lưu trạng thái đã thanh toán
         const res = await dichVuDatHang.xacNhanThanhToanVnPay(params);
         if (res?.success) {
-            alert('Thanh toán VNPay thành công! Đơn hàng của bạn đã được ghi nhận thanh toán.');
+            toastStore.success('Thanh toán VNPay thành công! Đơn hàng của bạn đã được ghi nhận thanh toán.');
             await fetchOrder();
         } else {
-            alert(res?.message || 'Thanh toán VNPay chưa hoàn tất. Bạn có thể thử thanh toán lại.');
+            toastStore.warning(res?.message || 'Thanh toán VNPay chưa hoàn tất. Bạn có thể thử thanh toán lại.');
         }
     } catch (error) {
         console.error('VNPay verify error:', error);
-        alert('Không xác nhận được kết quả thanh toán. Vui lòng kiểm tra lại đơn hàng.');
+        toastStore.error('Không xác nhận được kết quả thanh toán. Vui lòng kiểm tra lại đơn hàng.');
     } finally {
         // Dọn query params khỏi URL
         router.replace({ path: `/my-orders/${route.params.id}` });
@@ -187,7 +189,7 @@ const fetchOrder = async () => {
         }
     } catch (error) {
         console.error('Error fetching order:', error);
-        alert(error.response?.data?.message || 'Không thể tải chi tiết đơn hàng');
+        toastStore.error(error.response?.data?.message || 'Không thể tải chi tiết đơn hàng');
     } finally {
         loading.value = false;
     }
@@ -205,17 +207,18 @@ const openEditDialog = () => {
 
 const handleSaveShipping = async () => {
     if (!editForm.value.tenNguoiNhan?.trim() || !editForm.value.soDienThoaiNguoiNhan?.trim() || !editForm.value.diaChiNguoiNhan?.trim()) {
-        alert('Vui lòng nhập đầy đủ tên, số điện thoại và địa chỉ nhận hàng');
+        toastStore.warning('Vui lòng nhập đầy đủ tên, số điện thoại và địa chỉ nhận hàng');
         return;
     }
     editLoading.value = true;
     try {
         await dichVuDatHang.capNhatThongTinNhanHang(route.params.id, editForm.value);
         showEditDialog.value = false;
+        toastStore.success('Cập nhật thông tin nhận hàng thành công');
         await fetchOrder();
     } catch (error) {
         console.error('Error updating shipping info:', error);
-        alert(error.response?.data?.message || 'Cập nhật thông tin thất bại');
+        toastStore.error(error.response?.data?.message || 'Cập nhật thông tin thất bại');
     } finally {
         editLoading.value = false;
     }
@@ -268,17 +271,18 @@ const handleSaveItems = async () => {
         soLuong
     }));
     if (!items.length || items.some((i) => !i.soLuong || i.soLuong < 1)) {
-        alert('Đơn hàng phải còn ít nhất 1 sản phẩm với số lượng tối thiểu là 1');
+        toastStore.warning('Đơn hàng phải còn ít nhất 1 sản phẩm với số lượng tối thiểu là 1');
         return;
     }
     itemsLoading.value = true;
     try {
         await dichVuDatHang.capNhatSanPham(route.params.id, items);
         editingItems.value = false;
+        toastStore.success('Cập nhật sản phẩm thành công');
         await fetchOrder();
     } catch (error) {
         console.error('Error updating items:', error);
-        alert(error.response?.data?.message || 'Cập nhật sản phẩm thất bại');
+        toastStore.error(error.response?.data?.message || 'Cập nhật sản phẩm thất bại');
     } finally {
         itemsLoading.value = false;
     }
@@ -289,10 +293,11 @@ const handleCancel = async () => {
     try {
         await dichVuDatHang.huyDonHang(route.params.id);
         showCancelDialog.value = false;
+        toastStore.success('Đã hủy đơn hàng thành công');
         await fetchOrder();
     } catch (error) {
         console.error('Error cancelling order:', error);
-        alert(error.response?.data?.message || 'Hủy đơn hàng thất bại');
+        toastStore.error(error.response?.data?.message || 'Hủy đơn hàng thất bại');
     } finally {
         cancelLoading.value = false;
     }

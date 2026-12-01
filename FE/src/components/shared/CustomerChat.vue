@@ -10,9 +10,11 @@ import { marked } from 'marked';
 import ProductShowcaseCard from './ProductShowcaseCard.vue';
 import { useRouter } from 'vue-router';
 import { dichVuFile } from '@/services/core/dichVuFile';
+import { useToastStore } from '@/stores/toastStore';
 
 const authStore = useAuthStore();
 const router = useRouter();
+const toastStore = useToastStore();
 const isOpen = ref(false);
 const message = ref('');
 const chatHistory = ref([{ id: 1, sender: 'bot', text: 'Xin chào! AeroStride có thể giúp gì cho bạn?', time: '10:00' }]);
@@ -434,7 +436,7 @@ const handleImageUpload = async (event) => {
     const file = event.target.files?.[0];
     if (file) {
         if (!file.type.startsWith('image/')) {
-            alert('Vui lòng chọn file hình ảnh.');
+            toastStore.warning('Vui lòng chọn file hình ảnh.');
             return;
         }
         try {

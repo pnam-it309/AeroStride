@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, computed } from 'vue';
+import { ref, onMounted, computed, watch } from 'vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
@@ -60,6 +60,25 @@ const filteredStores = computed(() => {
     return stores.filter((s) => s.city === selectedCity.value);
 });
 
+const selectedStore = ref(stores[0]);
+
+watch(filteredStores, (list) => {
+    if (list.length > 0 && !list.some((s) => s.id === selectedStore.value?.id)) {
+        selectedStore.value = list[0];
+    }
+});
+
+const mapEmbedUrl = computed(() => {
+    const query = selectedStore.value?.address || '21A Lê Đức Thọ, Mỹ Đình 2, Nam Từ Liêm, Hà Nội';
+    return `https://maps.google.com/maps?q=${encodeURIComponent(query)}&t=&z=15&ie=UTF8&iwloc=&output=embed`;
+});
+
+const openDirections = (store) => {
+    if (!store?.address) return;
+    const url = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${store.name} ${store.address}`)}`;
+    window.open(url, '_blank', 'noopener,noreferrer');
+};
+
 onMounted(() => {
     window.scrollTo(0, 0);
     setSeoMeta({
@@ -103,7 +122,11 @@ onMounted(() => {
 
                             <v-list class="overflow-y-auto flex-grow-1 store-list" max-height="600">
                                 <template v-for="store in filteredStores" :key="store.id">
-                                    <v-list-item class="pa-4 store-item border-b">
+                                    <v-list-item
+                                        class="pa-4 store-item border-b"
+                                        :style="selectedStore?.id === store.id ? 'background: var(--sw-accent-soft); border-left: 3px solid var(--sw-accent)' : ''"
+                                        @click="selectedStore = store"
+                                    >
                                         <h4 class="text-subtitle-1 font-weight-bold mb-2" style="color: var(--sw-title)">{{ store.name }}</h4>
                                         <div class="d-flex align-start mb-1 text-caption" style="color: var(--sw-ink-2)">
                                             <v-icon size="14" class="mr-2 mt-1" color="#4a7c59">mdi-map-marker-outline</v-icon>
@@ -117,9 +140,31 @@ onMounted(() => {
                                             <v-icon size="14" class="mr-2" color="#4a7c59">mdi-clock-outline</v-icon>
                                             {{ store.time }}
                                         </div>
-                                        <v-btn variant="outlined" color="#4a7c59" size="small" class="mt-2 text-none font-weight-bold" rounded="0">
-                                            Chỉ đường
-                                        </v-btn>
+                                        <div class="d-flex ga-2 mt-2">
+                                            <v-btn
+                                                variant="outlined"
+                                                color="#4a7c59"
+                                                size="small"
+                                                class="text-none font-weight-bold"
+                                                rounded="0"
+                                                @click.stop="openDirections(store)"
+                                            >
+                                                <v-icon start size="14">mdi-directions</v-icon>
+                                                Chỉ đường
+                                            </v-btn>
+                                            <v-btn
+                                                variant="text"
+                                                color="#3a3835"
+                                                size="small"
+                                                class="text-none font-weight-bold"
+                                                rounded="0"
+                                                :href="`tel:${store.phone.replace(/\s+/g, '')}`"
+                                                @click.stop
+                                            >
+                                                <v-icon start size="14">mdi-phone</v-icon>
+                                                Gọi ngay
+                                            </v-btn>
+                                        </div>
                                     </v-list-item>
                                 </template>
                                 <div v-if="filteredStores.length === 0" class="pa-6 text-center" style="color: var(--sw-muted)">
@@ -129,27 +174,43 @@ onMounted(() => {
                         </v-card>
                     </v-col>
 
-                    <!-- Map / Image Banner -->
+                    <!-- Interactive Google Map Panel -->
                     <v-col cols="12" md="8">
                         <v-card
                             elevation="0"
                             style="border: 1px solid var(--sw-border); border-radius: 2px"
-                            class="h-100 overflow-hidden d-flex flex-column align-center justify-center bg-white min-h-400"
+                            class="h-100 overflow-hidden d-flex flex-column bg-white min-h-400"
                         >
-                            <!-- In a real app, this would be a Google Map component -->
-                            <v-img
-                                src="https://images.unsplash.com/photo-1555529771-835f59fc5efe?auto=format&fit=crop&q=80&w=1200"
-                                cover
-                                class="w-100 h-100"
+                            <div
+                                v-if="selectedStore"
+                                class="pa-4 d-flex align-center justify-space-between flex-wrap ga-2"
+                                style="background: var(--sw-surface); border-bottom: 1px solid var(--sw-border)"
                             >
-                                <div
-                                    class="fill-height d-flex flex-column align-center justify-center"
-                                    style="background: rgba(58, 56, 53, 0.56)"
-                                >
-                                    <v-icon size="64" color="#edf5f0" class="mb-4">mdi-store-search-outline</v-icon>
-                                    <h2 class="text-h4 font-weight-black text-white text-center px-4">CHỌN CỬA HÀNG ĐỂ XEM TRÊN BẢN ĐỒ</h2>
+                                <div>
+                                    <div class="text-subtitle-1 font-weight-bold" style="color: var(--sw-title)">{{ selectedStore.name }}</div>
+                                    <div class="text-caption" style="color: var(--sw-muted)">{{ selectedStore.address }} · {{ selectedStore.time }}</div>
                                 </div>
-                            </v-img>
+                                <v-btn
+                                    color="#4a7c59"
+                                    variant="flat"
+                                    size="small"
+                                    rounded="0"
+                                    class="text-none font-weight-bold text-white"
+                                    @click="openDirections(selectedStore)"
+                                >
+                                    <v-icon start size="16">mdi-google-maps</v-icon>
+                                    Mở Google Maps
+                                </v-btn>
+                            </div>
+                            <iframe
+                                :src="mapEmbedUrl"
+                                title="Bản đồ cửa hàng AeroStride"
+                                class="w-100 flex-grow-1"
+                                style="border: 0; min-height: 460px"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen
+                            ></iframe>
                         </v-card>
                     </v-col>
                 </v-row>

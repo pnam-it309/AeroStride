@@ -57,8 +57,28 @@ const reviews = ref([]);
 const totalReviews = ref(0);
 const averageRating = ref(0);
 const reviewsLoading = ref(false);
+const reviewPreviewImage = ref('');
 const ratingCounts = ref({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 });
 const selectedFilter = ref('all');
+
+const parseReviewImages = (raw) => {
+    if (!raw) return [];
+    if (Array.isArray(raw)) return raw.filter(Boolean);
+    if (typeof raw === 'string') {
+        const trimmed = raw.trim();
+        if (!trimmed) return [];
+        if (trimmed.startsWith('[')) {
+            try {
+                const parsed = JSON.parse(trimmed);
+                return Array.isArray(parsed) ? parsed.filter(Boolean) : [];
+            } catch {
+                return [];
+            }
+        }
+        return [trimmed];
+    }
+    return [];
+};
 
 const filteredReviews = computed(() => {
     if (selectedFilter.value === 'all') return reviews.value;
@@ -1178,9 +1198,32 @@ const toggleFavorite = () => {
                                 <div class="text-body-2 text-grey-darken-3 mt-2 px-1 font-weight-medium" style="line-height: 1.6">
                                     {{ review.noiDung || review.comment || 'Khách hàng không để lại bình luận chi tiết.' }}
                                 </div>
+                                <div v-if="parseReviewImages(review.hinhAnh).length > 0" class="d-flex flex-wrap ga-2 mt-3 px-1">
+                                    <div
+                                        v-for="(rImg, rIdx) in parseReviewImages(review.hinhAnh)"
+                                        :key="rIdx"
+                                        class="cursor-pointer overflow-hidden"
+                                        style="width: 68px; height: 68px; border: 1px solid var(--sw-border); border-radius: 2px"
+                                        @click="reviewPreviewImage = rImg"
+                                    >
+                                        <v-img :src="rImg" width="68" height="68" cover></v-img>
+                                    </div>
+                                </div>
                             </v-card>
                         </v-col>
                     </v-row>
+
+                    <v-dialog :model-value="!!reviewPreviewImage" max-width="720" @update:model-value="(v) => { if (!v) reviewPreviewImage = ''; }">
+                        <v-card class="bg-white overflow-hidden" style="border-radius: 2px">
+                            <div class="d-flex align-center justify-space-between px-4 py-3" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
+                                <span class="text-subtitle-2 font-weight-bold" style="color: var(--sw-title)">Ảnh đánh giá từ khách hàng</span>
+                                <v-btn icon="mdi-close" variant="text" size="small" color="#3a3835" @click="reviewPreviewImage = ''"></v-btn>
+                            </div>
+                            <div class="pa-4 d-flex justify-center" style="background: var(--sw-bg)">
+                                <v-img :src="reviewPreviewImage" max-height="70vh" contain class="w-100"></v-img>
+                            </div>
+                        </v-card>
+                    </v-dialog>
                 </div>
 
                 <div

@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import MainHeader from '@/components/shared/MainHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
@@ -9,16 +9,26 @@ import { useSeoMeta } from '@/composables/useSeoMeta';
 
 const { setSeoMeta } = useSeoMeta();
 const searchQuery = ref('');
+const selectedCategoryKey = ref('');
+
+const normalizeText = (str) =>
+    String(str || '')
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .trim();
 
 const categories = [
-    { icon: 'mdi-truck-delivery-outline', title: 'Vận chuyển & Giao nhận' },
-    { icon: 'mdi-sync', title: 'Đổi trả 30 ngày' },
-    { icon: 'mdi-shield-lock-outline', title: 'Chính sách bảo mật' },
-    { icon: 'mdi-file-document-check-outline', title: 'Điều khoản dịch vụ' }
+    { key: 'shipping', icon: 'mdi-truck-delivery-outline', title: 'Vận chuyển & Giao nhận' },
+    { key: 'return', icon: 'mdi-sync', title: 'Đổi trả 30 ngày' },
+    { key: 'privacy', icon: 'mdi-shield-lock-outline', title: 'Chính sách bảo mật' },
+    { key: 'terms', icon: 'mdi-file-document-check-outline', title: 'Điều khoản dịch vụ' }
 ];
 
 const faqs = [
     {
+        key: 'return',
         title: 'Chính sách Đổi trả & Hoàn tiền (30 Ngày)',
         items: [
             {
@@ -36,6 +46,7 @@ const faqs = [
         ]
     },
     {
+        key: 'privacy',
         title: 'Chính sách Bảo mật Thông tin',
         items: [
             {
@@ -49,6 +60,7 @@ const faqs = [
         ]
     },
     {
+        key: 'terms',
         title: 'Điều khoản Dịch vụ & Cam kết',
         items: [
             {
@@ -62,6 +74,7 @@ const faqs = [
         ]
     },
     {
+        key: 'shipping',
         title: 'Vận chuyển & Giao nhận Toàn Quốc',
         items: [
             {
@@ -75,6 +88,31 @@ const faqs = [
         ]
     }
 ];
+
+const toggleCategory = (key) => {
+    selectedCategoryKey.value = selectedCategoryKey.value === key ? '' : key;
+};
+
+const filteredFaqs = computed(() => {
+    const kw = normalizeText(searchQuery.value);
+    return faqs
+        .filter((section) => !selectedCategoryKey.value || section.key === selectedCategoryKey.value)
+        .map((section) => {
+            if (!kw) return section;
+            const titleMatch = normalizeText(section.title).includes(kw);
+            const matchedItems = section.items.filter(
+                (item) => normalizeText(item.q).includes(kw) || normalizeText(item.a).includes(kw)
+            );
+            if (titleMatch && matchedItems.length === 0) return section;
+            return { ...section, items: matchedItems };
+        })
+        .filter((section) => section.items.length > 0);
+});
+
+const resetHelpFilters = () => {
+    searchQuery.value = '';
+    selectedCategoryKey.value = '';
+};
 
 onMounted(() => {
     window.scrollTo(0, 0);
@@ -123,7 +161,12 @@ onMounted(() => {
                         <v-card
                             class="text-center pa-6 hover-card cursor-pointer h-100 d-flex flex-column align-center justify-center"
                             elevation="0"
-                            style="border: 1px solid var(--sw-border); border-radius: 2px; background: var(--sw-surface)"
+                            :style="
+                                selectedCategoryKey === cat.key
+                                    ? 'border: 2px solid var(--sw-accent); border-radius: 2px; background: var(--sw-accent-soft)'
+                                    : 'border: 1px solid var(--sw-border); border-radius: 2px; background: var(--sw-surface)'
+                            "
+                            @click="toggleCategory(cat.key)"
                         >
                             <v-icon size="42" color="#4a7c59" class="mb-3">{{ cat.icon }}</v-icon>
                             <h3 class="text-subtitle-1 font-weight-bold" style="color: var(--sw-title)">{{ cat.title }}</h3>
@@ -133,9 +176,31 @@ onMounted(() => {
 
                 <!-- FAQ Section -->
                 <div class="max-w-800 mx-auto">
-                    <h2 class="text-h4 font-weight-bold text-center mb-10" style="color: var(--sw-title)">Câu hỏi thường gặp</h2>
+                    <div class="d-flex align-center justify-space-between flex-wrap ga-3 mb-8">
+                        <h2 class="text-h4 font-weight-bold mb-0" style="color: var(--sw-title)">Câu hỏi thường gặp</h2>
+                        <v-btn
+                            v-if="searchQuery || selectedCategoryKey"
+                            variant="outlined"
+                            color="#4a7c59"
+                            size="small"
+                            rounded="0"
+                            class="text-none font-weight-bold"
+                            @click="resetHelpFilters"
+                        >
+                            Hiển thị tất cả
+                        </v-btn>
+                    </div>
 
-                    <div v-for="(section, idx) in faqs" :key="idx" class="mb-10">
+                    <div v-if="filteredFaqs.length === 0" class="text-center pa-10 bg-white mb-10" style="border: 1px solid var(--sw-border); border-radius: 2px">
+                        <v-icon size="48" color="#757069" class="mb-3">mdi-help-circle-outline</v-icon>
+                        <p class="text-subtitle-1 font-weight-bold mb-2" style="color: var(--sw-title)">Không tìm thấy câu hỏi phù hợp</p>
+                        <p class="text-body-2 mb-4" style="color: var(--sw-muted)">Thử từ khóa khác hoặc xem toàn bộ câu hỏi thường gặp.</p>
+                        <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none font-weight-bold text-white" @click="resetHelpFilters">
+                            Đặt lại bộ lọc
+                        </v-btn>
+                    </div>
+
+                    <div v-for="(section, idx) in filteredFaqs" :key="idx" class="mb-10">
                         <h3 class="text-h6 font-weight-bold mb-4" style="color: var(--sw-accent)">{{ section.title }}</h3>
                         <v-expansion-panels variant="accordion" class="overflow-hidden" style="border: 1px solid var(--sw-border); border-radius: 2px">
                             <v-expansion-panel v-for="(item, itemIdx) in section.items" :key="itemIdx" elevation="0" class="border-b">

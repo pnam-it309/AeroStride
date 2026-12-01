@@ -2,9 +2,9 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 
 const messages = [
-    { text: 'Miễn phí Giao hàng & Đổi trả trong 30 ngày', linkText: 'Tham gia ngay', link: '#' },
-    { text: 'Giảm thêm 20% cho sản phẩm Sale', linkText: 'Mua ngay', link: '#' },
-    { text: 'Siêu phẩm AeroStride X1 "Sensor" đã ra mắt', linkText: 'Khám phá', link: '#' }
+    { text: 'Miễn phí Giao hàng & Đổi trả trong 30 ngày', linkText: 'Xem chính sách', link: '/help' },
+    { text: 'Giảm thêm ưu đãi cho thành viên AeroStride', linkText: 'Săn voucher', link: '/vouchers' },
+    { text: 'Khám phá bộ sưu tập giày thể thao mới nhất', linkText: 'Mua ngay', link: '/shoes' }
 ];
 
 const currentIndex = ref(0);
@@ -26,8 +26,8 @@ onUnmounted(() => {
         <transition name="fade-slide" mode="out-in">
             <div :key="currentIndex" class="promo-content py-2 text-center">
                 <span class="promo-text">{{ messages[currentIndex].text }}</span>
-                <a :href="messages[currentIndex].link" class="promo-link ml-2">{{ messages[currentIndex].linkText }}</a>
-                <a href="#" class="promo-details ml-4">Xem chi tiết</a>
+                <router-link :to="messages[currentIndex].link" class="promo-link ml-2">{{ messages[currentIndex].linkText }}</router-link>
+                <router-link to="/vouchers" class="promo-details ml-4">Kho ưu đãi</router-link>
             </div>
         </transition>
     </div>

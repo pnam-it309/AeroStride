@@ -8,14 +8,16 @@ import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
 import { dichVuLienHe } from '@/services/public/dichVuLienHe';
+import { useToastStore } from '@/stores/toastStore';
 
 const { setSeoMeta } = useSeoMeta();
+const toastStore = useToastStore();
 
 const form = ref({
     name: '',
     email: '',
     phone: '',
-    topic: 'Tư vấn sản phẩm',
+    topic: 'Tư vấn sản phẩm & chọn size',
     message: ''
 });
 
@@ -29,7 +31,9 @@ const topicOptions = [
 
 const isSubmitting = ref(false);
 const showSuccess = ref(false);
+const showError = ref(false);
 const successMessage = ref('Cảm ơn bạn! Yêu cầu hỗ trợ đã được gửi thành công. AeroStride sẽ sớm phản hồi.');
+const errorMessage = ref('');
 const contactFormRef = ref(null);
 
 const faqs = ref([
@@ -57,6 +61,8 @@ const submitForm = async () => {
         if (!valid) return;
     }
     isSubmitting.value = true;
+    showError.value = false;
+    errorMessage.value = '';
     try {
         const res = await dichVuLienHe.guiLienHe({
             ten: form.value.name,
@@ -69,10 +75,14 @@ const submitForm = async () => {
             successMessage.value = res.message;
         }
         showSuccess.value = true;
-        form.value = { name: '', email: '', phone: '', topic: 'Tư vấn sản phẩm', message: '' };
+        toastStore.success(successMessage.value);
+        form.value = { name: '', email: '', phone: '', topic: 'Tư vấn sản phẩm & chọn size', message: '' };
         setTimeout(() => (showSuccess.value = false), 6000);
     } catch (error) {
         console.error('Lỗi gửi liên hệ:', error);
+        errorMessage.value = error?.response?.data?.message || 'Không thể gửi yêu cầu lúc này. Vui lòng thử lại sau.';
+        showError.value = true;
+        toastStore.error(errorMessage.value);
     } finally {
         isSubmitting.value = false;
     }
@@ -164,8 +174,11 @@ onMounted(() => {
                             <h3 class="text-h5 font-weight-black text-slate-900 mb-2">Gửi Yêu Cầu Hỗ Trợ</h3>
                             <p class="text-slate-600 text-body-2 mb-6">Hãy điền thông tin bên dưới, chuyên viên CSKH sẽ phản hồi trong vòng 30 phút.</p>
 
-                            <v-alert v-if="showSuccess" type="success" variant="tonal" class="mb-6 rounded-lg" closable>
+                            <v-alert v-if="showSuccess" type="success" variant="tonal" class="mb-6 rounded-lg" closable @click:close="showSuccess = false">
                                 {{ successMessage }}
+                            </v-alert>
+                            <v-alert v-if="showError" type="error" variant="tonal" class="mb-6 rounded-lg" closable @click:close="showError = false">
+                                {{ errorMessage }}
                             </v-alert>
 
                             <v-form ref="contactFormRef" @submit.prevent="submitForm">

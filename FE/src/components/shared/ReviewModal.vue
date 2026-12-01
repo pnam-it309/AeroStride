@@ -1,6 +1,8 @@
 <script setup>
 import { ref, watch, computed } from 'vue';
 import { useToastStore } from '@/stores/toastStore';
+import { useAuthStore } from '@/stores/authStore';
+import { dichVuFile } from '@/services/core/dichVuFile';
 import api from '@/services/apiService';
 
 const props = defineProps({
@@ -10,15 +12,22 @@ const props = defineProps({
 
 const emit = defineEmits(['update:show', 'review-success']);
 const notification = useToastStore();
+const authStore = useAuthStore();
 
 const showModal = computed({
     get: () => props.show,
     set: (val) => emit('update:show', val)
 });
 
+const MAX_REVIEW_IMAGES = 3;
+const MAX_IMAGE_SIZE_BYTES = 5 * 1024 * 1024;
+
 const selectedItem = ref(null);
 const rating = ref(5);
 const comment = ref('');
+const reviewImages = ref([]);
+const isUploadingImage = ref(false);
+const reviewImageInput = ref(null);
 const isSubmitting = ref(false);
 
 watch(
@@ -27,14 +36,54 @@ watch(
         if (newVal) {
             rating.value = 5;
             comment.value = '';
+            reviewImages.value = [];
             selectedItem.value = props.order?.items?.[0] || null;
         }
     }
 );
 
-import { useAuthStore } from '@/stores/authStore';
+const triggerImagePicker = () => {
+    if (reviewImages.value.length >= MAX_REVIEW_IMAGES || isUploadingImage.value) return;
+    reviewImageInput.value?.click();
+};
 
-const authStore = useAuthStore();
+const handleReviewImageUpload = async (event) => {
+    const files = Array.from(event.target?.files || []);
+    if (!files.length) return;
+
+    const remainingSlots = MAX_REVIEW_IMAGES - reviewImages.value.length;
+    const filesToProcess = files.slice(0, remainingSlots);
+    if (files.length > remainingSlots) {
+        notification.showWarning(`Tối đa ${MAX_REVIEW_IMAGES} ảnh cho mỗi đánh giá.`);
+    }
+
+    isUploadingImage.value = true;
+    try {
+        for (const file of filesToProcess) {
+            if (!file.type.startsWith('image/')) {
+                notification.showError(`"${file.name}" không phải là tệp hình ảnh hợp lệ.`);
+                continue;
+            }
+            if (file.size > MAX_IMAGE_SIZE_BYTES) {
+                notification.showError(`"${file.name}" vượt quá dung lượng tối đa 5MB.`);
+                continue;
+            }
+            const compressed = await dichVuFile.nenAnh(file, 900, 900, 0.72);
+            const dataUrl = await dichVuFile.fileToDataUrl(compressed);
+            reviewImages.value.push(dataUrl);
+        }
+    } catch (error) {
+        console.error('Lỗi tải ảnh đánh giá:', error);
+        notification.showError('Không thể xử lý ảnh. Vui lòng thử ảnh khác.');
+    } finally {
+        isUploadingImage.value = false;
+        if (event.target) event.target.value = '';
+    }
+};
+
+const removeReviewImage = (idx) => {
+    reviewImages.value.splice(idx, 1);
+};
 
 const submitReview = async () => {
     if (!selectedItem.value) {
@@ -59,7 +108,8 @@ const submitReview = async () => {
             idSanPham: item.idSanPham || item.sanPhamId || item.idChiTietSanPham || item.chiTietSanPhamId || item.id || null,
             idKhachHang: authStore.user?.id || props.order?.idKhachHang || props.order?.khachHang?.id || null,
             diemDanhGia: rating.value,
-            noiDung: comment.value
+            noiDung: trimmedComment,
+            hinhAnh: reviewImages.value.length > 0 ? JSON.stringify(reviewImages.value) : null
         };
 
         const response = await api.post('/customer/review/submit', payload);
@@ -151,7 +201,61 @@ const submitReview = async () => {
                     :rules="[(v) => !!v?.trim() || 'Vui lòng nhập nhận xét', (v) => (v && v.trim().length >= 5) || 'Nhận xét tối thiểu 5 ký tự']"
                 ></v-textarea>
 
-                <!-- TODO: Add image upload for review if needed -->
+                <div class="mt-4">
+                    <div class="d-flex align-center justify-space-between mb-2">
+                        <span class="text-subtitle-2 font-weight-medium" style="color: #3a3835">
+                            Thêm ảnh thực tế (tối đa {{ MAX_REVIEW_IMAGES }} ảnh)
+                        </span>
+                        <span class="text-caption" style="color: #757069">
+                            {{ reviewImages.length }}/{{ MAX_REVIEW_IMAGES }}
+                        </span>
+                    </div>
+                    <input
+                        ref="reviewImageInput"
+                        type="file"
+                        accept="image/*"
+                        multiple
+                        class="d-none"
+                        @change="handleReviewImageUpload"
+                    />
+                    <div class="d-flex flex-wrap ga-3 align-center">
+                        <div
+                            v-for="(imgSrc, idx) in reviewImages"
+                            :key="idx"
+                            class="position-relative"
+                            style="width: 76px; height: 76px; border: 1px solid #e6e1d8; border-radius: 2px; overflow: hidden"
+                        >
+                            <v-img :src="imgSrc" width="76" height="76" cover></v-img>
+                            <v-btn
+                                icon
+                                size="x-small"
+                                color="#3a3835"
+                                variant="flat"
+                                class="position-absolute"
+                                style="top: 2px; right: 2px; width: 20px; height: 20px; min-width: 20px"
+                                @click="removeReviewImage(idx)"
+                            >
+                                <v-icon size="12" color="white">mdi-close</v-icon>
+                            </v-btn>
+                        </div>
+                        <v-btn
+                            v-if="reviewImages.length < MAX_REVIEW_IMAGES"
+                            variant="outlined"
+                            color="#4a7c59"
+                            rounded="0"
+                            height="76"
+                            width="76"
+                            class="d-flex flex-column align-center justify-center"
+                            style="border-style: dashed"
+                            :loading="isUploadingImage"
+                            :disabled="isSubmitting"
+                            @click="triggerImagePicker"
+                        >
+                            <v-icon size="22">mdi-camera-plus-outline</v-icon>
+                            <span style="font-size: 10px; margin-top: 4px">Thêm ảnh</span>
+                        </v-btn>
+                    </div>
+                </div>
             </v-card-text>
 
             <v-card-actions class="pa-4 pt-0">

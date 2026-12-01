@@ -9,8 +9,10 @@ import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_STATUS_ICONS } from '@/constants/hoaDonConstants';
 import SafeProductImage from '@/views/modules/san-pham/components/SafeProductImage.vue';
+import { useToastStore } from '@/stores/toastStore';
 
 const router = useRouter();
+const toastStore = useToastStore();
 const loading = ref(true);
 const orders = ref([]);
 const activeTab = ref('');
@@ -114,11 +116,11 @@ const handleRepay = async (order) => {
         if (url) {
             window.location.href = url;
         } else {
-            alert('Không lấy được URL thanh toán. Vui lòng thử lại.');
+            toastStore.error('Không lấy được URL thanh toán. Vui lòng thử lại.');
         }
     } catch (error) {
         console.error('Error creating VNPay URL:', error);
-        alert(error.response?.data?.message || 'Tạo thanh toán thất bại');
+        toastStore.error(error.response?.data?.message || 'Tạo thanh toán thất bại');
     } finally {
         repayLoadingId.value = null;
     }
