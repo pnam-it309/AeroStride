@@ -216,11 +216,11 @@ onMounted(() => {
             <v-table v-if="activeTab === 'news'" density="comfortable">
                 <thead>
                     <tr>
-                        <th>Tiêu đề bài viết</th>
-                        <th>Danh mục</th>
-                        <th>Tác giả / Ngày</th>
-                        <th>Hiển thị</th>
-                        <th class="text-right">Thao tác</th>
+                        <th scope="col">Tiêu đề bài viết</th>
+                        <th scope="col">Danh mục</th>
+                        <th scope="col">Tác giả / Ngày</th>
+                        <th scope="col">Hiển thị</th>
+                        <th scope="col" class="text-right">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>
@@ -256,11 +256,11 @@ onMounted(() => {
             <v-table v-else density="comfortable">
                 <thead>
                     <tr>
-                        <th>Thứ tự</th>
-                        <th>Tiêu đề & Nhãn</th>
-                        <th>Link đích</th>
-                        <th>Trạng thái</th>
-                        <th class="text-right">Thao tác</th>
+                        <th scope="col">Thứ tự</th>
+                        <th scope="col">Tiêu đề & Nhãn</th>
+                        <th scope="col">Link đích</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col" class="text-right">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>

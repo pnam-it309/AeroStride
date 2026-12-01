@@ -182,16 +182,25 @@ const pickFirst = (item, keys, fallback = '--') => {
 const getItemCode = (item) => String(pickFirst(item, currentMeta.value.codeKeys));
 const getItemName = (item) => String(pickFirst(item, currentMeta.value.nameKeys));
 
+const stripHtmlLinear = (input) => {
+    let out = '';
+    let depth = 0;
+    for (const ch of String(input || '')) {
+        if (ch === '<') {
+            depth += 1;
+        } else if (ch === '>') {
+            if (depth > 0) depth -= 1;
+        } else if (depth === 0) {
+            out += ch;
+        }
+    }
+    return out;
+};
+
 // Chuẩn hóa riêng cho kích thước: người dùng có thể nhập "42", "Size 42" hoặc "size 42".
 // Khi gửi lên backend, tên vẫn theo quy ước cũ "Size 42", còn giaTriKichThuoc chỉ giữ phần số.
 const normalizeSizeInput = (value) => {
-    let sizeText = String(value || '');
-    let prev;
-    do {
-        prev = sizeText;
-        sizeText = sizeText.replace(/<[^>]*>/g, '');
-    } while (sizeText !== prev);
-    sizeText = sizeText.replace(/[<>]/g, '');
+    let sizeText = stripHtmlLinear(value);
     sizeText = sizeText.replace(/[^a-zA-Z0-9.,\s-]/g, '');
     sizeText = sizeText.replace(/(?:^|\s)(?:kich thuoc|size|sz)\s*/gi, '');
     sizeText = sizeText.replace(/(?:^|\s)s\s*(?=\d)/gi, '');

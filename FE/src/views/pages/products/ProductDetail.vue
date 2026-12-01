@@ -121,13 +121,21 @@ const notifyEmail = ref(authStore.user?.email || '');
 const notifyLoading = ref(false);
 const notifySubscribed = ref(false);
 
+const isValidEmail = (val) => {
+    const trimmed = String(val || '').trim();
+    if (!trimmed || trimmed.length > 254 || /\s/.test(trimmed)) return false;
+    const at = trimmed.indexOf('@');
+    const dot = trimmed.lastIndexOf('.');
+    return at > 0 && trimmed.indexOf('@', at + 1) === -1 && dot > at + 1 && dot < trimmed.length - 1;
+};
+
 const submitBackInStock = async () => {
     if (!selectedVariant.value?.id) {
         toastStore.warning('Vui lòng chọn màu sắc và kích cỡ hết hàng.');
         return;
     }
     const email = (notifyEmail.value || '').trim();
-    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    if (!isValidEmail(email)) {
         toastStore.warning('Vui lòng nhập địa chỉ email hợp lệ.');
         return;
     }

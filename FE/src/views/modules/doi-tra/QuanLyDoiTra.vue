@@ -105,13 +105,13 @@ onMounted(() => {
             <v-table density="comfortable">
                 <thead>
                     <tr>
-                        <th>Đơn hàng</th>
-                        <th>Khách hàng</th>
-                        <th>Sản phẩm & Loại yêu cầu</th>
-                        <th>Lý do</th>
-                        <th>Ngày gửi</th>
-                        <th>Trạng thái</th>
-                        <th class="text-right">Thao tác</th>
+                        <th scope="col">Đơn hàng</th>
+                        <th scope="col">Khách hàng</th>
+                        <th scope="col">Sản phẩm & Loại yêu cầu</th>
+                        <th scope="col">Lý do</th>
+                        <th scope="col">Ngày gửi</th>
+                        <th scope="col">Trạng thái</th>
+                        <th scope="col" class="text-right">Thao tác</th>
                     </tr>
                 </thead>
                 <tbody>

@@ -174,10 +174,11 @@ onMounted(async () => {
                 <v-table>
                     <thead>
                         <tr>
-                            <th style="width: 180px; background: #f1ede5; color: #3a3835; font-weight: 700">Thông số</th>
+                            <th scope="col" style="width: 180px; background: #f1ede5; color: #3a3835; font-weight: 700">Thông số</th>
                             <th
                                 v-for="p in comparedProducts"
                                 :key="p.id"
+                                scope="col"
                                 class="pa-4 text-center"
                                 style="min-width: 240px; vertical-align: top"
                             >

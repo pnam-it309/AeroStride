@@ -114,11 +114,11 @@ onMounted(() => {
                 <v-table density="comfortable">
                     <thead>
                         <tr>
-                            <th>Mã biến thể</th>
-                            <th>Sản phẩm</th>
-                            <th>Màu sắc / Size</th>
-                            <th>Tồn kho hiện tại</th>
-                            <th class="text-right">Thao tác</th>
+                            <th scope="col">Mã biến thể</th>
+                            <th scope="col">Sản phẩm</th>
+                            <th scope="col">Màu sắc / Size</th>
+                            <th scope="col">Tồn kho hiện tại</th>
+                            <th scope="col" class="text-right">Thao tác</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -167,13 +167,13 @@ onMounted(() => {
                 <v-table density="comfortable">
                     <thead>
                         <tr>
-                            <th>Thời gian</th>
-                            <th>Sản phẩm / Biến thể</th>
-                            <th>Loại biến động</th>
-                            <th>Thay đổi</th>
-                            <th>Tồn trước → sau</th>
-                            <th>Ghi chú / Tham chiếu</th>
-                            <th>Người thực hiện</th>
+                            <th scope="col">Thời gian</th>
+                            <th scope="col">Sản phẩm / Biến thể</th>
+                            <th scope="col">Loại biến động</th>
+                            <th scope="col">Thay đổi</th>
+                            <th scope="col">Tồn trước → sau</th>
+                            <th scope="col">Ghi chú / Tham chiếu</th>
+                            <th scope="col">Người thực hiện</th>
                         </tr>
                     </thead>
                     <tbody>

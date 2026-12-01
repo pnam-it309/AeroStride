@@ -210,7 +210,9 @@ const submitReview = async () => {
                             {{ reviewImages.length }}/{{ MAX_REVIEW_IMAGES }}
                         </span>
                     </div>
+                    <label for="review-image-upload" class="d-none">Tải ảnh đánh giá sản phẩm</label>
                     <input
+                        id="review-image-upload"
                         ref="reviewImageInput"
                         type="file"
                         accept="image/*"

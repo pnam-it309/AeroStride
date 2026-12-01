@@ -56,10 +56,18 @@ onUnmounted(() => {
     if (timer) clearInterval(timer);
 });
 
+const isValidEmail = (val) => {
+    const trimmed = String(val || '').trim();
+    if (!trimmed || trimmed.length > 254 || /\s/.test(trimmed)) return false;
+    const at = trimmed.indexOf('@');
+    const dot = trimmed.lastIndexOf('.');
+    return at > 0 && trimmed.indexOf('@', at + 1) === -1 && dot > at + 1 && dot < trimmed.length - 1;
+};
+
 const requestOtp = async () => {
     errorMsg.value = '';
     successMsg.value = '';
-    if (!email.value.trim() || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value.trim())) {
+    if (!isValidEmail(email.value)) {
         errorMsg.value = 'Vui lòng nhập địa chỉ email hợp lệ.';
         return;
     }

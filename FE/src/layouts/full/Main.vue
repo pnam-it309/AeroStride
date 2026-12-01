@@ -92,7 +92,7 @@ const openCommandPalette = async () => {
 const selectQuickRoute = (item) => {
     if (!item?.to) return;
     showCommandPalette.value = false;
-    router.push(item.to);
+    void router.push(item.to);
 };
 
 const handleCommandKeydown = (e) => {
@@ -101,7 +101,7 @@ const handleCommandKeydown = (e) => {
         if (showCommandPalette.value) {
             showCommandPalette.value = false;
         } else {
-            openCommandPalette();
+            void openCommandPalette();
         }
         return;
     }
@@ -310,7 +310,9 @@ onUnmounted(() => {
         <v-card class="rounded-xl overflow-hidden elevation-12">
             <div class="pa-3 border-b d-flex align-center">
                 <v-icon color="primary" class="mr-2 ml-1">mdi-magnify</v-icon>
+                <label for="admin-command-palette-input" class="d-none">Tìm kiếm chức năng quản trị</label>
                 <input
+                    id="admin-command-palette-input"
                     ref="commandInputRef"
                     v-model="commandQuery"
                     type="text"

@@ -161,10 +161,10 @@ const applyRecommendedSize = () => {
                     <v-table density="compact" class="sg-table">
                         <thead>
                             <tr>
-                                <th>Size EU</th>
-                                <th>Size US</th>
-                                <th>Size UK</th>
-                                <th>Chiều dài chân (cm)</th>
+                                <th scope="col">Size EU</th>
+                                <th scope="col">Size US</th>
+                                <th scope="col">Size UK</th>
+                                <th scope="col">Chiều dài chân (cm)</th>
                             </tr>
                         </thead>
                         <tbody>
