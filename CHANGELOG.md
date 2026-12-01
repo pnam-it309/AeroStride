@@ -1,3 +1,10 @@
+## [1.52.1](https://github.com/pnam-it309/AeroStride/compare/v1.52.0...v1.52.1) (2026-12-01)
+
+
+### Bug Fixes
+
+* **sonar:** resolve all 48 Reliability issues (th scope, input labels, void promise, linear sanitization/email checks) ([6ffd786](https://github.com/pnam-it309/AeroStride/commit/6ffd786d0a7223daa7f94d9e8838b9d29c3dc1bf))
+
 # [1.52.0](https://github.com/pnam-it309/AeroStride/compare/v1.51.0...v1.52.0) (2026-12-01)
 
 
