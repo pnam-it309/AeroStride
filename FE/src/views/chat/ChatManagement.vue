@@ -344,7 +344,7 @@ const handleImageUpload = async (event) => {
     const file = event.target.files?.[0];
     if (!file) return;
     if (!file.type.startsWith('image/')) {
-        alert('Vui lòng chọn file hình ảnh.');
+        toastStore.warning('Vui lòng chọn file hình ảnh.');
         return;
     }
     try {

@@ -6,6 +6,8 @@ import MainFooter from '@/components/shared/MainFooter.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import PromotionBar from '@/components/shared/PromotionBar.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import SizeGuideModal from '@/components/shared/SizeGuideModal.vue';
+import { useRecentlyViewed } from '@/composables/useRecentlyViewed';
 
 import { dichVuSanPhamPublic } from '@/services/public/dichVuSanPhamPublic';
 import { dichVuKhachHang } from '@/services/public/dichVuKhachHang';
@@ -58,6 +60,45 @@ const totalReviews = ref(0);
 const averageRating = ref(0);
 const reviewsLoading = ref(false);
 const reviewPreviewImage = ref('');
+const showSizeGuide = ref(false);
+const { addRecentlyViewed, getOtherRecentlyViewed } = useRecentlyViewed();
+
+const recentlyViewedProducts = computed(() => (product.value?.id ? getOtherRecentlyViewed(product.value.id) : []));
+
+watch(
+    () => product.value,
+    (p) => {
+        if (p?.id) {
+            addRecentlyViewed({
+                id: p.id,
+                tenSanPham: p.tenSanPham,
+                tenThuongHieu: p.tenThuongHieu,
+                hinhAnh: p.hinhAnh || allImages.value?.[0] || '',
+                giaBanThapNhat: p.giaBanThapNhat || activeVariant.value?.giaBan || 0
+            });
+        }
+    }
+);
+
+const shareProductLink = async () => {
+    const shareUrl = window.location.href;
+    const shareTitle = product.value?.tenSanPham || 'AeroStride';
+    try {
+        if (navigator.share) {
+            await navigator.share({ title: shareTitle, url: shareUrl });
+            return;
+        }
+        await navigator.clipboard.writeText(shareUrl);
+        toastStore.success('Đã sao chép liên kết sản phẩm!');
+    } catch {
+        toastStore.info('Bạn có thể sao chép đường dẫn trên thanh địa chỉ.');
+    }
+};
+
+const handleSelectSizeFromGuide = (size) => {
+    selectedSize.value = size;
+    toastStore.success(`Đã chọn ${size}`);
+};
 const ratingCounts = ref({ 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 });
 const selectedFilter = ref('all');
 
@@ -933,6 +974,18 @@ const toggleFavorite = () => {
                             </template>
                             <span class="meta-separator text-grey-lighten-1">|</span>
                             <span class="sold-count-text">Đã bán {{ product.daBan || 0 }}</span>
+                            <v-spacer></v-spacer>
+                            <v-btn
+                                variant="text"
+                                size="small"
+                                density="compact"
+                                color="#4a7c59"
+                                class="text-none font-weight-bold px-2"
+                                @click="shareProductLink"
+                            >
+                                <v-icon size="16" class="mr-1">mdi-share-variant-outline</v-icon>
+                                Chia sẻ
+                            </v-btn>
                         </div>
 
                         <!-- Price Section -->
@@ -984,6 +1037,10 @@ const toggleFavorite = () => {
                                         {{ selectedSize.replace('Size ', '') }}
                                     </span>
                                 </div>
+                                <button type="button" class="size-guide-link" @click="showSizeGuide = true">
+                                    <v-icon size="15" class="mr-1">mdi-ruler</v-icon>
+                                    Hướng dẫn chọn size
+                                </button>
                             </div>
 
                             <div class="d-flex flex-wrap ga-2" v-if="sizes.length > 0">
@@ -1274,6 +1331,30 @@ const toggleFavorite = () => {
                     </v-col>
                 </v-row>
             </div>
+            <!-- Recently Viewed Products Section -->
+            <div class="recommended-section mt-10 pt-6 border-top" v-if="recentlyViewedProducts.length > 0">
+                <h2 class="text-h5 text-md-h4 font-weight-bold mb-6 text-center text-primary">Sản Phẩm Bạn Vừa Xem</h2>
+                <v-row class="products-grid-row">
+                    <v-col v-for="p in recentlyViewedProducts" :key="p.id" cols="6" sm="6" md="4" lg="3" class="pa-2 pa-sm-3">
+                        <div class="product-card-placeholder" @click="$router.push(`/product/${p.id}`)">
+                            <div class="image-box-placeholder mb-3">
+                                <img
+                                    :src="getValidImgUrl(p.hinhAnh) || DEFAULT_SHOE_IMAGE"
+                                    :alt="p.tenSanPham"
+                                    style="width: 100%; height: 100%; object-fit: cover"
+                                    referrerpolicy="no-referrer"
+                                    @error="(e) => (e.target.src = DEFAULT_SHOE_IMAGE)"
+                                />
+                            </div>
+                            <div class="product-info text-left">
+                                <span class="promo-label">{{ p.tenThuongHieu || 'AEROSTRIDE' }}</span>
+                                <h4 class="product-name text-truncate">{{ p.tenSanPham }}</h4>
+                                <p class="product-price font-weight-bold">{{ formatPrice(p.giaBanThapNhat) }}</p>
+                            </div>
+                        </div>
+                    </v-col>
+                </v-row>
+            </div>
         </v-container>
         <v-container v-else-if="loading" class="text-center py-16">
             <v-progress-circular indeterminate color="primary"></v-progress-circular>
@@ -1287,6 +1368,9 @@ const toggleFavorite = () => {
                 Khám phá danh sách giày
             </v-btn>
         </v-container>
+
+        <!-- Interactive Shoe Size Guide Modal -->
+        <SizeGuideModal v-model="showSizeGuide" :available-sizes="sizes" @select-size="handleSelectSizeFromGuide" />
 
         <!-- Global Chat System -->
         <CustomerChat />

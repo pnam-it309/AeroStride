@@ -8,6 +8,7 @@ import { CalendarIcon, LayoutGridIcon } from 'vue-tabler-icons';
 import apiService from '@/services/apiService';
 import { ADMIN_ICONS } from '@/constants/adminIcons';
 import { useNotifications } from '@/services/notificationService';
+import { useToastStore } from '@/stores/toastStore';
 import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import { API_LICH_LAM_VIEC } from '@/constants/apiPaths';
@@ -19,6 +20,7 @@ import { LICH_LAM_VIEC_STATUS, LICH_LAM_VIEC_STATUS_CONFIG, LICH_LAM_VIEC_STATUS
 
 const router = useRouter();
 const { addNotification } = useNotifications();
+const toastStore = useToastStore();
 const { currentUser, isStaff, canManageSchedule } = useRoleAccess();
 const { confirmDialog, setConfirm, handleConfirm } = useConfirmDialog();
 
@@ -440,7 +442,7 @@ const handleImport = () => {
                 }
             } catch (error) {
                 console.error('Error previewing import:', error);
-                alert('Lỗi khi đọc file Excel!');
+                toastStore.error('Lỗi khi đọc file Excel!');
             } finally {
                 loading.value = false;
             }
@@ -454,12 +456,13 @@ const confirmImport = async () => {
         loading.value = true;
         const response = await apiService.post(API_LICH_LAM_VIEC.BASE + '/confirm-import', importPreviewData.value);
         if (response.data.success) {
-            alert(response.data.data);
+            toastStore.success(response.data.data || 'Nhập lịch làm việc thành công!');
             showImportPreview.value = false;
             await loadData();
         }
     } catch (error) {
         console.error('Error confirming import:', error);
+        toastStore.error(error?.response?.data?.message || 'Không thể nhập lịch làm việc.');
     } finally {
         loading.value = false;
     }

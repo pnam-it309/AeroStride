@@ -15,16 +15,110 @@ import GiaoCaModal from '@/components/common/GiaoCaModal.vue';
 import { dichVuGiaoCa } from '@/services/admin/dichVuGiaoCa';
 import { Menu2Icon, MessagesIcon } from 'vue-tabler-icons';
 import { useNotificationStore } from '@/stores/notificationStore';
-import { computed, onMounted } from 'vue';
+import { computed, onMounted, onUnmounted, watch, nextTick } from 'vue';
+import { useRouter } from 'vue-router';
 import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import { isRoleAdmin, isRoleStaff, isRoleCustomer } from '@/constants/appConstants';
 import { PATH } from '@/router/routePaths';
 
+const router = useRouter();
 const uiStore = useUIStore();
 const notificationStore = useNotificationStore();
 const { sidebarCollapsed, breadcrumbs } = storeToRefs(uiStore);
 const { unreadChatCount } = storeToRefs(notificationStore);
 const { toggleSidebar } = uiStore;
+
+// Quick Command Palette (Ctrl + K)
+const showCommandPalette = ref(false);
+const commandQuery = ref('');
+const commandActiveIndex = ref(0);
+const commandInputRef = ref(null);
+
+const normalizeSearch = (str) =>
+    String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+
+const flatQuickRoutes = computed(() => {
+    const result = [];
+    for (const item of sidebarMenu.value) {
+        if (item.children && item.children.length > 0) {
+            for (const child of item.children) {
+                if (child.to) {
+                    result.push({
+                        title: child.title,
+                        group: item.title,
+                        to: child.to,
+                        icon: child.icon
+                    });
+                }
+            }
+        } else if (item.to) {
+            result.push({
+                title: item.title,
+                group: 'Điều hướng nhanh',
+                to: item.to,
+                icon: item.icon
+            });
+        }
+    }
+    return result;
+});
+
+const filteredQuickRoutes = computed(() => {
+    const q = normalizeSearch(commandQuery.value);
+    if (!q) return flatQuickRoutes.value;
+    return flatQuickRoutes.value.filter(
+        (r) => normalizeSearch(r.title).includes(q) || normalizeSearch(r.group).includes(q) || normalizeSearch(r.to).includes(q)
+    );
+});
+
+watch(commandQuery, () => {
+    commandActiveIndex.value = 0;
+});
+
+const openCommandPalette = async () => {
+    commandQuery.value = '';
+    commandActiveIndex.value = 0;
+    showCommandPalette.value = true;
+    await nextTick();
+    commandInputRef.value?.focus?.();
+};
+
+const selectQuickRoute = (item) => {
+    if (!item?.to) return;
+    showCommandPalette.value = false;
+    router.push(item.to);
+};
+
+const handleCommandKeydown = (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        if (showCommandPalette.value) {
+            showCommandPalette.value = false;
+        } else {
+            openCommandPalette();
+        }
+        return;
+    }
+    if (!showCommandPalette.value) return;
+    const list = filteredQuickRoutes.value;
+    if (!list.length) return;
+    if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        commandActiveIndex.value = (commandActiveIndex.value + 1) % list.length;
+    } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        commandActiveIndex.value = (commandActiveIndex.value - 1 + list.length) % list.length;
+    } else if (e.key === 'Enter') {
+        e.preventDefault();
+        selectQuickRoute(list[commandActiveIndex.value]);
+    }
+};
 
 // Giao Ca
 const showGiaoCaModal = ref(false);
@@ -88,6 +182,11 @@ const sidebarMenu = computed(() => {
 
 onMounted(() => {
     notificationStore.init();
+    window.addEventListener('keydown', handleCommandKeydown);
+});
+
+onUnmounted(() => {
+    window.removeEventListener('keydown', handleCommandKeydown);
 });
 </script>
 
@@ -150,8 +249,41 @@ onMounted(() => {
                         </template>
                     </v-breadcrumbs>
                 </div>
-                <div class="d-flex align-center">
-                    <!-- <v-btn icon variant="text" class="custom-hover-primary text-muted mr-1" :to="PATH.QUAN_LY_CHAT">
+                <div class="d-flex align-center ga-1">
+                    <!-- Global Quick Command Palette Trigger (Ctrl+K) -->
+                    <v-btn
+                        variant="outlined"
+                        size="small"
+                        class="quick-search-trigger d-none d-md-inline-flex text-none mr-2"
+                        color="slate-500"
+                        @click="openCommandPalette"
+                    >
+                        <v-icon size="16" class="mr-2">mdi-magnify</v-icon>
+                        <span class="text-caption font-weight-medium mr-4">Đi nhanh tới chức năng...</span>
+                        <kbd class="kbd-hint">Ctrl K</kbd>
+                    </v-btn>
+
+                    <!-- Quick Storefront Preview -->
+                    <v-btn
+                        icon
+                        variant="text"
+                        class="custom-hover-primary text-muted"
+                        href="/"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                    >
+                        <v-icon size="20">mdi-storefront-outline</v-icon>
+                        <v-tooltip activator="parent" location="bottom">Xem cửa hàng (Tab mới)</v-tooltip>
+                    </v-btn>
+
+                    <!-- Quick Shift Handover -->
+                    <v-btn icon variant="text" class="custom-hover-primary text-muted" @click="handleGiaoCaClick">
+                        <v-icon size="20">mdi-clock-check-outline</v-icon>
+                        <v-tooltip activator="parent" location="bottom">Mở / Giao ca làm việc</v-tooltip>
+                    </v-btn>
+
+                    <!-- Unread Chat Messages -->
+                    <v-btn icon variant="text" class="custom-hover-primary text-muted" :to="PATH.QUAN_LY_CHAT">
                         <v-badge
                             :content="unreadChatCount"
                             :model-value="unreadChatCount > 0"
@@ -159,18 +291,63 @@ onMounted(() => {
                             offset-x="-5"
                             offset-y="-3"
                         >
-                            <MessagesIcon stroke-width="1.8" size="22" />
+                            <MessagesIcon stroke-width="1.8" size="21" />
                         </v-badge>
                         <v-tooltip activator="parent" location="bottom">Quản lý tin nhắn</v-tooltip>
                     </v-btn>
-                    <NotificationDD /> -->
+
+                    <!-- Notifications Dropdown -->
+                    <NotificationDD />
+
                     <ProfileDD />
                 </div>
             </div>
         </div>
     </v-app-bar>
 
-    <!-- <GiaoCaModal v-model="showGiaoCaModal" :mode="giaoCaMode" :current-shift="currentShift" /> -->
+    <!-- Command Palette Dialog (Ctrl+K) -->
+    <v-dialog v-model="showCommandPalette" max-width="540" content-class="command-palette-dialog">
+        <v-card class="rounded-xl overflow-hidden elevation-12">
+            <div class="pa-3 border-b d-flex align-center">
+                <v-icon color="primary" class="mr-2 ml-1">mdi-magnify</v-icon>
+                <input
+                    ref="commandInputRef"
+                    v-model="commandQuery"
+                    type="text"
+                    class="command-search-input flex-grow-1"
+                    placeholder="Nhập tên chức năng (VD: Bán hàng, Hóa đơn, Sản phẩm, Thống kê...)"
+                />
+                <kbd class="kbd-hint ml-2">ESC</kbd>
+            </div>
+            <v-list density="comfortable" class="py-2" style="max-height: 360px; overflow-y: auto">
+                <template v-if="filteredQuickRoutes.length > 0">
+                    <v-list-item
+                        v-for="(item, idx) in filteredQuickRoutes"
+                        :key="item.to"
+                        :active="idx === commandActiveIndex"
+                        color="primary"
+                        class="mx-2 rounded-lg"
+                        @click="selectQuickRoute(item)"
+                        @mouseenter="commandActiveIndex = idx"
+                    >
+                        <template #prepend>
+                            <component :is="item.icon" size="18" class="mr-3 text-medium-emphasis" />
+                        </template>
+                        <v-list-item-title class="text-body-2 font-weight-bold">{{ item.title }}</v-list-item-title>
+                        <v-list-item-subtitle class="text-caption">{{ item.group }}</v-list-item-subtitle>
+                        <template #append>
+                            <v-icon size="16" color="grey">mdi-keyboard-return</v-icon>
+                        </template>
+                    </v-list-item>
+                </template>
+                <div v-else class="pa-8 text-center text-medium-emphasis text-body-2">
+                    Không tìm thấy chức năng phù hợp với "{{ commandQuery }}"
+                </div>
+            </v-list>
+        </v-card>
+    </v-dialog>
+
+    <GiaoCaModal v-model="showGiaoCaModal" :mode="giaoCaMode" :current-shift="currentShift" />
 </template>
 
 <style scoped>
@@ -310,5 +487,39 @@ onMounted(() => {
 :deep(.breadcrumbs-header .v-breadcrumbs-divider) {
     padding: 0 4px;
     color: #94a3b8;
+}
+
+.quick-search-trigger {
+    border-color: #e2e8f0 !important;
+    background: #f8fafc !important;
+    color: #475569 !important;
+    border-radius: 10px !important;
+    height: 36px !important;
+    padding: 0 10px !important;
+}
+
+.quick-search-trigger:hover {
+    border-color: #cbd5e1 !important;
+    background: #f1f5f9 !important;
+}
+
+.kbd-hint {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 6px;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    color: #64748b;
+}
+
+.command-search-input {
+    border: none;
+    outline: none;
+    font-size: 14px;
+    color: #0f172a;
+    background: transparent;
+    padding: 6px 4px;
 }
 </style>

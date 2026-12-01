@@ -2,6 +2,7 @@
 import { BellRingingIcon, CircleCheckIcon, InfoCircleIcon, AlertTriangleIcon, TrashIcon, EditIcon } from 'vue-tabler-icons';
 import { useNotifications } from '@/services/notificationService';
 import { useNotificationStore } from '@/stores/notificationStore';
+import { PATH } from '@/router/routePaths';
 
 const { notifications, markAllAsRead } = useNotifications();
 const notificationStore = useNotificationStore();
@@ -83,7 +84,14 @@ const iconMap = {
 
             <!-- Footer -->
             <div class="pa-3 bg-slate-50">
-                <v-btn block variant="text" color="primary" class="text-none font-weight-bold py-2 footer-btn" size="large">
+                <v-btn
+                    block
+                    variant="text"
+                    color="primary"
+                    class="text-none font-weight-bold py-2 footer-btn"
+                    size="large"
+                    :to="PATH.LICH_SU_HOAT_DONG"
+                >
                     Xem tất cả nhật ký
                 </v-btn>
             </div>

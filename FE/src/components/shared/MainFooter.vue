@@ -204,11 +204,25 @@
                 <span class="copyright-meta">SWISS SPORT EDITORIAL // SS26</span>
             </div>
         </div>
+
+        <!-- Floating Back-to-Top Button (bottom-left, avoids CustomerChat on bottom-right) -->
+        <transition name="fade-up-btt">
+            <button
+                v-if="showBackToTop"
+                type="button"
+                class="back-to-top-btn"
+                aria-label="Lên đầu trang"
+                title="Lên đầu trang"
+                @click="scrollToTop"
+            >
+                <v-icon size="20" color="#f7f5f0">mdi-arrow-up</v-icon>
+            </button>
+        </transition>
     </div>
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { PATH } from '@/router/routePaths';
 import { dichVuGioiThieu } from '@/services/public/dichVuGioiThieu';
@@ -290,8 +304,23 @@ const handleBrandClick = (brand) => {
     });
 };
 
+const showBackToTop = ref(false);
+
+const handleScroll = () => {
+    showBackToTop.value = window.scrollY > 420;
+};
+
+const scrollToTop = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+};
+
 onMounted(() => {
     void fetchBrandsFromDb();
+    window.addEventListener('scroll', handleScroll, { passive: true });
+});
+
+onUnmounted(() => {
+    window.removeEventListener('scroll', handleScroll);
 });
 
 // Mouse Drag-to-scroll Handlers
@@ -637,5 +666,43 @@ const onTouchEnd = () => {
     &:hover {
         text-decoration: underline;
     }
+}
+
+.back-to-top-btn {
+    position: fixed;
+    left: 24px;
+    bottom: 24px;
+    width: 44px;
+    height: 44px;
+    border-radius: 2px;
+    background: #3a3835;
+    border: 1px solid rgba(247, 245, 240, 0.25);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    z-index: 900;
+    box-shadow: 0 8px 20px rgba(58, 56, 53, 0.22);
+    transition:
+        background-color 0.2s ease,
+        transform 0.2s ease;
+
+    &:hover {
+        background: #4a7c59;
+        transform: translateY(-3px);
+    }
+}
+
+.fade-up-btt-enter-active,
+.fade-up-btt-leave-active {
+    transition:
+        opacity 0.25s ease,
+        transform 0.25s ease;
+}
+
+.fade-up-btt-enter-from,
+.fade-up-btt-leave-to {
+    opacity: 0;
+    transform: translateY(12px);
 }
 </style>
