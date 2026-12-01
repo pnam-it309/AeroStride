@@ -183,7 +183,7 @@ const saveShift = async () => {
                 color: 'success'
             });
             showDialog.value = false;
-            loadData(false, true);
+            void loadData(false, true);
         }
     } catch (error) {
         console.error('Error saving shift:', error);
@@ -202,7 +202,7 @@ const handleDelete = (item) => {
                 if (res.data.success) {
                     dichVuCaLam.invalidateCache();
                     addNotification({ title: 'Thành công', subtitle: 'Xóa ca làm thành công!', icon: 'CircleCheckIcon', color: 'success' });
-                    loadData(false, true);
+                    void loadData(false, true);
                 }
             } catch (error) {
                 console.error('Error deleting shift:', error);
@@ -217,7 +217,7 @@ const handleDelete = (item) => {
 };
 
 onMounted(() => {
-    loadData();
+    void loadData();
 });
 </script>
 

@@ -189,7 +189,7 @@ onMounted(() => {
         title: 'Giới Thiệu | AeroStride',
         description: 'Khám phá câu chuyện thương hiệu AeroStride, sứ mệnh và hành trình mang đến những đôi giày thể thao đẳng cấp nhất cho người Việt.'
     });
-    fetchStatsFromApi();
+    void fetchStatsFromApi();
 });
 </script>
 

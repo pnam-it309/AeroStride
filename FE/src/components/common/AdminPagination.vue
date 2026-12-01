@@ -75,7 +75,7 @@ const handleJump = (e) => {
     if (!val) return;
     const p = Number.parseInt(val, 10);
     if (!Number.isNaN(p)) {
-        goToPage(p);
+        void goToPage(p);
     }
     e.target.value = '';
 };
@@ -90,7 +90,7 @@ const handleJump = (e) => {
         <div v-if="shouldShowPagination" class="d-flex align-center flex-wrap justify-end ga-2">
             <div class="d-flex align-center mr-2">
                 <span class="pagination-label mr-2">Hiển thị</span>
-                <select v-model.number="size" class="page-size-select">
+                <select v-model.number="size" aria-label="Số dòng hiển thị mỗi trang" class="page-size-select">
                     <option v-for="s in pageSizes" :key="s" :value="s">{{ s }} dòng</option>
                 </select>
             </div>
@@ -103,6 +103,7 @@ const handleJump = (e) => {
                         v-if="visiblePages[0] > 2"
                         type="text"
                         inputmode="numeric"
+                        aria-label="Chuyển đến trang"
                         class="pager-ellipsis pager-jump-input"
                         placeholder="..."
                         @keyup.enter="handleJump"
@@ -124,6 +125,7 @@ const handleJump = (e) => {
                         v-if="visiblePages[visiblePages.length - 1] < computedTotalPages - 1"
                         type="text"
                         inputmode="numeric"
+                        aria-label="Chuyển đến trang"
                         class="pager-ellipsis pager-jump-input"
                         placeholder="..."
                         @keyup.enter="handleJump"

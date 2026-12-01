@@ -264,20 +264,20 @@ const handleSearch = () => {
     pagination.value.page = 1;
     if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
-        loadItems();
+        void loadItems();
     }, 300);
 };
 
 const handleStatusFilterChange = (newStatus) => {
     statusFilter.value = newStatus;
     pagination.value.page = 1;
-    loadItems();
+    void loadItems();
 };
 
 const handlePageSizeChange = (newSize) => {
     pagination.value.size = newSize;
     pagination.value.page = 1;
-    loadItems();
+    void loadItems();
 };
 
 const confirmSaveItem = () => {
@@ -404,7 +404,7 @@ const createItem = async () => {
         });
         dataRefs[selectedTab.value].value.unshift(res);
         showDialog.value = false;
-        loadItems();
+        void loadItems();
     } catch (error) {
         console.error(error);
         notifySaveError(error, 'Thêm mới');
@@ -569,7 +569,7 @@ const editItem = (item, event) => {
 const getCurrentTabTitle = () => tabs.find((t) => t.value === selectedTab.value)?.title || '';
 
 onMounted(() => {
-    if (!route.params.tab) loadItems();
+    if (!route.params.tab) void loadItems();
 });
 
 watch(
@@ -581,7 +581,7 @@ watch(
                 selectedTab.value = mappedTab;
             }
             pagination.value.page = 1;
-            loadItems();
+            void loadItems();
         }
     },
     { immediate: true }

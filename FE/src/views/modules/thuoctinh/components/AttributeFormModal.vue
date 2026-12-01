@@ -75,10 +75,11 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
                     <v-row dense>
                         <v-col cols="12">
                             <div class="form-group mb-4">
-                                <label class="popover-label"
+                                <label for="attr-form-code" class="popover-label"
                                     >Mã {{ title }} <span class="text-lowercase text-slate-400">(Tự động)</span></label
                                 >
                                 <v-text-field
+                                    id="attr-form-code"
                                     :model-value="form.ma"
                                     readonly
                                     placeholder="Hệ thống tự tạo..."
@@ -91,8 +92,9 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
                             </div>
 
                             <div class="form-group mb-4">
-                                <label class="popover-label">Tên {{ title }}</label>
+                                <label for="attr-form-name" class="popover-label">Tên {{ title }}</label>
                                 <v-text-field
+                                    id="attr-form-name"
                                     :model-value="form.ten"
                                     @update:model-value="
                                         updateFormField(
@@ -115,9 +117,10 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
 
                             <!-- Color Specific -->
                             <div v-if="selectedTab === 'colors'" class="form-group mb-4">
-                                <label class="popover-label">Mã màu (Hex)</label>
+                                <label for="attr-form-hex" class="popover-label">Mã màu (Hex)</label>
                                 <div class="d-flex align-center ga-2">
                                     <v-text-field
+                                        id="attr-form-hex"
                                         :model-value="form.maMauHex"
                                         @update:model-value="updateFormField('maMauHex', $event)"
                                         variant="outlined"
@@ -131,6 +134,7 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
                                     <div class="color-preview-wrapper elevation-1">
                                         <input
                                             type="color"
+                                            aria-label="Chọn mã màu"
                                             :value="form.maMauHex"
                                             @input="updateFormField('maMauHex', $event.target.value)"
                                             class="color-picker-input-hidden"
@@ -142,8 +146,9 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
 
                             <!-- Size Specific -->
                             <div v-if="selectedTab === 'sizes'" class="form-group mb-4">
-                                <label class="popover-label">Giá trị (Số)</label>
+                                <label for="attr-form-size-val" class="popover-label">Giá trị (Số)</label>
                                 <v-text-field
+                                    id="attr-form-size-val"
                                     :model-value="form.giaTriKichThuoc"
                                     @update:model-value="updateFormField('giaTriKichThuoc', String($event || '').replace(/[^0-9]/g, '').slice(0, 3))"
                                     type="number"
@@ -159,8 +164,9 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
                             </div>
 
                             <div class="form-group">
-                                <label class="popover-label">Mô tả</label>
+                                <label for="attr-form-desc" class="popover-label">Mô tả</label>
                                 <v-textarea
+                                    id="attr-form-desc"
                                     :model-value="form.moTa"
                                     @update:model-value="updateFormField('moTa', $event)"
                                     placeholder="Nhập mô tả thêm..."

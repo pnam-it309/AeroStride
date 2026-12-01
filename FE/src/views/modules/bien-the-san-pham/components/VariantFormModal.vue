@@ -310,7 +310,7 @@ const onKeyUpEnter = (event, field, service, type, label) => {
     const exists = list.some((item) => normalizeSearchText(item.ten) === normalizedValue);
 
     if (!exists) {
-        autoCreateAttribute(val, field, service, type, label);
+        void autoCreateAttribute(val, field, service, type, label);
     }
 };
 
@@ -622,7 +622,7 @@ const headerTitle = computed(() => (props.mode === 'create' ? 'Thêm biến th�
                                             </div>
                                         </div>
                                     </div>
-                                    <input type="file" ref="fileInput" class="d-none" accept="image/*" @change="handleImageUpload" />
+                                    <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh biến thể sản phẩm" @change="handleImageUpload" />
                                 </div>
                             </div>
                         </v-col>

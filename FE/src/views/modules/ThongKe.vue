@@ -33,7 +33,7 @@ const onStartDateChange = (val) => {
         endDate.value = startDate.value;
     }
     if (startDate.value && endDate.value) {
-        refreshAllData(false);
+        void refreshAllData(false);
     }
 };
 
@@ -43,7 +43,7 @@ const onEndDateChange = (val) => {
         startDate.value = endDate.value;
     }
     if (startDate.value && endDate.value) {
-        refreshAllData(false);
+        void refreshAllData(false);
     }
 };
 
@@ -439,13 +439,13 @@ const loadBrands = async () => {
 const toggleSoldSort = () => {
     productSortBy.value = productSortBy.value === 'bestSelling' ? 'slowSelling' : 'bestSelling';
     productPage.value = 1;
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const toggleRevenueSort = () => {
     productSortBy.value = productSortBy.value === 'revenueDesc' ? 'revenueAsc' : 'revenueDesc';
     productPage.value = 1;
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const monthlyRevenue = ref([]);
@@ -1124,7 +1124,7 @@ const onSearchInput = () => {
     if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
     searchDebounceTimer = setTimeout(() => {
         productPage.value = 1;
-        fetchProductStats();
+        void fetchProductStats();
     }, 350);
 };
 
@@ -1132,12 +1132,12 @@ const onSearchClear = () => {
     if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
     productSearchKeyword.value = '';
     productPage.value = 1;
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const refreshProductFilters = () => {
     productPage.value = 1;
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const resetProductFilters = () => {
@@ -1146,7 +1146,7 @@ const resetProductFilters = () => {
     productBrandId.value = null;
     productSortBy.value = 'bestSelling';
     productPage.value = 1;
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const changeProductPageSize = (newSize) => {
@@ -1154,14 +1154,14 @@ const changeProductPageSize = (newSize) => {
         productPageSize.value = newSize;
     }
     productPage.value = 1;
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const goToProductPage = (page) => {
     if (typeof page === 'number' && !Number.isNaN(page)) {
         productPage.value = Math.min(Math.max(page, 1), productTotalPages.value);
     }
-    fetchProductStats();
+    void fetchProductStats();
 };
 
 const kpiCards = [
@@ -1243,13 +1243,13 @@ const exportExcelStatistics = async () => {
         document.body.removeChild(link);
         window.URL.revokeObjectURL(url);
 
-        import('@/stores/toastStore').then(({ useToastStore }) => {
+        void import('@/stores/toastStore').then(({ useToastStore }) => {
             const toastStore = useToastStore();
             toastStore.showToast('Xuất báo cáo thống kê Excel thành công!', 'success');
         });
     } catch (error) {
         console.error('Lỗi khi xuất báo cáo thống kê Excel:', error);
-        import('@/stores/toastStore').then(({ useToastStore }) => {
+        void import('@/stores/toastStore').then(({ useToastStore }) => {
             const toastStore = useToastStore();
             toastStore.showToast('Có lỗi xảy ra khi xuất file Excel báo cáo thống kê!', 'error');
         });

@@ -227,6 +227,7 @@ onUnmounted(() => {
                     <v-icon size="18" class="search-icon-custom">mdi-magnify</v-icon>
                     <input
                         type="text"
+                        aria-label="Tìm kiếm sản phẩm"
                         placeholder="Tìm kiếm sản phẩm..."
                         class="search-input-custom"
                         v-model="searchQuery"
@@ -323,6 +324,7 @@ onUnmounted(() => {
                     <v-icon size="18" color="#637085">mdi-magnify</v-icon>
                     <input
                         type="text"
+                        aria-label="Tìm kiếm sản phẩm"
                         placeholder="Tìm kiếm sản phẩm..."
                         class="mobile-search-input"
                         v-model="searchQuery"

@@ -64,6 +64,7 @@ const onFileChange = (e) => {
                     ref="fileInput"
                     type="file"
                     accept="image/*"
+                    aria-label="Chọn ảnh mã QR"
                     style="display: none"
                     @change="onFileChange"
                 />

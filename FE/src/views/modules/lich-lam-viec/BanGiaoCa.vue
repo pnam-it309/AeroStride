@@ -210,9 +210,9 @@ onMounted(() => {
         { title: 'Quản lý lịch', disabled: false, href: '#' },
         { title: 'Bàn giao ca', disabled: true }
     ]);
-    fetchCurrentShift();
-    fetchEmployees();
-    fetchHistory();
+    void fetchCurrentShift();
+    void fetchEmployees();
+    void fetchHistory();
 });
 
 // Actions: Mo Ca, Chot Ca, Xac Nhan
@@ -246,8 +246,8 @@ const handleMoCa = async () => {
             ghiChu: ghiChu
         });
         addNotification({ title: 'Thành công', subtitle: 'Đã mở ca làm việc thành công', color: 'success' });
-        fetchCurrentShift();
-        fetchHistory();
+        void fetchCurrentShift();
+        void fetchHistory();
     } catch (e) {
         addNotification({ title: 'Lỗi', subtitle: e.message || 'Thao tác mở ca thất bại', color: 'error' });
     } finally {
@@ -293,8 +293,8 @@ const handleChotCa = async () => {
             id: closedData.id || activeCa.value?.id || closedData.maGiaoCa || ''
         };
         addNotification({ title: 'Thành công', subtitle: 'Đã chốt ca làm việc và gửi bàn giao ca thành công', color: 'success' });
-        fetchCurrentShift();
-        fetchHistory();
+        void fetchCurrentShift();
+        void fetchHistory();
     } catch (e) {
         addNotification({ title: 'Lỗi', subtitle: e.message || 'Thao tác chốt ca thất bại', color: 'error' });
     } finally {
@@ -463,10 +463,11 @@ const getStatusBadge = (status) => {
 
                     <v-form @submit.prevent="handleMoCa">
                         <div class="mb-4">
-                            <label class="font-weight-bold text-subtitle-2 mb-1 d-block">
+                            <label for="bgc-tien-dau-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block">
                                 Tiền Mặt Đầu Ca Trong Két (VNĐ) <span class="text-error">*</span>
                             </label>
                             <v-text-field
+                                id="bgc-tien-dau-ca"
                                 v-model="tienBanDauFormatted"
                                 type="text"
                                 variant="outlined"
@@ -500,8 +501,9 @@ const getStatusBadge = (status) => {
                         </div>
 
                         <div class="mb-4">
-                            <label class="font-weight-bold text-subtitle-2 mb-1 d-block">Ghi Chú Mở Ca (Nếu Có)</label>
+                            <label for="bgc-ghi-chu-mo-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block">Ghi Chú Mở Ca (Nếu Có)</label>
                             <v-textarea
+                                id="bgc-ghi-chu-mo-ca"
                                 v-model="openShiftForm.ghiChuMoCa"
                                 rows="2"
                                 variant="outlined"
@@ -571,10 +573,11 @@ const getStatusBadge = (status) => {
 
                     <v-form @submit.prevent="handleChotCa">
                         <div class="mb-4">
-                            <label class="font-weight-bold text-subtitle-2 mb-1 d-block">
+                            <label for="bgc-tien-thuc-te" class="font-weight-bold text-subtitle-2 mb-1 d-block">
                                 Tiền Mặt Thực Tế Kiểm Đếm Chốt Ca (VNĐ) <span class="text-error">*</span>
                             </label>
                             <v-text-field
+                                id="bgc-tien-thuc-te"
                                 v-model="tienThucTeFormatted"
                                 type="text"
                                 variant="outlined"
@@ -633,10 +636,11 @@ const getStatusBadge = (status) => {
                         </v-alert>
 
                         <div class="mb-4">
-                            <label class="font-weight-bold text-subtitle-2 mb-1 d-block">
+                            <label for="bgc-nv-nhan-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block">
                                 Chọn Nhân Viên Tiếp Nhận Ca <span class="text-error">*</span>
                             </label>
                             <v-select
+                                id="bgc-nv-nhan-ca"
                                 v-model="closeShiftForm.nhanVienNhanCaId"
                                 :items="listNhanVien"
                                 item-title="ten"
@@ -655,8 +659,9 @@ const getStatusBadge = (status) => {
                         </div>
 
                         <div class="mb-4">
-                            <label class="font-weight-bold text-subtitle-2 mb-1 d-block">Ghi Chú Chốt Ca / Lý Do Chênh Lệch</label>
+                            <label for="bgc-ghi-chu-chot-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block">Ghi Chú Chốt Ca / Lý Do Chênh Lệch</label>
                             <v-textarea
+                                id="bgc-ghi-chu-chot-ca"
                                 v-model="closeShiftForm.ghiChuChotCa"
                                 rows="2"
                                 variant="outlined"
@@ -877,7 +882,7 @@ const getStatusBadge = (status) => {
                 </v-card-title>
                 <v-card-text class="pa-4">
                     <div class="mb-3">
-                        <label class="font-weight-bold text-subtitle-2 mb-1 d-block">Loại Giao Dịch</label>
+                        <div class="font-weight-bold text-subtitle-2 mb-1 d-block">Loại Giao Dịch</div>
                         <v-radio-group v-model="incomeExpenseForm.loai" inline hide-details>
                             <v-radio label="Khoản Thu (+)" value="THU" color="success"></v-radio>
                             <v-radio label="Khoản Chi (-)" value="CHI" color="error"></v-radio>
@@ -885,8 +890,9 @@ const getStatusBadge = (status) => {
                     </div>
 
                     <div class="mb-3">
-                        <label class="font-weight-bold text-subtitle-2 mb-1 d-block">Số Tiền (VNĐ)</label>
+                        <label for="bgc-so-tien" class="font-weight-bold text-subtitle-2 mb-1 d-block">Số Tiền (VNĐ)</label>
                         <v-text-field
+                            id="bgc-so-tien"
                             v-model.number="incomeExpenseForm.soTien"
                             type="number"
                             variant="outlined"
@@ -898,8 +904,9 @@ const getStatusBadge = (status) => {
                     </div>
 
                     <div class="mb-3">
-                        <label class="font-weight-bold text-subtitle-2 mb-1 d-block">Lý Do Thu / Chi</label>
+                        <label for="bgc-ly-do" class="font-weight-bold text-subtitle-2 mb-1 d-block">Lý Do Thu / Chi</label>
                         <v-textarea
+                            id="bgc-ly-do"
                             v-model="incomeExpenseForm.lyDo"
                             rows="2"
                             variant="outlined"

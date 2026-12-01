@@ -76,7 +76,7 @@ const fetchOrders = async () => {
 };
 
 const handleSearch = () => {
-    if (isLoggedIn.value) fetchOrders();
+    if (isLoggedIn.value) void fetchOrders();
 };
 
 const fetchStats = async () => {
@@ -88,7 +88,7 @@ const fetchStats = async () => {
 };
 
 watch(activeTab, () => {
-    if (isLoggedIn.value) fetchOrders();
+    if (isLoggedIn.value) void fetchOrders();
 });
 import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import ReviewModal from '@/components/shared/ReviewModal.vue';
@@ -129,14 +129,14 @@ const openReviewModal = (order) => {
 };
 
 const handleReviewSuccess = () => {
-    fetchOrders(); // Refresh to update status if needed
+    void fetchOrders(); // Refresh to update status if needed
 };
 
 onMounted(() => {
     isLoggedIn.value = dichVuXacThuc.daDangNhap();
     if (isLoggedIn.value) {
-        fetchOrders();
-        fetchStats();
+        void fetchOrders();
+        void fetchStats();
     } else {
         loading.value = false;
     }

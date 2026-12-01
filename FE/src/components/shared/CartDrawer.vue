@@ -208,6 +208,7 @@ const handleCheckout = () => {
                                             </v-btn>
                                             <input
                                                 type="number"
+                                                aria-label="Số lượng sản phẩm"
                                                 class="quantity-input text-center font-weight-bold text-body-2 mx-2"
                                                 :value="item.soLuong"
                                                 @change="handleQuantityInput(item, $event.target.value)"

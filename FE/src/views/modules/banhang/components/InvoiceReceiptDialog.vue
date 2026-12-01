@@ -49,7 +49,7 @@ watch(
     () => [props.show, orderId.value],
     ([isShowing, id]) => {
         if (isShowing && id) {
-            fetchInvoiceHtml();
+            void fetchInvoiceHtml();
         }
     },
     { immediate: true }

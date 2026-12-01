@@ -195,7 +195,7 @@ const handleRefresh = async () => {
 const handleFilter = () => {
     if (activeTab.value === 'hoat-dong') {
         pagination.value.page = 1;
-        loadActivities();
+        void loadActivities();
     } else {
         paginationGiaoCa.value.page = 1;
     }
@@ -207,8 +207,8 @@ const onTabChange = (val) => {
 };
 
 onMounted(() => {
-    loadActivities();
-    fetchListGiaoCa();
+    void loadActivities();
+    void fetchListGiaoCa();
 });
 </script>
 

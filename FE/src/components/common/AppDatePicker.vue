@@ -57,10 +57,10 @@
                             <v-icon>mdi-chevron-left</v-icon>
                         </v-btn>
                         <div class="d-flex ga-2 align-center">
-                            <select v-model="currentMonth" class="custom-select font-weight-bold text-body-1">
+                            <select v-model="currentMonth" aria-label="Chọn tháng" class="custom-select font-weight-bold text-body-1">
                                 <option v-for="m in monthOptions" :key="m.value" :value="m.value">{{ m.title }}</option>
                             </select>
-                            <select v-model="currentYear" class="custom-select font-weight-bold text-body-1">
+                            <select v-model="currentYear" aria-label="Chọn năm" class="custom-select font-weight-bold text-body-1">
                                 <option v-for="y in yearOptions" :key="y" :value="y">{{ y }}</option>
                             </select>
                         </div>
@@ -84,17 +84,17 @@
                         <div class="time-picker-section">
                             <div v-if="range" class="d-flex ga-4">
                                 <div class="flex-grow-1">
-                                    <label class="text-caption text-grey font-weight-bold mb-1 d-block">Từ</label>
-                                    <v-text-field v-model="startTimeStr" type="time" variant="outlined" density="compact" hide-details />
+                                    <label for="datepicker-start-time" class="text-caption text-grey font-weight-bold mb-1 d-block">Từ</label>
+                                    <v-text-field id="datepicker-start-time" v-model="startTimeStr" type="time" variant="outlined" density="compact" hide-details />
                                 </div>
                                 <div class="flex-grow-1">
-                                    <label class="text-caption text-grey font-weight-bold mb-1 d-block">Đến</label>
-                                    <v-text-field v-model="endTimeStr" type="time" variant="outlined" density="compact" hide-details />
+                                    <label for="datepicker-end-time" class="text-caption text-grey font-weight-bold mb-1 d-block">Đến</label>
+                                    <v-text-field id="datepicker-end-time" v-model="endTimeStr" type="time" variant="outlined" density="compact" hide-details />
                                 </div>
                             </div>
                             <div v-else>
-                                <label class="text-caption text-grey font-weight-bold mb-1 d-block">Giờ</label>
-                                <v-text-field v-model="singleTimeStr" type="time" variant="outlined" density="compact" hide-details />
+                                <label for="datepicker-single-time" class="text-caption text-grey font-weight-bold mb-1 d-block">Giờ</label>
+                                <v-text-field id="datepicker-single-time" v-model="singleTimeStr" type="time" variant="outlined" density="compact" hide-details />
                             </div>
                         </div>
                     </template>

@@ -202,7 +202,7 @@ watch(
                 store.filterKichCo !== 'ALL';
 
             if (hasActive) {
-                fetchProductSearchResults(store.productSearchKeyword, true);
+                void fetchProductSearchResults(store.productSearchKeyword, true);
             } else {
                 store.productSearchResults = [];
             }
@@ -246,14 +246,14 @@ watch(
 
         if (searchDebounce) clearTimeout(searchDebounce);
         searchDebounce = setTimeout(() => {
-            fetchProductSearchResults(store.productSearchKeyword, true);
+            void fetchProductSearchResults(store.productSearchKeyword, true);
         }, 300);
     }
 );
 
 const onProductSearchFocus = () => {
     store.showProductAutocomplete = true;
-    fetchProductSearchResults(store.productSearchKeyword, false);
+    void fetchProductSearchResults(store.productSearchKeyword, false);
 };
 
 const onProductSearchBlur = () => {
@@ -397,7 +397,7 @@ const onScanFile = async (file) => {
         }
         const decodedText = await html5QrcodeScanner.scanFile(file, true);
         if (decodedText) {
-            onScanSuccess(decodedText);
+            void onScanSuccess(decodedText);
         }
     } catch (err) {
         console.error('Lỗi quét file ảnh QR:', err);
@@ -414,11 +414,11 @@ const onScanFailure = (error) => {
 };
 
 onMounted(() => {
-    loadFilterOptions();
+    void loadFilterOptions();
 });
 
 onUnmounted(() => {
-    stopScanner();
+    void stopScanner();
 });
 </script>
 

@@ -78,7 +78,7 @@ const loadViewer = async () => {
 
 onMounted(() => {
     // Proactively load the 3D model viewer on landing page mount
-    loadViewer();
+    void loadViewer();
     updateFavoriteIds();
     window.addEventListener('favorites-updated', updateFavoriteIds);
 });

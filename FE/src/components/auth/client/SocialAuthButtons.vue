@@ -90,7 +90,7 @@ const handleGoogleCredentialResponse = async (response) => {
         provider: 'GOOGLE',
         token: response.credential
       });
-      handleSuccess('Google');
+      void handleSuccess('Google');
     } catch (err) {
       handleError(err, 'Google');
     } finally {

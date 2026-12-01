@@ -262,7 +262,7 @@ const handleSave = () => {
         addNotification({ title: 'Lỗi', subtitle: 'Email không được vượt quá 100 ký tự', color: 'error' });
         return;
     }
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
     if (!emailRegex.test(String(email).trim())) {
         addNotification({ title: 'Lỗi', subtitle: 'Email không đúng định dạng', color: 'error' });
         return;
@@ -432,7 +432,7 @@ const nameRules = [
 const emailRules = [
     (v) => !!v || 'Vui lòng nhập Email',
     (v) => (v && v.length <= 100) || 'Email không được vượt quá 100 ký tự',
-    (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Email không hợp lệ'
+    (v) => /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(v) || 'Email không hợp lệ'
 ];
 
 const phoneRules = [
@@ -779,7 +779,7 @@ onMounted(async () => {
                                 <v-icon color="white" size="20">mdi-camera-plus</v-icon>
                             </div>
                         </div>
-                        <input type="file" ref="fileInput" class="d-none" accept="image/*" @change="onFileChange" />
+                        <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh đại diện nhân viên" @change="onFileChange" />
 
                         <div v-if="!isDetailView" class="text-left">
                             <div class="field-label">Liên kết ảnh (URL)</div>

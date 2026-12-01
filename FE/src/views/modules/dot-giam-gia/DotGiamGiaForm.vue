@@ -284,7 +284,7 @@ const toggleAllProductsSelection = () => {
     // Tải ngầm các biến thể chưa có trong cache mà không làm đơ giao diện hay hiện thanh load
     const unloadedProducts = productsList.value.filter((p) => !variantsCache.value.has(p.id));
     if (!allSelected && unloadedProducts.length > 0) {
-        Promise.all(
+        void Promise.all(
             unloadedProducts.map(async (p) => {
                 const variants = await loadProductVariants(p);
                 p.variants = variants;
@@ -303,23 +303,23 @@ let searchTimer = null;
 watch(searchQuery, () => {
     if (searchTimer) clearTimeout(searchTimer);
     searchTimer = setTimeout(() => {
-        loadProductsToSelect(1);
+        void loadProductsToSelect(1);
     }, 300);
 });
 
 const handleRefreshSearch = () => {
     if (searchTimer) clearTimeout(searchTimer);
     searchQuery.value = '';
-    loadProductsToSelect(1);
+    void loadProductsToSelect(1);
 };
 
 const updateSelectionPage = (page) => {
-    loadProductsToSelect(page);
+    void loadProductsToSelect(page);
 };
 
 const updateSelectionPageSize = (size) => {
     selectionPageSize.value = size;
-    loadProductsToSelect(1);
+    void loadProductsToSelect(1);
 };
 
 const getExpandIcon = (id) => {

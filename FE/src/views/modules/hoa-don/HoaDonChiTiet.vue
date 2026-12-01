@@ -1083,7 +1083,7 @@ const printInvoice = async () => {
 };
 
 onMounted(() => {
-    loadOrderDetail();
+    void loadOrderDetail();
 });
 </script>
 

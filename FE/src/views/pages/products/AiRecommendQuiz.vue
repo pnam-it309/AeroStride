@@ -98,7 +98,7 @@ onMounted(() => {
         description: 'Khảo sát nhanh với AeroStride AI để tìm ra đôi giày chạy bộ, giày thể thao phù hợp nhất với bạn.'
     });
     resetQuiz();
-    fetchNextQuestion();
+    void fetchNextQuestion();
 });
 </script>
 

@@ -205,12 +205,12 @@ const fetchProducts = async () => {
 const debouncedFetchProducts = () => {
     clearTimeout(debounceTimer);
     debounceTimer = setTimeout(() => {
-        fetchProducts();
+        void fetchProducts();
     }, 200);
 };
 
 const onPageChange = () => {
-    fetchProducts();
+    void fetchProducts();
     window.scrollTo({ top: 0, behavior: 'smooth' });
 };
 
@@ -237,7 +237,7 @@ const resetFilters = () => {
     selectedSizes.value = [];
     currentPage.value = 1;
     router.replace({ path: route.path, query: {} });
-    fetchProducts();
+    void fetchProducts();
 };
 
 // SEO Setup
@@ -254,8 +254,8 @@ onMounted(() => {
     if (route.query.kichThuoc) {
         selectedSizes.value = String(route.query.kichThuoc).split(',').map((s) => s.trim()).filter(Boolean);
     }
-    fetchFilters();
-    fetchProducts().then(() => nextTick(updateSeo));
+    void fetchFilters();
+    void fetchProducts().then(() => nextTick(updateSeo));
     updateFavoriteIds();
     window.addEventListener('favorites-updated', updateFavoriteIds);
 });
@@ -275,7 +275,7 @@ watch(
         if (newQuery.kichThuoc) {
             selectedSizes.value = String(newQuery.kichThuoc).split(',').map((s) => s.trim()).filter(Boolean);
         }
-        fetchProducts();
+        void fetchProducts();
     }
 );
 

@@ -65,7 +65,7 @@ const loadStatistics = async () => {
 const refundPayment = async (paymentId) => {
     try {
         await dichVuThanhToan.hoanTien(paymentId, { reason: 'Yêu cầu hoàn tiền' });
-        loadTransactions(); // Reload transactions
+        void loadTransactions(); // Reload transactions
     } catch (error) {
         console.error('Error refunding payment:', error);
     }
@@ -104,13 +104,13 @@ const getStatusText = (status) => {
 const handleSearch = () => {
     pagination.value.page = 1;
     if (selectedTab.value === 'transactions') {
-        loadTransactions();
+        void loadTransactions();
     }
 };
 
 onMounted(() => {
-    loadTransactions();
-    loadStatistics();
+    void loadTransactions();
+    void loadStatistics();
 });
 </script>
 

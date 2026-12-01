@@ -292,7 +292,7 @@ const handleBrandClick = (brand) => {
 };
 
 onMounted(() => {
-    fetchBrandsFromDb();
+    void fetchBrandsFromDb();
 });
 
 // Mouse Drag-to-scroll Handlers

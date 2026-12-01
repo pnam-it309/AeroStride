@@ -173,7 +173,7 @@ const getSessionId = () => {
     const lastActivity = localStorage.getItem('chat_last_activity');
     const savedSessionId = localStorage.getItem('chat_session_id');
 
-    if (lastActivity && now - parseInt(lastActivity) > 30 * 60 * 1000) {
+    if (lastActivity && now - Number.parseInt(lastActivity, 10) > 30 * 60 * 1000) {
         localStorage.removeItem('chat_session_id');
         const newId = `guest_${getSecureRandomSuffix(9)}`;
         localStorage.setItem('chat_session_id', newId);
@@ -207,8 +207,8 @@ watch(
         clearGuestTimer();
         chatHistory.value = [];
         sessionId.value = getSessionId();
-        fetchHistory();
-        fetchWelcomeSuggestions();
+        void fetchHistory();
+        void fetchWelcomeSuggestions();
         if (!authStore.isLoggedIn && isOpen.value) {
             resetGuestInactivityTimer();
         }
@@ -220,7 +220,7 @@ watch(isOpen, (newVal) => {
         customerUnreadCount.value = 0;
         updateActivity();
         resetGuestInactivityTimer();
-        scrollToBottom();
+        void scrollToBottom();
     } else {
         clearGuestTimer();
     }
@@ -388,13 +388,13 @@ const chatWindowStyle = computed(() => {
 });
 
 const handleSocketReconnected = () => {
-    fetchHistory();
-    fetchWelcomeSuggestions();
+    void fetchHistory();
+    void fetchWelcomeSuggestions();
 };
 
 const handleVisibilityChange = () => {
     if (document.visibilityState === 'visible' && isOpen.value) {
-        fetchHistory();
+        void fetchHistory();
     }
 };
 
@@ -490,7 +490,7 @@ const sendMessage = () => {
             isWarning: true,
             text: '⚠️ **Nhắc nhở:** Bạn đang gửi tin nhắn quá nhanh. Vui lòng chờ một chút để trợ lý AI kịp phản hồi nhé!'
         });
-        scrollToBottom();
+        void scrollToBottom();
         return;
     }
 
@@ -507,7 +507,7 @@ const sendMessage = () => {
                 isWarning: true,
                 text: '⚠️ **Nhắc nhở:** Bạn vừa gửi nội dung này nhiều lần liên tiếp. Trợ lý AI đang xử lý yêu cầu của bạn, vui lòng đợi trong giây lát nhé!'
             });
-            scrollToBottom();
+            void scrollToBottom();
             return;
         }
     }
@@ -528,7 +528,7 @@ const sendMessage = () => {
                 isWarning: true,
                 text: `⚠️ **Cảnh báo:** ${modResult.reason}`
             });
-            scrollToBottom();
+            void scrollToBottom();
 
             // Nếu vi phạm liên tục 3 lần: Tạm khóa gửi 30 giây
             if (violationCount.value >= 3) {
@@ -539,7 +539,7 @@ const sendMessage = () => {
                     isWarning: true,
                     text: '⛔ Bạn đã gửi nội dung vi phạm tiêu chuẩn cộng đồng quá 3 lần. Khung chat tạm khóa gửi tin nhắn trong 30 giây.'
                 });
-                scrollToBottom();
+                void scrollToBottom();
             }
             return;
         }
@@ -599,7 +599,7 @@ const sendMessage = () => {
         }
     }, 30000);
 
-    scrollToBottom();
+    void scrollToBottom();
     updateActivity();
     resetGuestInactivityTimer();
 
@@ -709,7 +709,7 @@ const fetchHistory = async () => {
                 chatHistory.value = history;
             }
             updateActiveSuggestions();
-            scrollToBottom();
+            void scrollToBottom();
         }
     } catch (error) {
         console.error('Lỗi khi tải lịch sử chat:', error);
@@ -721,8 +721,8 @@ onMounted(() => {
     window.addEventListener('resize', handleWindowResize);
     window.addEventListener('chat-socket-reconnected', handleSocketReconnected);
     document.addEventListener('visibilitychange', handleVisibilityChange);
-    fetchHistory();
-    fetchWelcomeSuggestions();
+    void fetchHistory();
+    void fetchWelcomeSuggestions();
 
     chatSocket.connect(() => {
         chatSocket.subscribe('/topic/messages', (msg) => {
@@ -809,7 +809,7 @@ onMounted(() => {
 
             chatHistory.value.push(parsed);
             updateActiveSuggestions();
-            scrollToBottom();
+            void scrollToBottom();
         });
     });
 });
@@ -842,7 +842,7 @@ const submitRating = async () => {
             sender: 'system',
             text: 'Cảm ơn bạn đã đánh giá cuộc trò chuyện này!'
         });
-        scrollToBottom();
+        void scrollToBottom();
     } catch (error) {
         console.error('Lỗi khi gửi đánh giá:', error);
     } finally {
@@ -1095,10 +1095,11 @@ const openChatImage = (url) => {
                                 :disabled="isChatLocked"
                                 @click="triggerImageUpload"
                             ></v-btn>
-                            <input type="file" ref="fileInput" accept="image/*" style="display: none" @change="handleImageUpload" />
+                            <input type="file" ref="fileInput" accept="image/*" aria-label="Tải ảnh đính kèm" style="display: none" @change="handleImageUpload" />
 
                             <textarea
                                 v-model="message"
+                                aria-label="Nhập câu hỏi của bạn"
                                 :placeholder="isChatLocked ? `Đang tạm khóa (${lockCountdown}s)...` : 'Nhập câu hỏi của bạn...'"
                                 rows="1"
                                 :disabled="isChatLocked"

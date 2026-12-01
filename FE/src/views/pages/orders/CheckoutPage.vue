@@ -319,7 +319,7 @@ const isShippingValid = computed(() => {
         shippingInfo.value.soDienThoai.trim() &&
         shippingInfo.value.email &&
         shippingInfo.value.email.trim() &&
-        /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(shippingInfo.value.email.trim()) &&
+        /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(shippingInfo.value.email.trim()) &&
         shippingInfo.value.tinhThanh &&
         shippingInfo.value.quanHuyen &&
         shippingInfo.value.phuongXa &&
@@ -459,7 +459,7 @@ const fetchVouchers = async () => {
 
 const openVoucherModal = () => {
     showVoucherDialog.value = true;
-    fetchVouchers();
+    void fetchVouchers();
 };
 
 const selectVoucher = (voucher) => {
@@ -769,10 +769,10 @@ onMounted(async () => {
     }
     await cartStore.syncWithBackend();
     fetchProvinces();
-    fetchShippingConfig();
+    void fetchShippingConfig();
     await fetchUserProfile();
     await fetchUserAddresses();
-    fetchVouchers();
+    void fetchVouchers();
 });
 
 onUnmounted(() => {

@@ -405,7 +405,7 @@ const handleFilter = () => {
     if (filters.value.ngay) {
         currentMonth.value = new Date(filters.value.ngay);
     }
-    loadData();
+    void loadData();
 };
 
 const handleDownloadTemplate = async () => {
@@ -1075,7 +1075,7 @@ const monthDays = computed(() => {
 });
 
 onMounted(() => {
-    loadData();
+    void loadData();
 });
 </script>
 

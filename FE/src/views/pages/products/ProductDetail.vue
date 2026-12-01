@@ -191,9 +191,9 @@ const handleRealtimeStockUpdate = (event) => {
 };
 
 onMounted(() => {
-    fetchProduct();
-    fetchRecommendations();
-    fetchReviews();
+    void fetchProduct();
+    void fetchRecommendations();
+    void fetchReviews();
     fetchUserProfile();
     window.addEventListener('product-stock-update', handleRealtimeStockUpdate);
 });
@@ -210,9 +210,9 @@ watch(
             selectedSize.value = null;
             selectedQuantity.value = 1;
             activeSlide.value = 0;
-            fetchProduct();
-            fetchRecommendations();
-            fetchReviews();
+            void fetchProduct();
+            void fetchRecommendations();
+            void fetchReviews();
         }
     }
 );
@@ -987,6 +987,7 @@ const toggleFavorite = () => {
                                     <input
                                         type="text"
                                         inputmode="numeric"
+                                        aria-label="Số lượng sản phẩm"
                                         class="qty-input"
                                         :value="selectedQuantity"
                                         maxlength="6"

@@ -103,7 +103,7 @@ watch(dialog, (open) => {
     if (open) {
         selectedDate.value = new Date().toISOString().split('T')[0];
         generateCampaignDetails();
-        loadProducts();
+        void loadProducts();
     }
 });
 
@@ -227,8 +227,9 @@ const handleSave = async () => {
 
                 <v-row class="mb-4">
                     <v-col cols="12" sm="4">
-                        <label class="form-label font-weight-bold">Ngày diễn ra Flash Sale</label>
+                        <label for="flash-sale-date" class="form-label font-weight-bold">Ngày diễn ra Flash Sale</label>
                         <v-text-field
+                            id="flash-sale-date"
                             v-model="selectedDate"
                             type="date"
                             :min="todayStr"
@@ -240,7 +241,7 @@ const handleSave = async () => {
                     </v-col>
 
                     <v-col cols="12" sm="8">
-                        <label class="form-label font-weight-bold">Khung giờ săn deal</label>
+                        <div class="form-label font-weight-bold">Khung giờ săn deal</div>
                         <div class="d-flex flex-wrap gap-2 mt-1">
                             <v-btn
                                 v-for="slot in TIME_SLOTS"
@@ -272,12 +273,12 @@ const handleSave = async () => {
                 <!-- Custom time inputs if selected -->
                 <v-row v-if="isCustomSlot" class="mb-4 bg-slate-50 pa-3 rounded-lg border">
                     <v-col cols="12" sm="6">
-                        <label class="form-label">Giờ bắt đầu</label>
-                        <v-text-field v-model="customStartTime" type="time" variant="outlined" density="compact" hide-details />
+                        <label for="flash-sale-start-time" class="form-label">Giờ bắt đầu</label>
+                        <v-text-field id="flash-sale-start-time" v-model="customStartTime" type="time" variant="outlined" density="compact" hide-details />
                     </v-col>
                     <v-col cols="12" sm="6">
-                        <label class="form-label">Giờ kết thúc</label>
-                        <v-text-field v-model="customEndTime" type="time" variant="outlined" density="compact" hide-details />
+                        <label for="flash-sale-end-time" class="form-label">Giờ kết thúc</label>
+                        <v-text-field id="flash-sale-end-time" v-model="customEndTime" type="time" variant="outlined" density="compact" hide-details />
                     </v-col>
                 </v-row>
 
@@ -291,9 +292,10 @@ const handleSave = async () => {
 
                 <v-row class="mb-4">
                     <v-col cols="12" sm="6">
-                        <label class="form-label font-weight-bold">Mức giảm giá Flash Sale (%)</label>
+                        <label for="flash-sale-discount" class="form-label font-weight-bold">Mức giảm giá Flash Sale (%)</label>
                         <div class="d-flex align-center gap-2 mt-1">
                             <FormattedPercentField
+                                id="flash-sale-discount"
                                 v-model="discountPercent"
                                 :max="90"
                                 placeholder="0"
@@ -319,8 +321,9 @@ const handleSave = async () => {
                     </v-col>
 
                     <v-col cols="12" sm="6">
-                        <label class="form-label font-weight-bold">Tên chiến dịch Flash Sale</label>
+                        <label for="flash-sale-name" class="form-label font-weight-bold">Tên chiến dịch Flash Sale</label>
                         <v-text-field
+                            id="flash-sale-name"
                             v-model="campaignName"
                             variant="outlined"
                             density="compact"

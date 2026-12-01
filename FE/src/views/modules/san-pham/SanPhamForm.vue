@@ -1708,13 +1708,13 @@ watch(
     () => route.params.id,
     (newId, oldId) => {
         if (newId && newId !== oldId && route.name === 'SanPhamForm') {
-            loadInitData();
+            void loadInitData();
         }
     }
 );
 
 onMounted(() => {
-    loadInitData();
+    void loadInitData();
 });
 
 const rules = {
@@ -2623,6 +2623,7 @@ const handleSave = async () => {
                                             >
                                                 <input
                                                     type="color"
+                                                    aria-label="Chọn mã màu tùy chỉnh"
                                                     v-model="customColorHex"
                                                     class="position-absolute w-100 h-100"
                                                     style="opacity: 0; cursor: pointer; top: 0; left: 0; outline: none; border: none"
@@ -2962,6 +2963,7 @@ const handleSave = async () => {
                                                         :ref="(el) => setColorFileInputRef(activeColorTab, el)"
                                                         type="file"
                                                         accept="image/*"
+                                                        aria-label="Tải ảnh theo màu sắc"
                                                         class="d-none"
                                                         @change="handleColorImageUpload(activeColorTab, $event)"
                                                     />

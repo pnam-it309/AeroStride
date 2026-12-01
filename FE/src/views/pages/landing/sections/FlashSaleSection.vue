@@ -63,7 +63,7 @@ const startCountdown = () => {
         } else {
             clearInterval(timerInterval);
             // Refresh flash sale state when timer reaches 0
-            loadFlashSale();
+            void loadFlashSale();
         }
     }, 1000);
 };
@@ -93,7 +93,7 @@ const goToProduct = (idSanPham) => {
 };
 
 onMounted(() => {
-    loadFlashSale();
+    void loadFlashSale();
 });
 
 onBeforeUnmount(() => {

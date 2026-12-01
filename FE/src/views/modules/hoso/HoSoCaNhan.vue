@@ -196,7 +196,7 @@ const handleSaveProfile = async () => {
         saveMessage.value = { type: 'error', text: 'Họ và tên không được để trống.' };
         return;
     }
-    if (editForm.value.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(editForm.value.email.trim())) {
+    if (editForm.value.email && !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(editForm.value.email.trim())) {
         saveMessage.value = { type: 'error', text: 'Email không đúng định dạng.' };
         return;
     }
@@ -270,7 +270,7 @@ watch(
 );
 
 onMounted(() => {
-    fetchProfile();
+    void fetchProfile();
 });
 </script>
 
@@ -322,6 +322,7 @@ onMounted(() => {
                                 <input
                                     ref="avatarFileInput"
                                     type="file"
+                                    aria-label="Chọn ảnh đại diện"
                                     accept="image/*"
                                     style="display: none"
                                     @change="handleAvatarChange"
@@ -525,8 +526,9 @@ onMounted(() => {
                             <v-row dense>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Họ và tên <span class="text-error">*</span></label>
+                                        <label for="hoso-ten" class="form-input-label">Họ và tên <span class="text-error">*</span></label>
                                         <v-text-field
+                                            id="hoso-ten"
                                             v-model="editForm.ten"
                                             placeholder="Nhập họ và tên"
                                             variant="outlined"
@@ -538,8 +540,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Email</label>
+                                        <label for="hoso-email" class="form-input-label">Email</label>
                                         <v-text-field
+                                            id="hoso-email"
                                             v-model="editForm.email"
                                             placeholder="example@aerostride.com"
                                             variant="outlined"
@@ -551,8 +554,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Số điện thoại</label>
+                                        <label for="hoso-sdt" class="form-input-label">Số điện thoại</label>
                                         <v-text-field
+                                            id="hoso-sdt"
                                             v-model="editForm.sdt"
                                             placeholder="0987654321"
                                             variant="outlined"
@@ -564,7 +568,7 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Giới tính</label>
+                                        <div class="form-input-label">Giới tính</div>
                                         <v-radio-group v-model="editForm.gioiTinh" inline hide-details density="compact" class="gender-radio-group">
                                             <v-radio label="Nam" :value="true" color="primary" />
                                             <v-radio label="Nữ" :value="false" color="primary" />
@@ -573,8 +577,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Ngày sinh</label>
+                                        <label for="hoso-ngaysinh" class="form-input-label">Ngày sinh</label>
                                         <v-text-field
+                                            id="hoso-ngaysinh"
                                             v-model="editForm.ngaySinh"
                                             type="date"
                                             variant="outlined"
@@ -586,8 +591,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Tỉnh / Thành phố</label>
+                                        <label for="hoso-tinh" class="form-input-label">Tỉnh / Thành phố</label>
                                         <v-select
+                                            id="hoso-tinh"
                                             v-model="editForm.tinh"
                                             :items="provinces"
                                             item-title="name"
@@ -603,8 +609,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Quận / Huyện</label>
+                                        <label for="hoso-quan" class="form-input-label">Quận / Huyện</label>
                                         <v-select
+                                            id="hoso-quan"
                                             v-model="editForm.thanhPho"
                                             :items="districts"
                                             item-title="name"
@@ -621,8 +628,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Phường / Xã</label>
+                                        <label for="hoso-phuong" class="form-input-label">Phường / Xã</label>
                                         <v-select
+                                            id="hoso-phuong"
                                             v-model="editForm.phuongXa"
                                             :items="wards"
                                             item-title="name"
@@ -638,8 +646,9 @@ onMounted(() => {
                                 </v-col>
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
-                                        <label class="form-input-label">Địa chỉ chi tiết (Số nhà, đường phố)</label>
+                                        <label for="hoso-diachi" class="form-input-label">Địa chỉ chi tiết (Số nhà, đường phố)</label>
                                         <v-text-field
+                                            id="hoso-diachi"
                                             v-model="editForm.diaChiChiTiet"
                                             placeholder="VD: 556/8/28 Nguyễn An Ninh"
                                             variant="outlined"
@@ -704,8 +713,9 @@ onMounted(() => {
                                 <div class="pa-5 rounded-xl border bg-white h-100 d-flex flex-column justify-space-between">
                                     <div>
                                         <div class="mb-3">
-                                            <label class="form-input-label">Mật khẩu hiện tại <span class="text-error">*</span></label>
+                                            <label for="hoso-pw-old" class="form-input-label">Mật khẩu hiện tại <span class="text-error">*</span></label>
                                             <v-text-field
+                                                id="hoso-pw-old"
                                                 v-model="pwForm.matKhauCu"
                                                 :type="showOldPassword ? 'text' : 'password'"
                                                 placeholder="Nhập mật khẩu đang dùng"
@@ -720,8 +730,9 @@ onMounted(() => {
                                         </div>
 
                                         <div class="mb-3">
-                                            <label class="form-input-label">Mật khẩu mới <span class="text-error">*</span></label>
+                                            <label for="hoso-pw-new" class="form-input-label">Mật khẩu mới <span class="text-error">*</span></label>
                                             <v-text-field
+                                                id="hoso-pw-new"
                                                 v-model="pwForm.matKhauMoi"
                                                 :type="showNewPassword ? 'text' : 'password'"
                                                 placeholder="Nhập mật khẩu mới (tối thiểu 6 ký tự)"
@@ -736,8 +747,9 @@ onMounted(() => {
                                         </div>
 
                                         <div class="mb-4">
-                                            <label class="form-input-label">Xác nhận mật khẩu mới <span class="text-error">*</span></label>
+                                            <label for="hoso-pw-confirm" class="form-input-label">Xác nhận mật khẩu mới <span class="text-error">*</span></label>
                                             <v-text-field
+                                                id="hoso-pw-confirm"
                                                 v-model="pwForm.xacNhanMatKhau"
                                                 :type="showConfirmPassword ? 'text' : 'password'"
                                                 placeholder="Nhập lại mật khẩu mới"

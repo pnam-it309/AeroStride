@@ -219,7 +219,7 @@ const updatePaginationSize = (size) => {
 };
 
 onMounted(() => {
-    fetchCurrentUser();
+    void fetchCurrentUser();
     loadEmployees();
 });
 </script>

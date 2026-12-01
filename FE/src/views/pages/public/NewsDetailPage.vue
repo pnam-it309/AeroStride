@@ -33,7 +33,7 @@ const fetchArticleDetail = async (id) => {
                 title: `${article.value.title} | AeroStride News`,
                 description: article.value.excerpt
             });
-            fetchRelatedArticles(article.value.category, id);
+            void fetchRelatedArticles(article.value.category, id);
         } else {
             article.value = null;
         }
@@ -101,7 +101,7 @@ const handleAddComment = async () => {
 };
 
 const copyArticleLink = () => {
-    navigator.clipboard.writeText(window.location.href);
+    void navigator.clipboard.writeText(window.location.href);
     toastStore.showToast('Đã sao chép liên kết bài viết!', 'success');
 };
 
@@ -114,7 +114,7 @@ watch(
     (newId) => {
         if (newId) {
             window.scrollTo({ top: 0, behavior: 'smooth' });
-            fetchArticleDetail(newId);
+            void fetchArticleDetail(newId);
         }
     }
 );
@@ -122,7 +122,7 @@ watch(
 onMounted(() => {
     window.scrollTo(0, 0);
     if (route.params.id) {
-        fetchArticleDetail(route.params.id);
+        void fetchArticleDetail(route.params.id);
     }
 });
 </script>

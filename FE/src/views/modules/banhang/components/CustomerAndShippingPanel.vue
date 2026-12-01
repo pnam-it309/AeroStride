@@ -393,7 +393,7 @@ onMounted(() => {
         fetchWardsShip(recipientDistrict.value);
     }
     if (props.order?.idKhachHang) {
-        fetchCustomerAddresses();
+        void fetchCustomerAddresses();
     }
 });
 
@@ -578,7 +578,7 @@ const performCustomerSearch = async (kw = '', force = false) => {
 const onFocusCustomerSearch = () => {
     showCustomerSuggestions.value = true;
     if (!customerResults.value || customerResults.value.length === 0) {
-        performCustomerSearch(customerSearch.value, false);
+        void performCustomerSearch(customerSearch.value, false);
     }
 };
 
@@ -586,7 +586,7 @@ let searchTimeout = null;
 watch(customerSearch, (newVal) => {
     if (searchTimeout) clearTimeout(searchTimeout);
     searchTimeout = setTimeout(() => {
-        performCustomerSearch(newVal, true);
+        void performCustomerSearch(newVal, true);
     }, 250);
 });
 

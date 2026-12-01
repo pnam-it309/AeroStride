@@ -79,7 +79,7 @@ const fetchProfile = async () => {
 
 
 onMounted(() => {
-    fetchProfile();
+    void fetchProfile();
     window.addEventListener('profile-updated', fetchProfile);
 });
 

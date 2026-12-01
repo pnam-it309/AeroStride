@@ -131,7 +131,7 @@ const submitQuickAdd = async () => {
             addNotification({ title: 'Email quá dài', subtitle: 'Email không được vượt quá 100 ký tự.', color: 'warning' });
             return;
         }
-        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        const emailRegex = /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/;
         if (!emailRegex.test(email)) {
             addNotification({
                 title: 'Email không hợp lệ',

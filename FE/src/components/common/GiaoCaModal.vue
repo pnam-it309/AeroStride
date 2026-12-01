@@ -66,7 +66,7 @@ watch(show, (val) => {
         tienThucTe.value = 0;
         ghiChu.value = '';
         nhanVienNhanCaId.value = null;
-        if (props.mode === 'close') loadEmployees();
+        if (props.mode === 'close') void loadEmployees();
     }
 });
 

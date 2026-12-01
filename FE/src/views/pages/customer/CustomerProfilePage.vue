@@ -313,7 +313,7 @@ const submitChangePassword = async () => {
 };
 
 onMounted(() => {
-    fetchProfile();
+    void fetchProfile();
 });
 </script>
 
@@ -352,6 +352,7 @@ onMounted(() => {
                             <input
                                 ref="avatarFileInput"
                                 type="file"
+                                aria-label="Chọn ảnh đại diện"
                                 accept="image/*"
                                 class="d-none"
                                 @change="handleAvatarChange"
@@ -445,8 +446,9 @@ onMounted(() => {
                             <v-row>
                                 <!-- Tên tài khoản -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Tên đăng nhập</label>
+                                    <label for="profile-username" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Tên đăng nhập</label>
                                     <v-text-field
+                                        id="profile-username"
                                         v-model="profileInfo.tenTaiKhoan"
                                         variant="outlined"
                                         density="comfortable"
@@ -459,8 +461,9 @@ onMounted(() => {
 
                                 <!-- Họ và Tên -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Họ và Tên *</label>
+                                    <label for="profile-fullname" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Họ và Tên *</label>
                                     <v-text-field
+                                        id="profile-fullname"
                                         v-model="profileInfo.ten"
                                         variant="outlined"
                                         density="comfortable"
@@ -476,8 +479,9 @@ onMounted(() => {
 
                                 <!-- Email -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Email</label>
+                                    <label for="profile-email" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Email</label>
                                     <v-text-field
+                                        id="profile-email"
                                         v-model="profileInfo.email"
                                         variant="outlined"
                                         density="comfortable"
@@ -490,8 +494,9 @@ onMounted(() => {
 
                                 <!-- Số điện thoại -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Số điện thoại *</label>
+                                    <label for="profile-phone" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Số điện thoại *</label>
                                     <v-text-field
+                                        id="profile-phone"
                                         v-model="profileInfo.sdt"
                                         variant="outlined"
                                         density="comfortable"
@@ -508,8 +513,9 @@ onMounted(() => {
 
                                 <!-- Ngày sinh -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Ngày sinh</label>
+                                    <label for="profile-dob" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Ngày sinh</label>
                                     <AppDatePicker
+                                        id="profile-dob"
                                         v-model="profileInfo.ngaySinh"
                                         :disabled="!isEditing"
                                         placeholder="Chọn ngày sinh"
@@ -525,8 +531,9 @@ onMounted(() => {
 
                                 <!-- Giới tính -->
                                 <v-col cols="12" sm="6" class="py-2">
-                                    <label class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Giới tính</label>
+                                    <label for="profile-gender" class="text-subtitle-2 font-weight-bold text-blue-darken-4 mb-2 d-block">Giới tính</label>
                                     <v-select
+                                        id="profile-gender"
                                         v-model="profileInfo.gioiTinh"
                                         :items="[
                                             { title: 'Nam', value: true },
@@ -573,8 +580,9 @@ onMounted(() => {
                                 <template v-else>
                                     <!-- Tỉnh / Thành phố -->
                                     <v-col cols="12" sm="4" class="py-2">
-                                        <label class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Tỉnh / Thành phố</label>
+                                        <label for="profile-province" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Tỉnh / Thành phố</label>
                                         <v-autocomplete
+                                            id="profile-province"
                                             v-model="addressForm.tinh"
                                             :items="provinces"
                                             item-title="name"
@@ -590,8 +598,9 @@ onMounted(() => {
 
                                     <!-- Quận / Huyện -->
                                     <v-col cols="12" sm="4" class="py-2">
-                                        <label class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Quận / Huyện</label>
+                                        <label for="profile-district" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Quận / Huyện</label>
                                         <v-autocomplete
+                                            id="profile-district"
                                             v-model="addressForm.thanhPho"
                                             :items="districts"
                                             item-title="name"
@@ -608,8 +617,9 @@ onMounted(() => {
 
                                     <!-- Phường / Xã -->
                                     <v-col cols="12" sm="4" class="py-2">
-                                        <label class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Phường / Xã</label>
+                                        <label for="profile-ward" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Phường / Xã</label>
                                         <v-autocomplete
+                                            id="profile-ward"
                                             v-model="addressForm.phuongXa"
                                             :items="wards"
                                             item-title="name"
@@ -626,8 +636,9 @@ onMounted(() => {
 
                                     <!-- Địa chỉ chi tiết (Số nhà, tên đường...) -->
                                     <v-col cols="12" class="py-2">
-                                        <label class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Địa chỉ chi tiết (Số nhà, tên đường, ngõ xóm...)</label>
+                                        <label for="profile-address-detail" class="text-caption font-weight-bold text-blue-darken-4 mb-1 d-block">Địa chỉ chi tiết (Số nhà, tên đường, ngõ xóm...)</label>
                                         <v-text-field
+                                            id="profile-address-detail"
                                             v-model="addressForm.diaChiChiTiet"
                                             placeholder="VD: Số 123 Đường Nguyễn Trãi..."
                                             variant="outlined"
@@ -652,8 +663,9 @@ onMounted(() => {
                 <v-card-title class="text-h5 font-weight-bold text-center text-blue-darken-4 pt-4"> Đổi Mật Khẩu </v-card-title>
                 <v-card-text>
                     <v-form ref="passwordFormRef">
-                        <label class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Mật khẩu hiện tại</label>
+                        <label for="profile-pw-old" class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Mật khẩu hiện tại</label>
                         <v-text-field
+                            id="profile-pw-old"
                             v-model="passwordData.matKhauCu"
                             type="password"
                             variant="outlined"
@@ -664,8 +676,9 @@ onMounted(() => {
                             :rules="passwordRules"
                         ></v-text-field>
 
-                        <label class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Mật khẩu mới</label>
+                        <label for="profile-pw-new" class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Mật khẩu mới</label>
                         <v-text-field
+                            id="profile-pw-new"
                             v-model="passwordData.matKhauMoi"
                             type="password"
                             variant="outlined"
@@ -676,8 +689,9 @@ onMounted(() => {
                             :rules="passwordRules"
                         ></v-text-field>
 
-                        <label class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Xác nhận mật khẩu mới</label>
+                        <label for="profile-pw-confirm" class="text-body-2 font-weight-bold text-blue-darken-4 mb-1 d-block">Xác nhận mật khẩu mới</label>
                         <v-text-field
+                            id="profile-pw-confirm"
                             v-model="passwordData.xacNhanMatKhau"
                             type="password"
                             variant="outlined"

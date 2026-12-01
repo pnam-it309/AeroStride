@@ -88,7 +88,7 @@ const formatDate = (timestamp) => {
 const { setSeoMeta } = useSeoMeta();
 
 onMounted(() => {
-    fetchVouchers();
+    void fetchVouchers();
     setSeoMeta({
         title: 'Kho Voucher Ưu Đãi - Mã Giảm Giá Giày',
         description:

@@ -53,7 +53,7 @@ export function CartItemCard({ item }: CartItemCardProps) {
           </Pressable>
         </View>
 
-        {(item.tenMauSac || item.tenKichThuoc) && (
+        {Boolean(item.tenMauSac || item.tenKichThuoc) && (
           <Text style={[styles.variant, { color: theme.textSecondary }]}>
             {[item.tenMauSac, item.tenKichThuoc].filter(Boolean).join(' · ')}
           </Text>

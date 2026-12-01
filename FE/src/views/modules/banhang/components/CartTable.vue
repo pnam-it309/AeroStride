@@ -125,6 +125,7 @@ const handleDirectInput = (item, event) => {
                             </v-btn>
                             <input
                                 type="number"
+                                aria-label="Số lượng sản phẩm"
                                 class="qty-input-table text-center font-weight-medium"
                                 :value="item.soLuong"
                                 @change="(e) => handleDirectInput(item, e)"

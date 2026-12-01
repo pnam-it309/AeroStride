@@ -75,7 +75,7 @@ export default function CheckoutScreen() {
   useEffect(() => {
     if (!authLoading && !isAuthenticated && !authPromptShown.current) {
       authPromptShown.current = true;
-      confirm({
+      void confirm({
         title: 'Cần đăng nhập',
         message: 'Vui lòng đăng nhập để đặt hàng',
         confirmText: 'Đăng nhập',

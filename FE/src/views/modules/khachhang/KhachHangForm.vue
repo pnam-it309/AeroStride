@@ -171,7 +171,7 @@ const loadCustomer = async (id) => {
 
         // Tải thêm từ API riêng (nếu API này trả về thì sẽ cập nhật sau)
         if (isEditMode.value) {
-            loadAddresses(id);
+            void loadAddresses(id);
         }
     } catch (error) {
         console.error('Error loading customer:', error);
@@ -523,7 +523,7 @@ const saveAddress = async () => {
         }
         addNotification({ title: 'Thành công', subtitle: 'Đã lưu địa chỉ', color: 'success' });
         addrDialog.value = false;
-        loadAddresses(route.params.id);
+        void loadAddresses(route.params.id);
     } catch (e) {
         addNotification({ title: 'Lỗi', subtitle: 'Không thể lưu địa chỉ', color: 'error' });
     }
@@ -542,7 +542,7 @@ const defaultAddress = computed(() => {
 const handleSetDefault = async (id) => {
     try {
         await dichVuKhachHang.datDiaChiMacDinh(id);
-        loadAddresses(route.params.id);
+        void loadAddresses(route.params.id);
     } catch (e) {
         console.error('Error setting default address:', e);
         addNotification({
@@ -562,7 +562,7 @@ const handleDeleteAddr = (id) => {
         action: async () => {
             try {
                 await dichVuKhachHang.xoaDiaChi(id);
-                loadAddresses(route.params.id);
+                void loadAddresses(route.params.id);
                 confirmDialog.value.show = false;
             } catch (e) {}
         }
@@ -572,7 +572,7 @@ const handleDeleteAddr = (id) => {
 onMounted(async () => {
     fetchProvinces();
     if (route.params.id) {
-        loadCustomer(route.params.id);
+        void loadCustomer(route.params.id);
     } else {
         try {
             customerForm.value.ma = await generateRandomCode('KhachHang');
@@ -606,7 +606,7 @@ const nameRules = [
 
 const emailRules = [
     (v) => !v || v.length <= 100 || 'Email không được vượt quá 100 ký tự',
-    (v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) || 'Email không hợp lệ (ví dụ: example@domain.com)'
+    (v) => !v || /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(v) || 'Email không hợp lệ (ví dụ: example@domain.com)'
 ];
 
 const phoneRules = [
@@ -835,7 +835,7 @@ const dobRules = [
                                     <v-icon color="white" size="20">mdi-camera-plus</v-icon>
                                 </div>
                             </div>
-                            <input type="file" ref="fileInput" class="d-none" accept="image/*" @change="onFileChange" />
+                            <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh đại diện khách hàng" @change="onFileChange" />
 
                             <div v-if="!isDetailView" class="text-left">
                                 <div class="field-label">Liên kết ảnh (URL)</div>

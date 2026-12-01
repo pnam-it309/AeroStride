@@ -205,7 +205,7 @@ watch(
     () => form.value.loaiHienThi,
     (val) => {
         if (val === 'CA_NHAN') {
-            loadCustomersIfNeeded();
+            void loadCustomersIfNeeded();
         }
     }
 );

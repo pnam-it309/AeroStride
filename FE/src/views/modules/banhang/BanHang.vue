@@ -323,7 +323,7 @@ const onAddSuggestedProduct = async () => {
 const proceedVnPayChoice = () => {
     vnpayChoiceDialog.value.show = false;
     checkoutData.value.vnpayMethod = vnpayChoiceDialog.value.method;
-    startVnPayFlow();
+    void startVnPayFlow();
 };
 
 const selectedOrder = computed(() => orders.value[activeOrderIndex.value] || null);
@@ -675,7 +675,7 @@ watch(
     () => selectedOrder.value?.id,
     (id, oldId) => {
         if (oldId && oldId !== id) {
-            flushPendingQtyUpdates();
+            void flushPendingQtyUpdates();
         }
         try {
             if (id) localStorage.setItem(POS_ACTIVE_ORDER_KEY, id);
@@ -810,7 +810,7 @@ const onScanFile = async (file) => {
         }
         const decodedText = await html5QrcodeScanner.scanFile(file, true);
         if (decodedText) {
-            onScanSuccess(decodedText);
+            void onScanSuccess(decodedText);
         }
     } catch (err) {
         console.error('Lỗi quét file ảnh QR:', err);
@@ -833,7 +833,7 @@ let lastKeyTime = 0;
 const handleGlobalKeyDown = (e) => {
     if (e.key === 'F10') {
         e.preventDefault();
-        onCheckout();
+        void onCheckout();
     }
     if (e.key === 'F9') {
         e.preventDefault();
@@ -849,7 +849,7 @@ const handleGlobalKeyDown = (e) => {
 
     if (e.key === 'Enter') {
         if (barcodeBuffer.length > 3) {
-            onScanSuccess(barcodeBuffer);
+            void onScanSuccess(barcodeBuffer);
             barcodeBuffer = '';
         }
     } else if (e.key.length === 1) {
@@ -915,7 +915,7 @@ onMounted(async () => {
 
     // Tác vụ nền chạy sau khi UI đã sẵn sàng
     try {
-        handleVnPayCallbackFromUrl();
+        void handleVnPayCallbackFromUrl();
 
         // Tải trước danh mục tỉnh thành sau khi màn hình POS đã hiển thị mượt mà
         setTimeout(() => {
@@ -930,8 +930,8 @@ onMounted(async () => {
 
 onUnmounted(() => {
     window.removeEventListener('keydown', handleGlobalKeyDown);
-    stopScanner();
-    flushPendingQtyUpdates();
+    void stopScanner();
+    void flushPendingQtyUpdates();
 });
 
 // Customer shipping address restore helpers.
@@ -1135,7 +1135,7 @@ watch(
         if (suggestionDebounceTimer) clearTimeout(suggestionDebounceTimer);
         if (id && total > 0) {
             suggestionDebounceTimer = setTimeout(() => {
-                fetchProductSuggestions();
+                void fetchProductSuggestions();
             }, 350);
         } else {
             productSuggestions.value = [];

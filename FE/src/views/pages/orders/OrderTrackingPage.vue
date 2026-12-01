@@ -27,7 +27,7 @@ onMounted(() => {
         trackingForm.value.soDienThoai = String(phone).trim();
     }
     if (code || phone) {
-        handleTrackOrder();
+        void handleTrackOrder();
     }
 });
 
@@ -111,8 +111,9 @@ const handleTrackOrder = async () => {
 
                 <v-form @submit.prevent="handleTrackOrder" class="mx-auto" style="max-width: 520px">
                     <div class="mb-4">
-                        <label class="text-subtitle-2 font-weight-bold text-slate-800 mb-2 d-block">Mã đơn hàng</label>
+                        <label for="tracking-order-code" class="text-subtitle-2 font-weight-bold text-slate-800 mb-2 d-block">Mã đơn hàng</label>
                         <v-text-field
+                            id="tracking-order-code"
                             v-model="trackingForm.maHoaDon"
                             placeholder="Nhập mã đơn hàng (VD: HD...)"
                             variant="outlined"
@@ -126,8 +127,9 @@ const handleTrackOrder = async () => {
                     </div>
 
                     <div class="mb-6">
-                        <label class="text-subtitle-2 font-weight-bold text-slate-800 mb-2 d-block">Số điện thoại nhận hàng</label>
+                        <label for="tracking-phone" class="text-subtitle-2 font-weight-bold text-slate-800 mb-2 d-block">Số điện thoại nhận hàng</label>
                         <v-text-field
+                            id="tracking-phone"
                             v-model="trackingForm.soDienThoai"
                             placeholder="Nhập số điện thoại (10 chữ số)"
                             variant="outlined"

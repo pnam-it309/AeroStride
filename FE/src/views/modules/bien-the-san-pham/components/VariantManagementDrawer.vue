@@ -228,25 +228,25 @@ const setMainImage = async (imgId) => {
                     <v-row dense>
                         <v-col cols="6">
                             <div class="info-group">
-                                <label class="info-label">Màu biến thể</label>
+                                <span class="info-label d-block">Màu biến thể</span>
                                 <div class="info-value-box">{{ variant.tenMauSac }}</div>
                             </div>
                         </v-col>
                         <v-col cols="6">
                             <div class="info-group">
-                                <label class="info-label">Kích thước</label>
+                                <span class="info-label d-block">Kích thước</span>
                                 <div class="info-value-box">{{ variant.tenKichThuoc }}</div>
                             </div>
                         </v-col>
                         <v-col cols="6" class="mt-3">
                             <div class="info-group">
-                                <label class="info-label">Số lượng</label>
+                                <span class="info-label d-block">Số lượng</span>
                                 <div class="info-value-box">{{ variant.soLuong }}</div>
                             </div>
                         </v-col>
                         <v-col cols="6" class="mt-3">
                             <div class="info-group">
-                                <label class="info-label">Giá bán</label>
+                                <span class="info-label d-block">Giá bán</span>
                                 <div class="info-value-box text-primary font-bold-force">{{ formatCurrency(variant.giaBan) }}</div>
                             </div>
                         </v-col>
@@ -292,7 +292,7 @@ const setMainImage = async (imgId) => {
                     <v-window-item :value="1">
                         <!-- Advanced Upload Zone -->
                         <div class="mb-6">
-                            <input type="file" ref="fileInput" class="d-none" accept="image/*" @change="handleFileChange" />
+                            <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh biến thể sản phẩm" @change="handleFileChange" />
                             <div
                                 class="upload-dropzone rounded-xl border border-dashed border-slate-100 pa-8 text-center cursor-pointer hover-border-primary transition-all"
                                 @click="triggerFileInput"

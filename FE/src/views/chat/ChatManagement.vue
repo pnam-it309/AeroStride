@@ -472,7 +472,7 @@ const fetchConversations = async (quiet = false) => {
                 );
                 if (realConv) {
                     activeChat.value = realConv;
-                    fetchMessages(realConv.id);
+                    void fetchMessages(realConv.id);
                 }
             }
             return data;
@@ -651,7 +651,7 @@ const sendMessage = async () => {
     try {
         await api.post(API_CHAT.SEND, messageData);
         scrollToBottom();
-        fetchConversations(true);
+        void fetchConversations(true);
     } catch (error) {
         console.error('Lỗi khi gửi tin nhắn:', error);
         // Nếu lỗi, xóa tin nhắn optimistic
@@ -684,7 +684,7 @@ const acceptChat = async () => {
             isAccepted.value = true;
             activeChat.value.status = 'ACTIVE';
             activeChat.value.isAccepted = true;
-            fetchConversations(true);
+            void fetchConversations(true);
         }
     } catch (error) {
         console.error('Lỗi khi tiếp nhận cuộc trò chuyện:', error);
@@ -704,7 +704,7 @@ const closeChat = () => {
                 if (response.data?.success) {
                     target.status = 'CLOSED';
                     notificationStore.markChatRead(target.id);
-                    fetchConversations(true);
+                    void fetchConversations(true);
                 }
             } catch (error) {
                 console.error('Lỗi khi kết thúc cuộc trò chuyện:', error);
@@ -756,7 +756,7 @@ const confirmDeleteChat = () => {
                     showDetailPanel.value = false;
                     closeMessageSearch();
                 }
-                fetchConversations(true);
+                void fetchConversations(true);
             } catch (error) {
                 console.error('Lỗi khi xóa lịch sử đoạn chat:', error);
             }
@@ -775,20 +775,20 @@ onMounted(() => {
         }
     }
 
-    fetchConversations();
+    void fetchConversations();
 
     const handleSocketReconnected = () => {
-        fetchConversations(true);
+        void fetchConversations(true);
         if (activeChat.value && !activeChat.value.id.startsWith('NEW_INTERNAL_')) {
-            fetchMessages(activeChat.value.id);
+            void fetchMessages(activeChat.value.id);
         }
     };
 
     const handleVisibilityChange = () => {
         if (document.visibilityState === 'visible') {
-            fetchConversations(true);
+            void fetchConversations(true);
             if (activeChat.value && !activeChat.value.id.startsWith('NEW_INTERNAL_')) {
-                fetchMessages(activeChat.value.id);
+                void fetchMessages(activeChat.value.id);
             }
         }
     };
@@ -806,7 +806,7 @@ onMounted(() => {
                 const deletedId = raw.split('DELETED_CONVERSATION_')[1]?.split('"')[0]?.split('}')[0];
                 if (deletedId) notificationStore.markChatRead(deletedId.trim());
             }
-            fetchConversations(true);
+            void fetchConversations(true);
         });
 
         chatSocket.subscribe(CHAT_TOPICS.MESSAGES, (msg) => {
@@ -879,7 +879,7 @@ onMounted(() => {
                 if (conv) conv.timestamp = Date.now();
             }
 
-            fetchConversations(true);
+            void fetchConversations(true);
         });
     });
 });
@@ -1325,7 +1325,7 @@ const handleRefresh = async () => {
                             align="center"
                         >
                             <!-- Input ẩn để chọn file ảnh -->
-                            <input ref="fileInput" type="file" accept="image/*" style="display: none" @change="handleImageUpload" />
+                            <input ref="fileInput" type="file" accept="image/*" aria-label="Chọn ảnh gửi khách hàng" style="display: none" @change="handleImageUpload" />
 
                             <v-col>
                                 <!-- Preview ảnh trước khi gửi -->

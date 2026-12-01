@@ -89,7 +89,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
         if (found) {
           setTinhThanh(found);
           // Load districts
-          locationService.getDistricts(found.code).then((dList) => {
+          void locationService.getDistricts(found.code).then((dList) => {
             setDistricts(dList);
             if (initialQuanHuyen) {
               const foundD = dList.find(

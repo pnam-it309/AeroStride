@@ -39,7 +39,7 @@ const loadViewer = async () => {
 watch(
     () => props.active || props.warm,
     (shown) => {
-        if (shown) loadViewer();
+        if (shown) void loadViewer();
     },
     { immediate: true }
 );

@@ -127,7 +127,7 @@ const handleDrop = async (event) => {
 };
 
 onMounted(() => {
-    loadFiles();
+    void loadFiles();
 });
 </script>
 <template>

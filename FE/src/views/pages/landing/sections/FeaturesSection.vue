@@ -19,7 +19,7 @@ watch(
     () => props.active || props.warm,
     (isWarm) => {
         if (isWarm && dynamicColumns.value.length === 0) {
-            fetchFeatures();
+            void fetchFeatures();
         }
     },
     { immediate: true }

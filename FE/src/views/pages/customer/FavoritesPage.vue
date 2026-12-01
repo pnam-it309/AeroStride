@@ -53,7 +53,7 @@ const getProductPrice = (p) => {
 };
 
 const formatPrice = (price) => {
-    if (!price || isNaN(price)) return '0 ₫';
+    if (!price || Number.isNaN(Number(price))) return '0 ₫';
     return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(price);
 };
 
@@ -106,11 +106,11 @@ const fetchFavorites = async (silent = false) => {
 };
 
 const onFavoritesUpdated = () => {
-    fetchFavorites(true);
+    void fetchFavorites(true);
 };
 
 onMounted(() => {
-    fetchFavorites();
+    void fetchFavorites();
     window.addEventListener('favorites-updated', onFavoritesUpdated);
 });
 
@@ -126,7 +126,7 @@ const removeFavorite = (id, event) => {
     if (event) event.stopPropagation();
     removeFavUtil(id);
     toastStore.showToast('Đã xoá khỏi danh sách yêu thích', 'info');
-    fetchFavorites(true);
+    void fetchFavorites(true);
 };
 </script>
 

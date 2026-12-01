@@ -535,6 +535,7 @@ onMounted(async () => {
                                                 type="text"
                                                 inputmode="numeric"
                                                 pattern="[0-9]*"
+                                                aria-label="Số lượng sản phẩm"
                                                 class="qty-input font-weight-bold mx-1"
                                                 :value="editQuantities[item.idChiTietSanPham]"
                                                 @input="handleQuantityInput(item.idChiTietSanPham, $event)"

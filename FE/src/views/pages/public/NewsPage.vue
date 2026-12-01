@@ -99,7 +99,7 @@ onMounted(() => {
         title: 'Tin Tức & Khuyến Mãi | AeroStride',
         description: 'Cập nhật những xu hướng giày mới nhất, mẹo bảo quản và các chương trình khuyến mãi hấp dẫn từ AeroStride.'
     });
-    fetchNewsFromApi();
+    void fetchNewsFromApi();
 });
 </script>
 
