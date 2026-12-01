@@ -1,3 +1,10 @@
+# [1.51.0](https://github.com/pnam-it309/AeroStride/compare/v1.50.0...v1.51.0) (2026-12-01)
+
+
+### Features
+
+* **fe:** upgrade lively admin login, add admin command palette & header tools, and add customer size guide & recently viewed ([a1c2038](https://github.com/pnam-it309/AeroStride/commit/a1c203898308f2bdf6542a6104c930fa95fb11be))
+
 # [1.50.0](https://github.com/pnam-it309/AeroStride/compare/v1.49.0...v1.50.0) (2026-12-01)
 
 
