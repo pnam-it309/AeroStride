@@ -25,7 +25,7 @@ ext {
 
 
 dependencies {
-    def springBootBom = platform("org.springframework.boot:spring-boot-dependencies:3.5.16")
+    def springBootBom = platform("org.springframework.boot:spring-boot-dependencies:4.2.0")
     def springAiBom = platform("org.springframework.ai:spring-ai-bom:${springAiVersion}")
     
     implementation springBootBom
