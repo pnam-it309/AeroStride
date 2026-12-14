@@ -2,6 +2,8 @@ package com.example.be.core.customer.chat.controller;
 
 import com.example.be.core.customer.chat.model.request.CustomerChatRequest;
 import com.example.be.core.customer.chat.service.CustomerChatService;
+import com.example.be.infrastructure.config.ratelimit.RateLimit;
+import com.example.be.infrastructure.constants.ChatConstants;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -18,8 +20,16 @@ public class CustomerChatController {
     private final CustomerChatService chatService;
 
     @PostMapping("/send")
+    @RateLimit(limit = 20, windowSeconds = 60)
     public ResponseEntity<?> sendMessage(@RequestBody CustomerChatRequest payload) {
-        chatService.sendMessage(payload.getConversationId(), payload.getText(), payload.getSender(), payload.getSessionId(), payload.getImageBase64());
+        // Luôn ép sender = CUSTOMER trên public endpoint để chặn giả mạo nhân viên/admin
+        chatService.sendMessage(
+                payload.getConversationId(),
+                payload.getText(),
+                ChatConstants.SENDER_TYPE_CUSTOMER,
+                payload.getSessionId(),
+                payload.getImageBase64()
+        );
 
         Map<String, Object> response = new HashMap<>();
         response.put("success", true);
@@ -42,6 +52,7 @@ public class CustomerChatController {
         return ResponseEntity.ok(response);
     }
     @PostMapping("/rating")
+    @RateLimit(limit = 5, windowSeconds = 60)
     public ResponseEntity<?> submitRating(@RequestBody com.example.be.core.customer.chat.model.request.ChatRatingRequest payload) {
         chatService.submitRating(payload.getSessionId(), payload.getRating(), payload.getFeedback());
         Map<String, Object> response = new HashMap<>();

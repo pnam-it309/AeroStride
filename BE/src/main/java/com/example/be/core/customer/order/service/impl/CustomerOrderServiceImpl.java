@@ -85,7 +85,8 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 khachHang.setSdt(sdtInput);
                 khachHang.setEmail(emailInput);
                 khachHang.setTenTaiKhoan(defaultAccount);
-                khachHang.setMatKhau(passwordEncoder != null ? passwordEncoder.encode("123456") : "123456");
+                String randomSecret = generateSecureGuestPassword();
+                khachHang.setMatKhau(passwordEncoder != null ? passwordEncoder.encode(randomSecret) : randomSecret);
                 khachHang.setXoaMem(false);
                 khachHang = khachHangRepository.save(khachHang);
 
@@ -168,10 +169,8 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             tongTien = tongTien.add(giaMap.get(ctsp.getId()).multiply(BigDecimal.valueOf(soLuong)));
         }
 
-        // 4. Tính phí vận chuyển (lấy phí GHN từ client hoặc mặc định nếu không truyền)
-        BigDecimal phiVanChuyen = (request.getPhiVanChuyen() != null && request.getPhiVanChuyen().compareTo(BigDecimal.ZERO) >= 0)
-                ? request.getPhiVanChuyen()
-                : PHI_VAN_CHUYEN;
+        // 4. Tính phí vận chuyển phía server (không tin giá trị 0 từ client cho đơn dưới ngưỡng miễn phí)
+        BigDecimal phiVanChuyen = calculateServerShippingFee(tongTien, request.getPhiVanChuyen());
 
         // 5. Áp dụng voucher (nếu có)
         BigDecimal tienGiam = BigDecimal.ZERO;
@@ -712,7 +711,8 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .map(d -> d.getDonGia().multiply(BigDecimal.valueOf(d.getSoLuong())))
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
 
-        BigDecimal phiVanChuyen = hoaDon.getPhiVanChuyen() != null ? hoaDon.getPhiVanChuyen() : BigDecimal.ZERO;
+        BigDecimal phiVanChuyen = calculateServerShippingFee(tongTien, hoaDon.getPhiVanChuyen());
+        hoaDon.setPhiVanChuyen(phiVanChuyen);
 
         // Tính lại tiền giảm từ voucher đang gắn (nếu còn đủ điều kiện)
         BigDecimal tienGiam = BigDecimal.ZERO;
@@ -928,5 +928,28 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .cancelled(cancelled)
                 .delivering(delivering)
                 .build();
+    }
+
+    private String generateSecureGuestPassword() {
+        byte[] randomBytes = new byte[32];
+        new java.security.SecureRandom().nextBytes(randomBytes);
+        return java.util.Base64.getUrlEncoder().withoutPadding().encodeToString(randomBytes);
+    }
+
+    private static final BigDecimal MAX_SHIPPING_FEE = BigDecimal.valueOf(200_000);
+
+    /**
+     * Server-side shipping fee calculation:
+     * - Orders >= FREE_SHIP_THRESHOLD (500,000 VND) are free-ship (0 VND).
+     * - Orders below threshold stay bounded in [PHI_VAN_CHUYEN (30,000), MAX_SHIPPING_FEE (200,000)].
+     */
+    private BigDecimal calculateServerShippingFee(BigDecimal orderSubtotal, BigDecimal clientShippingFee) {
+        if (orderSubtotal != null && orderSubtotal.compareTo(FREE_SHIP_THRESHOLD) >= 0) {
+            return BigDecimal.ZERO;
+        }
+        if (clientShippingFee != null && clientShippingFee.compareTo(PHI_VAN_CHUYEN) > 0) {
+            return clientShippingFee.min(MAX_SHIPPING_FEE);
+        }
+        return PHI_VAN_CHUYEN;
     }
 }

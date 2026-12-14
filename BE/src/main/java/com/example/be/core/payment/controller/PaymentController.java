@@ -5,6 +5,7 @@ import com.example.be.core.payment.PaymentService;
 import com.example.be.core.payment.PaymentOrderFinalizer;
 import com.example.be.core.payment.dto.PaymentRequest;
 import com.example.be.core.payment.dto.PaymentResponse;
+import com.example.be.infrastructure.config.ratelimit.RateLimit;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
 import lombok.RequiredArgsConstructor;
@@ -26,6 +27,7 @@ public class PaymentController {
     private final PaymentOrderFinalizer paymentOrderFinalizer;
 
     @PostMapping("/create")
+    @RateLimit(limit = 10, windowSeconds = 60)
     public ResponseEntity<ApiResponse<PaymentResponse>> createPayment(@RequestBody PaymentRequest request) {
         if (request != null) {
             paymentOrderFinalizer.verifyOrderAmountIfPresent(request.getOrderId(), request.getAmount());

@@ -21,8 +21,8 @@ const resolveImg = (v) => {
     return dichVuFile.layUrlFile(v.replace(/^\/+/, ''));
 };
 
-const FREE_SHIP_THRESHOLD = 5000000;
-const SHIPPING_FEE = 35000;
+const FREE_SHIP_THRESHOLD = 500000;
+const SHIPPING_FEE = 30000;
 
 const formatPrice = (price) => {
     if (!price) return '0 ₫';

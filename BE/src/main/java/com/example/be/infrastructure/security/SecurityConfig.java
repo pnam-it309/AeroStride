@@ -44,6 +44,9 @@ public class SecurityConfig {
     @Value("${allowed.origin}")
     public String ALLOWED_ORIGIN;
 
+    @Value("${app.security.expose-swagger:false}")
+    private boolean exposeSwagger;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         String idForEncode = "bcrypt";
@@ -67,8 +70,8 @@ public class SecurityConfig {
     public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
         DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder);
-        // Quan trọng: Set false để không ghi đè UsernameNotFoundException thành BadCredentialsException
-        authProvider.setHideUserNotFoundExceptions(false);
+        // Ngăn dò tài khoản tồn tại (User Enumeration): luôn gộp thành BadCredentialsException
+        authProvider.setHideUserNotFoundExceptions(true);
         return authProvider;
     }
 
@@ -138,6 +141,12 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.PAYMENT + "/vnpay-callback").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, RoutesConstant.PAYMENT + "/create").permitAll()
                 .requestMatchers(RoutesConstant.PAYMENT + "/confirm-order/**").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
+
+                // Restrict Swagger/OpenAPI to ADMIN unless explicitly exposed via app.security.expose-swagger=true
+                .requestMatchers("/swagger-ui/**", "/swagger-ui.html", "/v3/api-docs/**")
+                .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(
+                        exposeSwagger || (authentication.get() != null && authentication.get().getAuthorities().stream()
+                                .anyMatch(a -> ("ROLE_" + VaiTro.ADMIN).equals(a.getAuthority())))))
 
                 // Public endpoints
                 .requestMatchers(SecurityConstants.PUBLIC_URLS).permitAll()

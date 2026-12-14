@@ -74,9 +74,30 @@ public class CustomerChatServiceImpl implements CustomerChatService {
                 .format(DateTimeFormatter.ofPattern("HH:mm"));
     }
 
+    private static final int MAX_CHAT_IMAGE_BASE64_LENGTH = 2_800_000;
+    private static final java.util.regex.Pattern SAFE_RASTER_DATA_URI =
+            java.util.regex.Pattern.compile("^data:image/(jpeg|jpg|png|webp|gif);base64,[A-Za-z0-9+/=\\r\\n]+$", java.util.regex.Pattern.CASE_INSENSITIVE);
+
+    private void assertSessionAccessAllowed(String sessionId) {
+        if (sessionId == null || !sessionId.startsWith("user_")) {
+            return;
+        }
+        String ownerIdentifier = sessionId.substring(5);
+        var auth = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || "anonymousUser".equalsIgnoreCase(auth.getName())) {
+            throw new com.example.be.infrastructure.exceptions.UnauthorizedException("Vui lòng đăng nhập để truy cập phiên chat này.");
+        }
+        boolean isStaffOrAdmin = auth.getAuthorities().stream()
+                .anyMatch(a -> "ROLE_QUAN_LY".equals(a.getAuthority()) || "ROLE_NHAN_VIEN".equals(a.getAuthority()));
+        if (!isStaffOrAdmin && !ownerIdentifier.equalsIgnoreCase(auth.getName())) {
+            throw new com.example.be.infrastructure.exceptions.UnauthorizedException("Bạn không có quyền truy cập phiên chat này.");
+        }
+    }
+
     @Override
     @Transactional(readOnly = true)
     public List<CustomerTinNhanResponse> getMessagesBySessionId(String sessionId) {
+        assertSessionAccessAllowed(sessionId);
         return messageRepository.findByCuocHoiThoai_MaPhienOrderByNgayTaoAsc(sessionId).stream()
                 .map(m -> CustomerTinNhanResponse.builder()
                         .id(m.getId())
@@ -97,21 +118,44 @@ public class CustomerChatServiceImpl implements CustomerChatService {
      */
     private String processChatImage(String imageBase64) {
         if (!StringUtils.hasText(imageBase64)) return null;
-        if (imageBase64.startsWith("data:image/") || imageBase64.startsWith("http://") || imageBase64.startsWith("https://") || imageBase64.startsWith("/uploads/")) {
-            return imageBase64;
+        String trimmed = imageBase64.trim();
+        if (trimmed.length() > MAX_CHAT_IMAGE_BASE64_LENGTH) {
+            throw new BusinessException("Ảnh chat vượt quá dung lượng cho phép (tối đa 2MB).");
         }
-        return "data:image/jpeg;base64," + imageBase64;
+        if (trimmed.startsWith("/uploads/")) {
+            return trimmed;
+        }
+        if (trimmed.startsWith("data:")) {
+            if (!SAFE_RASTER_DATA_URI.matcher(trimmed).matches()) {
+                throw new BusinessException("Định dạng ảnh chat không hợp lệ (chỉ hỗ trợ JPG, PNG, WEBP, GIF).");
+            }
+            return trimmed;
+        }
+        if (trimmed.startsWith("http://") || trimmed.startsWith("https://")) {
+            return trimmed;
+        }
+        if (!trimmed.matches("^[A-Za-z0-9+/=\\r\\n]+$")) {
+            throw new BusinessException("Dữ liệu ảnh chat không hợp lệ.");
+        }
+        return "data:image/jpeg;base64," + trimmed;
     }
 
     @Override
     @Transactional
     public void sendMessage(String conversationId, String text, String senderType, String sessionId, String imageBase64) {
+        assertSessionAccessAllowed(sessionId);
         CuocHoiThoai conversation;
         com.example.be.entity.KhachHang currentCustomer = resolveCustomer(sessionId);
 
         if (conversationId != null && !conversationId.isEmpty() && !conversationId.equals("undefined")) {
             conversation = conversationRepository.findById(conversationId)
                     .orElseThrow(() -> new BusinessException(ChatConstants.ERR_CONVERSATION_NOT_FOUND));
+            if (ChatConstants.SENDER_TYPE_CUSTOMER.equals(senderType)
+                    && conversation.getLoaiHoiThoai() != null
+                    && conversation.getLoaiHoiThoai() != CuocHoiThoai.LoaiHoiThoai.CUSTOMER) {
+                throw new com.example.be.infrastructure.exceptions.UnauthorizedException("Không có quyền gửi tin vào hội thoại nội bộ.");
+            }
+            assertSessionAccessAllowed(conversation.getMaPhien());
         } else if (sessionId != null && !sessionId.isEmpty()) {
             boolean isNew = conversationRepository.findByMaPhien(sessionId).isEmpty();
             conversation = conversationRepository.findByMaPhien(sessionId)
@@ -202,12 +246,12 @@ public class CustomerChatServiceImpl implements CustomerChatService {
         try {
             redisTemplate.convertAndSend(ChatConstants.REDIS_CHANNEL_MESSAGES, response);
         } catch (DataAccessException ex) {
-            log.warn("Redis chat message publish failed; sending locally. Error: {}", ex.getMessage());
-        }
-        try {
-            messagingTemplate.convertAndSend(ChatConstants.TOPIC_MESSAGES, response);
-        } catch (Exception ex) {
-            log.warn("Local STOMP message broadcast failed: {}", ex.getMessage());
+            log.warn("Redis chat message publish failed; falling back to local STOMP. Error: {}", ex.getMessage());
+            try {
+                messagingTemplate.convertAndSend(ChatConstants.TOPIC_MESSAGES, response);
+            } catch (Exception localEx) {
+                log.warn("Local STOMP message broadcast failed: {}", localEx.getMessage());
+            }
         }
     }
 
@@ -215,12 +259,12 @@ public class CustomerChatServiceImpl implements CustomerChatService {
         try {
             redisTemplate.convertAndSend(ChatConstants.REDIS_CHANNEL_NOTIFICATIONS, notification);
         } catch (DataAccessException ex) {
-            log.warn("Redis notification publish failed; continuing. Error: {}", ex.getMessage());
-        }
-        try {
-            messagingTemplate.convertAndSend(ChatConstants.TOPIC_NOTIFICATIONS, notification);
-        } catch (Exception ex) {
-            log.warn("Local STOMP notification broadcast failed: {}", ex.getMessage());
+            log.warn("Redis notification publish failed; falling back to local STOMP. Error: {}", ex.getMessage());
+            try {
+                messagingTemplate.convertAndSend(ChatConstants.TOPIC_NOTIFICATIONS, notification);
+            } catch (Exception localEx) {
+                log.warn("Local STOMP notification broadcast failed: {}", localEx.getMessage());
+            }
         }
     }
 
@@ -232,6 +276,7 @@ public class CustomerChatServiceImpl implements CustomerChatService {
     @Override
     @Transactional
     public void submitRating(String sessionId, Integer rating, String feedback) {
+        assertSessionAccessAllowed(sessionId);
         CuocHoiThoai conversation = conversationRepository.findByMaPhien(sessionId)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy cuộc trò chuyện."));
 

@@ -3,6 +3,8 @@ package com.example.be.infrastructure.security.service.impl;
 import com.example.be.entity.KhachHang;
 import com.example.be.entity.NhanVien;
 import com.example.be.entity.RefreshToken;
+import com.example.be.infrastructure.constants.SecurityConstants;
+import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.infrastructure.constants.VaiTro;
 import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.infrastructure.exceptions.UnauthorizedException;
@@ -10,6 +12,10 @@ import com.example.be.infrastructure.security.JwtTokenProvider;
 import com.example.be.infrastructure.security.dto.*;
 import com.example.be.infrastructure.security.service.AuthAccountService;
 import com.example.be.infrastructure.security.service.RefreshTokenService;
+import com.example.be.infrastructure.security.service.TokenBlacklistService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
 import com.example.be.repository.KhachHangRepository;
 import com.example.be.repository.NhanVienRepository;
 import com.example.be.utils.CodeUtils;
@@ -36,6 +42,9 @@ public class AuthAccountServiceImpl implements AuthAccountService {
     private final KhachHangRepository khachHangRepository;
     private final NhanVienRepository nhanVienRepository;
     private final PasswordEncoder passwordEncoder;
+
+    @Autowired(required = false)
+    private TokenBlacklistService tokenBlacklistService;
 
     @Override
     @Transactional
@@ -117,6 +126,7 @@ public class AuthAccountServiceImpl implements AuthAccountService {
                 .map(refreshTokenService::verifyExpiration)
                 .map(token -> {
                     String username = refreshTokenService.getUsernameFromToken(token);
+                    assertAccountStillActive(username);
                     String newAccessToken = jwtTokenProvider.generateToken(username);
                     return AuthResponse.builder()
                             .accessToken(newAccessToken)
@@ -130,10 +140,44 @@ public class AuthAccountServiceImpl implements AuthAccountService {
     @Override
     @Transactional
     public void logout(Authentication authentication) {
+        blacklistActiveRequestJwt();
         if (authentication != null) {
             refreshTokenService.deleteByUsername(authentication.getName());
         }
         SecurityContextHolder.clearContext();
+    }
+
+    private void assertAccountStillActive(String username) {
+        Optional<NhanVien> nv = nhanVienRepository.findCurrentProfileByIdentifier(username);
+        if (nv.isPresent()) {
+            if (Boolean.TRUE.equals(nv.get().getXoaMem()) || TrangThai.NGUNG_HOAT_DONG.equals(nv.get().getTrangThai())) {
+                refreshTokenService.deleteByUsername(username);
+                throw new UnauthorizedException("Tài khoản đã bị vô hiệu hóa.");
+            }
+            return;
+        }
+        Optional<KhachHang> kh = khachHangRepository.findByTenTaiKhoan(username);
+        if (kh.isPresent() && (Boolean.TRUE.equals(kh.get().getXoaMem()) || TrangThai.NGUNG_HOAT_DONG.equals(kh.get().getTrangThai()))) {
+            refreshTokenService.deleteByUsername(username);
+            throw new UnauthorizedException("Tài khoản đã bị vô hiệu hóa.");
+        }
+    }
+
+    private void blacklistActiveRequestJwt() {
+        if (tokenBlacklistService == null) {
+            return;
+        }
+        var attrs = RequestContextHolder.getRequestAttributes();
+        if (!(attrs instanceof ServletRequestAttributes servletAttrs)) {
+            return;
+        }
+        String authHeader = servletAttrs.getRequest().getHeader(SecurityConstants.JWT_HEADER);
+        if (authHeader != null && authHeader.startsWith(SecurityConstants.JWT_PREFIX)) {
+            String jwt = authHeader.substring(SecurityConstants.JWT_PREFIX.length()).trim();
+            if (!jwt.isBlank()) {
+                tokenBlacklistService.blacklistToken(jwt, 86_400_000L);
+            }
+        }
     }
 
     @Override

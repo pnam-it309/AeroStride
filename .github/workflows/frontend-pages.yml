@@ -28,6 +28,7 @@ jobs:
       - name: Build
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
+          VITE_APP_URL: ${{ secrets.VITE_APP_URL || 'https://aerostride.me' }}
         run: |
           cd FE
           npm run build

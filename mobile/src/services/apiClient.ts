@@ -29,6 +29,33 @@ apiClient.interceptors.request.use(
   }
 );
 
+let activeMobileRefreshPromise: Promise<string> | null = null;
+
+const refreshMobileAccessToken = async (): Promise<string> => {
+  if (activeMobileRefreshPromise) {
+    return activeMobileRefreshPromise;
+  }
+  activeMobileRefreshPromise = (async () => {
+    const refreshToken = await storage.getRefreshToken();
+    if (!refreshToken) {
+      throw new Error('Missing refresh token');
+    }
+    const response = await axios.post(
+      `${API_CONFIG.BASE_URL}${API_PATHS.AUTH.REFRESH}`,
+      { refreshToken }
+    );
+    const { accessToken, refreshToken: newRefreshToken } = response.data.data;
+    await storage.setAccessToken(accessToken);
+    if (newRefreshToken) {
+      await storage.setRefreshToken(newRefreshToken);
+    }
+    return accessToken as string;
+  })().finally(() => {
+    activeMobileRefreshPromise = null;
+  });
+  return activeMobileRefreshPromise;
+};
+
 // Response interceptor - handle 401 and errors
 apiClient.interceptors.response.use(
   (response) => response,
@@ -36,31 +63,20 @@ apiClient.interceptors.response.use(
     const originalRequest = error.config as InternalAxiosRequestConfig & { _retry?: boolean };
 
     if (error.response?.status === 401 && !originalRequest._retry) {
-      const isLoginRequest = originalRequest.url?.includes('/auth/login');
-      if (isLoginRequest) {
+      const url = originalRequest.url || '';
+      const isAuthRequest =
+        url.includes('/auth/login') ||
+        url.includes('/auth/social-login') ||
+        url.includes('/auth/register') ||
+        url.includes('/auth/refresh');
+      if (isAuthRequest) {
         return Promise.reject(error);
       }
 
       originalRequest._retry = true;
 
       try {
-        const refreshToken = await storage.getRefreshToken();
-        if (!refreshToken) {
-          await storage.clearAuth();
-          return Promise.reject(error);
-        }
-
-        const response = await axios.post(
-          `${API_CONFIG.BASE_URL}${API_PATHS.AUTH.REFRESH}`,
-          { refreshToken }
-        );
-
-        const { accessToken, refreshToken: newRefreshToken } = response.data.data;
-        await storage.setAccessToken(accessToken);
-        if (newRefreshToken) {
-          await storage.setRefreshToken(newRefreshToken);
-        }
-
+        const accessToken = await refreshMobileAccessToken();
         originalRequest.headers.Authorization = `Bearer ${accessToken}`;
         return apiClient(originalRequest);
       } catch (refreshError) {

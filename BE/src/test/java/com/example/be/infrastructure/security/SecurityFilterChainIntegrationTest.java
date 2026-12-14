@@ -86,6 +86,10 @@ class SecurityFilterChainIntegrationTest {
     void actuatorSensitiveEndpoints_requireAdminRole() throws Exception {
         mockMvc.perform(get("/actuator/env"))
                 .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/actuator/prometheus"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/v3/api-docs"))
+                .andExpect(status().isUnauthorized());
         mockMvc.perform(get("/actuator/health"))
                 .andExpect(status().is(not(401)))
                 .andExpect(status().is(not(403)));

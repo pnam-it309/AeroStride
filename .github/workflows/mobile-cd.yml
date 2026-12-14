@@ -90,5 +90,9 @@ jobs:
             if git push origin main; then
               break
             fi
+            if [ "$attempt" -eq 3 ]; then
+              echo "Failed to push release info after 3 attempts."
+              exit 1
+            fi
             echo "Push rejected (attempt $attempt), retrying against latest main..."
           done

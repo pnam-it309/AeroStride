@@ -45,19 +45,20 @@ public class PasswordResetService {
         String email = rawEmail.trim().toLowerCase();
         String accountType = normalizeAccountType(rawAccountType);
 
+        // Prevent user enumeration: silently return without leaking whether an account exists or is disabled
         String displayName;
         if ("ADMIN".equals(accountType)) {
-            NhanVien nv = nhanVienRepository.findFirstByEmailIgnoreCase(email)
-                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản nhân viên/quản trị với email này."));
-            if (Boolean.TRUE.equals(nv.getXoaMem())) {
-                throw new BusinessException("Tài khoản đã bị vô hiệu hóa.");
+            NhanVien nv = nhanVienRepository.findFirstByEmailIgnoreCase(email).orElse(null);
+            if (nv == null || Boolean.TRUE.equals(nv.getXoaMem())) {
+                log.info("Password reset OTP skipped for unknown/disabled ADMIN email.");
+                return;
             }
             displayName = nv.getTen();
         } else {
-            KhachHang kh = khachHangRepository.findFirstByEmailIgnoreCase(email)
-                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản khách hàng với email này."));
-            if (Boolean.TRUE.equals(kh.getXoaMem())) {
-                throw new BusinessException("Tài khoản đã bị vô hiệu hóa.");
+            KhachHang kh = khachHangRepository.findFirstByEmailIgnoreCase(email).orElse(null);
+            if (kh == null || Boolean.TRUE.equals(kh.getXoaMem())) {
+                log.info("Password reset OTP skipped for unknown/disabled CUSTOMER email.");
+                return;
             }
             displayName = kh.getTen();
         }

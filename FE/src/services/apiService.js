@@ -1,6 +1,6 @@
 import axios from 'axios';
 import { useUIStore } from '@/stores/ui';
-import { API_DEFAULTS } from '@/constants/apiPaths';
+import { API_AUTH, API_DEFAULTS } from '@/constants/apiPaths';
 import { getLocale, t } from '@/i18n';
 import { logStructuredError, parseApiError } from '@/utils/errorUtils';
 
@@ -97,6 +97,48 @@ api.interceptors.request.use(
     }
 );
 
+let activeRefreshPromise = null;
+
+const refreshAccessToken = async () => {
+    if (activeRefreshPromise) {
+        return activeRefreshPromise;
+    }
+    const refreshToken = sessionStorage.getItem('refreshToken');
+    if (!refreshToken) {
+        throw new Error('Missing refresh token');
+    }
+    activeRefreshPromise = axios
+        .post(`${API_BASE_URL}${API_AUTH.REFRESH}`, { refreshToken }, { timeout: 15000 })
+        .then((res) => {
+            const payload = res?.data?.data;
+            if (!payload?.accessToken) {
+                throw new Error('Invalid refresh response');
+            }
+            sessionStorage.setItem('accessToken', payload.accessToken);
+            if (payload.refreshToken) {
+                sessionStorage.setItem('refreshToken', payload.refreshToken);
+            }
+            return payload.accessToken;
+        })
+        .finally(() => {
+            activeRefreshPromise = null;
+        });
+    return activeRefreshPromise;
+};
+
+const clearSessionAndRedirectOnUnauthorized = () => {
+    sessionStorage.clear();
+    const currentPath = window.location.pathname;
+    const isAdminPath = currentPath.startsWith('/admin') && currentPath !== '/admin/login';
+    const isCustomerAuthPath = ['/profile', '/my-orders', '/favorites'].some((path) => currentPath.startsWith(path));
+
+    if (isAdminPath) {
+        window.location.href = '/admin/login';
+    } else if (isCustomerAuthPath) {
+        window.location.href = '/user/login';
+    }
+};
+
 // Response interceptor: Tắt Loader và Xử lý lỗi tập trung
 api.interceptors.response.use(
     (response) => {
@@ -135,20 +177,26 @@ api.interceptors.response.use(
 
         if (error.response) {
             const status = error.response.status;
-            const isLoginRequest = error.config?.url?.includes('/auth/login');
+            const originalRequest = error.config || {};
+            const requestUrl = originalRequest.url || '';
+            const isAuthEndpoint =
+                requestUrl.includes('/auth/login') ||
+                requestUrl.includes('/auth/social-login') ||
+                requestUrl.includes('/auth/register') ||
+                requestUrl.includes('/auth/refresh');
 
-            if (status === 401 && !isLoginRequest) {
-                sessionStorage.clear(); // Xóa sạch để đảm bảo an toàn
-
-                const currentPath = window.location.pathname;
-                const isAdminPath = currentPath.startsWith('/admin');
-                const isCustomerAuthPath = ['/profile', '/my-orders', '/favorites'].some((path) => currentPath.startsWith(path));
-
-                if (isAdminPath) {
-                    window.location.href = '/admin/login';
-                } else if (isCustomerAuthPath) {
-                    window.location.href = '/user/login';
+            if (status === 401 && !isAuthEndpoint && !originalRequest._retry) {
+                originalRequest._retry = true;
+                try {
+                    const newAccessToken = await refreshAccessToken();
+                    originalRequest.headers = originalRequest.headers || {};
+                    originalRequest.headers.Authorization = `Bearer ${newAccessToken}`;
+                    return api(originalRequest);
+                } catch {
+                    clearSessionAndRedirectOnUnauthorized();
                 }
+            } else if (status === 401 && !isAuthEndpoint) {
+                clearSessionAndRedirectOnUnauthorized();
             }
         }
 

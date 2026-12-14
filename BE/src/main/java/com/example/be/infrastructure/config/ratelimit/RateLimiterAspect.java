@@ -38,13 +38,15 @@ public class RateLimiterAspect {
 
         HttpServletRequest request = attributes.getRequest();
 
-        // Handle IP behind proxy/load balancer
-        String ip = request.getHeader("X-Forwarded-For");
-        if (ip == null || ip.isEmpty() || "unknown".equalsIgnoreCase(ip)) {
+        // Use the rightmost X-Forwarded-For entry added by the trusted reverse proxy (not the spoofable leftmost value)
+        String xff = request.getHeader("X-Forwarded-For");
+        String ip;
+        if (xff == null || xff.isBlank() || "unknown".equalsIgnoreCase(xff)) {
             ip = request.getRemoteAddr();
         } else {
-            // In case of multiple proxies, take the first IP
-            ip = ip.split(",")[0].trim();
+            String[] parts = xff.split(",");
+            String rightmost = parts[parts.length - 1].trim();
+            ip = (rightmost.isEmpty() || "unknown".equalsIgnoreCase(rightmost)) ? request.getRemoteAddr() : rightmost;
         }
 
         String uri = request.getRequestURI();

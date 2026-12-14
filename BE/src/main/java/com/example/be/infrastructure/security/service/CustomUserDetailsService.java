@@ -2,6 +2,7 @@ package com.example.be.infrastructure.security.service;
 
 import com.example.be.entity.KhachHang;
 import com.example.be.entity.NhanVien;
+import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.infrastructure.constants.VaiTro;
 import com.example.be.repository.KhachHangRepository;
 import com.example.be.repository.NhanVienRepository;
@@ -55,8 +56,10 @@ public class CustomUserDetailsService implements UserDetailsService {
                     .orElse(null);
 
             if (nhanVien != null) {
+                boolean disabled = Boolean.TRUE.equals(nhanVien.getXoaMem())
+                        || TrangThai.NGUNG_HOAT_DONG.equals(nhanVien.getTrangThai());
                 VaiTro role = VaiTro.isManagementRole(nhanVien) ? VaiTro.QUAN_LY : VaiTro.NHAN_VIEN;
-                return buildUserDetails(nhanVien.getTenTaiKhoan(), nhanVien.getMatKhau(), role);
+                return buildUserDetails(nhanVien.getTenTaiKhoan(), nhanVien.getMatKhau(), role, disabled);
             }
 
             // Nếu yêu cầu đích danh ADMIN/STAFF mà không thấy thì throw luôn
@@ -70,17 +73,20 @@ public class CustomUserDetailsService implements UserDetailsService {
             KhachHang khachHang = khachHangRepository.findByTenTaiKhoanOrEmailOrSdtOrMa(realIdentifier, realIdentifier, realIdentifier, realIdentifier)
                     .orElseThrow(() -> new UsernameNotFoundException("Không tìm thấy tài khoản khách hàng: " + realIdentifier));
 
-            return buildUserDetails(khachHang.getTenTaiKhoan(), khachHang.getMatKhau(), VaiTro.KHACH_HANG);
+            boolean disabled = Boolean.TRUE.equals(khachHang.getXoaMem())
+                    || TrangThai.NGUNG_HOAT_DONG.equals(khachHang.getTrangThai());
+            return buildUserDetails(khachHang.getTenTaiKhoan(), khachHang.getMatKhau(), VaiTro.KHACH_HANG, disabled);
         }
 
         throw new UsernameNotFoundException("Không tìm thấy tài khoản: " + realIdentifier);
     }
 
-    private UserDetails buildUserDetails(String username, String password, VaiTro vaiTro) {
+    private UserDetails buildUserDetails(String username, String password, VaiTro vaiTro, boolean disabled) {
         String role = vaiTro != null ? vaiTro.name() : VaiTro.KHACH_HANG.name();
         return org.springframework.security.core.userdetails.User.builder()
                 .username(username)
                 .password(password != null ? password : "")
+                .disabled(disabled)
                 .authorities(List.of(new SimpleGrantedAuthority("ROLE_" + role)))
                 .build();
     }

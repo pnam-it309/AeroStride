@@ -35,7 +35,7 @@ import {
   calculateVoucherDiscount,
 } from '@/utils/format';
 
-const FREE_SHIP_THRESHOLD = 5_000_000;
+const FREE_SHIP_THRESHOLD = 500_000;
 const SHIPPING_FEE = 30_000;
 
 export default function CheckoutScreen() {

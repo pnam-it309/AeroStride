@@ -45,37 +45,31 @@ public class SocialAuthService {
             throw new BusinessException("Phương thức đăng nhập không hợp lệ. Chỉ hỗ trợ GOOGLE hoặc FACEBOOK");
         }
 
-        String email = request.getEmail();
-        String name = request.getName();
-        String avatarUrl = request.getAvatarUrl();
-        String providerId = request.getProviderId();
         String token = request.getToken();
-
-        // 1. Nếu có token, cố gắng verify/parse thêm thông tin chính xác từ provider
-        if (token != null && !token.isBlank()) {
-            try {
-                if ("GOOGLE".equals(provider)) {
-                    SocialUserInfo googleInfo = verifyGoogleToken(token);
-                    if (googleInfo != null) {
-                        if (googleInfo.email != null) email = googleInfo.email;
-                        if (googleInfo.name != null) name = googleInfo.name;
-                        if (googleInfo.avatarUrl != null) avatarUrl = googleInfo.avatarUrl;
-                        if (googleInfo.id != null) providerId = googleInfo.id;
-                    }
-                } else {
-                    // provider == "FACEBOOK"
-                    SocialUserInfo fbInfo = verifyFacebookToken(token);
-                    if (fbInfo != null) {
-                        if (fbInfo.email != null) email = fbInfo.email;
-                        if (fbInfo.name != null) name = fbInfo.name;
-                        if (fbInfo.avatarUrl != null) avatarUrl = fbInfo.avatarUrl;
-                        if (fbInfo.id != null) providerId = fbInfo.id;
-                    }
-                }
-            } catch (Exception e) {
-                log.warn("Không thể xác thực trực tiếp token với {}: {}. Sử dụng payload gửi lên.", provider, e.getMessage());
-            }
+        if (token == null || token.isBlank()) {
+            throw new BusinessException("Thiếu token xác thực từ " + provider);
         }
+
+        // 1. Bắt buộc xác thực trực tiếp token với provider (không tin payload email/providerId từ client)
+        SocialUserInfo verifiedInfo;
+        try {
+            verifiedInfo = "GOOGLE".equals(provider)
+                    ? verifyGoogleToken(token)
+                    : verifyFacebookToken(token);
+        } catch (Exception e) {
+            log.warn("Xác thực token {} thất bại: {}", provider, e.getMessage());
+            throw new BusinessException("Token đăng nhập " + provider + " không hợp lệ hoặc đã hết hạn.");
+        }
+
+        if (verifiedInfo == null || ((verifiedInfo.email == null || verifiedInfo.email.isBlank())
+                && (verifiedInfo.id == null || verifiedInfo.id.isBlank()))) {
+            throw new BusinessException("Không thể xác thực tài khoản từ " + provider + ".");
+        }
+
+        String email = verifiedInfo.email;
+        String name = (verifiedInfo.name != null && !verifiedInfo.name.isBlank()) ? verifiedInfo.name : request.getName();
+        String avatarUrl = (verifiedInfo.avatarUrl != null && !verifiedInfo.avatarUrl.isBlank()) ? verifiedInfo.avatarUrl : request.getAvatarUrl();
+        String providerId = verifiedInfo.id;
 
         // 2. Chuẩn hóa thông tin
         if ((email == null || email.isBlank()) && (providerId != null && !providerId.isBlank())) {
@@ -125,13 +119,8 @@ public class SocialAuthService {
                 kh.setTen(name);
                 needSave = true;
             }
-            if (kh.getTrangThai() == null || !TrangThai.DANG_HOAT_DONG.equals(kh.getTrangThai())) {
-                kh.setTrangThai(TrangThai.DANG_HOAT_DONG);
-                needSave = true;
-            }
-            if (kh.getXoaMem() != null && kh.getXoaMem()) {
-                kh.setXoaMem(false);
-                needSave = true;
+            if (Boolean.TRUE.equals(kh.getXoaMem()) || TrangThai.NGUNG_HOAT_DONG.equals(kh.getTrangThai())) {
+                throw new BusinessException("Tài khoản đã bị vô hiệu hóa. Vui lòng liên hệ quản trị viên.");
             }
             if (needSave) {
                 kh = khachHangRepository.save(kh);
@@ -169,24 +158,7 @@ public class SocialAuthService {
     }
 
     private SocialUserInfo verifyGoogleToken(String token) {
-        // A. Thử parse ID Token dạng JWT nếu có
-        try {
-            if (token.contains(".")) {
-                String[] parts = token.split("\\.");
-                if (parts.length >= 2) {
-                    String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-                    JsonNode node = objectMapper.readTree(payloadJson);
-                    SocialUserInfo info = new SocialUserInfo();
-                    if (node.has("email")) info.email = node.get("email").asText();
-                    if (node.has("name")) info.name = node.get("name").asText();
-                    if (node.has("picture")) info.avatarUrl = node.get("picture").asText();
-                    if (node.has("sub")) info.id = node.get("sub").asText();
-                    if (info.email != null) return info;
-                }
-            }
-        } catch (Exception ignored) {}
-
-        // B. Thử gọi Google Tokeninfo API
+        // Chỉ xác thực qua Google Tokeninfo API chính thức (không decode JWT chưa verify chữ ký)
         try {
             String url = "https://oauth2.googleapis.com/tokeninfo?id_token=" + token;
             ResponseEntity<String> response = restTemplate.getForEntity(url, String.class);

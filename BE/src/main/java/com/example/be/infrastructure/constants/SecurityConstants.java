@@ -12,8 +12,6 @@ public final class SecurityConstants {
         RoutesConstant.CUSTOMER_SAN_PHAM + "/**",
         RoutesConstant.CUSTOMER_CART + "/**",
         "/uploads/**",
-        "/swagger-ui/**",
-        "/v3/api-docs/**",
         "/ws/**",
         "/ws-chat/**",
         RoutesConstant.CUSTOMER_CHAT + "/**",
@@ -33,7 +31,6 @@ public final class SecurityConstants {
         RoutesConstant.CRON + "/ping-db",
         "/actuator/health",
         "/actuator/info",
-        "/actuator/prometheus",
         "/",
         "/error"
     };

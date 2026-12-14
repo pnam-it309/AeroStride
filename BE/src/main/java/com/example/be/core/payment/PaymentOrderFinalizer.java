@@ -98,9 +98,9 @@ public class PaymentOrderFinalizer {
             return;
         }
 
-        // Idempotency: nếu đơn đã bị hủy hoặc hoàn tất thì bỏ qua
-        if (hoaDon.getTrangThai() == OrderStatus.DA_HUY || hoaDon.getTrangThai() == OrderStatus.HOAN_THANH) {
-            log.info("VNPay callback: hóa đơn {} ở trạng thái {}, bỏ qua.", orderId, hoaDon.getTrangThai());
+        // Idempotency: chỉ xử lý khi đơn đang ở CHO_XAC_NHAN (chặn replay khi đã XAC_NHAN/DANG_GIAO/HOAN_THANH/DA_HUY)
+        if (hoaDon.getTrangThai() != null && hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
+            log.info("VNPay callback: hóa đơn {} đã ở trạng thái {}, bỏ qua replay.", orderId, hoaDon.getTrangThai());
             return;
         }
 

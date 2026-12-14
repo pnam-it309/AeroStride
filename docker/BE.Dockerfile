@@ -70,6 +70,7 @@ EXPOSE ${BE_PORT}
 # Configure default environment variables (overridden at container runtime)
 ARG SPRING_PROFILES_ACTIVE=""
 ARG JAVA_OPTS=""
+ENV SERVER_PORT=8080
 ENV SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
 ENV JAVA_OPTS=${JAVA_OPTS}
 
