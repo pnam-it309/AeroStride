@@ -1,3 +1,10 @@
+## [1.55.3](https://github.com/pnam-it309/AeroStride/compare/v1.55.2...v1.55.3) (2026-12-14)
+
+
+### Bug Fixes
+
+* **security:** harden pagination sortBy/size bounds and escape JSON-LD script output ([f5560b6](https://github.com/pnam-it309/AeroStride/commit/f5560b6bd94288f7e92c75139850fd4be7676a70))
+
 ## [1.55.2](https://github.com/pnam-it309/AeroStride/compare/v1.55.1...v1.55.2) (2026-12-14)
 
 
