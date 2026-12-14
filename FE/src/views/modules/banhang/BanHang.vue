@@ -7,6 +7,7 @@
  *            và in hóa đơn sau khi hoàn tất.
  */
 import { ref, onMounted, onUnmounted, computed, watch } from 'vue';
+import { Html5Qrcode } from 'html5-qrcode';
 import api from '@/services/apiService';
 import { API_ADMIN } from '@/constants/apiPaths';
 import { dichVuDonHang } from '@/services/sales/dichVuDonHang';

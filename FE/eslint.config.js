@@ -3,7 +3,7 @@ import prettier from '@vue/eslint-config-prettier';
 
 export default [
     {
-        ignores: ['dist/**', 'node_modules/**', '.eslintrc.cjs', 'coverage/**']
+        ignores: ['dist/**', 'node_modules/**', 'coverage/**']
     },
     ...pluginVue.configs['flat/essential'],
     {

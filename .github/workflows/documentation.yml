@@ -9,6 +9,9 @@ on:
       - 'FE/src/**'
       - '.github/workflows/documentation.yml'
 
+permissions:
+  contents: read
+
 jobs:
   generate-diagrams:
     name: Generate Architecture Diagrams

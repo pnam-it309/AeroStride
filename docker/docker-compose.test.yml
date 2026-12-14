@@ -1,4 +1,16 @@
 services:
+  # Redis ảo dành riêng cho Integration Test (TokenBlacklistService, RateLimiterAspect, Chat)
+  redis-test:
+    image: redis:7-alpine
+    container_name: aerostride-redis-test
+    networks:
+      - aerostride-test-net
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   # Database ảo dành riêng cho Integration Test (Cô lập hoàn toàn với database chính)
   mysql-test:
     image: mysql:8.0
@@ -27,23 +39,36 @@ services:
       - ../BE:/app
       # Mount cache của Gradle để tăng tốc độ khởi chạy
       - be-test-cache:/home/gradle/.gradle
+      # Shield container from host BE/env/.env so compose test env vars are not overridden
+      - be-test-env-shield:/app/env
     environment:
       - SPRING_PROFILES_ACTIVE=test
-      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-test:3306/aerostride_test?useSSL=false&serverTimezone=UTC
+      - SPRING_DATASOURCE_URL=jdbc:mysql://mysql-test:3306/aerostride_test?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
       - SPRING_DATASOURCE_USERNAME=test
       - SPRING_DATASOURCE_PASSWORD=test
+      - REDIS_HOST=redis-test
+      - REDIS_PORT=6379
+      - JWT_SECRET=${JWT_SECRET:-test_jwt_secret_key_for_aerostride_automation_tests_must_be_at_least_64_bytes_0123456789}
     ports:
       - "8081:8080"
     depends_on:
+      redis-test:
+        condition: service_healthy
       mysql-test:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fsS http://localhost:8080/actuator/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 18
+      start_period: 60s
     command: ["./gradlew", "bootRun", "--no-daemon"]
     networks:
       - aerostride-test-net
 
   # Container chạy Playwright API Automation Tests (Black-box & Teardown Cleanup)
   automation-test:
-    image: mcr.microsoft.com/playwright:v1.49.0-jammy
+    image: mcr.microsoft.com/playwright:v1.65.1-noble
     container_name: aerostride-automation-test
     working_dir: /app
     volumes:
@@ -52,7 +77,7 @@ services:
       - BASE_URL=http://backend-server-test:8080
     depends_on:
       backend-server-test:
-        condition: service_started
+        condition: service_healthy
     command: ["sh", "-c", "npm install && npx playwright test tests/api/aerostride-flows.spec.js"]
     networks:
       - aerostride-test-net
@@ -63,3 +88,4 @@ networks:
 
 volumes:
   be-test-cache:
+  be-test-env-shield:
