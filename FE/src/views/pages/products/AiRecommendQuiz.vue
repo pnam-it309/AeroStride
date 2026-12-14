@@ -81,7 +81,9 @@ const formatProductPrice = (prod) => {
 };
 
 const totalSteps = 5;
-const isFinished = computed(() => !currentQuestion.value && !loading.value && (history.value.length > 0 || recommendedProducts.value.length > 0));
+const isFinished = computed(
+    () => !currentQuestion.value && !loading.value && (history.value.length > 0 || recommendedProducts.value.length > 0)
+);
 const currentStep = computed(() => {
     if (isFinished.value) return totalSteps;
     return Math.min(history.value.length + 1, totalSteps);
@@ -216,7 +218,8 @@ onMounted(() => {
                         <v-icon color="success" size="56" class="mb-3 animate-bounce">mdi-check-circle-outline</v-icon>
                         <h2 class="text-h4 font-weight-black text-slate-900 mb-2">Sản Phẩm Phù Hợp Hoàn Hảo Với Bạn!</h2>
                         <p class="text-subtitle-1 text-slate-600 max-w-2xl mx-auto mb-4">
-                            Dựa trên phân tích tiêu chí của bạn, AeroStride AI đã chọn lọc được <strong>{{ recommendedProducts.length }}</strong> mẫu giày phù hợp nhất:
+                            Dựa trên phân tích tiêu chí của bạn, AeroStride AI đã chọn lọc được
+                            <strong>{{ recommendedProducts.length }}</strong> mẫu giày phù hợp nhất:
                         </p>
                         <div class="d-flex justify-center flex-wrap ga-3">
                             <v-btn
@@ -231,12 +234,7 @@ onMounted(() => {
                                 <v-icon start class="mr-1">mdi-refresh</v-icon>
                                 Làm lại khảo sát
                             </v-btn>
-                            <v-btn
-                                variant="outlined"
-                                color="primary"
-                                class="rounded-pill font-weight-bold text-none px-6"
-                                to="/shoes"
-                            >
+                            <v-btn variant="outlined" color="primary" class="rounded-pill font-weight-bold text-none px-6" to="/shoes">
                                 <v-icon start class="mr-1">mdi-shoe-sneaker</v-icon>
                                 Khám phá tất cả sản phẩm
                             </v-btn>
@@ -245,26 +243,13 @@ onMounted(() => {
 
                     <!-- Products Grid: 4 columns on large desktop, 3 on laptop, 2 on tablet/mobile -->
                     <v-row class="products-grid-row">
-                        <v-col
-                            v-for="prod in recommendedProducts"
-                            :key="prod.id"
-                            cols="12"
-                            sm="6"
-                            md="4"
-                            lg="3"
-                            class="pa-3"
-                        >
+                        <v-col v-for="prod in recommendedProducts" :key="prod.id" cols="12" sm="6" md="4" lg="3" class="pa-3">
                             <v-card
                                 class="result-product-card h-100 d-flex flex-column elevation-2 hover-lift border bg-white rounded-2xl overflow-hidden cursor-pointer"
                                 @click="viewProductDetail(prod.id)"
                             >
                                 <div class="product-img-wrapper position-relative bg-slate-50">
-                                    <v-img
-                                        :src="prod.hinhAnh || '/assets/images/products/s4.jpg'"
-                                        height="230"
-                                        cover
-                                        class="product-img"
-                                    >
+                                    <v-img :src="prod.hinhAnh || '/assets/images/products/s4.jpg'" height="230" cover class="product-img">
                                         <template #placeholder>
                                             <div class="d-flex align-center justify-center fill-height bg-grey-lighten-4">
                                                 <v-progress-circular indeterminate color="primary" size="28"></v-progress-circular>
@@ -286,10 +271,22 @@ onMounted(() => {
                                             {{ prod.tenSanPham }}
                                         </h3>
                                         <div class="d-flex ga-1 flex-wrap mt-2">
-                                            <v-chip size="x-small" variant="tonal" color="primary" class="font-weight-medium" v-if="prod.tenMucDichChay">
+                                            <v-chip
+                                                size="x-small"
+                                                variant="tonal"
+                                                color="primary"
+                                                class="font-weight-medium"
+                                                v-if="prod.tenMucDichChay"
+                                            >
                                                 {{ prod.tenMucDichChay }}
                                             </v-chip>
-                                            <v-chip size="x-small" variant="tonal" color="info" class="font-weight-medium" v-if="prod.tenChatLieu">
+                                            <v-chip
+                                                size="x-small"
+                                                variant="tonal"
+                                                color="info"
+                                                class="font-weight-medium"
+                                                v-if="prod.tenChatLieu"
+                                            >
                                                 {{ prod.tenChatLieu }}
                                             </v-chip>
                                         </div>
@@ -301,7 +298,12 @@ onMounted(() => {
                                                 {{ formatProductPrice(prod) }}
                                             </div>
                                         </div>
-                                        <v-btn color="primary" variant="flat" size="small" class="text-none font-weight-bold px-4 rounded-lg">
+                                        <v-btn
+                                            color="primary"
+                                            variant="flat"
+                                            size="small"
+                                            class="text-none font-weight-bold px-4 rounded-lg"
+                                        >
                                             Xem chi tiết
                                         </v-btn>
                                     </div>
@@ -318,7 +320,8 @@ onMounted(() => {
                             <v-icon color="warning" size="64" class="mb-4">mdi-alert-circle-outline</v-icon>
                             <h2 class="text-h5 font-weight-black text-slate-900 mb-2">Không tìm thấy sản phẩm phù hợp</h2>
                             <p class="text-body-1 text-slate-600 mb-6">
-                                Rất tiếc, hiện tại không có mẫu giày nào đáp ứng đầy đủ tất cả các tiêu chí bạn đã chọn. Bạn hãy thử làm lại khảo sát với tiêu chí mở rộng hơn nhé!
+                                Rất tiếc, hiện tại không có mẫu giày nào đáp ứng đầy đủ tất cả các tiêu chí bạn đã chọn. Bạn hãy thử làm lại
+                                khảo sát với tiêu chí mở rộng hơn nhé!
                             </p>
                             <div class="d-flex justify-center flex-wrap ga-3">
                                 <v-btn
@@ -434,7 +437,9 @@ onMounted(() => {
     overflow: hidden;
     cursor: pointer;
     background-color: #ffffff;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .result-product-card:hover {
@@ -489,7 +494,8 @@ onMounted(() => {
 }
 
 @keyframes bounce {
-    0%, 100% {
+    0%,
+    100% {
         transform: translateY(0);
     }
     50% {
@@ -498,7 +504,8 @@ onMounted(() => {
 }
 
 @keyframes pulse {
-    0%, 100% {
+    0%,
+    100% {
         opacity: 1;
     }
     50% {

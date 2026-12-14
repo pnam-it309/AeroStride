@@ -6,7 +6,9 @@
   "scripts": {
     "test": "npx playwright test",
     "test:ui": "npx playwright test --project=chromium",
-    "test:api": "npx playwright test tests/api/",
+    "test:api": "npx playwright test tests/api/ --project=chromium",
+    "test:admin:e2e": "npx playwright test tests/ui/admin-modules.spec.js --project=chromium",
+    "test:admin:api": "npx playwright test tests/api/admin-api.spec.js --project=chromium",
     "test:headed": "npx playwright test --headed",
     "test:debug": "npx playwright test --debug",
     "test:selenium": "node tests/selenium/selenium-tests.js",

@@ -87,6 +87,8 @@ CREATE TABLE IF NOT EXISTS khach_hang (
     nguoi_tao VARCHAR(100),
     nguoi_cap_nhat VARCHAR(100),
     xoa_mem BIT DEFAULT 0,
+    diem_tich_luy INT DEFAULT 0,
+    hang_thanh_vien VARCHAR(20) DEFAULT 'DONG',
     FOREIGN KEY (id_dia_chi) REFERENCES dia_chi(id)
 );
 
@@ -142,6 +144,7 @@ CREATE TABLE IF NOT EXISTS co_giay (
     id VARCHAR(36) PRIMARY KEY,
     ma_co_giay VARCHAR(50) UNIQUE,
     ten_co_giay VARCHAR(255),
+    gia_tri_kich_thuoc VARCHAR(255),
     trang_thai INT,
     xoa_mem BIT DEFAULT 0,
     ngay_tao BIGINT,
@@ -279,6 +282,8 @@ CREATE TABLE IF NOT EXISTS dot_giam_gia (
     ngay_ket_thuc BIGINT,
     muc_uu_tien INT,
     mo_ta TEXT,
+    is_flash_sale BIT DEFAULT 0,
+    khung_gio VARCHAR(255),
     trang_thai INT,
     ngay_tao BIGINT,
     ngay_cap_nhat BIGINT,
@@ -408,6 +413,8 @@ CREATE TABLE IF NOT EXISTS hoa_don_chi_tiet (
     ma_hoa_don_chi_tiet VARCHAR(50) UNIQUE,
     so_luong INT,
     don_gia DECIMAL(20,2),
+    gia_goc DECIMAL(20,2),
+    gia_cu DECIMAL(20,2),
     trang_thai INT,
     ngay_tao BIGINT,
     ngay_cap_nhat BIGINT,
@@ -485,6 +492,12 @@ CREATE TABLE IF NOT EXISTS lich_lam_viec (
     id_ca_lam VARCHAR(36),
     ngay_lam DATE,
     trang_thai_lich VARCHAR(50),
+    gio_vao TIME,
+    gio_ra TIME,
+    ghi_chu TEXT,
+    tang_ca BIT DEFAULT 0,
+    gio_bat_dau_tang_ca TIME,
+    gio_ket_thuc_tang_ca TIME,
     trang_thai INT,
     ngay_tao BIGINT,
     ngay_cap_nhat BIGINT,
@@ -524,6 +537,7 @@ CREATE TABLE IF NOT EXISTS tin_nhan (
     ten_nguoi_gui VARCHAR(255),
     noi_dung TEXT,
     hinh_anh LONGTEXT,
+    da_doc BIT DEFAULT 0,
     ngay_tao BIGINT,
     ngay_cap_nhat BIGINT,
     nguoi_tao VARCHAR(100),
@@ -542,6 +556,9 @@ CREATE TABLE IF NOT EXISTS danh_gia_san_pham (
     hinh_anh JSON,
     video VARCHAR(500),
     trang_thai VARCHAR(50) DEFAULT 'PENDING',
+    phan_hoi_shop TEXT,
+    ngay_phan_hoi BIGINT,
+    nguoi_phan_hoi VARCHAR(100),
     ngay_tao BIGINT,
     ngay_cap_nhat BIGINT,
     nguoi_tao VARCHAR(100),
@@ -578,6 +595,151 @@ CREATE TABLE IF NOT EXISTS lich_su_hoat_dong (
     ngay_cap_nhat BIGINT,
     nguoi_tao VARCHAR(100),
     nguoi_cap_nhat VARCHAR(100)
+);
+
+-- Bảng Bài Viết Tin Tức
+CREATE TABLE IF NOT EXISTS bai_viet_tin_tuc (
+    id VARCHAR(36) PRIMARY KEY,
+    tieu_de VARCHAR(300) NOT NULL,
+    danh_muc VARCHAR(100) NOT NULL,
+    hinh_anh LONGTEXT,
+    ngay_dang VARCHAR(50),
+    tac_gia VARCHAR(120),
+    luot_thich INT DEFAULT 0,
+    tom_tat TEXT,
+    noi_dung LONGTEXT,
+    binh_luan_json LONGTEXT,
+    hien_thi BIT NOT NULL DEFAULT 1,
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100)
+);
+
+-- Bảng Banner Trang Chủ
+CREATE TABLE IF NOT EXISTS banner_trang_chu (
+    id VARCHAR(36) PRIMARY KEY,
+    tieu_de VARCHAR(250) NOT NULL,
+    mo_ta_ngan VARCHAR(500),
+    nhan_tag VARCHAR(80),
+    hinh_anh LONGTEXT,
+    duong_dan_dich VARCHAR(255),
+    thu_tu INT DEFAULT 1,
+    hien_thi BIT NOT NULL DEFAULT 1,
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100)
+);
+
+-- Bảng Danh Sách Yêu Thích
+CREATE TABLE IF NOT EXISTS danh_sach_yeu_thich (
+    id VARCHAR(36) PRIMARY KEY,
+    id_khach_hang VARCHAR(36) NOT NULL,
+    id_san_pham VARCHAR(36) NOT NULL,
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100),
+    CONSTRAINT uk_wishlist_kh_sp UNIQUE (id_khach_hang, id_san_pham),
+    FOREIGN KEY (id_khach_hang) REFERENCES khach_hang(id),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id)
+);
+
+-- Bảng Lịch Sử Tồn Kho
+CREATE TABLE IF NOT EXISTS lich_su_ton_kho (
+    id VARCHAR(36) PRIMARY KEY,
+    id_chi_tiet_san_pham VARCHAR(36) NOT NULL,
+    loai_bien_dong VARCHAR(30) NOT NULL,
+    so_luong_thay_doi INT NOT NULL,
+    ton_truoc INT NOT NULL,
+    ton_sau INT NOT NULL,
+    ma_tham_chieu VARCHAR(100),
+    ghi_chu VARCHAR(500),
+    nguoi_thuc_hien VARCHAR(100),
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100),
+    FOREIGN KEY (id_chi_tiet_san_pham) REFERENCES chi_tiet_san_pham(id)
+);
+
+-- Bảng Liên Hệ
+CREATE TABLE IF NOT EXISTS lien_he (
+    id VARCHAR(36) PRIMARY KEY,
+    ten VARCHAR(150) NOT NULL,
+    sdt VARCHAR(30),
+    email VARCHAR(150),
+    chu_de VARCHAR(200),
+    noi_dung TEXT,
+    trang_thai_xu_ly VARCHAR(30) NOT NULL DEFAULT 'MOI',
+    ghi_chu_admin TEXT,
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100)
+);
+
+-- Bảng OTP Quên Mật Khẩu
+CREATE TABLE IF NOT EXISTS password_reset_otp (
+    id VARCHAR(36) PRIMARY KEY,
+    email VARCHAR(150) NOT NULL,
+    account_type VARCHAR(30) NOT NULL,
+    otp_code VARCHAR(10) NOT NULL,
+    expires_at BIGINT NOT NULL,
+    used BIT NOT NULL DEFAULT 0,
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100)
+);
+
+-- Bảng Thông Báo Có Hàng
+CREATE TABLE IF NOT EXISTS thong_bao_co_hang (
+    id VARCHAR(36) PRIMARY KEY,
+    email VARCHAR(150) NOT NULL,
+    id_chi_tiet_san_pham VARCHAR(36),
+    id_san_pham VARCHAR(36),
+    ten_kich_thuoc VARCHAR(50),
+    ten_mau_sac VARCHAR(50),
+    da_gui BIT NOT NULL DEFAULT 0,
+    ngay_gui BIGINT,
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100),
+    FOREIGN KEY (id_chi_tiet_san_pham) REFERENCES chi_tiet_san_pham(id),
+    FOREIGN KEY (id_san_pham) REFERENCES san_pham(id)
+);
+
+-- Bảng Yêu Cầu Đổi Trả
+CREATE TABLE IF NOT EXISTS yeu_cau_doi_tra (
+    id VARCHAR(36) PRIMARY KEY,
+    id_hoa_don VARCHAR(36) NOT NULL,
+    id_khach_hang VARCHAR(36),
+    id_chi_tiet_san_pham VARCHAR(36),
+    loai_yeu_cau VARCHAR(30) NOT NULL,
+    so_luong INT NOT NULL DEFAULT 1,
+    size_mong_muon VARCHAR(30),
+    ly_do TEXT,
+    trang_thai_xu_ly VARCHAR(30) NOT NULL DEFAULT 'CHO_DUYET',
+    ghi_chu_admin TEXT,
+    nguoi_duyet VARCHAR(100),
+    trang_thai INT,
+    ngay_tao BIGINT,
+    ngay_cap_nhat BIGINT,
+    nguoi_tao VARCHAR(100),
+    nguoi_cap_nhat VARCHAR(100),
+    FOREIGN KEY (id_hoa_don) REFERENCES hoa_don(id),
+    FOREIGN KEY (id_khach_hang) REFERENCES khach_hang(id),
+    FOREIGN KEY (id_chi_tiet_san_pham) REFERENCES chi_tiet_san_pham(id)
 );
 
 SET FOREIGN_KEY_CHECKS = 1;

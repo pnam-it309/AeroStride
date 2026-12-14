@@ -56,19 +56,19 @@ export const GIAO_CA_STATUS_CONFIG = {
         icon: 'mdi-lock-outline',
         chipClass: 'status-chip-confirmed'
     },
-    'DANG_MO': {
+    DANG_MO: {
         label: 'Đang mở',
         color: 'success',
         icon: 'mdi-lock-open-outline',
         chipClass: 'status-chip-active'
     },
-    'DA_CHOT': {
+    DA_CHOT: {
         label: 'Đã chốt',
         color: 'primary',
         icon: 'mdi-lock-outline',
         chipClass: 'status-chip-confirmed'
     },
-    'PENDING': {
+    PENDING: {
         label: 'Chờ nhận ca',
         color: 'warning',
         icon: 'mdi-clock-outline',

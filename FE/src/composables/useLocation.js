@@ -1,14 +1,8 @@
 import { ref, onMounted, onUnmounted } from 'vue';
 import axios from 'axios';
 import api from '@/services/apiService';
-import { API_ADMIN } from '@/constants/apiPaths';
-import {
-    LOCAL_PROVINCES,
-    LOCAL_DISTRICTS,
-    LOCAL_WARDS,
-    getFallbackDistricts,
-    getFallbackWards
-} from '@/constants/localLocations';
+import { API_COMMON } from '@/constants/apiPaths';
+import { LOCAL_PROVINCES, LOCAL_DISTRICTS, LOCAL_WARDS, getFallbackDistricts, getFallbackWards } from '@/constants/localLocations';
 
 // Singleton in-memory cache to prevent repeated 3-second network timeouts on every component mount
 let globalProvincesCache = null;
@@ -20,16 +14,17 @@ const inFlightWardsMap = new Map();
 
 export function useLocation(options = {}) {
     const allowFallback = options.allowFallback !== false;
-    const initialProvinces = globalProvincesCache || LOCAL_PROVINCES.map((p) => ({
-        code: p.code,
-        name: p.name,
-        source: 'LOCAL'
-    }));
+    const initialProvinces =
+        globalProvincesCache ||
+        LOCAL_PROVINCES.map((p) => ({
+            code: p.code,
+            name: p.name,
+            source: 'LOCAL'
+        }));
     const provinces = ref(initialProvinces);
     const districts = ref([]);
     const wards = ref([]);
     const loadingLocations = ref({ provinces: false, districts: false, wards: false });
-
 
     // Hàm chuẩn hóa địa danh cực mạnh để khớp lệnh
     const cleanName = (s) => {
@@ -55,7 +50,9 @@ export function useLocation(options = {}) {
         if (byCode) return byCode;
 
         const cleanN = cleanName(str);
-        const byName = list.find((x) => cleanName(x.name) === cleanN || cleanName(x.name).includes(cleanN) || cleanN.includes(cleanName(x.name)));
+        const byName = list.find(
+            (x) => cleanName(x.name) === cleanN || cleanName(x.name).includes(cleanN) || cleanN.includes(cleanName(x.name))
+        );
         if (byName) return byName;
 
         if (str.startsWith('991') || str.startsWith('992') || str.startsWith('993')) {
@@ -88,8 +85,14 @@ export function useLocation(options = {}) {
 
     const loadLocalDistricts = (provinceCodeOrName, provinceNameFallback) => {
         let pKey = String(provinceCodeOrName || '');
-        let matchedProvince = provinces.value.find((p) => String(p.code) === pKey || cleanName(p.name) === cleanName(pKey)) ||
-                              LOCAL_PROVINCES.find((p) => String(p.code) === pKey || cleanName(p.name) === cleanName(pKey) || (provinceNameFallback && cleanName(p.name) === cleanName(provinceNameFallback)));
+        let matchedProvince =
+            provinces.value.find((p) => String(p.code) === pKey || cleanName(p.name) === cleanName(pKey)) ||
+            LOCAL_PROVINCES.find(
+                (p) =>
+                    String(p.code) === pKey ||
+                    cleanName(p.name) === cleanName(pKey) ||
+                    (provinceNameFallback && cleanName(p.name) === cleanName(provinceNameFallback))
+            );
 
         let localList = LOCAL_DISTRICTS[pKey] || (matchedProvince ? LOCAL_DISTRICTS[matchedProvince.code] : null);
         const resolvedName = matchedProvince?.name || provinceNameFallback || pKey;
@@ -122,7 +125,9 @@ export function useLocation(options = {}) {
 
         if (!localList) {
             for (const pKey in LOCAL_DISTRICTS) {
-                const found = LOCAL_DISTRICTS[pKey].find((d) => String(d.code) === dKey || cleanName(d.name) === cleanName(dKey) || d.name === dKey);
+                const found = LOCAL_DISTRICTS[pKey].find(
+                    (d) => String(d.code) === dKey || cleanName(d.name) === cleanName(dKey) || d.name === dKey
+                );
                 if (found) {
                     localList = LOCAL_WARDS[found.code] || LOCAL_WARDS[String(found.code)];
                     dKey = String(found.code);
@@ -213,7 +218,7 @@ export function useLocation(options = {}) {
         loadingLocations.value.provinces = true;
         inFlightProvincesPromise = (async () => {
             try {
-                const res = await api.get(`${API_ADMIN.GHN}/provinces`, { silent: true, timeout: 8000 });
+                const res = await api.get(`${API_COMMON.GHN}/provinces`, { silent: true, timeout: 8000 });
                 const list = extractList(res);
                 if (!list.length) throw new Error('GHN provinces empty');
                 const result = list
@@ -272,7 +277,11 @@ export function useLocation(options = {}) {
 
         const fetchPromise = (async () => {
             try {
-                const res = await api.get(`${API_ADMIN.GHN}/districts`, { params: { provinceId: provinceCode }, silent: true, timeout: 8000 });
+                const res = await api.get(`${API_COMMON.GHN}/districts`, {
+                    params: { provinceId: provinceCode },
+                    silent: true,
+                    timeout: 8000
+                });
                 const list = extractList(res);
                 if (!list.length) throw new Error('GHN districts empty');
                 const result = list
@@ -327,7 +336,7 @@ export function useLocation(options = {}) {
 
         const fetchPromise = (async () => {
             try {
-                const res = await api.get(`${API_ADMIN.GHN}/wards`, { params: { districtId: districtCode }, silent: true, timeout: 8000 });
+                const res = await api.get(`${API_COMMON.GHN}/wards`, { params: { districtId: districtCode }, silent: true, timeout: 8000 });
                 const list = extractList(res);
                 if (!list.length) throw new Error('GHN wards empty');
                 const result = list

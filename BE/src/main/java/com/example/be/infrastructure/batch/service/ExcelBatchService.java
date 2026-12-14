@@ -1,5 +1,7 @@
 package com.example.be.infrastructure.batch.service;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.infrastructure.constants.BatchConstants;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -92,7 +94,7 @@ public class ExcelBatchService {
 
         } catch (Exception e) {
             log.error("Error executing Excel Spring Batch Job [{}]: {}", job.getName(), e.getMessage(), e);
-            throw new RuntimeException("Lỗi thực thi Spring Batch Excel: " + e.getMessage(), e);
+            throw new BusinessException("Lỗi thực thi Spring Batch Excel: " + e.getMessage(), e);
         } finally {
             // 5. Dọn dẹp tệp tạm
             if (tempFile != null && tempFile.exists()) {

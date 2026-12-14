@@ -19,17 +19,17 @@ $warning-text: #c2410c !default;
 $info-bg: #eff6ff !default;
 $info-text: #1e40af !default;
 
-// UI Constants
+// UI Constants — Single unified font family (Plus Jakarta Sans) for crisp Vietnamese typography
 $white: #fff !default;
-$card-title-size: 18px !default;
-$body-font-family: 'Inter', sans-serif !default;
-$display-font-family: 'Be Vietnam Pro', 'Inter', sans-serif !default;
-$mono-font-family: 'JetBrains Mono', 'Fira Code', monospace !default;
-$border-radius-root: 16px;
-$btn-font-weight: 700 !default;
-$btn-letter-spacing: 0.02em !default;
-$box-shadow: 0 2px 6px rgba(37, 83, 185, 0.1);
-$box-shadow-premium: 0 4px 20px -5px rgba(0, 0, 0, 0.05);
+$card-title-size: 16px !default;
+$body-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !default;
+$display-font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif !default;
+$mono-font-family: 'JetBrains Mono', ui-monospace, monospace !default;
+$border-radius-root: 12px;
+$btn-font-weight: 600 !default;
+$btn-letter-spacing: 0 !default;
+$box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+$box-shadow-premium: 0 1px 2px rgba(15, 23, 42, 0.04);
 
 // Admin Unified Theme Tokens
 $admin-bg: #f1f5f9 !default;
@@ -40,7 +40,7 @@ $admin-border-subtle: #f1f5f9 !default;
 $admin-text-primary: #0f172a !default;
 $admin-text-body: #334155 !default;
 $admin-text-muted: #64748b !default;
-$admin-radius-card: 14px !default;
-$admin-radius-control: 10px !default;
-$admin-radius-btn: 10px !default;
+$admin-radius-card: 12px !default;
+$admin-radius-control: 8px !default;
+$admin-radius-btn: 8px !default;
 $admin-control-height: 38px !default;

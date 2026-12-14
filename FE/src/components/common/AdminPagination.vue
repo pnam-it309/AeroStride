@@ -175,7 +175,9 @@ const handleJump = (e) => {
     background: #ffffff;
     color: #0f172a;
     appearance: auto;
-    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        box-shadow 0.2s ease;
 }
 .page-size-select:hover,
 .page-size-select:focus {

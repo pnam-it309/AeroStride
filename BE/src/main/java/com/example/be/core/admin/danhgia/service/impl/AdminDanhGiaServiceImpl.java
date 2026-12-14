@@ -8,6 +8,7 @@ import com.example.be.core.admin.danhgia.repository.AdminDanhGiaSpecification;
 import com.example.be.core.admin.danhgia.service.AdminDanhGiaService;
 import com.example.be.core.admin.danhgia.service.ReviewConfigService;
 import com.example.be.entity.DanhGiaSanPham;
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.infrastructure.exceptions.ResourceNotFoundException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -27,13 +28,9 @@ public class AdminDanhGiaServiceImpl implements AdminDanhGiaService {
     @Override
     @Transactional(readOnly = true)
     public Page<AdminDanhGiaResponse> getPageDanhGia(AdminDanhGiaFilterRequest request, Pageable pageable) {
-        try {
-            Page<DanhGiaSanPham> page = repository.findAll(AdminDanhGiaSpecification.filter(request), pageable);
-            return page.map(AdminDanhGiaResponse::new);
-        } catch (Exception e) {
-            log.error("Lỗi khi truy vấn danh sách đánh giá: {}", e.getMessage(), e);
-            return Page.empty(pageable);
-        }
+        // Không nuốt lỗi truy vấn: trả Page.empty che giấu sự cố DB và khiến admin tưởng không có đánh giá.
+        Page<DanhGiaSanPham> page = repository.findAll(AdminDanhGiaSpecification.filter(request), pageable);
+        return page.map(AdminDanhGiaResponse::new);
     }
 
     @Override
@@ -52,9 +49,25 @@ public class AdminDanhGiaServiceImpl implements AdminDanhGiaService {
     }
 
     @Override
+    @Transactional
     public AdminDanhGiaConfigResponse setAutoApprove(boolean enabled) {
         reviewConfigService.setAutoApproveEnabled(enabled);
         return reviewConfigService.getConfigAndStats();
+    }
+
+    @Override
+    @Transactional
+    public AdminDanhGiaResponse replyToReview(String id, String replyText, String actor) {
+        DanhGiaSanPham review = repository.findById(id)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đánh giá."));
+        String trimmed = replyText != null ? replyText.trim() : "";
+        if (trimmed.isEmpty()) {
+            throw new BusinessException("Vui lòng nhập nội dung phản hồi.");
+        }
+        review.setPhanHoiShop(trimmed);
+        review.setNgayPhanHoi(System.currentTimeMillis());
+        review.setNguoiPhanHoi(actor != null && !actor.isBlank() ? actor : "AeroStride CSKH");
+        return new AdminDanhGiaResponse(repository.save(review));
     }
 
     @Override

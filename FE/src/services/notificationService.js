@@ -9,9 +9,10 @@ export const useNotifications = () => {
         const toast = useToastStore();
 
         const rawSubtitle = notif.subtitle || notif.message || '';
-        const userSubtitle = typeof rawSubtitle === 'object' && rawSubtitle !== null
-            ? getBackendErrorMessage(rawSubtitle, 'Thao tác không thành công', 'Notification')
-            : formatUserErrorMessage(rawSubtitle, 'Thao tác không thành công');
+        const userSubtitle =
+            typeof rawSubtitle === 'object' && rawSubtitle !== null
+                ? getBackendErrorMessage(rawSubtitle, 'Thao tác không thành công', 'Notification')
+                : formatUserErrorMessage(rawSubtitle, 'Thao tác không thành công');
 
         const userTitle = formatUserErrorMessage(notif.title || 'Thông báo hệ thống');
 

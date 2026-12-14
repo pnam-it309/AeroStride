@@ -4,6 +4,7 @@ import { useRouter } from 'vue-router';
 import { useAuthStore } from '@/stores/authStore';
 import { useUIStore } from '@/stores/ui';
 import { PATH } from '@/router/routePaths';
+import { APP_ROLES, isRoleStaff } from '@/constants/appConstants';
 import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import { getBackendErrorMessage } from '@/utils/errorUtils';
 import ForgotPasswordModal from '@/components/auth/ForgotPasswordModal.vue';
@@ -57,7 +58,7 @@ const handleLogin = async () => {
         });
 
         const user = dichVuXacThuc.layUserHienTai();
-        if (user && user.role === 'ROLE_NHAN_VIEN') {
+        if (isRoleStaff(user?.role)) {
             router.push(PATH.BAN_HANG);
         } else {
             router.push(PATH.DASHBOARD);
@@ -140,7 +141,11 @@ const handleLogin = async () => {
                                 <span class="text-caption font-weight-bold">Duy trì đăng nhập</span>
                             </template>
                         </v-checkbox>
-                        <button type="button" class="text-caption font-weight-bold text-primary bg-transparent border-0 cursor-pointer" @click="showForgotModal = true">
+                        <button
+                            type="button"
+                            class="text-caption font-weight-bold text-primary bg-transparent border-0 cursor-pointer"
+                            @click="showForgotModal = true"
+                        >
                             Quên mật khẩu?
                         </button>
                     </div>
@@ -194,7 +199,9 @@ const handleLogin = async () => {
 
 .premium-input :deep(.v-field--focused) {
     background: #ffffff !important;
-    box-shadow: 0 0 0 4px rgba(30, 58, 138, 0.12), 0 8px 20px rgba(30, 58, 138, 0.12);
+    box-shadow:
+        0 0 0 4px rgba(30, 58, 138, 0.12),
+        0 8px 20px rgba(30, 58, 138, 0.12);
 }
 
 .caps-badge {

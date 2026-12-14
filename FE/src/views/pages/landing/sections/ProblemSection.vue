@@ -285,5 +285,5 @@ watch(
 </template>
 
 <style scoped lang="scss">
-@import '@/scss/pages/landing/_problem-section.scss';
+@use '@/scss/pages/landing/_problem-section.scss' as *;
 </style>

@@ -15,7 +15,7 @@ const api = axios.create({
     timeout: 15000,
     headers: {
         'Content-Type': 'application/json',
-        'Accept': 'application/json'
+        Accept: 'application/json'
     }
 });
 
@@ -30,30 +30,28 @@ api.interceptors.request.use(
             // Không hiển thị thanh bar trên đỉnh cho:
             // 1. Chat, POS, GHN, sinh mã code
             // 2. Các truy vấn GET dữ liệu bảng/tìm kiếm/lọc/phân trang/counts (vì AdminTable đã có skeleton & fetching bar cục bộ)
-            const isSilentUrl = url.includes('/chat') ||
-                url.includes('/admin/ban-hang') ||
-                url.includes('/admin/ghn') ||
-                url.includes('/common/code/generate');
+            const isSilentUrl =
+                url.includes('/chat') || url.includes('/admin/ban-hang') || url.includes('/ghn') || url.includes('/common/code/generate');
 
-            const isTableOrQueryGet = method === 'get' && (
-                url.includes('/phan-trang') ||
-                url.includes('/search') ||
-                url.includes('/counts') ||
-                url.includes('/form-options') ||
-                url.includes('/max-price') ||
-                url.includes('/options') ||
-                url.includes('/thuoc-tinh') ||
-                url.includes('/variants') ||
-                url.includes('/thong-ke') ||
-                url.includes('/dia-chi') ||
-                url.includes('/hien-thi') ||
-                url.includes('/san-pham') ||
-                url.includes('/hoa-don') ||
-                url.includes('/khach-hang') ||
-                url.includes('/nhan-vien') ||
-                url.includes('/dot-giam-gia') ||
-                url.includes('/phieu-giam-gia')
-            );
+            const isTableOrQueryGet =
+                method === 'get' &&
+                (url.includes('/phan-trang') ||
+                    url.includes('/search') ||
+                    url.includes('/counts') ||
+                    url.includes('/form-options') ||
+                    url.includes('/max-price') ||
+                    url.includes('/options') ||
+                    url.includes('/thuoc-tinh') ||
+                    url.includes('/variants') ||
+                    url.includes('/thong-ke') ||
+                    url.includes('/dia-chi') ||
+                    url.includes('/hien-thi') ||
+                    url.includes('/san-pham') ||
+                    url.includes('/hoa-don') ||
+                    url.includes('/khach-hang') ||
+                    url.includes('/nhan-vien') ||
+                    url.includes('/dot-giam-gia') ||
+                    url.includes('/phieu-giam-gia'));
 
             if (config.silent || isSilentUrl || isTableOrQueryGet) {
                 // Không kích hoạt progress bar toàn cục

@@ -3,7 +3,7 @@
 // Tach ra tu <style scoped> theo mau _san-pham-form.scss.
 // ===================================================================
 .pos-wrapper {
-    background: #eef2f6;
+    background: var(--admin-bg, #f1f5f9);
     height: calc(100vh - 64px);
     overflow: hidden;
 }

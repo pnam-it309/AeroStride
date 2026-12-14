@@ -74,11 +74,14 @@ const filters = reactive({
     chatLieu: null
 });
 
-watch(() => filters.search, (newVal) => {
-    if (typeof newVal === 'string' && /^\s+/.test(newVal)) {
-        filters.search = newVal.trimStart();
+watch(
+    () => filters.search,
+    (newVal) => {
+        if (typeof newVal === 'string' && /^\s+/.test(newVal)) {
+            filters.search = newVal.trimStart();
+        }
     }
-});
+);
 
 let priceSearchTimer = null;
 let searchTimer = null;
@@ -585,10 +588,7 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <v-container
-        fluid
-        class="pa-2 animate-fade-in font-body admin-module-page"
-    >
+    <v-container fluid class="pa-2 animate-fade-in font-body admin-module-page">
         <AdminBreadcrumbs
             :items="[
                 { title: 'Quản lý sản phẩm', disabled: false, href: '#' },

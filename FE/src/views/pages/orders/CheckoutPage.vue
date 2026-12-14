@@ -14,6 +14,7 @@ import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { dichVuKhachHang } from '@/services/public/dichVuKhachHang';
 import { dichVuVnPay } from '@/views/modules/banhang/composables/dichVuVnPay';
 import { PATH } from '@/router/routePaths';
+import { API_COMMON } from '@/constants/apiPaths';
 import { useLocation } from '@/composables/useLocation';
 import defaultShoeImg from '@/assets/images/products/cat_running.jpg';
 import SafeProductImage from '@/views/modules/san-pham/components/SafeProductImage.vue';
@@ -195,7 +196,7 @@ const calculateGhnShippingFee = async () => {
     const weight = Math.max(200, 200 * totalItems);
 
     try {
-        const res = await apiService.get('/admin/ghn/fee', {
+        const res = await apiService.get(`${API_COMMON.GHN}/fee`, {
             params: {
                 toDistrictId: shippingInfo.value.quanHuyen,
                 toWardCode: shippingInfo.value.phuongXa,
@@ -378,7 +379,7 @@ const fetchUserProfile = async () => {
     }
 };
 
-const voucherChangedInfo = ref(null);    // lưu thông tin voucher bị thay đổi điều kiện
+const voucherChangedInfo = ref(null); // lưu thông tin voucher bị thay đổi điều kiện
 const showVoucherChangedModal = ref(false);
 
 // Các field so sánh điều kiện voucher
@@ -404,9 +405,7 @@ const revalidateSelectedVoucher = () => {
     }
 
     // Phát hiện điều kiện thay đổi
-    const conditionsChanged = VOUCHER_CONDITION_FIELDS.some(
-        (f) => String(freshData[f] ?? '') !== String(selectedVoucher.value[f] ?? '')
-    );
+    const conditionsChanged = VOUCHER_CONDITION_FIELDS.some((f) => String(freshData[f] ?? '') !== String(selectedVoucher.value[f] ?? ''));
 
     const minOrder = freshData.donHangToiThieu || 0;
     const nowIneligible = minOrder > 0 && cartStore.cartTotal < minOrder;
@@ -484,7 +483,6 @@ const selectVoucher = (voucher) => {
 const removeVoucher = () => {
     selectedVoucher.value = null;
 };
-
 
 const showConfirmDialog = ref(false);
 
@@ -565,7 +563,7 @@ const handleCheckout = async () => {
             router.push(PATH.SHOES);
             return;
         }
-        
+
         const voucherOk = await checkVoucherEligibilityBeforeCheckout();
         if (!voucherOk) {
             loading.value = false;
@@ -598,13 +596,22 @@ const handleCheckout = async () => {
         const response = await dichVuDatHang.datHang(checkoutData);
         if (response.success) {
             const createdOrder = response.data;
+            const orderCode = createdOrder.maHoaDon || createdOrder.id;
+            const orderPhone = shippingInfo.value.soDienThoai || createdOrder.soDienThoaiNguoiNhan || '';
+            const orderAmount = createdOrder.tongTienSauGiam ?? totalAmount.value;
+            const trackingQuery = {};
+            if (orderCode) trackingQuery.code = orderCode;
+            if (orderPhone) trackingQuery.phone = orderPhone;
+
             if (paymentMethod.value === 'VNPAY') {
                 try {
+                    const returnParams = new URLSearchParams(trackingQuery).toString();
+                    const returnUrl = `${window.location.origin}${PATH.ORDER_SUCCESS}/${createdOrder.id}${returnParams ? `?${returnParams}` : ''}`;
                     const payload = {
-                        amount: totalAmount.value,
+                        amount: orderAmount,
                         orderId: createdOrder.id,
-                        orderInfo: 'Thanh toan hoa don ' + (createdOrder.maHoaDon || createdOrder.id),
-                        returnUrl: `${window.location.origin}${PATH.ORDER_SUCCESS}/${createdOrder.id}`
+                        orderInfo: 'Thanh toan hoa don ' + orderCode,
+                        returnUrl
                     };
                     const vnpData = await dichVuVnPay.createPaymentUrl(payload);
                     if (vnpData && vnpData.paymentUrl) {
@@ -613,8 +620,9 @@ const handleCheckout = async () => {
                             loading: false,
                             checking: false,
                             orderId: createdOrder.id,
-                            orderCode: createdOrder.maHoaDon || createdOrder.id,
-                            amount: totalAmount.value,
+                            orderCode,
+                            phone: orderPhone,
+                            amount: orderAmount,
                             qrUrl: `https://api.qrserver.com/v1/create-qr-code/?size=250x250&data=${encodeURIComponent(vnpData.paymentUrl)}`,
                             paymentUrl: vnpData.paymentUrl,
                             pollInterval: setInterval(() => checkOnlineOrderStatus(createdOrder.id), 3000)
@@ -627,7 +635,7 @@ const handleCheckout = async () => {
                 }
             }
             cartStore.clearCart();
-            router.push(`${PATH.ORDER_SUCCESS}/${createdOrder.id}`);
+            router.push({ path: `${PATH.ORDER_SUCCESS}/${createdOrder.id}`, query: trackingQuery });
         }
     } catch (error) {
         console.error('Checkout error:', error);
@@ -847,7 +855,10 @@ onUnmounted(() => {
                                         prepend-inner-icon="mdi-account-outline"
                                         maxlength="100"
                                         counter="100"
-                                        :rules="[(v) => !!v?.trim() || 'Vui lòng nhập tên người nhận', (v) => (v && v.trim().length >= 2) || 'Tên tối thiểu 2 ký tự']"
+                                        :rules="[
+                                            (v) => !!v?.trim() || 'Vui lòng nhập tên người nhận',
+                                            (v) => (v && v.trim().length >= 2) || 'Tên tối thiểu 2 ký tự'
+                                        ]"
                                     ></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="6">
@@ -859,7 +870,10 @@ onUnmounted(() => {
                                         prepend-inner-icon="mdi-phone-outline"
                                         maxlength="10"
                                         counter="10"
-                                        :rules="[(v) => !!v?.trim() || 'Vui lòng nhập SĐT', (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'SĐT 10 số không hợp lệ']"
+                                        :rules="[
+                                            (v) => !!v?.trim() || 'Vui lòng nhập SĐT',
+                                            (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'SĐT 10 số không hợp lệ'
+                                        ]"
                                     ></v-text-field>
                                 </v-col>
                                 <v-col cols="12">
@@ -870,7 +884,10 @@ onUnmounted(() => {
                                         hide-details="auto"
                                         prepend-inner-icon="mdi-email-outline"
                                         maxlength="100"
-                                        :rules="[(v) => !!v?.trim() || 'Vui lòng nhập Email', (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v?.trim() || '') || 'Email không hợp lệ']"
+                                        :rules="[
+                                            (v) => !!v?.trim() || 'Vui lòng nhập Email',
+                                            (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v?.trim() || '') || 'Email không hợp lệ'
+                                        ]"
                                     ></v-text-field>
                                 </v-col>
                                 <v-col cols="12" sm="4">
@@ -924,7 +941,10 @@ onUnmounted(() => {
                                         prepend-inner-icon="mdi-home-outline"
                                         maxlength="255"
                                         counter="255"
-                                        :rules="[(v) => !!v?.trim() || 'Vui lòng nhập địa chỉ', (v) => (v && v.trim().length >= 5) || 'Địa chỉ tối thiểu 5 ký tự']"
+                                        :rules="[
+                                            (v) => !!v?.trim() || 'Vui lòng nhập địa chỉ',
+                                            (v) => (v && v.trim().length >= 5) || 'Địa chỉ tối thiểu 5 ký tự'
+                                        ]"
                                     ></v-text-field>
                                 </v-col>
                                 <v-col cols="12">
@@ -1015,7 +1035,9 @@ onUnmounted(() => {
                                     <v-icon color="white">mdi-truck-fast-outline</v-icon>
                                 </div>
                                 <div>
-                                    <h2 class="text-h5 font-weight-bold mb-1" style="color: var(--sw-title)">Thông tin giao hàng dự kiến</h2>
+                                    <h2 class="text-h5 font-weight-bold mb-1" style="color: var(--sw-title)">
+                                        Thông tin giao hàng dự kiến
+                                    </h2>
                                 </div>
                             </div>
                             <div class="delivery-estimate pa-5">
@@ -1024,7 +1046,9 @@ onUnmounted(() => {
                                         <v-icon size="32" color="#4a7c59">mdi-truck-fast-outline</v-icon>
                                     </div>
                                     <div>
-                                        <p class="text-body-2 font-weight-bold mb-1" style="color: var(--sw-title)">Dự kiến giao hàng vào</p>
+                                        <p class="text-body-2 font-weight-bold mb-1" style="color: var(--sw-title)">
+                                            Dự kiến giao hàng vào
+                                        </p>
                                         <p class="text-h6 font-weight-bold mb-1" style="color: var(--sw-accent)">{{ estimatedDelivery }}</p>
                                         <p class="text-caption text-grey-darken-1 mb-0 d-flex align-center">
                                             <v-icon size="14" class="mr-1">mdi-clock-outline</v-icon>
@@ -1067,7 +1091,10 @@ onUnmounted(() => {
                                         :key="item.idChiTietSanPham"
                                         class="product-item d-flex ga-4 py-4"
                                     >
-                                        <div class="product-img-wrapper position-relative flex-shrink-0 rounded-lg overflow-hidden" style="width: 72px; height: 72px">
+                                        <div
+                                            class="product-img-wrapper position-relative flex-shrink-0 rounded-lg overflow-hidden"
+                                            style="width: 72px; height: 72px"
+                                        >
                                             <SafeProductImage
                                                 :src="item.hinhAnh"
                                                 :fallbackSrc="DEFAULT_SHOE_IMAGE"
@@ -1181,7 +1208,9 @@ onUnmounted(() => {
                                                     </v-chip>
                                                 </div>
                                                 <div class="text-caption text-grey-darken-2 mt-0.5">
-                                                    <span class="font-weight-bold text-success">Tiết kiệm {{ formatPrice(bestVoucherDiscount) }}</span>
+                                                    <span class="font-weight-bold text-success"
+                                                        >Tiết kiệm {{ formatPrice(bestVoucherDiscount) }}</span
+                                                    >
                                                     <span v-if="bestVoucher.donHangToiThieu" class="text-grey-darken-1">
                                                         • Đơn tối thiểu: {{ formatPrice(bestVoucher.donHangToiThieu) }}
                                                     </span>
@@ -1212,9 +1241,17 @@ onUnmounted(() => {
                                             <span>Mua thêm </span>
                                             <strong style="color: #d97706">{{ formatPrice(upsellSuggestion.remainingAmount) }}</strong>
                                             <span> để áp dụng mã </span>
-                                            <strong style="color: var(--sw-accent)">{{ upsellSuggestion.voucher?.ten || upsellSuggestion.voucher?.ma }}</strong>
-                                            <span> (giảm <strong>{{ formatPrice(upsellSuggestion.discountAmount) }}</strong> cho đơn từ <strong>{{ formatPrice(upsellSuggestion.minimumOrderValue) }}</strong>)</span>
-                                            <span v-if="selectedVoucher && upsellSuggestion.extraDiscountAmount > 0" class="font-weight-bold text-success">
+                                            <strong style="color: var(--sw-accent)">{{
+                                                upsellSuggestion.voucher?.ten || upsellSuggestion.voucher?.ma
+                                            }}</strong>
+                                            <span>
+                                                (giảm <strong>{{ formatPrice(upsellSuggestion.discountAmount) }}</strong> cho đơn từ
+                                                <strong>{{ formatPrice(upsellSuggestion.minimumOrderValue) }}</strong>)</span
+                                            >
+                                            <span
+                                                v-if="selectedVoucher && upsellSuggestion.extraDiscountAmount > 0"
+                                                class="font-weight-bold text-success"
+                                            >
                                                 — Lợi hơn {{ formatPrice(upsellSuggestion.extraDiscountAmount) }}
                                             </span>
                                         </div>
@@ -1223,7 +1260,10 @@ onUnmounted(() => {
 
                                 <!-- Price Breakdown -->
                                 <div class="price-breakdown pa-4 mb-4">
-                                    <div v-if="campaignDiscountPercent > 0 || campaignDiscount > 0" class="d-flex justify-space-between mb-3">
+                                    <div
+                                        v-if="campaignDiscountPercent > 0 || campaignDiscount > 0"
+                                        class="d-flex justify-space-between mb-3"
+                                    >
                                         <span class="text-body-2 text-error">Đợt giảm giá</span>
                                         <span class="text-body-2 font-weight-bold text-error">-{{ campaignDiscountPercent }}%</span>
                                     </div>
@@ -1300,7 +1340,9 @@ onUnmounted(() => {
                                 <!-- Total -->
                                 <div class="d-flex justify-space-between align-center mb-4 pa-4 total-bar">
                                     <span class="text-body-1 font-weight-bold total-label">Tổng thanh toán</span>
-                                    <span class="text-h5 font-weight-bold total-label" style="color: var(--sw-accent) !important">{{ formatPrice(totalAmount) }}</span>
+                                    <span class="text-h5 font-weight-bold total-label" style="color: var(--sw-accent) !important">{{
+                                        formatPrice(totalAmount)
+                                    }}</span>
                                 </div>
 
                                 <v-btn
@@ -1441,9 +1483,9 @@ onUnmounted(() => {
                             v-for="v in availableVouchers"
                             :key="v.id"
                             class="voucher-item d-flex pa-4 mb-3 border"
-                            :class="{ 
+                            :class="{
                                 selected: selectedVoucher?.id === v.id,
-                                'opacity-60': v.donHangToiThieu && cartStore.cartTotal < v.donHangToiThieu 
+                                'opacity-60': v.donHangToiThieu && cartStore.cartTotal < v.donHangToiThieu
                             }"
                             style="cursor: pointer; transition: all 0.2s ease; border-radius: 2px"
                             @click="selectVoucher(v)"
@@ -1462,7 +1504,14 @@ onUnmounted(() => {
                                     <div v-else class="unselected-radio"></div>
                                 </div>
                                 <p class="text-caption text-grey-darken-1 mb-1">
-                                    <span v-if="v.loaiPhieu === 'PHAN_TRAM' || v.loaiPhieu === 'PERCENTAGE' || v.loaiPhieu === 1 || v.loaiPhieu === '1'">
+                                    <span
+                                        v-if="
+                                            v.loaiPhieu === 'PHAN_TRAM' ||
+                                            v.loaiPhieu === 'PERCENTAGE' ||
+                                            v.loaiPhieu === 1 ||
+                                            v.loaiPhieu === '1'
+                                        "
+                                    >
                                         Giảm {{ v.phanTramGiamGia || v.discountPercent || v.giamGia }}%
                                         <span v-if="v.giamToiDa || v.maxDiscount" class="font-weight-medium" style="color: #ef4444"
                                             >(Tối đa {{ formatPrice(v.giamToiDa || v.maxDiscount) }})</span
@@ -1480,12 +1529,13 @@ onUnmounted(() => {
                                         Áp dụng cho mọi đơn hàng
                                     </p>
 
-                                    <span v-if="v.donHangToiThieu && cartStore.cartTotal < v.donHangToiThieu" class="text-caption font-weight-bold text-warning">
+                                    <span
+                                        v-if="v.donHangToiThieu && cartStore.cartTotal < v.donHangToiThieu"
+                                        class="text-caption font-weight-bold text-warning"
+                                    >
                                         Cần mua thêm {{ formatPrice(v.donHangToiThieu - cartStore.cartTotal) }}
                                     </span>
-                                    <span v-else class="text-caption font-weight-bold text-success">
-                                        Đủ điều kiện
-                                    </span>
+                                    <span v-else class="text-caption font-weight-bold text-success"> Đủ điều kiện </span>
                                 </div>
                             </div>
                         </div>
@@ -1550,7 +1600,10 @@ onUnmounted(() => {
         <!-- Address Selector Modal -->
         <v-dialog v-model="showAddressSelectorModal" max-width="650">
             <v-card style="border-radius: 2px" class="overflow-hidden">
-                <v-card-title class="d-flex align-center py-4 px-6" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)">
+                <v-card-title
+                    class="d-flex align-center py-4 px-6"
+                    style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)"
+                >
                     <v-icon icon="mdi-book-account-outline" class="mr-3" color="#4a7c59"></v-icon>
                     Sổ địa chỉ đã lưu
                     <v-spacer></v-spacer>
@@ -1591,10 +1644,19 @@ onUnmounted(() => {
                         >
                             <div class="d-flex align-center justify-space-between mb-1">
                                 <div class="d-flex align-center">
-                                    <span class="font-weight-bold text-subtitle-1 mr-2" style="color: var(--sw-title)">{{ addr.tenNguoiNhan }}</span>
+                                    <span class="font-weight-bold text-subtitle-1 mr-2" style="color: var(--sw-title)">{{
+                                        addr.tenNguoiNhan
+                                    }}</span>
                                     <span class="text-body-2" style="color: var(--sw-muted)">({{ addr.sdtNguoiNhan }})</span>
                                 </div>
-                                <v-chip v-if="addr.laMacDinh" color="#4a7c59" size="x-small" variant="flat" rounded="0" class="font-weight-bold text-white">
+                                <v-chip
+                                    v-if="addr.laMacDinh"
+                                    color="#4a7c59"
+                                    size="x-small"
+                                    variant="flat"
+                                    rounded="0"
+                                    class="font-weight-bold text-white"
+                                >
                                     Mặc định
                                 </v-chip>
                             </div>
@@ -1606,7 +1668,10 @@ onUnmounted(() => {
                     </div>
                 </v-card-text>
 
-                <v-card-actions class="pa-4 d-flex justify-space-between" style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)">
+                <v-card-actions
+                    class="pa-4 d-flex justify-space-between"
+                    style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)"
+                >
                     <v-btn
                         variant="text"
                         class="text-none font-weight-bold"
@@ -1628,7 +1693,10 @@ onUnmounted(() => {
         <!-- Quick Add Address Modal -->
         <v-dialog v-model="showNewAddressModal" max-width="600" persistent>
             <v-card style="border-radius: 2px" class="overflow-hidden">
-                <v-card-title class="d-flex align-center py-4 px-6" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)">
+                <v-card-title
+                    class="d-flex align-center py-4 px-6"
+                    style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)"
+                >
                     <v-icon icon="mdi-map-marker-plus-outline" class="mr-3" color="#4a7c59"></v-icon>
                     Thêm nhanh địa chỉ giao hàng mới
                     <v-spacer></v-spacer>
@@ -1653,7 +1721,10 @@ onUnmounted(() => {
                                 prepend-inner-icon="mdi-account-outline"
                                 maxlength="100"
                                 counter="100"
-                                :rules="[(v) => !!v?.trim() || 'Vui lòng nhập tên người nhận', (v) => (v && v.trim().length >= 2) || 'Tên tối thiểu 2 ký tự']"
+                                :rules="[
+                                    (v) => !!v?.trim() || 'Vui lòng nhập tên người nhận',
+                                    (v) => (v && v.trim().length >= 2) || 'Tên tối thiểu 2 ký tự'
+                                ]"
                             ></v-text-field>
                         </v-col>
                         <v-col cols="12" sm="6">
@@ -1665,7 +1736,10 @@ onUnmounted(() => {
                                 prepend-inner-icon="mdi-phone-outline"
                                 maxlength="10"
                                 counter="10"
-                                :rules="[(v) => !!v?.trim() || 'Vui lòng nhập SĐT', (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'SĐT 10 số không hợp lệ']"
+                                :rules="[
+                                    (v) => !!v?.trim() || 'Vui lòng nhập SĐT',
+                                    (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'SĐT 10 số không hợp lệ'
+                                ]"
                             ></v-text-field>
                         </v-col>
 
@@ -1730,7 +1804,10 @@ onUnmounted(() => {
                                 prepend-inner-icon="mdi-home-city-outline"
                                 maxlength="255"
                                 counter="255"
-                                :rules="[(v) => !!v?.trim() || 'Vui lòng nhập địa chỉ', (v) => (v && v.trim().length >= 5) || 'Địa chỉ tối thiểu 5 ký tự']"
+                                :rules="[
+                                    (v) => !!v?.trim() || 'Vui lòng nhập địa chỉ',
+                                    (v) => (v && v.trim().length >= 5) || 'Địa chỉ tối thiểu 5 ký tự'
+                                ]"
                             ></v-text-field>
                         </v-col>
 
@@ -1745,7 +1822,10 @@ onUnmounted(() => {
                     </v-row>
                 </v-card-text>
 
-                <v-card-actions class="pa-4 d-flex justify-end ga-2" style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)">
+                <v-card-actions
+                    class="pa-4 d-flex justify-end ga-2"
+                    style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)"
+                >
                     <v-btn
                         variant="text"
                         class="text-none font-weight-bold"
@@ -1771,7 +1851,10 @@ onUnmounted(() => {
         <!-- Modal Cảnh báo Voucher Chưa đủ điều kiện tối thiểu -->
         <v-dialog v-model="showVoucherIneligibleModal" max-width="480" persistent>
             <v-card style="border-radius: 2px" class="overflow-hidden shadow-2xl">
-                <div class="pa-4 d-flex align-center justify-space-between" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)">
+                <div
+                    class="pa-4 d-flex align-center justify-space-between"
+                    style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent); color: var(--sw-title)"
+                >
                     <div class="d-flex align-center">
                         <v-icon class="mr-2" color="#4a7c59">mdi-alert-circle</v-icon>
                         <span class="font-weight-bold text-subtitle-1">Chưa đạt đơn hàng tối thiểu</span>
@@ -1782,10 +1865,13 @@ onUnmounted(() => {
                     <div class="pa-4 mb-4" style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 2px">
                         <div class="d-flex align-center mb-2">
                             <v-icon color="#b45309" size="20" class="mr-2">mdi-ticket-percent</v-icon>
-                            <strong style="color: #92400e">{{ ineligibleVoucherInfo?.voucher?.ten || ineligibleVoucherInfo?.voucher?.ma }}</strong>
+                            <strong style="color: #92400e">{{
+                                ineligibleVoucherInfo?.voucher?.ten || ineligibleVoucherInfo?.voucher?.ma
+                            }}</strong>
                         </div>
                         <p class="text-body-2 mb-0" style="color: #b45309">
-                            Phiếu giảm giá yêu cầu giá trị đơn hàng tối thiểu <strong>{{ formatPrice(ineligibleVoucherInfo?.minOrder) }}</strong>.
+                            Phiếu giảm giá yêu cầu giá trị đơn hàng tối thiểu
+                            <strong>{{ formatPrice(ineligibleVoucherInfo?.minOrder) }}</strong>.
                         </p>
                     </div>
 
@@ -1847,11 +1933,13 @@ onUnmounted(() => {
                     <div class="pa-4 rounded-xl mb-4" style="background: #fffbeb; border: 1px solid #fde68a">
                         <div class="d-flex align-center mb-2">
                             <v-icon color="#b45309" size="20" class="mr-2">mdi-ticket-percent</v-icon>
-                            <strong style="color: #92400e">{{ voucherChangedInfo?.voucher?.ten || voucherChangedInfo?.voucher?.ma }}</strong>
+                            <strong style="color: #92400e">{{
+                                voucherChangedInfo?.voucher?.ten || voucherChangedInfo?.voucher?.ma
+                            }}</strong>
                         </div>
                         <p class="text-body-2 mb-0" style="color: #b45309">
-                            Phiếu giảm giá này <strong>vừa được cập nhật điều kiện</strong> bởi quản trị viên.
-                            Bạn hiện chưa đủ điều kiện để áp dụng.
+                            Phiếu giảm giá này <strong>vừa được cập nhật điều kiện</strong> bởi quản trị viên. Bạn hiện chưa đủ điều kiện để
+                            áp dụng.
                         </p>
                     </div>
 
@@ -1880,7 +1968,10 @@ onUnmounted(() => {
                         variant="outlined"
                         color="warning"
                         class="flex-grow-1 font-weight-bold rounded-pill text-none"
-                        @click="showVoucherChangedModal = false; openVoucherModal()"
+                        @click="
+                            showVoucherChangedModal = false;
+                            openVoucherModal();
+                        "
                     >
                         <v-icon start size="16">mdi-ticket-search</v-icon>
                         Chọn phiếu khác
@@ -1889,7 +1980,10 @@ onUnmounted(() => {
                         style="background: #92400e; color: white !important"
                         variant="flat"
                         class="flex-grow-1 font-weight-bold rounded-pill text-none"
-                        @click="showVoucherChangedModal = false; handleContinueShopping()"
+                        @click="
+                            showVoucherChangedModal = false;
+                            handleContinueShopping();
+                        "
                     >
                         <v-icon start size="16">mdi-cart-plus</v-icon>
                         Mua thêm sản phẩm

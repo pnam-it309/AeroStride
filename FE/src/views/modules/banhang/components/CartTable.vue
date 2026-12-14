@@ -68,7 +68,9 @@ const handleDirectInput = (item, event) => {
                                 <v-icon icon="mdi-cart-off" size="30" style="color: #94a3b8 !important" />
                             </div>
                             <span class="text-slate-700 font-weight-bold mb-1" style="font-size: 14px">Giỏ hàng đang trống</span>
-                            <span class="text-slate-500 font-weight-regular" style="font-size: 13px">Tìm mã hoặc chọn sản phẩm để thêm vào đơn</span>
+                            <span class="text-slate-500 font-weight-regular" style="font-size: 13px"
+                                >Tìm mã hoặc chọn sản phẩm để thêm vào đơn</span
+                            >
                         </div>
                     </td>
                 </tr>
@@ -100,10 +102,7 @@ const handleDirectInput = (item, event) => {
                                 <span class="cart-product-name">
                                     {{ item.tenSanPham }}
                                 </span>
-                                <p
-                                    v-if="item.giaCu && Number(item.giaCu) !== Number(item.donGia)"
-                                    class="price-change-note"
-                                >
+                                <p v-if="item.giaCu && Number(item.giaCu) !== Number(item.donGia)" class="price-change-note">
                                     Sản phẩm này đổi giá từ
                                     <s>{{ formatCurrency(item.giaCu) }}</s>
                                     sang
@@ -130,14 +129,8 @@ const handleDirectInput = (item, event) => {
                                 :value="item.soLuong"
                                 @change="(e) => handleDirectInput(item, e)"
                                 min="1"
-
                             />
-                            <v-btn
-                                icon
-                                size="x-small"
-                                variant="text"
-                                @click="emit('update-qty', item, 1)"
-                            >
+                            <v-btn icon size="x-small" variant="text" @click="emit('update-qty', item, 1)">
                                 <PlusIcon size="12" />
                             </v-btn>
                         </div>

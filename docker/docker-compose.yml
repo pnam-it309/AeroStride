@@ -130,7 +130,7 @@ services:
         - CHOKIDAR_USEPOLLING=false
         - WATCHPACK_POLLING=false
     ports:
-      - "${FE_PORTExternal}:${FE_INTERNAL_PORT}"
+      - "${FE_PORT_EXTERNAL:-5173}:${FE_INTERNAL_PORT}"
     volumes:
       - ${DOCKER_FE_VOL_APP}
       - fe-node-modules:/app/node_modules

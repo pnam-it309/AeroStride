@@ -1,10 +1,9 @@
 import React from 'react';
-import { StyleSheet, Pressable, View, Text, Platform } from 'react-native';
+import { StyleSheet, Pressable, View, Platform } from 'react-native';
 import { useRouter, usePathname } from 'expo-router';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
-import { Brand, FontSizes, FontWeights, BorderRadius, Spacing } from '@/constants/theme';
-import { useTheme } from '@/hooks/use-theme';
+import { Ionicons } from '@expo/vector-icons';
+import { Brand, BorderRadius, Spacing } from '@/constants/theme';
 
 interface FloatingChatButtonProps {
   bottomOffset?: number;
@@ -13,7 +12,6 @@ interface FloatingChatButtonProps {
 export function FloatingChatButton({ bottomOffset = 80 }: FloatingChatButtonProps) {
   const router = useRouter();
   const pathname = usePathname();
-  const theme = useTheme();
 
   // Ẩn nút nếu đang ở chính trang chat
   if (pathname === '/chat') {

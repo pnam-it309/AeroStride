@@ -56,7 +56,7 @@ const iconMap = {
 
             <!-- List -->
             <v-list v-else class="pa-0 notification-list" lines="two">
-                <v-list-item v-for="(item, i) in notifications" :key="item.id" class="notification-item pa-5" :active="item.isNew">
+                <v-list-item v-for="item in notifications" :key="item.id" class="notification-item pa-5" :active="item.isNew">
                     <template v-slot:prepend>
                         <div class="icon-wrapper mr-4" :style="`background-color: var(--v-${item.color}-lighten-5)`">
                             <div class="icon-inner" :style="`background-color: var(--v-${item.color}-lighten-4)`">

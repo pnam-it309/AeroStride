@@ -1,5 +1,7 @@
 package com.example.be.core.admin.nhanvien.service.impl;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.core.admin.nhanvien.model.request.AdminNhanVienRequest;
 import com.example.be.core.admin.nhanvien.model.response.AdminNhanVienResponse;
 import com.example.be.core.admin.nhanvien.repository.AdminNhanVienRepository;
@@ -152,14 +154,14 @@ public class AdminNhanVienServiceImpl implements AdminNhanVienService {
                 .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy nhân viên"));
         try {
             if (image == null || image.isEmpty()) {
-                throw new RuntimeException("Hình ảnh không hợp lệ");
+                throw new BusinessException("Hình ảnh không hợp lệ");
             }
             byte[] bytes = image.getBytes();
             String base64Image = java.util.Base64.getEncoder().encodeToString(bytes);
             nv.setFaceEncoding("data:image/jpeg;base64," + base64Image);
             adminNhanVienRepository.save(nv);
         } catch (java.io.IOException e) {
-            throw new RuntimeException("Lỗi khi xử lý hình ảnh", e);
+            throw new BusinessException("Lỗi khi xử lý hình ảnh", e);
         }
     }
 

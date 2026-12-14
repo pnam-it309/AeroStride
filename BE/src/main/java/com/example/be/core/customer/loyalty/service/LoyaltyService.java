@@ -19,6 +19,7 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class LoyaltyService {
 
     private final KhachHangRepository khachHangRepository;
@@ -55,6 +56,19 @@ public class LoyaltyService {
         kh.setHangThanhVien(calculateTier(updated));
         khachHangRepository.save(kh);
         return earned;
+    }
+
+    public Map<String, Object> getLoyaltySummaryByUsername(String username) {
+        KhachHang kh = khachHangRepository.findByTenTaiKhoan(username)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng."));
+        return getLoyaltySummary(kh);
+    }
+
+    @Transactional
+    public Map<String, Object> redeemVoucherByUsername(String username, String packageCode) {
+        KhachHang kh = khachHangRepository.findByTenTaiKhoan(username)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng."));
+        return redeemVoucher(kh, packageCode);
     }
 
     public Map<String, Object> getLoyaltySummary(KhachHang kh) {

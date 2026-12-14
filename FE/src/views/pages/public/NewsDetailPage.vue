@@ -9,6 +9,7 @@ import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { dichVuTinTuc } from '@/services/public/dichVuTinTuc';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 import { useToastStore } from '@/stores/toastStore';
+import { sanitizeHtml } from '@/utils/htmlSanitizer';
 
 const route = useRoute();
 const router = useRouter();
@@ -50,9 +51,7 @@ const fetchRelatedArticles = async (category, currentId) => {
     try {
         const res = await dichVuTinTuc.layDanhSachTinTuc({ category: 'Tất cả' });
         if (res?.data) {
-            relatedArticles.value = res.data
-                .filter((item) => String(item.id) !== String(currentId))
-                .slice(0, 3);
+            relatedArticles.value = res.data.filter((item) => String(item.id) !== String(currentId)).slice(0, 3);
         }
     } catch (e) {
         console.error('Lỗi tải bài viết liên quan:', e);
@@ -215,7 +214,15 @@ onMounted(() => {
                         </div>
 
                         <!-- Excerpt Box -->
-                        <div class="pa-5 text-subtitle-1 font-italic mb-8" style="background: var(--sw-accent-soft); border-left: 4px solid var(--sw-accent); color: var(--sw-title); border-radius: 2px">
+                        <div
+                            class="pa-5 text-subtitle-1 font-italic mb-8"
+                            style="
+                                background: var(--sw-accent-soft);
+                                border-left: 4px solid var(--sw-accent);
+                                color: var(--sw-title);
+                                border-radius: 2px;
+                            "
+                        >
                             "{{ article.excerpt }}"
                         </div>
 
@@ -223,15 +230,29 @@ onMounted(() => {
                         <v-img :src="article.image" height="450" cover class="rounded-2xl mb-8 shadow-sm"></v-img>
 
                         <!-- Article Body HTML -->
-                        <div class="article-detail-body text-slate-800 text-body-1 mb-12" v-html="article.content"></div>
+                        <div class="article-detail-body text-slate-800 text-body-1 mb-12" v-html="sanitizeHtml(article.content)"></div>
 
                         <!-- Interaction Bar -->
                         <div class="d-flex align-center justify-center ga-4 py-6 border-y bg-grey-lighten-5 rounded-xl mb-10">
                             <span class="font-weight-bold text-slate-700">Bài viết có hữu ích với bạn?</span>
-                            <v-btn color="error" variant="flat" rounded="pill" prepend-icon="mdi-heart" class="font-weight-bold px-6" @click="handleLike">
+                            <v-btn
+                                color="error"
+                                variant="flat"
+                                rounded="pill"
+                                prepend-icon="mdi-heart"
+                                class="font-weight-bold px-6"
+                                @click="handleLike"
+                            >
                                 Thích bài viết ({{ article.likes }})
                             </v-btn>
-                            <v-btn color="primary" variant="outlined" rounded="pill" prepend-icon="mdi-content-copy" class="font-weight-bold px-6" @click="copyArticleLink">
+                            <v-btn
+                                color="primary"
+                                variant="outlined"
+                                rounded="pill"
+                                prepend-icon="mdi-content-copy"
+                                class="font-weight-bold px-6"
+                                @click="copyArticleLink"
+                            >
                                 Chia sẻ
                             </v-btn>
                         </div>
@@ -322,7 +343,9 @@ onMounted(() => {
                                     <v-img :src="rel.image" height="160" cover></v-img>
                                     <v-card-text class="pa-4 d-flex flex-column flex-grow-1">
                                         <div class="text-caption text-slate-400 mb-1">{{ rel.date }}</div>
-                                        <h4 class="text-subtitle-1 font-weight-bold text-slate-900 line-clamp-2 mb-2 hover-text-blue">{{ rel.title }}</h4>
+                                        <h4 class="text-subtitle-1 font-weight-bold text-slate-900 line-clamp-2 mb-2 hover-text-blue">
+                                            {{ rel.title }}
+                                        </h4>
                                         <p class="text-caption text-slate-500 line-clamp-2 mt-auto mb-0">{{ rel.excerpt }}</p>
                                     </v-card-text>
                                 </v-card>
@@ -365,7 +388,9 @@ onMounted(() => {
     border: 1px solid var(--sw-border) !important;
     border-radius: 2px !important;
     box-shadow: none !important;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
     &:hover {
         transform: translateY(-4px);
         border-color: var(--sw-accent) !important;

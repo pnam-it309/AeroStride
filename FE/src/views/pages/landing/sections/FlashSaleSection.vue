@@ -56,7 +56,7 @@ const seconds = computed(() => {
 
 const startCountdown = () => {
     if (timerInterval) clearInterval(timerInterval);
-    
+
     timerInterval = setInterval(() => {
         if (remainingSeconds.value > 0) {
             remainingSeconds.value--;
@@ -114,9 +114,7 @@ onBeforeUnmount(() => {
                         </div>
                         <div>
                             <div class="d-flex align-center flex-wrap justify-center justify-md-start gap-2 mb-1">
-                                <h2 class="text-h4 font-weight-black text-white tracking-tight uppercase mb-0">
-                                    FLASH SALE GIỜ VÀNG
-                                </h2>
+                                <h2 class="text-h4 font-weight-black text-white tracking-tight uppercase mb-0">FLASH SALE GIỜ VÀNG</h2>
                                 <v-chip
                                     v-if="flashSale.khungGio"
                                     color="amber-lighten-4"
@@ -127,7 +125,11 @@ onBeforeUnmount(() => {
                                 </v-chip>
                             </div>
                             <p class="text-subtitle-1 text-amber-100 font-weight-medium mb-0">
-                                {{ flashSale.isHappening ? 'Ưu đãi cực sốc - Số lượng có hạn - Săn ngay kẻo lỡ!' : 'Khung giờ vàng sắp diễn ra, chuẩn bị săn deal!' }}
+                                {{
+                                    flashSale.isHappening
+                                        ? 'Ưu đãi cực sốc - Số lượng có hạn - Săn ngay kẻo lỡ!'
+                                        : 'Khung giờ vàng sắp diễn ra, chuẩn bị săn deal!'
+                                }}
                             </p>
                         </div>
                     </div>
@@ -159,14 +161,7 @@ onBeforeUnmount(() => {
                 <!-- Products Carousel / Grid -->
                 <div class="flash-sale-products-body pa-6 pa-md-8">
                     <v-row>
-                        <v-col
-                            v-for="item in flashSale.items"
-                            :key="item.id"
-                            cols="12"
-                            sm="6"
-                            md="4"
-                            lg="3"
-                        >
+                        <v-col v-for="item in flashSale.items" :key="item.id" cols="12" sm="6" md="4" lg="3">
                             <v-card
                                 class="flash-product-card rounded-2xl overflow-hidden h-100 d-flex flex-column transition-all cursor-pointer"
                                 elevation="2"
@@ -209,7 +204,10 @@ onBeforeUnmount(() => {
                                         <div class="text-caption font-weight-bold text-slate-400 uppercase tracking-wider mb-1">
                                             {{ item.tenThuongHieu || 'AeroStride' }}
                                         </div>
-                                        <h3 class="text-subtitle-1 font-weight-bold text-slate-900 line-clamp-1 mb-1" :title="item.tenSanPham">
+                                        <h3
+                                            class="text-subtitle-1 font-weight-bold text-slate-900 line-clamp-1 mb-1"
+                                            :title="item.tenSanPham"
+                                        >
                                             {{ item.tenSanPham }}
                                         </h3>
                                         <div class="d-flex align-center gap-2 mb-3">
@@ -235,14 +233,18 @@ onBeforeUnmount(() => {
 
                                         <!-- Progress Bar of Sold Items -->
                                         <div class="stock-progress-box mb-3">
-                                            <div class="d-flex justify-space-between text-caption font-weight-bold text-amber-darken-4 mb-1">
+                                            <div
+                                                class="d-flex justify-space-between text-caption font-weight-bold text-amber-darken-4 mb-1"
+                                            >
                                                 <span>🔥 Đã bán {{ item.daBan || 12 }} đôi</span>
                                                 <span>Còn {{ item.soLuong || 5 }} đôi</span>
                                             </div>
                                             <div class="progress-bar-track">
                                                 <div
                                                     class="progress-bar-fill"
-                                                    :style="{ width: `${Math.min(100, Math.max(25, (item.daBan / ((item.daBan || 12) + (item.soLuong || 5))) * 100))}%` }"
+                                                    :style="{
+                                                        width: `${Math.min(100, Math.max(25, (item.daBan / ((item.daBan || 12) + (item.soLuong || 5))) * 100))}%`
+                                                    }"
                                                 ></div>
                                             </div>
                                         </div>
@@ -308,8 +310,13 @@ onBeforeUnmount(() => {
 }
 
 @keyframes flashGlow {
-    0%, 100% { transform: scale(1); }
-    50% { transform: scale(1.06); }
+    0%,
+    100% {
+        transform: scale(1);
+    }
+    50% {
+        transform: scale(1.06);
+    }
 }
 
 .countdown-wrapper {
@@ -362,7 +369,9 @@ onBeforeUnmount(() => {
     border: 1px solid #e6e1d8;
     border-radius: 2px !important;
     box-shadow: none !important;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .flash-product-card:hover {

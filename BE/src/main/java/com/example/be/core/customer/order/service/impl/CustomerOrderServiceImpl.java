@@ -13,10 +13,12 @@ import com.example.be.infrastructure.constants.DeliveryMethod;
 import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.infrastructure.constants.HinhThucPhieuGiamGia;
 import com.example.be.infrastructure.constants.PaymentConstants;
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.utils.CodeUtils;
 import com.example.be.utils.DiscountPriceUtils;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -108,7 +110,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
         // 2. Validate và lấy chi tiết sản phẩm
         if (request.getItems() == null || request.getItems().isEmpty()) {
-            throw new RuntimeException("Giỏ hàng chưa có sản phẩm để đặt hàng.");
+            throw new BusinessException("Giỏ hàng chưa có sản phẩm để đặt hàng.");
         }
 
         List<ChiTietSanPham> variants = new ArrayList<>();
@@ -126,18 +128,18 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
         for (CustomerOrderCheckoutRequest.CartItem item : request.getItems()) {
             if (item.getSoLuong() == null || item.getSoLuong() <= 0) {
-                throw new RuntimeException("Số lượng sản phẩm trong giỏ hàng không hợp lệ (phải lớn hơn 0).");
+                throw new BusinessException("Số lượng sản phẩm trong giỏ hàng không hợp lệ (phải lớn hơn 0).");
             }
 
             ChiTietSanPham ctsp = chiTietSanPhamRepository.findById(item.getIdChiTietSanPham())
-                    .orElseThrow(() -> new RuntimeException("Sản phẩm không tồn tại: " + item.getIdChiTietSanPham()));
+                    .orElseThrow(() -> new BusinessException("Sản phẩm không tồn tại: " + item.getIdChiTietSanPham()));
 
             if (Boolean.TRUE.equals(ctsp.getXoaMem()) || (ctsp.getTrangThai() != null && ctsp.getTrangThai() != TrangThai.DANG_HOAT_DONG)) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
-                throw new RuntimeException("Không thể đặt hàng vì sản phẩm '" + tenSP + "' đã ngừng hoạt động.");
+                throw new BusinessException("Không thể đặt hàng vì sản phẩm '" + tenSP + "' đã ngừng hoạt động.");
             }
             if (ctsp.getSanPham() != null && (Boolean.TRUE.equals(ctsp.getSanPham().getXoaMem()) || (ctsp.getSanPham().getTrangThai() != null && ctsp.getSanPham().getTrangThai() != TrangThai.DANG_HOAT_DONG))) {
-                throw new RuntimeException("Không thể đặt hàng vì sản phẩm '" + ctsp.getSanPham().getTen() + "' đã ngừng hoạt động.");
+                throw new BusinessException("Không thể đặt hàng vì sản phẩm '" + ctsp.getSanPham().getTen() + "' đã ngừng hoạt động.");
             }
 
             // Giá thực tế sau đợt giảm giá của biến thể
@@ -147,12 +149,12 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
             if (item.getGiaDuKien() != null && giaHienThoi.compareTo(item.getGiaDuKien()) != 0) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
-                throw new RuntimeException("Giá của sản phẩm '" + tenSP + "' đã thay đổi từ đợt giảm giá. Vui lòng tải lại giỏ hàng để cập nhật giá mới nhất.");
+                throw new BusinessException("Giá của sản phẩm '" + tenSP + "' đã thay đổi từ đợt giảm giá. Vui lòng tải lại giỏ hàng để cập nhật giá mới nhất.");
             }
 
             if (ctsp.getSoLuong() < item.getSoLuong()) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
-                throw new RuntimeException("Sản phẩm '" + tenSP + "' chỉ còn " + ctsp.getSoLuong() + " sản phẩm");
+                throw new BusinessException("Sản phẩm '" + tenSP + "' chỉ còn " + ctsp.getSoLuong() + " sản phẩm");
             }
 
             variants.add(ctsp);
@@ -176,26 +178,26 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         PhieuGiamGia voucher = null;
         if (request.getIdPhieuGiamGia() != null && !request.getIdPhieuGiamGia().isBlank()) {
             voucher = phieuGiamGiaRepository.findById(request.getIdPhieuGiamGia())
-                    .orElseThrow(() -> new RuntimeException("Voucher không tồn tại"));
+                    .orElseThrow(() -> new BusinessException("Voucher không tồn tại"));
 
             // Validate voucher
             if (voucher.getTrangThai() != com.example.be.infrastructure.constants.TrangThai.DANG_HOAT_DONG) {
-                throw new RuntimeException("Voucher đã bị ngừng hoạt động");
+                throw new BusinessException("Voucher đã bị ngừng hoạt động");
             }
 
             long now = System.currentTimeMillis();
             if (voucher.getNgayBatDau() != null && now < voucher.getNgayBatDau()) {
-                throw new RuntimeException("Voucher chưa đến thời gian sử dụng");
+                throw new BusinessException("Voucher chưa đến thời gian sử dụng");
             }
             if (voucher.getNgayKetThuc() != null && now > voucher.getNgayKetThuc()) {
-                throw new RuntimeException("Voucher đã hết hạn");
+                throw new BusinessException("Voucher đã hết hạn");
             }
             // Quy ước dữ liệu: -1 là phiếu vô hạn, 0 mới là đã hết lượt.
             if (voucher.getSoLuong() != null && voucher.getSoLuong() == 0) {
-                throw new RuntimeException("Voucher đã hết lượt sử dụng");
+                throw new BusinessException("Voucher đã hết lượt sử dụng");
             }
             if (voucher.getDonHangToiThieu() != null && tongTien.compareTo(voucher.getDonHangToiThieu()) < 0) {
-                throw new RuntimeException("Đơn hàng chưa đạt giá trị tối thiểu để áp dụng voucher");
+                throw new BusinessException("Đơn hàng chưa đạt giá trị tối thiểu để áp dụng voucher");
             }
 
             // Tính tiền giảm
@@ -209,10 +211,13 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 tienGiam = voucher.getSoTienGiam();
             }
 
-            // Trừ số lượng voucher
+            // Trừ số lượng voucher atomic để chống overspend khi checkout đồng thời
             if (voucher.getSoLuong() != null && voucher.getSoLuong() > 0) {
+                int updated = phieuGiamGiaRepository.decrementQuantityIfAvailable(voucher.getId());
+                if (updated == 0) {
+                    throw new BusinessException("Voucher đã hết lượt sử dụng");
+                }
                 voucher.setSoLuong(voucher.getSoLuong() - 1);
-                phieuGiamGiaRepository.save(voucher);
             }
         }
 
@@ -262,7 +267,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             int soLuong = quantityMap.get(ctsp.getId());
             if (ctsp.getSoLuong() == null || ctsp.getSoLuong() < soLuong) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
-                throw new RuntimeException("Sản phẩm '" + tenSP + "' không đủ số lượng trong kho. Vui lòng tải lại giỏ hàng.");
+                throw new BusinessException("Sản phẩm '" + tenSP + "' không đủ số lượng trong kho. Vui lòng tải lại giỏ hàng.");
             }
 
             HoaDonChiTiet hdct = HoaDonChiTiet.builder()
@@ -321,7 +326,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     @Transactional(readOnly = true)
     public List<CustomerOrderResponse> getMyOrders(String username, String trangThai, String keyword) {
         KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin khách hàng"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng"));
 
         List<HoaDon> hoaDons = hoaDonRepository.findByKhachHangIdOrderByNgayTaoDesc(khachHang.getId()).stream()
                 .filter(hd -> hd.getOrderType() == OrderType.ONLINE
@@ -357,48 +362,26 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     @Override
     @Transactional(readOnly = true)
     public CustomerOrderResponse getOrderDetail(String id, String username) {
-        HoaDon hoaDon = hoaDonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
-
-        // Nếu người dùng đã đăng nhập, kiểm tra quyền sở hữu đơn hàng
-        if (username != null && !username.isBlank() && !"anonymousUser".equals(username)) {
-            KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username).orElse(null);
-            if (khachHang != null && hoaDon.getKhachHang() != null
-                    && !hoaDon.getKhachHang().getId().equals(khachHang.getId())) {
-                throw new RuntimeException("Bạn không có quyền xem đơn hàng này");
-            }
-        }
-
+        HoaDon hoaDon = findOwnedOrder(id, username);
         return mapToResponse(hoaDon, null);
     }
 
-    // Tra cứu đơn hàng công khai bằng mã đơn hàng HOẶC số điện thoại (không bắt buộc cả hai)
+    // Tra cứu đơn hàng công khai yêu cầu đồng thời Mã đơn hàng VÀ Số điện thoại nhận hàng để chống IDOR
     @Override
     @Transactional(readOnly = true)
     public CustomerOrderResponse trackOrder(String maHoaDon, String soDienThoai) {
         boolean hasCode = maHoaDon != null && !maHoaDon.isBlank();
         boolean hasPhone = soDienThoai != null && !soDienThoai.isBlank();
 
-        if (!hasCode && !hasPhone) {
-            throw new RuntimeException("Vui lòng nhập Mã đơn hàng hoặc Số điện thoại để tra cứu.");
+        if (!hasCode || !hasPhone) {
+            throw new BusinessException("Vui lòng nhập đầy đủ Mã đơn hàng và Số điện thoại để tra cứu.");
         }
 
-        HoaDon hoaDon;
-        if (hasCode && hasPhone) {
-            hoaDon = hoaDonRepository.findByMaHoaDon(maHoaDon.trim())
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng với mã: " + maHoaDon));
-            if (hoaDon.getSoDienThoaiNguoiNhan() == null || !hoaDon.getSoDienThoaiNguoiNhan().trim().equals(soDienThoai.trim())) {
-                throw new RuntimeException("Số điện thoại không khớp với thông tin đơn hàng này.");
-            }
-        } else if (hasCode) {
-            hoaDon = hoaDonRepository.findByMaHoaDon(maHoaDon.trim())
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng với mã: " + maHoaDon));
-        } else {
-            List<HoaDon> list = hoaDonRepository.findAllBySoDienThoaiOrderByNgayTaoDesc(soDienThoai.trim());
-            if (list.isEmpty()) {
-                throw new RuntimeException("Không tìm thấy đơn hàng nào thuộc số điện thoại: " + soDienThoai);
-            }
-            hoaDon = list.get(0);
+        HoaDon hoaDon = hoaDonRepository.findByMaHoaDon(maHoaDon.trim())
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đơn hàng với mã: " + maHoaDon, HttpStatus.NOT_FOUND));
+        if (hoaDon.getSoDienThoaiNguoiNhan() == null
+                || !hoaDon.getSoDienThoaiNguoiNhan().trim().equals(soDienThoai.trim())) {
+            throw new BusinessException("Số điện thoại không khớp với thông tin đơn hàng này.", HttpStatus.FORBIDDEN);
         }
 
         return mapToResponse(hoaDon, null);
@@ -409,17 +392,17 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     @Transactional
     public void cancelOrder(String id, String username) {
         HoaDon hoaDon = hoaDonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đơn hàng"));
 
         KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin khách hàng"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng"));
 
         if (hoaDon.getKhachHang() == null || !hoaDon.getKhachHang().getId().equals(khachHang.getId())) {
-            throw new RuntimeException("Bạn không có quyền hủy đơn hàng này");
+            throw new BusinessException("Bạn không có quyền hủy đơn hàng này");
         }
 
         if (hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
-            throw new RuntimeException("Chỉ có thể hủy đơn hàng ở trạng thái 'Chờ xác nhận'");
+            throw new BusinessException("Chỉ có thể hủy đơn hàng ở trạng thái 'Chờ xác nhận'");
         }
 
         // Hoàn tồn kho — không cần hoàn vì ở trạng thái 'Chờ xác nhận' kho CHƯA bị trừ (chỉ trừ khi Admin xác nhận).
@@ -480,11 +463,11 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         HoaDon hoaDon = findOwnedOrder(id, username);
 
         if (hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
-            throw new RuntimeException("Chỉ có thể sửa thông tin khi đơn hàng đang ở trạng thái 'Chờ xác nhận'");
+            throw new BusinessException("Chỉ có thể sửa thông tin khi đơn hàng đang ở trạng thái 'Chờ xác nhận'");
         }
 
         if (hasUpdatedShippingInfo(hoaDon)) {
-            throw new RuntimeException("Thông tin nhận hàng của đơn hàng chỉ được phép thay đổi 1 lần duy nhất.");
+            throw new BusinessException("Thông tin nhận hàng của đơn hàng chỉ được phép thay đổi 1 lần duy nhất.");
         }
 
         String oldTen = hoaDon.getTenNguoiNhan();
@@ -537,10 +520,10 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         HoaDon hoaDon = findOwnedOrder(id, username);
 
         if (hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
-            throw new RuntimeException("Chỉ có thể sửa sản phẩm khi đơn hàng đang ở trạng thái 'Chờ xác nhận'");
+            throw new BusinessException("Chỉ có thể sửa sản phẩm khi đơn hàng đang ở trạng thái 'Chờ xác nhận'");
         }
         if (request.getItems() == null || request.getItems().isEmpty()) {
-            throw new RuntimeException("Đơn hàng phải còn ít nhất 1 sản phẩm");
+            throw new BusinessException("Đơn hàng phải còn ít nhất 1 sản phẩm");
         }
 
         BigDecimal tongTienCu = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : BigDecimal.ZERO;
@@ -560,16 +543,16 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         for (CustomerUpdateItemsRequest.Item item : request.getItems()) {
             HoaDonChiTiet hdct = hdctByVariant.get(item.getIdChiTietSanPham());
             if (hdct == null) {
-                throw new RuntimeException("Sản phẩm không thuộc đơn hàng này");
+                throw new BusinessException("Sản phẩm không thuộc đơn hàng này");
             }
             if (item.getSoLuong() == null || item.getSoLuong() < 1) {
-                throw new RuntimeException("Số lượng mỗi sản phẩm phải tối thiểu là 1");
+                throw new BusinessException("Số lượng mỗi sản phẩm phải tối thiểu là 1");
             }
 
             ChiTietSanPham ctsp = hdct.getChiTietSanPham();
             if (ctsp.getSoLuong() < item.getSoLuong()) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
-                throw new RuntimeException("Sản phẩm '" + tenSP + "' chỉ còn " + ctsp.getSoLuong() + " sản phẩm");
+                throw new BusinessException("Sản phẩm '" + tenSP + "' chỉ còn " + ctsp.getSoLuong() + " sản phẩm");
             }
 
             // Phát hiện & áp dụng đổi giá (giống bán hàng tại quầy)
@@ -637,16 +620,13 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .anyMatch(gd -> gd.getTrangThai() == TrangThai.NGUNG_HOAT_DONG
                         && gd.getMaGiaoDichNgoai() != null && !gd.getMaGiaoDichNgoai().isBlank());
         if (daThanhToan) {
-            throw new RuntimeException("Đơn hàng này đã được thanh toán thành công");
+            throw new BusinessException("Đơn hàng này đã được thanh toán thành công");
         }
         if (hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
-            throw new RuntimeException("Chỉ có thể thanh toán lại khi đơn đang ở trạng thái 'Chờ xác nhận'");
+            throw new BusinessException("Chỉ có thể thanh toán lại khi đơn đang ở trạng thái 'Chờ xác nhận'");
         }
 
         BigDecimal amount = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : hoaDon.getTongTien();
-        if (hoaDon.getPhiVanChuyen() != null) {
-            amount = amount.add(hoaDon.getPhiVanChuyen());
-        }
         com.example.be.core.payment.dto.PaymentRequest payReq = com.example.be.core.payment.dto.PaymentRequest.builder()
                 .amount(amount)
                 .orderId(hoaDon.getId())
@@ -704,19 +684,17 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
     // Tìm đơn hàng và xác thực quyền sở hữu của khách hàng đang đăng nhập
     private HoaDon findOwnedOrder(String id, String username) {
+        if (username == null || username.isBlank() || "anonymousUser".equals(username)) {
+            throw new BusinessException("Vui lòng đăng nhập để thao tác đơn hàng này", HttpStatus.UNAUTHORIZED);
+        }
         HoaDon hoaDon = hoaDonRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy đơn hàng"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy đơn hàng", HttpStatus.NOT_FOUND));
 
-        if (hoaDon.getKhachHang() != null) {
-            if (username == null || "anonymousUser".equals(username)) {
-                throw new RuntimeException("Bạn không có quyền thao tác đơn hàng này");
-            }
-            KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username)
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy thông tin khách hàng"));
+        KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng", HttpStatus.NOT_FOUND));
 
-            if (!hoaDon.getKhachHang().getId().equals(khachHang.getId())) {
-                throw new RuntimeException("Bạn không có quyền thao tác đơn hàng này");
-            }
+        if (hoaDon.getKhachHang() == null || !hoaDon.getKhachHang().getId().equals(khachHang.getId())) {
+            throw new BusinessException("Bạn không có quyền thao tác đơn hàng này", HttpStatus.FORBIDDEN);
         }
         return hoaDon;
     }
@@ -928,7 +906,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     @Override
     public com.example.be.core.customer.order.model.response.CustomerOrderStatsResponse getMyOrderStats(String username) {
         KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy khách hàng"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy khách hàng"));
 
         List<HoaDon> allOrders = hoaDonRepository.findByKhachHangId(khachHang.getId());
 

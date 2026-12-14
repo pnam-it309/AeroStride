@@ -213,8 +213,9 @@ onUnmounted(() => {
 
                             <div class="nav-controls mt-10">
                                 <div class="page-num">
-                                    <span class="current">{{ currentIndex + 1 }}</span
-                                    ><span class="total"> / {{ decoratedProducts.length }}</span>
+                                    <span class="current">{{ currentIndex + 1 }}</span><span class="total">
+                                        / {{ decoratedProducts.length }}</span
+                                    >
                                 </div>
                                 <div class="nav-btns">
                                     <v-btn
@@ -224,7 +225,14 @@ onUnmounted(() => {
                                         class="mr-2"
                                         @click="prevProduct"
                                     ></v-btn>
-                                    <v-btn icon="mdi-chevron-right" variant="flat" color="#3a3835" rounded="0" class="text-white" @click="nextProduct"></v-btn>
+                                    <v-btn
+                                        icon="mdi-chevron-right"
+                                        variant="flat"
+                                        color="#3a3835"
+                                        rounded="0"
+                                        class="text-white"
+                                        @click="nextProduct"
+                                    ></v-btn>
                                 </div>
                                 <div class="mt-4" style="width: 100%">
                                     <v-btn
@@ -256,5 +264,5 @@ onUnmounted(() => {
 </template>
 
 <style scoped lang="scss">
-@import '@/scss/pages/landing/_how-section.scss';
+@use '@/scss/pages/landing/_how-section.scss' as *;
 </style>

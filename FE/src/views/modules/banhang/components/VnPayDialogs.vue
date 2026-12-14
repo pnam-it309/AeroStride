@@ -120,9 +120,16 @@ const handleRetryQr = () => {
 
                 <div v-else class="w-100 d-flex flex-column align-center">
                     <!-- Countdown timer display -->
-                    <div class="d-flex align-center justify-center ga-1.5 mb-4 px-4 py-1.5 rounded-pill border" style="background: #fffbeb; border-color: #fde68a !important; font-size: 13px; color: #92400e">
+                    <div
+                        class="d-flex align-center justify-center ga-1.5 mb-4 px-4 py-1.5 rounded-pill border"
+                        style="background: #fffbeb; border-color: #fde68a !important; font-size: 13px; color: #92400e"
+                    >
                         <v-icon size="16" color="#d97706">mdi-clock-outline</v-icon>
-                        <span>Tự động đóng sau: <strong class="text-error font-weight-bold">{{ formatTime(countdown) }}</strong> ({{ countdown }}s)</span>
+                        <span
+                            >Tự động đóng sau: <strong class="text-error font-weight-bold">{{ formatTime(countdown) }}</strong> ({{
+                                countdown
+                            }}s)</span
+                        >
                     </div>
 
                     <template v-if="vnpayMethod === 'QR'">

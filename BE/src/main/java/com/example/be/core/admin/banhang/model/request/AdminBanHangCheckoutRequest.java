@@ -38,7 +38,7 @@ public class AdminBanHangCheckoutRequest {
     /** Kenh nhan hang: TAI_QUAY hoac GIAO_HANG. */
     private OrderType orderType;
     private DeliveryMethod deliveryMethod;
-    @Deprecated
+    // Legacy field: FE va hoa don cu van doc/gui loaiDon; nguon chinh la orderType + deliveryMethod.
     private String loaiDon;
     @Size(max = 500, message = "Ghi chú không được vượt quá 500 ký tự.")
     private String ghiChu;

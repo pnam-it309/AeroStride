@@ -27,7 +27,6 @@ const router = useRouter();
 const { addNotification } = useNotifications();
 const uiStore = useUIStore();
 
-
 const saving = ref(false);
 const isEditMode = ref(false);
 const isDetailView = computed(() => route.path.includes('/detail') || route.query.view === 'true');
@@ -57,17 +56,8 @@ const TRANG_THAI_OPTIONS = [
 ];
 
 // Address Selection Logic
-const {
-    provinces,
-    districts,
-    wards,
-    loadingLocations,
-    fetchProvinces,
-    fetchDistricts,
-    fetchWards,
-    cleanName,
-    matchLocation
-} = useLocation();
+const { provinces, districts, wards, loadingLocations, fetchProvinces, fetchDistricts, fetchWards, cleanName, matchLocation } =
+    useLocation();
 
 const isApplyingAddress = ref(false);
 
@@ -276,7 +266,11 @@ const handleSave = () => {
     const phoneRegex = /^(0[35789])[0-9]{8}$/;
     const phoneClean = String(phone).trim();
     if (!phoneRegex.test(phoneClean) || phoneClean.length !== 10) {
-        addNotification({ title: 'Lỗi', subtitle: 'Số điện thoại không hợp lệ (gồm 10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09)', color: 'error' });
+        addNotification({
+            title: 'Lỗi',
+            subtitle: 'Số điện thoại không hợp lệ (gồm 10 chữ số, bắt đầu bằng 03, 05, 07, 08, 09)',
+            color: 'error'
+        });
         return;
     }
 
@@ -440,9 +434,7 @@ const phoneRules = [
     (v) => /^(0[35789])[0-9]{8}$/.test(v) || 'Số điện thoại phải gồm 10 chữ số và bắt đầu bằng 03, 05, 07, 08, 09'
 ];
 
-const roleRules = [
-    (v) => !!v || 'Vui lòng chọn vai trò/phân quyền'
-];
+const roleRules = [(v) => !!v || 'Vui lòng chọn vai trò/phân quyền'];
 
 const detailAddressRules = [
     (v) => !!v || 'Vui lòng nhập địa chỉ chi tiết',
@@ -565,7 +557,6 @@ onMounted(async () => {
                 </v-card-actions>
             </v-card>
         </v-dialog>
-
 
         <v-row class="pb-16">
             <v-col cols="12" lg="8">
@@ -779,7 +770,14 @@ onMounted(async () => {
                                 <v-icon color="white" size="20">mdi-camera-plus</v-icon>
                             </div>
                         </div>
-                        <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh đại diện nhân viên" @change="onFileChange" />
+                        <input
+                            type="file"
+                            ref="fileInput"
+                            class="d-none"
+                            accept="image/*"
+                            aria-label="Tải ảnh đại diện nhân viên"
+                            @change="onFileChange"
+                        />
 
                         <div v-if="!isDetailView" class="text-left">
                             <div class="field-label">Liên kết ảnh (URL)</div>

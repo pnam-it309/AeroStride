@@ -235,16 +235,15 @@ const handleSaveAddress = async () => {
 
     const phoneRegex = /^(0[35789])[0-9]{8}$/;
     if (!phoneRegex.test(phone)) {
-        addNotification({ title: 'SĐT không hợp lệ', subtitle: 'Số điện thoại phải có 10 chữ số và bắt đầu bằng 03, 05, 07, 08, hoặc 09.', color: 'warning' });
+        addNotification({
+            title: 'SĐT không hợp lệ',
+            subtitle: 'Số điện thoại phải có 10 chữ số và bắt đầu bằng 03, 05, 07, 08, hoặc 09.',
+            color: 'warning'
+        });
         return;
     }
 
-    if (
-        !newAddressForm.value.tinh ||
-        !newAddressForm.value.thanhPho ||
-        !newAddressForm.value.phuongXa ||
-        !detail
-    ) {
+    if (!newAddressForm.value.tinh || !newAddressForm.value.thanhPho || !newAddressForm.value.phuongXa || !detail) {
         addNotification({
             title: 'Thiếu địa chỉ',
             subtitle: 'Vui lòng chọn đầy đủ Tỉnh/Thành, Quận/Huyện, Phường/Xã và Địa chỉ chi tiết.',

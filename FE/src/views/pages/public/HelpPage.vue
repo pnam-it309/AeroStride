@@ -100,9 +100,7 @@ const filteredFaqs = computed(() => {
         .map((section) => {
             if (!kw) return section;
             const titleMatch = normalizeText(section.title).includes(kw);
-            const matchedItems = section.items.filter(
-                (item) => normalizeText(item.q).includes(kw) || normalizeText(item.a).includes(kw)
-            );
+            const matchedItems = section.items.filter((item) => normalizeText(item.q).includes(kw) || normalizeText(item.a).includes(kw));
             if (titleMatch && matchedItems.length === 0) return section;
             return { ...section, items: matchedItems };
         })
@@ -191,23 +189,40 @@ onMounted(() => {
                         </v-btn>
                     </div>
 
-                    <div v-if="filteredFaqs.length === 0" class="text-center pa-10 bg-white mb-10" style="border: 1px solid var(--sw-border); border-radius: 2px">
+                    <div
+                        v-if="filteredFaqs.length === 0"
+                        class="text-center pa-10 bg-white mb-10"
+                        style="border: 1px solid var(--sw-border); border-radius: 2px"
+                    >
                         <v-icon size="48" color="#757069" class="mb-3">mdi-help-circle-outline</v-icon>
                         <p class="text-subtitle-1 font-weight-bold mb-2" style="color: var(--sw-title)">Không tìm thấy câu hỏi phù hợp</p>
                         <p class="text-body-2 mb-4" style="color: var(--sw-muted)">Thử từ khóa khác hoặc xem toàn bộ câu hỏi thường gặp.</p>
-                        <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none font-weight-bold text-white" @click="resetHelpFilters">
+                        <v-btn
+                            color="#4a7c59"
+                            variant="flat"
+                            rounded="0"
+                            class="text-none font-weight-bold text-white"
+                            @click="resetHelpFilters"
+                        >
                             Đặt lại bộ lọc
                         </v-btn>
                     </div>
 
                     <div v-for="(section, idx) in filteredFaqs" :key="idx" class="mb-10">
                         <h3 class="text-h6 font-weight-bold mb-4" style="color: var(--sw-accent)">{{ section.title }}</h3>
-                        <v-expansion-panels variant="accordion" class="overflow-hidden" style="border: 1px solid var(--sw-border); border-radius: 2px">
+                        <v-expansion-panels
+                            variant="accordion"
+                            class="overflow-hidden"
+                            style="border: 1px solid var(--sw-border); border-radius: 2px"
+                        >
                             <v-expansion-panel v-for="(item, itemIdx) in section.items" :key="itemIdx" elevation="0" class="border-b">
                                 <v-expansion-panel-title class="font-weight-bold text-body-1 py-4" style="color: var(--sw-title)">
                                     {{ item.q }}
                                 </v-expansion-panel-title>
-                                <v-expansion-panel-text class="text-body-1 pt-4 pb-4 leading-relaxed" style="background: var(--sw-surface); color: var(--sw-ink-2)">
+                                <v-expansion-panel-text
+                                    class="text-body-1 pt-4 pb-4 leading-relaxed"
+                                    style="background: var(--sw-surface); color: var(--sw-ink-2)"
+                                >
                                     {{ item.a }}
                                 </v-expansion-panel-text>
                             </v-expansion-panel>
@@ -215,11 +230,29 @@ onMounted(() => {
                     </div>
 
                     <!-- Contact Banner -->
-                    <v-card class="pa-8 text-center mt-12" elevation="0" style="background: var(--sw-surface); border: 1px solid var(--sw-border); border-top: 3px solid var(--sw-accent); border-radius: 2px">
+                    <v-card
+                        class="pa-8 text-center mt-12"
+                        elevation="0"
+                        style="
+                            background: var(--sw-surface);
+                            border: 1px solid var(--sw-border);
+                            border-top: 3px solid var(--sw-accent);
+                            border-radius: 2px;
+                        "
+                    >
                         <v-icon size="48" color="#4a7c59" class="mb-4">mdi-headset</v-icon>
                         <h3 class="text-h5 font-weight-bold mb-2" style="color: var(--sw-title)">Vẫn cần hỗ trợ?</h3>
-                        <p class="text-body-1 mb-6" style="color: var(--sw-ink-2)">Đội ngũ chăm sóc khách hàng của chúng tôi luôn sẵn sàng 24/7</p>
-                        <v-btn color="#4a7c59" variant="flat" size="large" rounded="0" class="font-weight-bold text-none text-white px-8" to="/lien-he">
+                        <p class="text-body-1 mb-6" style="color: var(--sw-ink-2)">
+                            Đội ngũ chăm sóc khách hàng của chúng tôi luôn sẵn sàng 24/7
+                        </p>
+                        <v-btn
+                            color="#4a7c59"
+                            variant="flat"
+                            size="large"
+                            rounded="0"
+                            class="font-weight-bold text-none text-white px-8"
+                            to="/lien-he"
+                        >
                             Liên hệ ngay
                         </v-btn>
                     </v-card>
@@ -249,7 +282,9 @@ onMounted(() => {
 }
 
 .hover-card {
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
 }
 .hover-card:hover {
     transform: translateY(-4px);

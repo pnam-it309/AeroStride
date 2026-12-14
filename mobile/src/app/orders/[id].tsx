@@ -10,6 +10,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { openBrowserAsync } from 'expo-web-browser';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
+import { ORDER_STATUS } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
 import { useFeedback } from '@/context/FeedbackContext';
 import { orderService, type Order, type OrderItem } from '@/services/orderService';
@@ -64,7 +65,7 @@ export default function OrderDetailScreen() {
       const data = await orderService.getOrderDetail(id);
       setOrder(data);
 
-      if (data.trangThai === 'HOAN_THANH' && data.items?.length) {
+      if (data.trangThai === ORDER_STATUS.HOAN_THANH && data.items?.length) {
         try {
           const profile = await profileService.getMyProfile();
           if (profile?.id) {
@@ -399,7 +400,7 @@ export default function OrderDetailScreen() {
                     x{item.soLuong}
                   </Text>
                 </View>
-                {order.trangThai === 'HOAN_THANH' && (
+                {order.trangThai === ORDER_STATUS.HOAN_THANH && (
                   <View style={{ marginTop: Spacing.two, alignItems: 'flex-start' }}>
                     {eligibilityMap[item.idSanPham] ? (
                       <Pressable

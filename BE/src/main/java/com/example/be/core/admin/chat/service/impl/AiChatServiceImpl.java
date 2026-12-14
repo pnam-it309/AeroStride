@@ -11,6 +11,7 @@ import com.example.be.infrastructure.constants.ChatConstants;
 import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.infrastructure.constants.AiChatPrompts;
 import com.example.be.core.common.chat.local.service.AiLocalService;
+import com.example.be.infrastructure.exceptions.BusinessException;
 import lombok.extern.slf4j.Slf4j;
 import jakarta.annotation.PostConstruct;
 import org.springframework.util.StringUtils;
@@ -25,6 +26,7 @@ import org.springframework.http.MediaType;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.client.RestTemplate;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.concurrent.CompletableFuture;
@@ -53,6 +55,7 @@ import java.util.stream.Collectors;
  */
 @Slf4j
 @Service
+@Transactional(readOnly = true)
 public class AiChatServiceImpl implements AiChatService {
 
     private final AdminSanPhamService sanPhamService;
@@ -165,12 +168,14 @@ public class AiChatServiceImpl implements AiChatService {
 
     @Async
     @Override
+    @Transactional
     public void generateAndSendResponse(CuocHoiThoai conversation, String customerText) {
         generateAndSendResponse(conversation, customerText, null);
     }
 
     @Async
     @Override
+    @Transactional
     public void generateAndSendResponse(CuocHoiThoai conversation, String customerText, String imageBase64) {
         log.info("AI đang xử lý tin nhắn: {}", customerText);
 
@@ -826,12 +831,12 @@ public class AiChatServiceImpl implements AiChatService {
             Map<String, Object> message = (Map<String, Object>) firstChoice.get("message");
             String responseText = (String) message.get("content");
             if (responseText == null || responseText.isBlank()) {
-                throw new RuntimeException("Phản hồi từ OpenAI trống.");
+                throw new BusinessException("Phản hồi từ OpenAI trống.");
             }
             return responseText;
         } catch (Exception e) {
             log.warn("Không thể parse OpenAI response: {}", e.getMessage());
-            throw new RuntimeException("Lỗi phân tích cú pháp phản hồi từ OpenAI", e);
+            throw new BusinessException("Lỗi phân tích cú pháp phản hồi từ OpenAI", e);
         }
     }
 

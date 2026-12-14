@@ -126,19 +126,13 @@ watch(
     { deep: true }
 );
 
-watch(
-    activeOrderIndex,
-    (val) => {
-        banHangStore.activeOrderIndex = val;
-    }
-);
+watch(activeOrderIndex, (val) => {
+    banHangStore.activeOrderIndex = val;
+});
 
-watch(
-    vouchers,
-    (val) => {
-        banHangStore.vouchers = val;
-    }
-);
+watch(vouchers, (val) => {
+    banHangStore.vouchers = val;
+});
 
 // Dynamic Filter States for POS Products
 const maxProductPrice = ref(7000000);
@@ -146,12 +140,9 @@ const maxProductPrice = ref(7000000);
 // Right Column Fields
 const currentEmployeeDetail = ref(banHangStore.employeeDetail || null);
 
-watch(
-    currentEmployeeDetail,
-    (val) => {
-        banHangStore.employeeDetail = val;
-    }
-);
+watch(currentEmployeeDetail, (val) => {
+    banHangStore.employeeDetail = val;
+});
 
 const {
     customerSearch,
@@ -275,7 +266,8 @@ const fetchProductSuggestions = async () => {
 
     suggestionLoading.value = true;
     inFlightSuggestionOrderId = orderId;
-    inFlightSuggestionPromise = dichVuDonHang.getProductSuggestions(orderId)
+    inFlightSuggestionPromise = dichVuDonHang
+        .getProductSuggestions(orderId)
         .then((res) => {
             productSuggestions.value = res || [];
             showProductSuggestions.value = productSuggestions.value.length > 0;
@@ -1314,7 +1306,6 @@ async function calculateShippingFee() {
     return inFlightCalcFeePromise;
 }
 
-
 // Tự động tính lại phí ship GHN khi số lượng sản phẩm hoặc địa chỉ thay đổi
 watch([selectedOrderItemCount, () => recipientWard.value, () => recipientDistrict.value, isGiaoHang], () => {
     if (isGiaoHang.value && recipientWard.value && recipientDistrict.value && !isFreeShip.value) {
@@ -1525,7 +1516,7 @@ const onUpdateQty = async (item, delta, inputEventTarget = null) => {
     const existing = pendingQtyUpdates.get(updateKey);
 
     const originalQty = existing ? existing.originalQty : item.soLuong;
-    const originalStock = existing ? existing.originalStock : (item.soLuongTon || 0);
+    const originalStock = existing ? existing.originalStock : item.soLuongTon || 0;
     const currentOptimisticQty = item.soLuong;
     let newQty = currentOptimisticQty + delta;
 
@@ -1847,12 +1838,16 @@ const buildCheckoutPayload = (order, overrides = {}) => {
         return s.length > 0 ? s : null;
     };
 
-    const resolvedTenKhachHang = cleanText(customerForm.value?.ten) || cleanText(order?.tenKhachHang) || (isGiaoHang.value ? cleanText(recipientName.value) : null);
-    const resolvedSdtKhachHang = cleanPhone(customerForm.value?.sdt) || cleanPhone(order?.sdtKhachHang) || (isGiaoHang.value ? cleanPhone(recipientPhone.value) : null);
+    const resolvedTenKhachHang =
+        cleanText(customerForm.value?.ten) || cleanText(order?.tenKhachHang) || (isGiaoHang.value ? cleanText(recipientName.value) : null);
+    const resolvedSdtKhachHang =
+        cleanPhone(customerForm.value?.sdt) ||
+        cleanPhone(order?.sdtKhachHang) ||
+        (isGiaoHang.value ? cleanPhone(recipientPhone.value) : null);
     const resolvedEmailKhachHang = cleanText(customerForm.value?.email) || cleanText(order?.emailKhachHang);
 
-    const resolvedTenNguoiNhan = isGiaoHang.value ? (cleanText(recipientName.value) || resolvedTenKhachHang) : null;
-    const resolvedSdtNguoiNhan = isGiaoHang.value ? (cleanPhone(recipientPhone.value) || resolvedSdtKhachHang) : null;
+    const resolvedTenNguoiNhan = isGiaoHang.value ? cleanText(recipientName.value) || resolvedTenKhachHang : null;
+    const resolvedSdtNguoiNhan = isGiaoHang.value ? cleanPhone(recipientPhone.value) || resolvedSdtKhachHang : null;
 
     return {
         idKhachHang: order?.idKhachHang || null,
@@ -2159,7 +2154,11 @@ const onRemoveIneligibleVoucher = async () => {
 
 const onOpenVoucherIneligibleModal = () => {
     if (!selectedOrder.value) return;
-    const v = selectedOrder.value.phieuGiamGia || (selectedOrder.value.idPhieuGiamGia ? vouchers.value.find((item) => String(item.id) === String(selectedOrder.value.idPhieuGiamGia)) : null);
+    const v =
+        selectedOrder.value.phieuGiamGia ||
+        (selectedOrder.value.idPhieuGiamGia
+            ? vouchers.value.find((item) => String(item.id) === String(selectedOrder.value.idPhieuGiamGia))
+            : null);
     const minOrderVal = Number(selectedOrder.value.voucherMinOrder || v?.donHangToiThieu || 0);
     const currentTotal = Number(selectedOrder.value.tongTien || cartSubtotalAmount.value || 0);
     const shortfallVal = Number(selectedOrder.value.voucherShortfall || Math.max(0, minOrderVal - currentTotal));
@@ -2173,7 +2172,9 @@ const onOpenVoucherIneligibleModal = () => {
         orderTotal: currentTotal,
         minOrder: minOrderVal,
         shortfall: shortfallVal,
-        message: selectedOrder.value.voucherIneligibleMessage || `Đơn hàng chưa đạt giá trị tối thiểu ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(minOrderVal)} của phiếu giảm giá.`
+        message:
+            selectedOrder.value.voucherIneligibleMessage ||
+            `Đơn hàng chưa đạt giá trị tối thiểu ${new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(minOrderVal)} của phiếu giảm giá.`
     };
 };
 
@@ -2544,14 +2545,7 @@ const handleVnPayCallbackFromUrl = async () => {
                         <v-icon start size="14">mdi-store-remove</v-icon>
                         Chốt Ca / Giao Ca
                     </v-btn>
-                    <v-btn
-                        v-else
-                        color="primary"
-                        size="small"
-                        variant="flat"
-                        class="rounded-lg"
-                        @click="openMoCaModal"
-                    >
+                    <v-btn v-else color="primary" size="small" variant="flat" class="rounded-lg" @click="openMoCaModal">
                         <v-icon start size="14">mdi-store-clock</v-icon>
                         Mở Ca Làm Việc
                     </v-btn>
@@ -2684,7 +2678,12 @@ const handleVnPayCallbackFromUrl = async () => {
                     <div class="text-body-2 text-slate-500 mt-1" style="max-width: 440px">
                         Bạn cần mở ca làm việc và kiểm két tiền trước khi bắt đầu tạo hóa đơn bán hàng tại quầy.
                     </div>
-                    <v-btn color="primary" class="mt-4 rounded-pill px-6 font-weight-bold text-none" prepend-icon="mdi-store-clock" @click="openMoCaModal">
+                    <v-btn
+                        color="primary"
+                        class="mt-4 rounded-pill px-6 font-weight-bold text-none"
+                        prepend-icon="mdi-store-clock"
+                        @click="openMoCaModal"
+                    >
                         Mở Ca Làm Việc Ngay
                     </v-btn>
                 </template>
@@ -2696,8 +2695,16 @@ const handleVnPayCallbackFromUrl = async () => {
                         <v-icon size="36" style="color: #94a3b8 !important">mdi-receipt-text-outline</v-icon>
                     </div>
                     <div class="text-subtitle-1 font-weight-bold mt-1 text-slate-800">Chưa có hóa đơn chờ</div>
-                    <div class="text-body-2 text-slate-500 mt-1" style="max-width: 440px">Tạo hóa đơn mới để bắt đầu bán hàng tại quầy.</div>
-                    <v-btn color="primary" class="mt-4 rounded-pill px-6 font-weight-bold text-none" prepend-icon="mdi-plus" :loading="isProcessing" @click="createNewOrder">
+                    <div class="text-body-2 text-slate-500 mt-1" style="max-width: 440px">
+                        Tạo hóa đơn mới để bắt đầu bán hàng tại quầy.
+                    </div>
+                    <v-btn
+                        color="primary"
+                        class="mt-4 rounded-pill px-6 font-weight-bold text-none"
+                        prepend-icon="mdi-plus"
+                        :loading="isProcessing"
+                        @click="createNewOrder"
+                    >
                         Tạo hóa đơn mới
                     </v-btn>
                 </template>
@@ -2747,12 +2754,7 @@ const handleVnPayCallbackFromUrl = async () => {
         />
 
         <!-- Scanner dialog -->
-        <ScannerDialog
-            v-model="showScanner"
-            :scanner-element-id="scannerElementId"
-            @stop="stopScanner"
-            @scan-file="onScanFile"
-        />
+        <ScannerDialog v-model="showScanner" :scanner-element-id="scannerElementId" @stop="stopScanner" @scan-file="onScanFile" />
 
         <!-- Confirmation Dialog -->
         <AdminConfirm
@@ -2772,17 +2774,12 @@ const handleVnPayCallbackFromUrl = async () => {
         <QuickAddCustomerDialog v-model="showQuickAddDialog" :initial-data="quickAddInitialData" @success="onQuickAddSuccess" />
 
         <!-- Giao Ca Modal -->
-        <GiaoCaModal
-            v-model="showGiaoCaModal"
-            :mode="giaoCaModalMode"
-            :current-shift="currentGiaoCa"
-            @success="handleGiaoCaSuccess"
-        />
+        <GiaoCaModal v-model="showGiaoCaModal" :mode="giaoCaModalMode" :current-shift="currentGiaoCa" @success="handleGiaoCaSuccess" />
     </v-container>
 </template>
 
 <style scoped lang="scss">
-@import '@/scss/pages/admin/_ban-hang.scss';
+@use '@/scss/pages/admin/_ban-hang.scss' as *;
 
 /* Đồng bộ font-size 13px và khoảng cách cho các mục menu select của Vuetify (do được teleport ra ngoài body) */
 .v-overlay-container {

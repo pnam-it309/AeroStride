@@ -86,7 +86,7 @@ public class AdminSanPhamServiceImpl implements AdminSanPhamService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<ProductVariantResponse> getVariantsPaged(SearchVariantRequest request) {
-        Specification<ChiTietSanPham> spec = Specification.where(AdminChiTietSanPhamSpecification.notDeleted())
+        Specification<ChiTietSanPham> spec = AdminChiTietSanPhamSpecification.notDeleted()
                 .and(AdminChiTietSanPhamSpecification.hasKeyword(request.getKeyword()))
                 .and(AdminChiTietSanPhamSpecification.hasSanPham(request.getSanPhamId()))
                 .and(AdminChiTietSanPhamSpecification.hasMauSac(request.getMauSacId()))
@@ -149,7 +149,7 @@ public class AdminSanPhamServiceImpl implements AdminSanPhamService {
     @Override
     @Transactional(readOnly = true)
     public PageResponse<ProductResponse> getProducts(SearchProductRequest request) {
-        Specification<SanPham> spec = Specification.where(AdminSanPhamSpecification.notDeleted())
+        Specification<SanPham> spec = AdminSanPhamSpecification.notDeleted()
                 .and(AdminSanPhamSpecification.hasKeyword(request.getKeyword()))
                 .and(AdminSanPhamSpecification.hasTrangThai(request.getTrangThai()))
                 .and(AdminSanPhamSpecification.hasThuongHieu(request.getThuongHieuId()))

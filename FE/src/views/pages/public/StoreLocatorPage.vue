@@ -105,7 +105,11 @@ onMounted(() => {
                 <v-row>
                     <!-- Sidebar List -->
                     <v-col cols="12" md="4" class="d-flex flex-column h-md-100">
-                        <v-card elevation="0" style="border: 1px solid var(--sw-border); border-radius: 2px" class="flex-grow-1 overflow-hidden d-flex flex-column">
+                        <v-card
+                            elevation="0"
+                            style="border: 1px solid var(--sw-border); border-radius: 2px"
+                            class="flex-grow-1 overflow-hidden d-flex flex-column"
+                        >
                             <div class="pa-4" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
                                 <h3 class="text-h6 font-weight-bold mb-3" style="color: var(--sw-title)">Tìm cửa hàng</h3>
                                 <v-select
@@ -124,10 +128,16 @@ onMounted(() => {
                                 <template v-for="store in filteredStores" :key="store.id">
                                     <v-list-item
                                         class="pa-4 store-item border-b"
-                                        :style="selectedStore?.id === store.id ? 'background: var(--sw-accent-soft); border-left: 3px solid var(--sw-accent)' : ''"
+                                        :style="
+                                            selectedStore?.id === store.id
+                                                ? 'background: var(--sw-accent-soft); border-left: 3px solid var(--sw-accent)'
+                                                : ''
+                                        "
                                         @click="selectedStore = store"
                                     >
-                                        <h4 class="text-subtitle-1 font-weight-bold mb-2" style="color: var(--sw-title)">{{ store.name }}</h4>
+                                        <h4 class="text-subtitle-1 font-weight-bold mb-2" style="color: var(--sw-title)">
+                                            {{ store.name }}
+                                        </h4>
                                         <div class="d-flex align-start mb-1 text-caption" style="color: var(--sw-ink-2)">
                                             <v-icon size="14" class="mr-2 mt-1" color="#4a7c59">mdi-map-marker-outline</v-icon>
                                             {{ store.address }}
@@ -187,8 +197,12 @@ onMounted(() => {
                                 style="background: var(--sw-surface); border-bottom: 1px solid var(--sw-border)"
                             >
                                 <div>
-                                    <div class="text-subtitle-1 font-weight-bold" style="color: var(--sw-title)">{{ selectedStore.name }}</div>
-                                    <div class="text-caption" style="color: var(--sw-muted)">{{ selectedStore.address }} · {{ selectedStore.time }}</div>
+                                    <div class="text-subtitle-1 font-weight-bold" style="color: var(--sw-title)">
+                                        {{ selectedStore.name }}
+                                    </div>
+                                    <div class="text-caption" style="color: var(--sw-muted)">
+                                        {{ selectedStore.address }} · {{ selectedStore.time }}
+                                    </div>
                                 </div>
                                 <v-btn
                                     color="#4a7c59"

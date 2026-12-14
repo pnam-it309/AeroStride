@@ -163,12 +163,7 @@ const goToDetail = (id) => {
             :breadcrumbs="[{ label: 'Đơn hàng của tôi' }]"
         >
             <template #right>
-                <v-btn
-                    variant="flat"
-                    rounded="0"
-                    class="sw-btn sw-btn--primary text-none"
-                    @click="router.push('/shoes')"
-                >
+                <v-btn variant="flat" rounded="0" class="sw-btn sw-btn--primary text-none" @click="router.push('/shoes')">
                     <v-icon class="mr-2" size="18">mdi-shopping-outline</v-icon>
                     Mua sắm ngay
                 </v-btn>
@@ -216,12 +211,7 @@ const goToDetail = (id) => {
                     Đăng nhập tài khoản để theo dõi, quản lý toàn bộ danh sách đơn mua và đánh giá sản phẩm.
                 </p>
                 <div class="d-flex ga-3 justify-center flex-wrap">
-                    <v-btn
-                        :href="PATH.LOGIN"
-                        size="large"
-                        rounded="0"
-                        class="sw-btn sw-btn--primary px-8 text-none"
-                    >
+                    <v-btn :href="PATH.LOGIN" size="large" rounded="0" class="sw-btn sw-btn--primary px-8 text-none">
                         Đăng nhập tài khoản
                     </v-btn>
                     <v-btn
@@ -290,8 +280,16 @@ const goToDetail = (id) => {
                             <div class="order-status-dot mr-3" :style="{ background: statusColor(order.trangThai) }"></div>
                             <div>
                                 <div class="d-flex align-center ga-2 mb-1">
-                                    <span class="text-body-2 font-weight-bold" style="color: var(--sw-title)">{{ order.maHoaDon || 'Đang tạo...' }}</span>
-                                    <v-chip :color="statusColor(order.trangThai)" variant="tonal" size="x-small" class="font-weight-bold" rounded="0">
+                                    <span class="text-body-2 font-weight-bold" style="color: var(--sw-title)">{{
+                                        order.maHoaDon || 'Đang tạo...'
+                                    }}</span>
+                                    <v-chip
+                                        :color="statusColor(order.trangThai)"
+                                        variant="tonal"
+                                        size="x-small"
+                                        class="font-weight-bold"
+                                        rounded="0"
+                                    >
                                         <v-icon size="12" class="mr-1">{{ statusIcon(order.trangThai) }}</v-icon>
                                         {{ statusLabel(order.trangThai) }}
                                     </v-chip>
@@ -310,7 +308,12 @@ const goToDetail = (id) => {
 
                     <!-- Products Preview -->
                     <div class="product-preview d-flex ga-3 mb-3">
-                        <div v-for="(item, i) in (order.items || []).slice(0, 3)" :key="i" class="preview-thumb-wrapper overflow-hidden position-relative" style="width: 52px; height: 52px">
+                        <div
+                            v-for="(item, i) in (order.items || []).slice(0, 3)"
+                            :key="i"
+                            class="preview-thumb-wrapper overflow-hidden position-relative"
+                            style="width: 52px; height: 52px"
+                        >
                             <SafeProductImage :src="item.hinhAnh" :alt="item.tenSanPham" :iconSize="20" />
                             <span class="preview-overlay" v-if="i === 2 && order.items.length > 3">+{{ order.items.length - 3 }}</span>
                         </div>
@@ -332,7 +335,9 @@ const goToDetail = (id) => {
                             <v-icon size="14" color="#64748b" class="mr-1">mdi-currency-usd</v-icon>
                             <span class="text-body-2" style="color: var(--sw-ink-2)">Tổng:</span>
                         </div>
-                        <span class="text-body-1 font-weight-bold" style="color: var(--sw-accent)">{{ formatPrice(order.tongTienSauGiam) }}</span>
+                        <span class="text-body-1 font-weight-bold" style="color: var(--sw-accent)">{{
+                            formatPrice(order.tongTienSauGiam)
+                        }}</span>
                     </div>
 
                     <!-- Actions -->
@@ -387,12 +392,7 @@ const goToDetail = (id) => {
                     <p class="text-body-2 mb-6" style="color: var(--sw-muted)">
                         {{ activeTab ? 'Không tìm thấy đơn hàng nào ở trạng thái này.' : 'Hãy bắt đầu mua sắm để tạo đơn hàng đầu tiên!' }}
                     </p>
-                    <v-btn
-                        rounded="0"
-                        size="large"
-                        class="sw-btn sw-btn--primary px-8 text-none"
-                        @click="router.push('/shoes')"
-                    >
+                    <v-btn rounded="0" size="large" class="sw-btn sw-btn--primary px-8 text-none" @click="router.push('/shoes')">
                         <v-icon class="mr-2">mdi-cart-outline</v-icon>
                         Khám phá sản phẩm
                     </v-btn>
@@ -418,7 +418,9 @@ const goToDetail = (id) => {
     border: 1px solid var(--sw-border);
     background: var(--sw-bg);
     border-radius: 2px;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .stats-row .stats-block:hover {
@@ -478,7 +480,9 @@ const goToDetail = (id) => {
     border: 1px solid var(--sw-border);
     border-radius: 2px;
     cursor: pointer;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
     background: var(--sw-bg);
 }
 .order-row:hover {

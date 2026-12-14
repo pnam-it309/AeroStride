@@ -74,5 +74,5 @@ const onCardClick = (item) => {
 </template>
 
 <style scoped lang="scss">
-@import '@/scss/pages/landing/_features-section.scss';
+@use '@/scss/pages/landing/_features-section.scss' as *;
 </style>

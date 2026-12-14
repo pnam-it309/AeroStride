@@ -21,7 +21,7 @@ Tài liệu này quy định quy tắc bắt buộc về việc kiểm tra, khai
 | Phạm vi / Đối tượng | File Constants | Ví dụ hằng số / Hàm helper |
 | :--- | :--- | :--- |
 | **Phân quyền & Vai trò** | `appConstants.js` | `APP_ROLES`, `ROLE_CODES`, `isRoleAdmin()`, `isRoleStaff()`, `isRoleCustomer()`, `isManagementRole()` |
-| **Đường dẫn Route** | `routePaths.js` | `PATH.DASHBOARD`, `PATH.NHAN_VIEN`, `PATH.BAN_HANG`, `PATH.DANH_GIA`... |
+| **Đường dẫn Route** | `FE/src/router/routePaths.js` | `PATH.DASHBOARD`, `PATH.NHAN_VIEN`, `PATH.BAN_HANG`, `PATH.DANH_GIA`... |
 | **Đường dẫn API** | `apiPaths.js` | `API_ADMIN.NHAN_VIEN`, `API_AUTH.LOGIN`, `API_LICH_LAM_VIEC`... |
 | **Trạng thái hệ thống** | `statusConstants.js` | `SYSTEM_STATUS.ACTIVE`, `SYSTEM_STATUS.INACTIVE`... |
 | **Icons quản trị** | `adminIcons.js` | `ADMIN_ICONS.ACTION.EDIT`, `ADMIN_ICONS.ACTION.DELETE`... |

@@ -30,6 +30,10 @@ jobs:
       - name: Semantic Release
         id: semantic
         uses: cycjimmy/semantic-release-action@v8
+        with:
+          extra_plugins: |
+            @semantic-release/changelog@^7.0.0
+            @semantic-release/git@^11.0.1
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 

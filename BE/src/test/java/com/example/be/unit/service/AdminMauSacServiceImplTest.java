@@ -15,6 +15,7 @@ import java.util.Optional;
 import static org.junit.jupiter.api.Assertions.*;
 import org.springframework.data.jpa.domain.Specification;
 import com.example.be.core.admin.thuoctinh.model.request.AdminAttributeRequest;
+import org.mockito.ArgumentMatchers;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
@@ -39,7 +40,7 @@ class AdminMauSacServiceImplTest {
 
     @Test
     void testGetById_Success() {
-        when(repository.findOne(any(Specification.class))).thenReturn(Optional.of(testTarget));
+        when(repository.findOne(ArgumentMatchers.<Specification<MauSac>>any())).thenReturn(Optional.of(testTarget));
 
         var result = service.getById("1");
 
@@ -49,7 +50,7 @@ class AdminMauSacServiceImplTest {
 
     @Test
     void testDelete_ShouldSoftDelete() {
-        when(repository.findOne(any(Specification.class))).thenReturn(Optional.of(testTarget));
+        when(repository.findOne(ArgumentMatchers.<Specification<MauSac>>any())).thenReturn(Optional.of(testTarget));
 
         service.delete("1");
 

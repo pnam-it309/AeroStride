@@ -10,8 +10,10 @@ import org.springframework.stereotype.Service;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 import java.math.BigDecimal;
+import java.net.URI;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
@@ -38,6 +40,12 @@ public class VnPayServiceImpl implements PaymentService {
     @Value("${app.api_prefix}")
     private String apiPrefix;
 
+    @Value("${allowed.origin:}")
+    private String allowedOrigin;
+
+    @Value("${app.frontend_url:}")
+    private String frontendUrl;
+
     @Override
     public String createPaymentUrl(PaymentRequest request) {
         // SECURITY FIX: Validate input parameters
@@ -52,7 +60,7 @@ public class VnPayServiceImpl implements PaymentService {
         // POS frontend needs VNPay to return to the browser origin so it can verify
         // the callback and only then finalize the invoice.
         String returnUrl = request.getReturnUrl() != null && !request.getReturnUrl().isBlank()
-                ? request.getReturnUrl().trim()
+                ? validateAndNormalizeReturnUrl(request.getReturnUrl().trim())
                 : baseUrl + apiPrefix + "/payment/vnpay-callback";
 
         // VNPay amount is multiplied by 100
@@ -148,6 +156,64 @@ public class VnPayServiceImpl implements PaymentService {
                 request.getOrderId(), request.getAmount());
     }
 
+    /**
+     * Prevents open redirect via arbitrary vnp_ReturnUrl values.
+     */
+    String validateAndNormalizeReturnUrl(String rawReturnUrl) {
+        final URI uri;
+        try {
+            uri = URI.create(rawReturnUrl);
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException("Return URL không hợp lệ");
+        }
+        String scheme = uri.getScheme();
+        String host = uri.getHost();
+        if (scheme == null || host == null || uri.getUserInfo() != null) {
+            throw new IllegalArgumentException("Return URL không hợp lệ");
+        }
+        String lowerScheme = scheme.toLowerCase(Locale.ROOT);
+        if (!"http".equals(lowerScheme) && !"https".equals(lowerScheme)) {
+            throw new IllegalArgumentException("Return URL chỉ hỗ trợ giao thức http hoặc https");
+        }
+        if (!isAllowedReturnHost(host.toLowerCase(Locale.ROOT), uri)) {
+            throw new IllegalArgumentException("Return URL không thuộc tên miền được phép");
+        }
+        return rawReturnUrl;
+    }
+
+    private boolean isAllowedReturnHost(String host, URI candidate) {
+        if ("localhost".equals(host) || "127.0.0.1".equals(host)
+                || "aerostride.me".equals(host) || host.endsWith(".aerostride.me")
+                || (host.startsWith("aerostride") && host.endsWith(".onrender.com"))) {
+            return true;
+        }
+        if (matchesConfiguredOrigin(baseUrl, candidate) || matchesConfiguredOrigin(frontendUrl, candidate)) {
+            return true;
+        }
+        if (allowedOrigin != null && !allowedOrigin.isBlank()) {
+            for (String origin : allowedOrigin.split(",")) {
+                if (matchesConfiguredOrigin(origin.trim(), candidate)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean matchesConfiguredOrigin(String configured, URI candidate) {
+        if (configured == null || configured.isBlank()) {
+            return false;
+        }
+        try {
+            URI allowed = URI.create(configured);
+            return allowed.getHost() != null
+                    && allowed.getHost().equalsIgnoreCase(candidate.getHost())
+                    && (allowed.getPort() == -1 || allowed.getPort() == candidate.getPort());
+        } catch (IllegalArgumentException e) {
+            return false;
+        }
+    }
+
     @Override
     public boolean verifyPayment(Map<String, String> params) {
         log.info("Verifying VNPay signature");
@@ -156,6 +222,12 @@ public class VnPayServiceImpl implements PaymentService {
         String vnp_SecureHash = params.get("vnp_SecureHash");
         if (vnp_SecureHash == null || vnp_SecureHash.isEmpty()) {
             log.error("VNPay secure hash is missing from callback");
+            return false;
+        }
+
+        String effectiveSecret = getEffectiveHashSecretOrNull();
+        if (effectiveSecret == null) {
+            log.error("VNPay hash_secret is not configured");
             return false;
         }
 
@@ -178,11 +250,13 @@ public class VnPayServiceImpl implements PaymentService {
             }
         }
 
-        String checkSum = hmacSHA512(getEffectiveHashSecret(), hashData.toString());
-        boolean isValid = checkSum.equalsIgnoreCase(vnp_SecureHash);
+        String checkSum = hmacSHA512(effectiveSecret, hashData.toString());
+        byte[] expectedHash = checkSum.toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+        byte[] providedHash = vnp_SecureHash.trim().toLowerCase(Locale.ROOT).getBytes(StandardCharsets.UTF_8);
+        boolean isValid = MessageDigest.isEqual(expectedHash, providedHash);
 
         if (!isValid) {
-            log.error("VNPay signature verification failed. Expected: {}, Got: {}", checkSum, vnp_SecureHash);
+            log.warn("VNPay signature verification failed for txnRef={}", params.get("vnp_TxnRef"));
         } else {
             log.info("VNPay signature verification successful");
         }
@@ -194,14 +268,22 @@ public class VnPayServiceImpl implements PaymentService {
         if (tmnCode != null && !tmnCode.isBlank() && !tmnCode.contains("your_vnp_")) {
             return tmnCode.trim();
         }
-        return "CGXZLS0Z";
+        throw new IllegalStateException("VNPay TMN Code (vnpay.tmn_code) is not configured");
     }
 
     private String getEffectiveHashSecret() {
+        String secret = getEffectiveHashSecretOrNull();
+        if (secret != null) {
+            return secret;
+        }
+        throw new IllegalStateException("VNPay Hash Secret (vnpay.hash_secret) is not configured");
+    }
+
+    private String getEffectiveHashSecretOrNull() {
         if (hashSecret != null && !hashSecret.isBlank() && !hashSecret.contains("your_vnp_")) {
             return hashSecret.trim();
         }
-        return "XBAIVFZIFUPHFPGMVKEYNJYHEXIPWWBM";
+        return null;
     }
 
     private String getEffectiveVnpUrl() {

@@ -93,9 +93,7 @@ export function useSeoMeta() {
                 : `https://aerostride.me${firstImage.startsWith('/') ? '' : '/'}${firstImage}`;
         const canonicalUrl = typeof window !== 'undefined' ? window.location.href : 'https://aerostride.me/';
         const minPrice = product.giaBanThapNhat ?? product.minPrice ?? product.variants?.[0]?.giaBan ?? 0;
-        const totalStock = Array.isArray(product.variants)
-            ? product.variants.reduce((sum, v) => sum + (v.soLuong || 0), 0)
-            : 1;
+        const totalStock = Array.isArray(product.variants) ? product.variants.reduce((sum, v) => sum + (v.soLuong || 0), 0) : 1;
 
         const pJsonLd = {
             '@context': 'https://schema.org',

@@ -1,5 +1,7 @@
 package com.example.be.infrastructure.security.service;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.entity.KhachHang;
 import com.example.be.entity.RefreshToken;
 import com.example.be.entity.NhanVien;
@@ -54,14 +56,14 @@ public class RefreshTokenService {
         // Nếu là nhân viên hoặc quản lý, tìm trong bảng NhanVien
         if (!isCustomer) {
             NhanVien nhanVien = nhanVienRepository.findByTenTaiKhoan(username)
-                    .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản nhân viên/quản lý: " + username));
+                    .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản nhân viên/quản lý: " + username));
             refreshTokenRepository.deleteByNhanVienId(nhanVien.getId());
             return refreshTokenRepository.save(builder.nhanVien(nhanVien).build());
         }
 
         // Mặc định hoặc nếu là khách hàng, tìm trong bảng KhachHang
         KhachHang khachHang = khachHangRepository.findByTenTaiKhoan(username)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy tài khoản khách hàng: " + username));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy tài khoản khách hàng: " + username));
 
         refreshTokenRepository.deleteByKhachHangId(khachHang.getId());
         return refreshTokenRepository.save(builder.khachHang(khachHang).build());
@@ -70,7 +72,7 @@ public class RefreshTokenService {
     public RefreshToken verifyExpiration(RefreshToken token) {
         if (token.getExpiryDate().isBefore(Instant.now())) {
             refreshTokenRepository.delete(token);
-            throw new RuntimeException("Refresh token hết hạn. Vui lòng đăng nhập lại.");
+            throw new BusinessException("Refresh token hết hạn. Vui lòng đăng nhập lại.");
         }
         return token;
     }
@@ -85,7 +87,7 @@ public class RefreshTokenService {
         if (token.getKhachHang() != null) {
             return token.getKhachHang().getTenTaiKhoan();
         }
-        throw new RuntimeException("Token không liên kết với tài khoản nào.");
+        throw new BusinessException("Token không liên kết với tài khoản nào.");
     }
 
     /**

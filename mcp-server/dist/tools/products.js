@@ -21,8 +21,10 @@ exports.searchProductsTool = {
             }
             const apiUrl = `${baseUrl}/customer/san-pham/hien-thi?keyword=${encodeURIComponent(query)}&size=10`;
             const safeQuery = query ? query.replace(/[\r\n]/g, "").slice(0, 100) : "";
-            console.log(`[ProductsTool] Searching API with query: ${safeQuery}`);
-            const response = await fetch(apiUrl);
+            console.info(`[ProductsTool] Searching API with query: ${safeQuery}`);
+            const response = await fetch(apiUrl, {
+                signal: AbortSignal.timeout(10000),
+            });
             if (!response.ok) {
                 console.error(`[ProductsTool] Backend API returned status ${response.status}`);
                 throw new Error(`Backend API returned status ${response.status}`);
@@ -48,7 +50,7 @@ exports.searchProductsTool = {
         catch (error) {
             console.error("[ProductsTool] API search error:", error);
             return {
-                content: [{ type: "text", text: "Lỗi khi gọi API tìm kiếm: " + error.message }]
+                content: [{ type: "text", text: "Không thể tìm kiếm sản phẩm lúc này. Vui lòng thử lại sau." }]
             };
         }
     }

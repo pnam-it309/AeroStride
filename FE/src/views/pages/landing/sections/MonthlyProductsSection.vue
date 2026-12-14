@@ -176,14 +176,20 @@ const addToCart = (e, product) => {
                                                     formatPrice(product.giaBan)
                                                 }}</span>
                                                 <span v-else class="price-contact">Liên hệ</span>
-                                                <span v-if="product.giaGoc && Number(product.giaGoc) > Number(product.giaBan)" class="price-old">
+                                                <span
+                                                    v-if="product.giaGoc && Number(product.giaGoc) > Number(product.giaBan)"
+                                                    class="price-old"
+                                                >
                                                     {{ formatPrice(product.giaGoc) }}
                                                 </span>
                                             </div>
 
                                             <div class="premium-attributes mt-auto">
                                                 <div v-if="product.tenMauSac" class="attr-pill">
-                                                    <span class="color-dot" :style="{ backgroundColor: product.maMauHex || '#3a3835' }"></span>
+                                                    <span
+                                                        class="color-dot"
+                                                        :style="{ backgroundColor: product.maMauHex || '#3a3835' }"
+                                                    ></span>
                                                     {{ product.tenMauSac }}
                                                 </div>
                                                 <div v-if="product.sizes[0]" class="attr-pill">

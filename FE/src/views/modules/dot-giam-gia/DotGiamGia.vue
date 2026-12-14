@@ -286,14 +286,7 @@ onMounted(() => loadCampaigns());
                 >
                     Tạo sale giờ vàng
                 </v-btn> -->
-                <v-btn
-                    prepend-icon="mdi-download"
-                    variant="flat"
-                    class="admin-btn-export mr-2"
-                    @click="handleExport"
-                >
-                    Xuất Excel
-                </v-btn>
+                <v-btn prepend-icon="mdi-download" variant="flat" class="admin-btn-export mr-2" @click="handleExport"> Xuất Excel </v-btn>
             </template>
             <template #row="{ item, index }">
                 <tr class="data-row">
@@ -393,10 +386,7 @@ onMounted(() => loadCampaigns());
         />
 
         <!-- FLASH SALE MODAL -->
-        <FlashSaleModal
-            v-model="showFlashSaleModal"
-            @success="handleRefresh"
-        />
+        <FlashSaleModal v-model="showFlashSaleModal" @success="handleRefresh" />
     </v-container>
 </template>
 

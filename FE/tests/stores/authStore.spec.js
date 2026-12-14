@@ -6,22 +6,22 @@ global.sessionStorage = {
     getItem: vi.fn(() => null),
     setItem: vi.fn(),
     removeItem: vi.fn(),
-    clear: vi.fn(),
+    clear: vi.fn()
 };
 
 global.localStorage = {
     getItem: vi.fn(() => null),
     setItem: vi.fn(),
     removeItem: vi.fn(),
-    clear: vi.fn(),
+    clear: vi.fn()
 };
 
 // Mock dependencies
 vi.mock('@/services/auth/dichVuXacThuc', () => ({
     dichVuXacThuc: {
         dangNhap: vi.fn(),
-        dangXuat: vi.fn(),
-    },
+        dangXuat: vi.fn()
+    }
 }));
 
 import { useAuthStore } from '@/stores/authStore';
@@ -43,7 +43,7 @@ describe('authStore', () => {
 
     it('should determine login and role status via getters', () => {
         const store = useAuthStore();
-        
+
         // Not logged in
         expect(store.isLoggedIn).toBe(false);
         expect(store.isAdmin).toBe(false);
@@ -92,8 +92,7 @@ describe('authStore', () => {
 
         vi.spyOn(dichVuXacThuc, 'dangNhap').mockRejectedValue(mockError);
 
-        await expect(store.login({ username: 'adminUser', password: 'wrongPassword' }))
-            .rejects.toThrow('Invalid credentials');
+        await expect(store.login({ username: 'adminUser', password: 'wrongPassword' })).rejects.toThrow('Invalid credentials');
 
         expect(store.loading).toBe(false);
         expect(store.error).toBe('Invalid credentials');

@@ -264,14 +264,7 @@ onUnmounted(() => {
                     </v-btn>
 
                     <!-- Quick Storefront Preview -->
-                    <v-btn
-                        icon
-                        variant="text"
-                        class="custom-hover-primary text-muted"
-                        href="/"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                    >
+                    <v-btn icon variant="text" class="custom-hover-primary text-muted" href="/" target="_blank" rel="noopener noreferrer">
                         <v-icon size="20">mdi-storefront-outline</v-icon>
                         <v-tooltip activator="parent" location="bottom">Xem cửa hàng (Tab mới)</v-tooltip>
                     </v-btn>
@@ -284,13 +277,7 @@ onUnmounted(() => {
 
                     <!-- Unread Chat Messages -->
                     <v-btn icon variant="text" class="custom-hover-primary text-muted" :to="PATH.QUAN_LY_CHAT">
-                        <v-badge
-                            :content="unreadChatCount"
-                            :model-value="unreadChatCount > 0"
-                            color="error"
-                            offset-x="-5"
-                            offset-y="-3"
-                        >
+                        <v-badge :content="unreadChatCount" :model-value="unreadChatCount > 0" color="error" offset-x="-5" offset-y="-3">
                             <MessagesIcon stroke-width="1.8" size="21" />
                         </v-badge>
                         <v-tooltip activator="parent" location="bottom">Quản lý tin nhắn</v-tooltip>

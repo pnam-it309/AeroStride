@@ -25,6 +25,7 @@ import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Supplier;
 
+@Transactional(readOnly = true)
 public abstract class AdminAttributeCrudSupport<E extends BaseCodeNameEntity> implements AdminAttributeManagementService {
 
     private final AdminAttributeCrudRepository<E> repository;

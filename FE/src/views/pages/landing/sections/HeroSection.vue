@@ -111,5 +111,5 @@ watch(
 </template>
 
 <style scoped lang="scss">
-@import '@/scss/pages/landing/_hero-section.scss';
+@use '@/scss/pages/landing/_hero-section.scss' as *;
 </style>

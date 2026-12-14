@@ -21,6 +21,8 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.util.Map;
 
 /**
@@ -39,6 +41,52 @@ public class PaymentOrderFinalizer {
     private final CustomerOrderGiaoDichThanhToanRepository giaoDichRepository;
     private final CustomerOrderLichSuTrangThaiHoaDonRepository lichSuRepository;
     private final org.springframework.context.ApplicationEventPublisher eventPublisher;
+
+    public void verifyCallbackAmount(String txnRef, BigDecimal paidVnd) {
+        if (txnRef == null || txnRef.isBlank() || paidVnd == null) {
+            throw new IllegalArgumentException("Thiếu thông tin mã đơn hàng hoặc số tiền thanh toán");
+        }
+        if (verifyAmountAgainstExistingOrder(txnRef, paidVnd)) {
+            return;
+        }
+        throw new IllegalArgumentException("Không tìm thấy đơn hàng tương ứng với mã giao dịch: " + txnRef);
+    }
+
+    public void verifyOrderAmountIfPresent(String txnRef, BigDecimal amountVnd) {
+        if (txnRef == null || txnRef.isBlank() || amountVnd == null) {
+            return;
+        }
+        verifyAmountAgainstExistingOrder(txnRef, amountVnd);
+    }
+
+    private boolean verifyAmountAgainstExistingOrder(String txnRef, BigDecimal paidVnd) {
+        HoaDon hoaDon = hoaDonRepository.findById(txnRef).orElse(null);
+        if (hoaDon != null) {
+            BigDecimal expected = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : hoaDon.getTongTien();
+            if (expected == null) {
+                throw new IllegalArgumentException("Đơn hàng chưa có tổng tiền hợp lệ");
+            }
+            BigDecimal expectedRounded = expected.setScale(0, RoundingMode.HALF_UP);
+            BigDecimal paidRounded = paidVnd.setScale(0, RoundingMode.HALF_UP);
+            if (expectedRounded.compareTo(paidRounded) != 0) {
+                throw new IllegalArgumentException(
+                        "Số tiền thanh toán (" + paidRounded + ") không khớp với tổng tiền đơn hàng (" + expectedRounded + ")");
+            }
+            return true;
+        }
+        if (txnRef.contains("_")) {
+            String maHoaDon = txnRef.substring(0, txnRef.indexOf('_'));
+            HoaDon posOrder = hoaDonRepository.findByMaHoaDon(maHoaDon).orElse(null);
+            if (posOrder != null) {
+                BigDecimal expected = posOrder.getTongTienSauGiam() != null ? posOrder.getTongTienSauGiam() : posOrder.getTongTien();
+                if (expected != null && paidVnd.compareTo(expected) > 0) {
+                    throw new IllegalArgumentException("Số tiền thanh toán vượt quá tổng tiền hóa đơn POS");
+                }
+                return true;
+            }
+        }
+        return false;
+    }
 
     @Transactional
     public void markPaid(String orderId, Map<String, String> params) {
@@ -96,16 +144,18 @@ public class PaymentOrderFinalizer {
             OrderStatus targetStatus = isShipping ? OrderStatus.XAC_NHAN : OrderStatus.HOAN_THANH;
             hoaDon.setTrangThai(targetStatus);
 
-            // Đơn online trừ kho tại đây (đơn POS đã được trừ kho khi thêm vào giỏ hàng tại quầy)
+            // Đơn online trừ kho atomic tại đây (đơn POS đã được trừ kho khi thêm vào giỏ hàng tại quầy)
             if (isOnlineOrder(hoaDon)) {
                 java.util.List<HoaDonChiTiet> details = hoaDonChiTietRepository.findAllByHoaDon(hoaDon);
                 if (details != null) {
                     for (HoaDonChiTiet detail : details) {
                         ChiTietSanPham ct = detail.getChiTietSanPham();
-                        if (ct != null && detail.getSoLuong() != null) {
-                            int currentStock = ct.getSoLuong() != null ? ct.getSoLuong() : 0;
-                            ct.setSoLuong(Math.max(0, currentStock - detail.getSoLuong()));
-                            chiTietSanPhamRepository.saveAndFlush(ct);
+                        if (ct != null && detail.getSoLuong() != null && detail.getSoLuong() > 0) {
+                            int deducted = chiTietSanPhamRepository.deductStock(ct.getId(), detail.getSoLuong());
+                            if (deducted == 0) {
+                                log.warn("VNPay callback: tồn kho không đủ cho ctsp={} khi chốt đơn={}, cần xử lý thủ công",
+                                        ct.getId(), orderId);
+                            }
                         }
                     }
                 }

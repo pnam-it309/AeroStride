@@ -6,9 +6,7 @@
                 <div class="brand-header-row">
                     <div>
                         <span class="sw-kicker">ĐỐI TÁC CHÍNH HÃNG</span>
-                        <h2 class="brand-section-title">
-                            Các thương hiệu tại AeroStride
-                        </h2>
+                        <h2 class="brand-section-title">Các thương hiệu tại AeroStride</h2>
                     </div>
                     <router-link :to="PATH.SHOES" class="sw-link-arrow">
                         Xem toàn bộ danh mục
@@ -39,12 +37,7 @@
                                 @click="handleBrandClick(brand)"
                             >
                                 <div class="brand-card-inner">
-                                    <img
-                                        :src="brand.image"
-                                        :alt="brand.name"
-                                        class="brand-bg-image"
-                                        loading="eager"
-                                    />
+                                    <img :src="brand.image" :alt="brand.name" class="brand-bg-image" loading="eager" />
                                     <div class="brand-overlay">
                                         <span class="brand-idx">{{ String(idx + 1).padStart(2, '0') }}</span>
                                         <span class="brand-name-badge">{{ brand.name }}</span>
@@ -62,12 +55,7 @@
                                 @click="handleBrandClick(brand)"
                             >
                                 <div class="brand-card-inner">
-                                    <img
-                                        :src="brand.image"
-                                        :alt="brand.name"
-                                        class="brand-bg-image"
-                                        loading="eager"
-                                    />
+                                    <img :src="brand.image" :alt="brand.name" class="brand-bg-image" loading="eager" />
                                     <div class="brand-overlay">
                                         <span class="brand-idx">{{ String(idx + 1).padStart(2, '0') }}</span>
                                         <span class="brand-name-badge">{{ brand.name }}</span>
@@ -89,7 +77,8 @@
                         <span class="footer-col-index">01 // THƯƠNG HIỆU</span>
                         <h4 class="footer-col-header">AERO<span class="footer-brand-accent">STRIDE</span></h4>
                         <p class="footer-desc-text">
-                            <strong style="color: var(--sw-title, #3a3835)">AeroStride</strong> là hệ thống phân phối giày thể thao chính hãng tại Việt Nam — tập trung vào hiệu năng vận động, công nghệ đệm tối ưu và chuẩn kiểm định minh bạch.
+                            <strong style="color: var(--sw-title, #3a3835)">AeroStride</strong> là hệ thống phân phối giày thể thao chính
+                            hãng tại Việt Nam — tập trung vào hiệu năng vận động, công nghệ đệm tối ưu và chuẩn kiểm định minh bạch.
                         </p>
                         <div class="footer-badges">
                             <span class="footer-spec-tag">100% CHÍNH HÃNG</span>
@@ -136,34 +125,22 @@
                         <h4 class="footer-col-header">DỊCH VỤ KHÁCH HÀNG</h4>
                         <ul class="footer-nav-list list-unstyled d-flex flex-column ga-2.5">
                             <li>
-                                <router-link :to="PATH.ORDERS" class="footer-dark-link">
-                                    Đơn hàng của tôi
-                                </router-link>
+                                <router-link :to="PATH.ORDERS" class="footer-dark-link"> Đơn hàng của tôi </router-link>
                             </li>
                             <li>
-                                <router-link :to="PATH.TRACK_ORDER" class="footer-dark-link">
-                                    Tra cứu đơn hàng
-                                </router-link>
+                                <router-link :to="PATH.TRACK_ORDER" class="footer-dark-link"> Tra cứu đơn hàng </router-link>
                             </li>
                             <li>
-                                <router-link to="/about" class="footer-dark-link">
-                                    Giới thiệu về chúng tôi
-                                </router-link>
+                                <router-link to="/about" class="footer-dark-link"> Giới thiệu về chúng tôi </router-link>
                             </li>
                             <li>
-                                <router-link to="/help" class="footer-dark-link">
-                                    Chính sách đổi trả 30 ngày
-                                </router-link>
+                                <router-link to="/help" class="footer-dark-link"> Chính sách đổi trả 30 ngày </router-link>
                             </li>
                             <li>
-                                <router-link to="/help" class="footer-dark-link">
-                                    Chính sách bảo mật thông tin
-                                </router-link>
+                                <router-link to="/help" class="footer-dark-link"> Chính sách bảo mật thông tin </router-link>
                             </li>
                             <li>
-                                <router-link to="/help" class="footer-dark-link">
-                                    Điều khoản dịch vụ & FAQ
-                                </router-link>
+                                <router-link to="/help" class="footer-dark-link"> Điều khoản dịch vụ & FAQ </router-link>
                             </li>
                         </ul>
                     </v-col>
@@ -400,7 +377,7 @@ const onTouchEnd = () => {
 }
 
 .brand-section-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(1.35rem, 2.2vw, 1.9rem);
     font-weight: 800;
     letter-spacing: -0.025em;
@@ -464,7 +441,9 @@ const onTouchEnd = () => {
     cursor: pointer;
     border: 1px solid var(--sw-border, #e6e1d8);
     background: var(--sw-surface, #f1ede5);
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
     &:hover {
         transform: translateY(-2px);
@@ -496,7 +475,9 @@ const onTouchEnd = () => {
     object-fit: cover;
     display: block;
     filter: grayscale(40%) contrast(1.04);
-    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.3s ease;
+    transition:
+        transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+        filter 0.3s ease;
 
     .brand-card-item:hover & {
         transform: scale(1.06);
@@ -525,7 +506,7 @@ const onTouchEnd = () => {
 
 .brand-name-badge {
     color: var(--sw-title, #3a3835);
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.88rem;
     font-weight: 800;
     letter-spacing: 0.08em;
@@ -534,7 +515,10 @@ const onTouchEnd = () => {
     padding: 4px 10px;
     border-radius: 2px;
     background: rgba(255, 255, 255, 0.94);
-    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+    transition:
+        background-color 0.18s ease,
+        border-color 0.18s ease,
+        color 0.18s ease;
 }
 
 /* ── Cohesive Light Swiss Footer Body ── */
@@ -556,7 +540,7 @@ const onTouchEnd = () => {
 }
 
 .footer-col-header {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.95rem;
     font-weight: 800;
     letter-spacing: 0.06em;
@@ -603,7 +587,9 @@ const onTouchEnd = () => {
     text-decoration: none;
     font-size: 0.875rem;
     font-weight: 500;
-    transition: color 0.18s ease, transform 0.18s ease;
+    transition:
+        color 0.18s ease,
+        transform 0.18s ease;
     display: inline-block;
 
     &:hover {

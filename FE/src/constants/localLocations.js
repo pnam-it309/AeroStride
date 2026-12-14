@@ -377,7 +377,9 @@ export const LOCAL_WARDS = {
  * Tạo danh sách Quận/Huyện chuẩn hành chính cho tỉnh chưa có dữ liệu chi tiết
  */
 export const getFallbackDistricts = (provinceName) => {
-    const cleanP = String(provinceName || '').replace(/^(tỉnh|thành phố|tp\.?|t\.?)\s+/gi, '').trim();
+    const cleanP = String(provinceName || '')
+        .replace(/^(tỉnh|thành phố|tp\.?|t\.?)\s+/gi, '')
+        .trim();
     return [
         { code: 99101, name: `Thành phố ${cleanP || 'Trung tâm'}` },
         { code: 99102, name: `Thị xã ${cleanP || 'Khu vực 1'}` },

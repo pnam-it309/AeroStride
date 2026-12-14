@@ -253,7 +253,10 @@ const updateSeo = () => {
 
 onMounted(() => {
     if (route.query.kichThuoc) {
-        selectedSizes.value = String(route.query.kichThuoc).split(',').map((s) => s.trim()).filter(Boolean);
+        selectedSizes.value = String(route.query.kichThuoc)
+            .split(',')
+            .map((s) => s.trim())
+            .filter(Boolean);
     }
     void fetchFilters();
     void fetchProducts().then(() => nextTick(updateSeo));
@@ -274,7 +277,10 @@ watch(
     (newQuery) => {
         searchParams.value = { ...searchParams.value, ...newQuery };
         if (newQuery.kichThuoc) {
-            selectedSizes.value = String(newQuery.kichThuoc).split(',').map((s) => s.trim()).filter(Boolean);
+            selectedSizes.value = String(newQuery.kichThuoc)
+                .split(',')
+                .map((s) => s.trim())
+                .filter(Boolean);
         }
         void fetchProducts();
     }
@@ -436,13 +442,31 @@ const closeMobileFilter = () => {
                             </div>
                         </template>
                         <v-list class="sort-dropdown-menu">
-                            <v-list-item @click="searchParams.sortBy = 'newest'; handleFilterChange();" class="sort-menu-item">
+                            <v-list-item
+                                @click="
+                                    searchParams.sortBy = 'newest';
+                                    handleFilterChange();
+                                "
+                                class="sort-menu-item"
+                            >
                                 <v-list-item-title>Nổi bật</v-list-item-title>
                             </v-list-item>
-                            <v-list-item @click="searchParams.sortBy = 'price_asc'; handleFilterChange();" class="sort-menu-item">
+                            <v-list-item
+                                @click="
+                                    searchParams.sortBy = 'price_asc';
+                                    handleFilterChange();
+                                "
+                                class="sort-menu-item"
+                            >
                                 <v-list-item-title>Giá: Thấp - Cao</v-list-item-title>
                             </v-list-item>
-                            <v-list-item @click="searchParams.sortBy = 'price_desc'; handleFilterChange();" class="sort-menu-item">
+                            <v-list-item
+                                @click="
+                                    searchParams.sortBy = 'price_desc';
+                                    handleFilterChange();
+                                "
+                                class="sort-menu-item"
+                            >
                                 <v-list-item-title>Giá: Cao - Thấp</v-list-item-title>
                             </v-list-item>
                         </v-list>
@@ -452,7 +476,6 @@ const closeMobileFilter = () => {
         </StorePageHeader>
 
         <v-container fluid class="main-catalog-container py-8">
-
             <v-row class="mt-2">
                 <!-- Left Sidebar Filters — desktop only -->
                 <v-col cols="12" md="3" lg="3" class="pr-4 desktop-filter-col">
@@ -581,8 +604,15 @@ const closeMobileFilter = () => {
                                 <div class="card-info-wrapper">
                                     <span class="product-brand-badge">{{ p.tenThuongHieu || 'AEROSTRIDE' }}</span>
                                     <h4 class="product-name-title">{{ p.tenSanPham }}</h4>
-                                    <div class="d-flex align-center justify-space-between mb-1 text-caption text-slate-500" v-if="p.daBan > 0 || p.diemDanhGia > 0">
-                                        <span class="d-inline-flex align-center font-weight-bold" style="color: #f59e0b" v-if="p.diemDanhGia > 0">
+                                    <div
+                                        class="d-flex align-center justify-space-between mb-1 text-caption text-slate-500"
+                                        v-if="p.daBan > 0 || p.diemDanhGia > 0"
+                                    >
+                                        <span
+                                            class="d-inline-flex align-center font-weight-bold"
+                                            style="color: #f59e0b"
+                                            v-if="p.diemDanhGia > 0"
+                                        >
                                             <v-icon size="13" color="amber" class="mr-0.5">mdi-star</v-icon>
                                             {{ p.diemDanhGia }}
                                         </span>
@@ -706,9 +736,7 @@ const closeMobileFilter = () => {
 
                         <!-- Drawer footer -->
                         <div class="mobile-filter-drawer-footer">
-                            <button class="filter-apply-btn" @click="closeMobileFilter">
-                                Xem {{ totalElements }} sản phẩm
-                            </button>
+                            <button class="filter-apply-btn" @click="closeMobileFilter">Xem {{ totalElements }} sản phẩm</button>
                         </div>
                     </div>
                 </transition>
@@ -780,10 +808,15 @@ const closeMobileFilter = () => {
     border: 1px solid var(--sw-border, #e6e1d8);
     display: flex;
     align-items: center;
-    transition: border-color 0.16s, color 0.16s;
+    transition:
+        border-color 0.16s,
+        color 0.16s;
     white-space: nowrap;
 
-    &:hover { border-color: var(--sw-accent, #4a7c59); color: var(--sw-accent, #4a7c59); }
+    &:hover {
+        border-color: var(--sw-accent, #4a7c59);
+        color: var(--sw-accent, #4a7c59);
+    }
 
     @media (max-width: 480px) {
         padding: 8px 12px;
@@ -802,7 +835,10 @@ const closeMobileFilter = () => {
     font-weight: 500;
     color: var(--sw-title, #3a3835);
     cursor: pointer;
-    &:hover { background-color: var(--sw-accent-soft, #edf5f0); color: var(--sw-accent, #4a7c59); }
+    &:hover {
+        background-color: var(--sw-accent-soft, #edf5f0);
+        color: var(--sw-accent, #4a7c59);
+    }
 }
 
 /* ── Mobile filter trigger button ──────────────────────────────────── */
@@ -824,10 +860,18 @@ const closeMobileFilter = () => {
     position: relative;
     transition: background-color 0.16s;
 
-    &:hover { background: var(--sw-accent-hover, #3b6648); border-color: var(--sw-accent-hover, #3b6648); }
+    &:hover {
+        background: var(--sw-accent-hover, #3b6648);
+        border-color: var(--sw-accent-hover, #3b6648);
+    }
 
-    @media (max-width: 959px) { display: flex; }
-    @media (max-width: 480px) { padding: 8px 12px; font-size: 11px; }
+    @media (max-width: 959px) {
+        display: flex;
+    }
+    @media (max-width: 480px) {
+        padding: 8px 12px;
+        font-size: 11px;
+    }
 }
 
 .filter-badge {
@@ -846,7 +890,9 @@ const closeMobileFilter = () => {
 }
 
 .desktop-filter-col {
-    @media (max-width: 959px) { display: none !important; }
+    @media (max-width: 959px) {
+        display: none !important;
+    }
 }
 
 /* ── Swiss Architectural Sidebar Filters ──────────────────────────── */
@@ -884,7 +930,9 @@ const closeMobileFilter = () => {
     color: var(--sw-accent, #4a7c59);
     cursor: pointer;
     transition: opacity 0.16s;
-    &:hover { opacity: 0.75; }
+    &:hover {
+        opacity: 0.75;
+    }
 }
 
 .filter-group-title {
@@ -921,7 +969,9 @@ const closeMobileFilter = () => {
     font-weight: 500;
     color: #334155;
     transition: color 0.16s;
-    &:hover { color: var(--sw-title, #3a3835); }
+    &:hover {
+        color: var(--sw-title, #3a3835);
+    }
 }
 
 .empty-list-indicator {
@@ -953,8 +1003,16 @@ const closeMobileFilter = () => {
     background: #ffffff;
     transition: all 0.15s ease;
 
-    &:hover { border-color: var(--sw-accent, #4a7c59); color: var(--sw-accent, #4a7c59); }
-    &.active { background: var(--sw-accent, #4a7c59); border-color: var(--sw-accent, #4a7c59); color: #ffffff; font-weight: 700; }
+    &:hover {
+        border-color: var(--sw-accent, #4a7c59);
+        color: var(--sw-accent, #4a7c59);
+    }
+    &.active {
+        background: var(--sw-accent, #4a7c59);
+        border-color: var(--sw-accent, #4a7c59);
+        color: #ffffff;
+        font-weight: 700;
+    }
 }
 
 /* ── Product Grid (Swiss Gallery Cards) ───────────────────────────── */
@@ -1000,7 +1058,9 @@ const closeMobileFilter = () => {
     display: flex;
     flex-direction: column;
     overflow: hidden;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
     margin: 0 auto;
 
     &:hover {
@@ -1025,8 +1085,10 @@ const closeMobileFilter = () => {
 
 .card-shoe-img {
     position: absolute !important;
-    top: 0 !important; left: 0 !important;
-    width: 100% !important; height: 100% !important;
+    top: 0 !important;
+    left: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
     object-fit: cover;
     display: block;
     transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
@@ -1060,8 +1122,13 @@ const closeMobileFilter = () => {
     align-items: center;
     justify-content: center;
     border-radius: 2px;
-    transition: border-color 0.16s, background-color 0.16s;
-    &:hover { border-color: var(--sw-accent, #4a7c59); background: #ffffff; }
+    transition:
+        border-color 0.16s,
+        background-color 0.16s;
+    &:hover {
+        border-color: var(--sw-accent, #4a7c59);
+        background: #ffffff;
+    }
 }
 
 .card-info-wrapper {
@@ -1086,7 +1153,7 @@ const closeMobileFilter = () => {
 }
 
 .product-name-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 14px;
     font-weight: 700;
     color: var(--sw-title, #3a3835);
@@ -1098,7 +1165,11 @@ const closeMobileFilter = () => {
     overflow: hidden;
     margin-bottom: 8px;
 
-    @media (max-width: 768px) { font-size: 12.5px; min-height: 32px; margin-bottom: 6px; }
+    @media (max-width: 768px) {
+        font-size: 12.5px;
+        min-height: 32px;
+        margin-bottom: 6px;
+    }
 }
 
 .price-row-block {
@@ -1117,7 +1188,9 @@ const closeMobileFilter = () => {
     font-size: 14.5px;
     font-weight: 700;
     color: var(--sw-title, #3a3835);
-    @media (max-width: 768px) { font-size: 13px; }
+    @media (max-width: 768px) {
+        font-size: 13px;
+    }
 }
 
 .old-price-label {
@@ -1231,7 +1304,11 @@ const closeMobileFilter = () => {
     cursor: pointer;
     color: var(--sw-title, #3a3835);
     transition: all 0.16s;
-    &:hover { background: var(--sw-accent, #4a7c59); color: #ffffff; border-color: var(--sw-accent, #4a7c59); }
+    &:hover {
+        background: var(--sw-accent, #4a7c59);
+        color: #ffffff;
+        border-color: var(--sw-accent, #4a7c59);
+    }
 }
 
 .mobile-filter-body {
@@ -1255,30 +1332,38 @@ const closeMobileFilter = () => {
     color: #ffffff;
     border: none;
     border-radius: 2px;
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 13px;
     font-weight: 700;
     letter-spacing: 0.08em;
     text-transform: uppercase;
     cursor: pointer;
     transition: background-color 0.18s;
-    &:hover { background: var(--sw-accent-hover, #3b6648); }
+    &:hover {
+        background: var(--sw-accent-hover, #3b6648);
+    }
 }
 
 /* ── Mobile Drawer Transitions ────────────────────────────────────── */
 .filter-overlay-fade-enter-active,
-.filter-overlay-fade-leave-active { transition: opacity 0.25s ease; }
+.filter-overlay-fade-leave-active {
+    transition: opacity 0.25s ease;
+}
 .filter-overlay-fade-enter-from,
-.filter-overlay-fade-leave-to { opacity: 0; }
+.filter-overlay-fade-leave-to {
+    opacity: 0;
+}
 
 .filter-drawer-slide-enter-active,
 .filter-drawer-slide-leave-active {
     transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .filter-drawer-slide-enter-from,
-.filter-drawer-slide-leave-to { transform: translateY(100%); }
+.filter-drawer-slide-leave-to {
+    transform: translateY(100%);
+}
 .filter-drawer-slide-enter-to,
-.filter-drawer-slide-leave-from { transform: translateY(0); }
+.filter-drawer-slide-leave-from {
+    transform: translateY(0);
+}
 </style>
-
-

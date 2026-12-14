@@ -7,7 +7,7 @@
    2. Bộ lọc (Filter cards, labels, uniform 38px controls, reset button)
    3. Bảng (Native AdminTable & Vuetify v-table headers, rows, hover, actions)
    4. Phân trang (AdminPagination & v-pagination unified sizing & brand navy)
-   5. Chữ (Be Vietnam Pro headings + Inter body + JetBrains Mono + tabular-nums)
+   5. Chữ (Plus Jakarta Sans đồng bộ toàn bộ Admin + JetBrains Mono + tabular-nums)
    ========================================================================== */
 
 :root {
@@ -26,7 +26,7 @@
     --admin-radius-control: #{$admin-radius-control};
     --admin-radius-btn: #{$admin-radius-btn};
     --admin-control-height: #{$admin-control-height};
-    --admin-shadow-card: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 16px -4px rgba(15, 23, 42, 0.05);
+    --admin-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.04);
     --admin-font-heading: #{$display-font-family};
     --admin-font-body: #{$body-font-family};
     --admin-font-mono: #{$mono-font-family};
@@ -233,21 +233,23 @@
 .native-admin-table .header-cell,
 .main-content-area .v-table thead th {
     background: var(--admin-surface-subtle) !important;
-    color: #475569 !important;
+    color: #334155 !important;
     font-family: var(--admin-font-body) !important;
-    font-size: 12px !important;
-    font-weight: 700 !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.04em !important;
+    font-size: 13px !important;
+    font-weight: 600 !important;
+    text-transform: none !important;
+    letter-spacing: 0 !important;
     height: 44px !important;
-    padding: 10px 16px !important;
+    padding: 10px 14px !important;
     border-bottom: 1px solid var(--admin-border) !important;
 }
 
 .native-admin-table .data-cell,
 .main-content-area .v-table tbody td {
     font-family: var(--admin-font-body) !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
+    font-weight: 400;
+    letter-spacing: 0 !important;
     color: #1e293b !important;
     border-bottom: 1px solid var(--admin-border-subtle) !important;
     font-variant-numeric: tabular-nums;
@@ -290,9 +292,35 @@
     }
 }
 
+/* Unified Admin Cards, Buttons & Controls (Simple, Flat, Consistent) */
+.main-content-area {
+    .v-card:not(.v-card--flat) {
+        border-radius: var(--admin-radius-card) !important;
+        border: 1px solid var(--admin-border) !important;
+        box-shadow: var(--admin-shadow-card) !important;
+    }
+
+    .v-btn:not(.v-btn--icon):not(.rounded-circle):not(.rounded-pill) {
+        border-radius: var(--admin-radius-btn) !important;
+        letter-spacing: 0 !important;
+    }
+}
+
+.v-dialog > .v-overlay__content > .v-card {
+    border-radius: var(--admin-radius-card) !important;
+    border: 1px solid var(--admin-border) !important;
+    box-shadow: 0 10px 30px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Unified padding across ALL .admin-module-page modules */
+.admin-module-page {
+    padding: 16px 20px !important;
+    background-color: var(--admin-bg) !important;
+}
+
 /* Responsive Admin padding on smaller laptop screens */
 @media (max-width: 1280px) {
     .admin-module-page {
-        padding: 14px 20px 16px 20px !important;
+        padding: 14px 16px !important;
     }
 }

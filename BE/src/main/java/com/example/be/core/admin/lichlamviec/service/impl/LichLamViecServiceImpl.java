@@ -1,5 +1,7 @@
 package com.example.be.core.admin.lichlamviec.service.impl;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.core.admin.lichlamviec.model.request.CaLamRequest;
 import com.example.be.core.admin.lichlamviec.model.request.LichLamViecRequest;
 import com.example.be.core.admin.lichlamviec.model.request.AutoScheduleRequest;
@@ -71,9 +73,9 @@ public class LichLamViecServiceImpl implements LichLamViecService {
 
         Authentication auth = SecurityContextHolder.getContext().getAuthentication();
         boolean isStaff = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_" + VaiTro.STAFF) || a.getAuthority().equals(VaiTro.STAFF));
+                .anyMatch(a -> a.getAuthority().equals(VaiTro.ROLE_STAFF) || a.getAuthority().equals(VaiTro.STAFF));
         boolean isAdmin = auth != null && auth.getAuthorities().stream()
-                .anyMatch(a -> a.getAuthority().equals("ROLE_" + VaiTro.ADMIN) || a.getAuthority().equals(VaiTro.ADMIN));
+                .anyMatch(a -> a.getAuthority().equals(VaiTro.ROLE_ADMIN) || a.getAuthority().equals(VaiTro.ADMIN));
 
         String staffId = null;
         if (isStaff && !isAdmin) {
@@ -174,7 +176,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
 
     private LocalDate parseSafeDate(String dateStr) {
         if (dateStr == null || dateStr.trim().isEmpty()) {
-            throw new RuntimeException("Ngày làm việc không được để trống!");
+            throw new BusinessException("Ngày làm việc không được để trống!");
         }
         String clean = dateStr.trim();
         try {
@@ -189,7 +191,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
             try {
                 return LocalDate.parse(clean);
             } catch (Exception ex) {
-                throw new RuntimeException("Định dạng ngày không hợp lệ (hỗ trợ yyyy-MM-dd hoặc dd/MM/yyyy)!");
+                throw new BusinessException("Định dạng ngày không hợp lệ (hỗ trợ yyyy-MM-dd hoặc dd/MM/yyyy)!");
             }
         }
     }
@@ -213,7 +215,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
         }
 
         if (caNames == null || caNames.isEmpty()) {
-            throw new RuntimeException("Danh sách ca làm không được để trống!");
+            throw new BusinessException("Danh sách ca làm không được để trống!");
         }
 
         List<CaLam> allShifts = caLamRepository.findByXoaMemFalse();
@@ -227,11 +229,11 @@ public class LichLamViecServiceImpl implements LichLamViecService {
                 .toList();
 
         if (caLams.isEmpty()) {
-            throw new RuntimeException("Không tìm thấy ca làm việc hợp lệ!");
+            throw new BusinessException("Không tìm thấy ca làm việc hợp lệ!");
         }
 
         if (nhanVienIds == null || nhanVienIds.isEmpty()) {
-            throw new RuntimeException("Danh sách nhân viên không được để trống!");
+            throw new BusinessException("Danh sách nhân viên không được để trống!");
         }
 
         List<NhanVien> allEmployees = nhanVienRepository.findAll();
@@ -246,7 +248,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
                 .toList();
 
         if (nhanViens.isEmpty()) {
-            throw new RuntimeException("Không tìm thấy nhân viên hợp lệ!");
+            throw new BusinessException("Không tìm thấy nhân viên hợp lệ!");
         }
 
         Boolean tangCa = request.getTangCa() != null && request.getTangCa();
@@ -304,7 +306,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public String autoSchedule(AutoScheduleRequest request) {
         if (request.getStartDate() == null || request.getEndDate() == null) {
-            throw new RuntimeException("Khoảng thời gian không được để trống!");
+            throw new BusinessException("Khoảng thời gian không được để trống!");
         }
 
         LocalDate start;
@@ -313,11 +315,11 @@ public class LichLamViecServiceImpl implements LichLamViecService {
             start = LocalDate.parse(request.getStartDate(), dateFormatter);
             end = LocalDate.parse(request.getEndDate(), dateFormatter);
         } catch (Exception e) {
-            throw new RuntimeException("Định dạng ngày không hợp lệ!");
+            throw new BusinessException("Định dạng ngày không hợp lệ!");
         }
 
         if (start.isAfter(end)) {
-            throw new RuntimeException("Ngày bắt đầu phải trước ngày kết thúc!");
+            throw new BusinessException("Ngày bắt đầu phải trước ngày kết thúc!");
         }
 
         // 1. Xóa lịch cũ trong khoảng thời gian này
@@ -333,13 +335,13 @@ public class LichLamViecServiceImpl implements LichLamViecService {
                 .toList();
 
         if (activeEmployees.isEmpty()) {
-            throw new RuntimeException("Không tìm thấy nhân viên đang hoạt động nào trong hệ thống!");
+            throw new BusinessException("Không tìm thấy nhân viên đang hoạt động nào trong hệ thống!");
         }
 
         // 3. Lấy danh sách ca làm việc chưa bị xóa
         List<CaLam> shifts = caLamRepository.findByXoaMemFalse();
         if (shifts.isEmpty()) {
-            throw new RuntimeException("Không tìm thấy ca làm việc nào đang hoạt động!");
+            throw new BusinessException("Không tìm thấy ca làm việc nào đang hoạt động!");
         }
 
         // 4. Trộn ngẫu nhiên nhân viên
@@ -393,7 +395,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public String updateSchedule(String id, LichLamViecRequest request) {
         LichLamViec schedule = lichLamViecRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch làm việc với ID: " + id));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy lịch làm việc với ID: " + id));
 
         List<String> nhanVienIds = request.getNhanVien();
         String ngayStr = request.getNgay();
@@ -417,7 +419,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
             CaLam caLam = caLamRepository.findByXoaMemFalse().stream()
                     .filter(c -> c.getTenCa().equalsIgnoreCase(finalCaName) || c.getId().equals(finalCaName))
                     .findFirst()
-                    .orElseThrow(() -> new RuntimeException("Ca làm việc không tồn tại: " + finalCaName));
+                    .orElseThrow(() -> new BusinessException("Ca làm việc không tồn tại: " + finalCaName));
             schedule.setCaLam(caLam);
         }
 
@@ -427,7 +429,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
                     .orElseGet(() -> nhanVienRepository.findAll().stream()
                             .filter(n -> firstId.equals(n.getMa()) || firstId.equals(n.getTenTaiKhoan()))
                             .findFirst()
-                            .orElseThrow(() -> new RuntimeException("Không tìm thấy nhân viên với ID: " + firstId)));
+                            .orElseThrow(() -> new BusinessException("Không tìm thấy nhân viên với ID: " + firstId)));
             schedule.setNhanVien(nv);
         }
 
@@ -524,7 +526,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
                 previewData.add(rowMap);
             }
         } catch (Exception e) {
-            throw new RuntimeException("Lỗi đọc file Excel: " + e.getMessage());
+            throw new BusinessException("Lỗi đọc file Excel: " + e.getMessage());
         }
         return previewData;
     }
@@ -582,7 +584,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public String processFaceAttendance(org.springframework.web.multipart.MultipartFile image) {
         if (image == null || image.isEmpty()) {
-            throw new RuntimeException("Hình ảnh không hợp lệ");
+            throw new BusinessException("Hình ảnh không hợp lệ");
         }
 
         NhanVien matchedEmployee = null;
@@ -599,11 +601,11 @@ public class LichLamViecServiceImpl implements LichLamViecService {
                 }
             }
         } catch (java.io.IOException e) {
-            throw new RuntimeException("Lỗi khi so sánh hình ảnh", e);
+            throw new BusinessException("Lỗi khi so sánh hình ảnh", e);
         }
 
         if (matchedEmployee == null || maxSimilarity < 85.0) {
-            throw new RuntimeException("Khuôn mặt không khớp với bất kỳ nhân viên nào trong hệ thống (Độ giống cao nhất: " + String.format("%.2f", maxSimilarity) + "%)");
+            throw new BusinessException("Khuôn mặt không khớp với bất kỳ nhân viên nào trong hệ thống (Độ giống cao nhất: " + String.format("%.2f", maxSimilarity) + "%)");
         }
 
         // Now automatically clock in/out for today
@@ -655,11 +657,11 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public String saveAttendance(com.example.be.core.admin.lichlamviec.model.request.AttendanceRequest request) {
         if (request.getNhanVienId() == null || request.getNgay() == null) {
-            throw new RuntimeException("Vui lòng chọn nhân viên và ngày làm!");
+            throw new BusinessException("Vui lòng chọn nhân viên và ngày làm!");
         }
 
         NhanVien nv = nhanVienRepository.findById(request.getNhanVienId())
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy nhân viên!"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy nhân viên!"));
 
         LocalDate ngayLam = LocalDate.parse(request.getNgay(), dateFormatter);
 
@@ -692,7 +694,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public String updateAttendance(String id, com.example.be.core.admin.lichlamviec.model.request.AttendanceRequest request) {
         LichLamViec schedule = lichLamViecRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy lịch làm việc với ID: " + id));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy lịch làm việc với ID: " + id));
 
         if (request.getGioVao() != null && !request.getGioVao().isEmpty()) {
             schedule.setGioVao(LocalTime.parse(request.getGioVao(), timeFormatter));
@@ -717,16 +719,16 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     private String validateAndTrimString(String input, String fieldName, int maxLength, boolean allowEmpty) {
         if (input == null || input.trim().isEmpty()) {
             if (!allowEmpty) {
-                throw new RuntimeException(fieldName + " không được để trống!");
+                throw new BusinessException(fieldName + " không được để trống!");
             }
             return null;
         }
         String trimmed = input.trim();
         if (trimmed.length() > maxLength) {
-            throw new RuntimeException(fieldName + " không được vượt quá " + maxLength + " ký tự!");
+            throw new BusinessException(fieldName + " không được vượt quá " + maxLength + " ký tự!");
         }
         if (trimmed.contains("<") || trimmed.contains(">") || trimmed.toLowerCase().contains("script")) {
-            throw new RuntimeException(fieldName + " chứa ký tự không hợp lệ!");
+            throw new BusinessException(fieldName + " chứa ký tự không hợp lệ!");
         }
         return trimmed;
     }
@@ -742,10 +744,10 @@ public class LichLamViecServiceImpl implements LichLamViecService {
         String gioKetThucStr = request.getGioKetThuc();
 
         if (gioBatDauStr == null || gioBatDauStr.trim().isEmpty()) {
-            throw new RuntimeException("Giờ bắt đầu không được để trống!");
+            throw new BusinessException("Giờ bắt đầu không được để trống!");
         }
         if (gioKetThucStr == null || gioKetThucStr.trim().isEmpty()) {
-            throw new RuntimeException("Giờ kết thúc không được để trống!");
+            throw new BusinessException("Giờ kết thúc không được để trống!");
         }
 
         LocalTime gioBatDau;
@@ -754,13 +756,13 @@ public class LichLamViecServiceImpl implements LichLamViecService {
             gioBatDau = LocalTime.parse(gioBatDauStr.trim(), timeFormatter);
             gioKetThuc = LocalTime.parse(gioKetThucStr.trim(), timeFormatter);
         } catch (Exception e) {
-            throw new RuntimeException("Định dạng giờ không hợp lệ (định dạng chuẩn HH:mm)!");
+            throw new BusinessException("Định dạng giờ không hợp lệ (định dạng chuẩn HH:mm)!");
         }
 
         boolean exists = caLamRepository.findByXoaMemFalse().stream()
                 .anyMatch(c -> c.getTenCa().equalsIgnoreCase(tenCa));
         if (exists) {
-            throw new RuntimeException("Tên ca làm việc đã tồn tại!");
+            throw new BusinessException("Tên ca làm việc đã tồn tại!");
         }
 
         CaLam caLam = CaLam.builder()
@@ -786,7 +788,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public String updateShift(String id, CaLamRequest request) {
         CaLam caLam = caLamRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy ca làm việc với ID: " + id));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy ca làm việc với ID: " + id));
 
         String tenCa = validateAndTrimString(request.getTenCa(), "Tên ca làm việc", 50, false);
         String moTa = validateAndTrimString(request.getMoTa(), "Mô tả ca làm việc", 255, true);
@@ -795,10 +797,10 @@ public class LichLamViecServiceImpl implements LichLamViecService {
         String gioKetThucStr = request.getGioKetThuc();
 
         if (gioBatDauStr == null || gioBatDauStr.trim().isEmpty()) {
-            throw new RuntimeException("Giờ bắt đầu không được để trống!");
+            throw new BusinessException("Giờ bắt đầu không được để trống!");
         }
         if (gioKetThucStr == null || gioKetThucStr.trim().isEmpty()) {
-            throw new RuntimeException("Giờ kết thúc không được để trống!");
+            throw new BusinessException("Giờ kết thúc không được để trống!");
         }
 
         LocalTime gioBatDau;
@@ -807,13 +809,13 @@ public class LichLamViecServiceImpl implements LichLamViecService {
             gioBatDau = LocalTime.parse(gioBatDauStr.trim(), timeFormatter);
             gioKetThuc = LocalTime.parse(gioKetThucStr.trim(), timeFormatter);
         } catch (Exception e) {
-            throw new RuntimeException("Định dạng giờ không hợp lệ (định dạng chuẩn HH:mm)!");
+            throw new BusinessException("Định dạng giờ không hợp lệ (định dạng chuẩn HH:mm)!");
         }
 
         boolean exists = caLamRepository.findByXoaMemFalse().stream()
                 .anyMatch(c -> !c.getId().equals(id) && c.getTenCa().equalsIgnoreCase(tenCa));
         if (exists) {
-            throw new RuntimeException("Tên ca làm việc đã tồn tại!");
+            throw new BusinessException("Tên ca làm việc đã tồn tại!");
         }
 
         caLam.setTenCa(tenCa);
@@ -836,7 +838,7 @@ public class LichLamViecServiceImpl implements LichLamViecService {
     @Transactional
     public void deleteShift(String id) {
         CaLam caLam = caLamRepository.findById(id)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy ca làm việc với ID: " + id));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy ca làm việc với ID: " + id));
 
         caLam.setXoaMem(true);
         caLamRepository.save(caLam);

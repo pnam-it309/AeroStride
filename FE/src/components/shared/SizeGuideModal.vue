@@ -168,11 +168,7 @@ const applyRecommendedSize = () => {
                             </tr>
                         </thead>
                         <tbody>
-                            <tr
-                                v-for="row in sizeChart"
-                                :key="row.eu"
-                                :class="{ 'sg-row-active': row.eu === recommendedRow.eu }"
-                            >
+                            <tr v-for="row in sizeChart" :key="row.eu" :class="{ 'sg-row-active': row.eu === recommendedRow.eu }">
                                 <td class="font-weight-bold">{{ row.eu }}</td>
                                 <td>{{ row.us }}</td>
                                 <td>{{ row.uk }}</td>

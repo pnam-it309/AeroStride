@@ -2,6 +2,8 @@
  * Formatting utilities for AeroStride Mobile
  */
 
+import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from '@/constants/appConstants';
+
 /**
  * Format number as Vietnamese currency (VND)
  * @example formatCurrency(1500000) => "1.500.000₫"
@@ -82,32 +84,14 @@ export function truncateText(text: string, maxLength: number): string {
  * Map order status to display text (matches BE CustomerOrderResponse)
  */
 export function mapOrderStatus(status: string): string {
-  const statusMap: Record<string, string> = {
-    CHO_XAC_NHAN: "Chờ xác nhận",
-    XAC_NHAN: "Đã xác nhận",
-    CHO_GIAO: "Chờ giao hàng",
-    DANG_GIAO: "Đang giao hàng",
-    HOAN_THANH: "Hoàn thành",
-    DA_HUY: "Đã hủy",
-    HOAN_DON: "Hoàn đơn",
-  };
-  return statusMap[status] || status;
+  return ORDER_STATUS_LABELS[status] || status;
 }
 
 /**
  * Get status color for order badges
  */
 export function getOrderStatusColor(status: string): string {
-  const colorMap: Record<string, string> = {
-    CHO_XAC_NHAN: "#F59E0B",
-    XAC_NHAN: "#3B82F6",
-    CHO_GIAO: "#8B5CF6",
-    DANG_GIAO: "#06B6D4",
-    HOAN_THANH: "#10B981",
-    DA_HUY: "#EF4444",
-    HOAN_DON: "#F97316",
-  };
-  return colorMap[status] || "#6B7280";
+  return ORDER_STATUS_COLORS[status] || "#6B7280";
 }
 
 export function formatVoucherValue(voucher: {

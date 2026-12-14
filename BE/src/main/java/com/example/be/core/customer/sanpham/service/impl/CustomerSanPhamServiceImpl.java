@@ -81,7 +81,7 @@ public class CustomerSanPhamServiceImpl implements CustomerSanPhamService {
             kichThuocSpec = CustomerSanPhamSpecification.hasKichThuocIn(effectiveKichThuocs);
         }
 
-        Specification<SanPham> spec = Specification.where(CustomerSanPhamSpecification.notDeleted())
+        Specification<SanPham> spec = CustomerSanPhamSpecification.notDeleted()
                 .and(CustomerSanPhamSpecification.hasKeyword(request.getKeyword()))
                 .and(CustomerSanPhamSpecification.hasTrangThai(request.getTrangThai() != null ? request.getTrangThai() : TrangThai.DANG_HOAT_DONG))
                 .and(thuongHieuSpec)

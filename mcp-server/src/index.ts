@@ -1,5 +1,6 @@
+import crypto from 'node:crypto';
 import express from 'express';
-import type { Request, Response } from 'express';
+import type { NextFunction, Request, Response } from 'express';
 import cors from 'cors';
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
@@ -12,6 +13,9 @@ dotenv.config();
 const app = express();
 app.disable('x-powered-by');
 const PORT = Number.parseInt(process.env.PORT || '3000', 10);
+const MCP_API_KEY = process.env.MCP_API_KEY?.trim() || '';
+const IS_PRODUCTION = process.env.NODE_ENV === 'production';
+const MAX_SESSIONS = Number.parseInt(process.env.MCP_MAX_SESSIONS || '100', 10);
 
 const allowedOrigins: Set<string> = new Set(
     (process.env.ALLOWED_ORIGINS
@@ -33,8 +37,34 @@ app.use(cors({
 
 app.use(express.json({ limit: '1mb' }));
 
+function verifyApiKey(req: Request, res: Response, next: NextFunction) {
+    if (!MCP_API_KEY) {
+        if (IS_PRODUCTION) {
+            res.status(503).json({ error: 'MCP_API_KEY must be configured in production' });
+            return;
+        }
+        next();
+        return;
+    }
+
+    const authHeader = req.header('authorization') || '';
+    const bearerToken = authHeader.startsWith('Bearer ') ? authHeader.slice(7).trim() : '';
+    const apiKeyHeader = (req.header('x-api-key') || '').trim();
+    const provided = bearerToken || apiKeyHeader;
+
+    const expectedBuf = Buffer.from(MCP_API_KEY, 'utf8');
+    const providedBuf = Buffer.from(provided, 'utf8');
+    const valid = expectedBuf.length === providedBuf.length && crypto.timingSafeEqual(expectedBuf, providedBuf);
+
+    if (!valid) {
+        res.status(401).json({ error: 'Unauthorized MCP client' });
+        return;
+    }
+    next();
+}
+
 function createMcpServer() {
-    console.log("Initializing AeroStride MCP Server...");
+    console.info("Initializing AeroStride MCP Server...");
     const server = new McpServer({
         name: "AeroStride MCP Server",
         version: "1.0.0"
@@ -53,48 +83,70 @@ function createMcpServer() {
         searchProductsTool.parameters,
         searchProductsTool.handler
     );
-    
+
     return server;
 }
 
-let sseTransport: SSEServerTransport | null = null;
-let activeServer: McpServer | null = null;
+interface McpSession {
+    server: McpServer;
+    transport: SSEServerTransport;
+}
 
-app.get(["/sse", "/sse/sse"], async (req: Request, res: Response) => {
-    console.log("New SSE connection established");
-    if (sseTransport) {
-        try {
-            console.log("Closing previous SSE transport...");
-            await activeServer?.close();
-        } catch (e: unknown) {
-            console.error("Error closing previous transport:", e);
-        }
+const sessions = new Map<string, McpSession>();
+
+app.get("/health", (_req: Request, res: Response) => {
+    res.json({ status: "UP", activeSessions: sessions.size });
+});
+
+app.get(["/sse", "/sse/sse"], verifyApiKey, async (_req: Request, res: Response) => {
+    if (sessions.size >= MAX_SESSIONS) {
+        res.status(429).json({ error: 'Maximum concurrent MCP sessions reached' });
+        return;
     }
-    
-    activeServer = createMcpServer();
+    console.info("New SSE connection established");
+    const server = createMcpServer();
     const absoluteEndpoint = process.env.MCP_MESSAGE_ENDPOINT || "/message";
-    sseTransport = new SSEServerTransport(absoluteEndpoint, res);
-    await activeServer.connect(sseTransport);
-    
+    const transport = new SSEServerTransport(absoluteEndpoint, res);
+    const sessionId = transport.sessionId;
+
+    sessions.set(sessionId, { server, transport });
+
+    res.on("close", () => {
+        sessions.delete(sessionId);
+        server.close().catch((err: unknown) => {
+            console.error(`Error closing MCP session ${sessionId}:`, err);
+        });
+    });
+
+    await server.connect(transport);
     res.write(": " + "x".repeat(2048) + "\n\n");
 });
 
-app.post(["/message", "/sse/message"], async (req: Request, res: Response) => {
-    console.log("Received MCP message event");
-    if (sseTransport) {
-        try {
-            await sseTransport.handlePostMessage(req, res, req.body);
-        } catch (error: unknown) {
-            console.error("Error handling MCP message:", error);
-            if (!res.headersSent) {
-                res.status(500).json({ error: "Failed to process MCP message" });
-            }
+app.post(["/message", "/sse/message"], verifyApiKey, async (req: Request, res: Response) => {
+    const rawSessionId = req.query.sessionId;
+    const sessionId = typeof rawSessionId === "string" ? rawSessionId.trim() : "";
+
+    if (!sessionId) {
+        res.status(400).json({ error: "Missing sessionId query parameter" });
+        return;
+    }
+
+    const session = sessions.get(sessionId);
+    if (!session) {
+        res.status(404).json({ error: "SSE session not found or closed" });
+        return;
+    }
+
+    try {
+        await session.transport.handlePostMessage(req, res, req.body);
+    } catch (error: unknown) {
+        console.error(`Error handling MCP message for session ${sessionId}:`, error);
+        if (!res.headersSent) {
+            res.status(500).json({ error: "Failed to process MCP message" });
         }
-    } else {
-        res.status(400).send("SSE connection not established");
     }
 });
 
 app.listen(PORT, () => {
-    console.log(`AeroStride MCP Server is running on port ${PORT}`);
+    console.info(`AeroStride MCP Server is running on port ${PORT}`);
 });

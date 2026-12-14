@@ -835,7 +835,14 @@ const dobRules = [
                                     <v-icon color="white" size="20">mdi-camera-plus</v-icon>
                                 </div>
                             </div>
-                            <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh đại diện khách hàng" @change="onFileChange" />
+                            <input
+                                type="file"
+                                ref="fileInput"
+                                class="d-none"
+                                accept="image/*"
+                                aria-label="Tải ảnh đại diện khách hàng"
+                                @change="onFileChange"
+                            />
 
                             <div v-if="!isDetailView" class="text-left">
                                 <div class="field-label">Liên kết ảnh (URL)</div>

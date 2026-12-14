@@ -1,5 +1,7 @@
 package com.example.be.core.admin.chat.service.impl;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.core.admin.chat.model.AdminChatResponse;
 import com.example.be.core.admin.chat.model.TinNhanResponse;
 import com.example.be.core.admin.chat.repository.AdminCuocHoiThoaiRepository;
@@ -149,7 +151,7 @@ public class AdminChatServiceImpl implements AdminChatService {
         try {
             return SecurityContextHolder.getContext().getAuthentication().getName();
         } catch (Exception e) {
-            return "ADMIN";
+            return VaiTro.ADMIN;
         }
     }
 
@@ -230,7 +232,7 @@ public class AdminChatServiceImpl implements AdminChatService {
                         }
                     }
 
-                    String role = "ROLE_NHAN_VIEN";
+                    String role = VaiTro.ROLE_STAFF;
                     if (c.getLoaiHoiThoai() == CuocHoiThoai.LoaiHoiThoai.INTERNAL) {
                         NhanVien partner = null;
                         if (c.getNhanVienNhan() != null && !c.getNhanVienNhan().getTenTaiKhoan().equals(currentUsername)) {
@@ -239,7 +241,7 @@ public class AdminChatServiceImpl implements AdminChatService {
                             partner = c.getNhanVien();
                         }
                         if (VaiTro.isManagementRole(partner)) {
-                            role = "ROLE_QUAN_LY";
+                            role = VaiTro.ROLE_ADMIN;
                         }
                     }
 
@@ -335,7 +337,7 @@ public class AdminChatServiceImpl implements AdminChatService {
                             .trangThaiHoiThoai(userPresenceService.isOnline(nv.getTenTaiKhoan()) ? CuocHoiThoai.TrangThaiHoiThoai.ACTIVE.name() : CuocHoiThoai.TrangThaiHoiThoai.CLOSED.name())
                             .idNhanVienDoiTac(nv.getId())
                             .tenTaiKhoanDoiTac(nv.getTenTaiKhoan())
-                            .vaiTro(VaiTro.isManagementRole(nv) ? "ROLE_QUAN_LY" : "ROLE_NHAN_VIEN")
+                            .vaiTro(VaiTro.isManagementRole(nv) ? VaiTro.ROLE_ADMIN : VaiTro.ROLE_STAFF)
                             .timestamp(0L)
                             .build())
                     .toList();
@@ -564,7 +566,7 @@ public class AdminChatServiceImpl implements AdminChatService {
             String targetStaffId = conversationId.replace("NEW_INTERNAL_", "");
             String currentUsername = getCurrentUsername();
             NhanVien sender = nhanVienRepository.findByTenTaiKhoan(currentUsername)
-                    .orElseThrow(() -> new RuntimeException(ChatConstants.ERR_SENDER_NOT_FOUND));
+                    .orElseThrow(() -> new BusinessException(ChatConstants.ERR_SENDER_NOT_FOUND));
 
             // Check if conversation already exists
             Optional<CuocHoiThoai> existing = conversationRepository.findInternalConversation(sender.getId(), targetStaffId);
@@ -577,13 +579,13 @@ public class AdminChatServiceImpl implements AdminChatService {
                         .trangThaiHoiThoai(CuocHoiThoai.TrangThaiHoiThoai.ACTIVE)
                         .daChapNhan(true)
                         .nhanVien(sender)
-                        .nhanVienNhan(nhanVienRepository.findById(targetStaffId).orElseThrow(() -> new RuntimeException(ChatConstants.ERR_SENDER_NOT_FOUND)))
+                        .nhanVienNhan(nhanVienRepository.findById(targetStaffId).orElseThrow(() -> new BusinessException(ChatConstants.ERR_SENDER_NOT_FOUND)))
                         .build();
                 conversation = conversationRepository.save(conversation);
             }
         } else if (conversationId != null && !conversationId.isEmpty() && !conversationId.equals("undefined")) {
             conversation = conversationRepository.findById(conversationId)
-                    .orElseThrow(() -> new RuntimeException(ChatConstants.ERR_CONVERSATION_NOT_FOUND));
+                    .orElseThrow(() -> new BusinessException(ChatConstants.ERR_CONVERSATION_NOT_FOUND));
         } else if (sessionId != null && !sessionId.isEmpty()) {
             boolean isNew = conversationRepository.findByMaPhien(sessionId).isEmpty();
             conversation = conversationRepository.findByMaPhien(sessionId)
@@ -603,7 +605,7 @@ public class AdminChatServiceImpl implements AdminChatService {
                 publishNotification(notification);
             }
         } else {
-            throw new RuntimeException("Phải có Conversation ID hoặc Session ID");
+            throw new BusinessException("Phải có Conversation ID hoặc Session ID");
         }
 
         // Nếu khách hàng gửi tin nhắn vào cuộc trò chuyện đã đóng, tự động mở lại
@@ -618,10 +620,10 @@ public class AdminChatServiceImpl implements AdminChatService {
         // Nếu là nhân viên gửi: yêu cầu phải tiếp nhận trước, chặn nếu chưa tiếp nhận hoặc đã đóng
         if (ChatConstants.SENDER_TYPE_STAFF.equals(senderType) && conversation.getLoaiHoiThoai() == CuocHoiThoai.LoaiHoiThoai.CUSTOMER) {
             if (conversation.getTrangThaiHoiThoai() == CuocHoiThoai.TrangThaiHoiThoai.CLOSED) {
-                throw new RuntimeException("Phiên trò chuyện đã đóng, không thể gửi thêm tin nhắn.");
+                throw new BusinessException("Phiên trò chuyện đã đóng, không thể gửi thêm tin nhắn.");
             }
             if (Boolean.FALSE.equals(conversation.getDaChapNhan()) || conversation.getTrangThaiHoiThoai() == CuocHoiThoai.TrangThaiHoiThoai.PENDING) {
-                throw new RuntimeException("Vui lòng bấm 'Tiếp nhận' cuộc trò chuyện trước khi gửi tin nhắn cho khách hàng.");
+                throw new BusinessException("Vui lòng bấm 'Tiếp nhận' cuộc trò chuyện trước khi gửi tin nhắn cho khách hàng.");
             }
         }
 

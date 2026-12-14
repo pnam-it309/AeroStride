@@ -29,16 +29,9 @@ const avatarFileInput = ref(null);
 const avatarPreview = ref('');
 
 // Location Composable for Province / District / Ward comboboxes
-const {
-    provinces,
-    districts,
-    wards,
-    loadingLocations,
-    fetchProvinces,
-    fetchDistricts,
-    fetchWards,
-    cleanName
-} = useLocation({ allowFallback: true });
+const { provinces, districts, wards, loadingLocations, fetchProvinces, fetchDistricts, fetchWards, cleanName } = useLocation({
+    allowFallback: true
+});
 
 const profileInfo = ref({
     tenTaiKhoan: '',
@@ -137,9 +130,7 @@ const fetchProfile = async (forceRefresh = false) => {
 
             if (data.tinhThanh || data.tinh) {
                 const provName = data.tinhThanh || data.tinh;
-                const prov = provinces.value.find(
-                    (p) => cleanName(p.name) === cleanName(provName) || String(p.code) === String(provName)
-                );
+                const prov = provinces.value.find((p) => cleanName(p.name) === cleanName(provName) || String(p.code) === String(provName));
                 if (prov) {
                     matchedProvinceCode = prov.code;
                     await fetchDistricts(prov.code);
@@ -178,7 +169,9 @@ const fetchProfile = async (forceRefresh = false) => {
 
 const fullAddressDisplay = computed(() => {
     const provObj = provinces.value.find((p) => p.code === addressForm.value.tinh || String(p.code) === String(addressForm.value.tinh));
-    const distObj = districts.value.find((d) => d.code === addressForm.value.thanhPho || String(d.code) === String(addressForm.value.thanhPho));
+    const distObj = districts.value.find(
+        (d) => d.code === addressForm.value.thanhPho || String(d.code) === String(addressForm.value.thanhPho)
+    );
     const wardObj = wards.value.find((w) => w.code === addressForm.value.phuongXa || String(w.code) === String(addressForm.value.phuongXa));
 
     const parts = [
@@ -242,8 +235,12 @@ const submitUpdateProfile = async () => {
         uiStore.showLoading('Đang cập nhật hồ sơ...');
 
         const provObj = provinces.value.find((p) => p.code === addressForm.value.tinh || String(p.code) === String(addressForm.value.tinh));
-        const distObj = districts.value.find((d) => d.code === addressForm.value.thanhPho || String(d.code) === String(addressForm.value.thanhPho));
-        const wardObj = wards.value.find((w) => w.code === addressForm.value.phuongXa || String(w.code) === String(addressForm.value.phuongXa));
+        const distObj = districts.value.find(
+            (d) => d.code === addressForm.value.thanhPho || String(d.code) === String(addressForm.value.thanhPho)
+        );
+        const wardObj = wards.value.find(
+            (w) => w.code === addressForm.value.phuongXa || String(w.code) === String(addressForm.value.phuongXa)
+        );
 
         let formattedDob = profileInfo.value.ngaySinh;
         if (formattedDob instanceof Date) {
@@ -374,7 +371,11 @@ const openEditAddressDialog = (addr) => {
 const saveAddressBookItem = async () => {
     const f = addressBookForm.value;
     if (!f.tenNguoiNhan?.trim() || !f.sdtNguoiNhan?.trim() || !f.diaChiChiTiet?.trim()) {
-        addNotification({ title: 'Thiếu thông tin', subtitle: 'Vui lòng nhập tên người nhận, số điện thoại và địa chỉ chi tiết.', color: 'warning' });
+        addNotification({
+            title: 'Thiếu thông tin',
+            subtitle: 'Vui lòng nhập tên người nhận, số điện thoại và địa chỉ chi tiết.',
+            color: 'warning'
+        });
         return;
     }
     savingAddress.value = true;
@@ -478,16 +479,16 @@ onMounted(() => {
                     <v-card class="profile-card text-center pa-6" elevation="0">
                         <div class="d-flex flex-column align-center justify-center mb-4 position-relative">
                             <div class="avatar-container position-relative">
-                                <v-avatar size="110" color="#f1ede5" class="cursor-pointer" style="border: 1px solid var(--sw-border)" @click="triggerAvatarPick">
-                                    <v-img :src="currentAvatarUrl" cover></v-img>
-                                </v-avatar>
-                                <v-btn
-                                    icon
-                                    size="small"
-                                    color="#4a7c59"
-                                    class="avatar-camera-btn elevation-2"
+                                <v-avatar
+                                    size="110"
+                                    color="#f1ede5"
+                                    class="cursor-pointer"
+                                    style="border: 1px solid var(--sw-border)"
                                     @click="triggerAvatarPick"
                                 >
+                                    <v-img :src="currentAvatarUrl" cover></v-img>
+                                </v-avatar>
+                                <v-btn icon size="small" color="#4a7c59" class="avatar-camera-btn elevation-2" @click="triggerAvatarPick">
                                     <v-icon size="16" color="white">mdi-camera</v-icon>
                                     <v-tooltip activator="parent" location="top">Đổi ảnh đại diện</v-tooltip>
                                 </v-btn>
@@ -503,7 +504,9 @@ onMounted(() => {
                         </div>
 
                         <div class="mb-6 border-bottom pb-4">
-                            <h3 class="text-h6 font-weight-bold mb-1" style="color: var(--sw-title)">{{ profileInfo.ten || profileInfo.tenTaiKhoan || 'Khách hàng' }}</h3>
+                            <h3 class="text-h6 font-weight-bold mb-1" style="color: var(--sw-title)">
+                                {{ profileInfo.ten || profileInfo.tenTaiKhoan || 'Khách hàng' }}
+                            </h3>
                             <p class="text-body-2 mb-0" style="color: var(--sw-muted)">{{ profileInfo.email || 'Chưa cập nhật Email' }}</p>
                         </div>
 
@@ -653,7 +656,13 @@ onMounted(() => {
                                         maxlength="10"
                                         :readonly="!isEditing"
                                         :rules="phoneRules"
-                                        @input="(e) => { profileInfo.sdt = String(e.target.value || '').replace(/\D/g, '').slice(0, 10); }"
+                                        @input="
+                                            (e) => {
+                                                profileInfo.sdt = String(e.target.value || '')
+                                                    .replace(/\D/g, '')
+                                                    .slice(0, 10);
+                                            }
+                                        "
                                     ></v-text-field>
                                 </v-col>
 
@@ -785,7 +794,9 @@ onMounted(() => {
 
                                     <!-- Địa chỉ chi tiết (Số nhà, tên đường...) -->
                                     <v-col cols="12" class="py-2">
-                                        <label for="profile-address-detail" class="sw-field-label-sm mb-1 d-block">Địa chỉ chi tiết (Số nhà, tên đường, ngõ xóm...)</label>
+                                        <label for="profile-address-detail" class="sw-field-label-sm mb-1 d-block"
+                                            >Địa chỉ chi tiết (Số nhà, tên đường, ngõ xóm...)</label
+                                        >
                                         <v-text-field
                                             id="profile-address-detail"
                                             v-model="addressForm.diaChiChiTiet"
@@ -806,13 +817,26 @@ onMounted(() => {
 
                     <!-- Tích điểm & Hạng thành viên (Loyalty) -->
                     <v-card v-if="loyaltyInfo" class="profile-card pa-6 pa-md-8 mt-6" elevation="0">
-                        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4 pb-3" style="border-bottom: 1px solid var(--sw-border)">
+                        <div
+                            class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4 pb-3"
+                            style="border-bottom: 1px solid var(--sw-border)"
+                        >
                             <div>
-                                <div class="text-overline font-weight-bold" style="color: #4a7c59; line-height: 1.2">AEROSTRIDE REWARDS</div>
-                                <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Hạng thành viên & Đổi điểm thưởng</h3>
+                                <div class="text-overline font-weight-bold" style="color: #4a7c59; line-height: 1.2">
+                                    AEROSTRIDE REWARDS
+                                </div>
+                                <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">
+                                    Hạng thành viên & Đổi điểm thưởng
+                                </h3>
                             </div>
                             <v-chip
-                                :color="loyaltyInfo.hangThanhVien === 'VANG' ? 'amber-darken-2' : loyaltyInfo.hangThanhVien === 'BAC' ? 'blue-grey' : 'brown'"
+                                :color="
+                                    loyaltyInfo.hangThanhVien === 'VANG'
+                                        ? 'amber-darken-2'
+                                        : loyaltyInfo.hangThanhVien === 'BAC'
+                                          ? 'blue-grey'
+                                          : 'brown'
+                                "
                                 variant="flat"
                                 class="text-white font-weight-bold"
                             >
@@ -823,7 +847,9 @@ onMounted(() => {
 
                         <div class="mb-5">
                             <div class="d-flex justify-space-between text-caption mb-1" style="color: #6b6760">
-                                <span>Điểm hiện tại: <strong>{{ loyaltyInfo.diemTichLuy }}</strong></span>
+                                <span
+                                    >Điểm hiện tại: <strong>{{ loyaltyInfo.diemTichLuy }}</strong></span
+                                >
                                 <span v-if="loyaltyInfo.pointsToNextTier > 0">
                                     Còn <strong>{{ loyaltyInfo.pointsToNextTier }}</strong> điểm để lên {{ loyaltyInfo.nextTier }}
                                 </span>
@@ -839,7 +865,10 @@ onMounted(() => {
 
                         <v-row dense>
                             <v-col v-for="pkg in loyaltyInfo.packages" :key="pkg.code" cols="12" sm="4">
-                                <div class="pa-4 h-100 d-flex flex-column justify-space-between" style="border: 1px solid var(--sw-border); background: #faf8f4; border-radius: 2px">
+                                <div
+                                    class="pa-4 h-100 d-flex flex-column justify-space-between"
+                                    style="border: 1px solid var(--sw-border); background: #faf8f4; border-radius: 2px"
+                                >
                                     <div>
                                         <div class="font-weight-bold text-body-2 mb-1" style="color: #3a3835">{{ pkg.name }}</div>
                                         <div class="text-caption text-medium-emphasis mb-3">
@@ -866,7 +895,10 @@ onMounted(() => {
 
                     <!-- Sổ địa chỉ giao hàng -->
                     <v-card class="profile-card pa-6 pa-md-8 mt-6" elevation="0">
-                        <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-5 pb-3" style="border-bottom: 1px solid var(--sw-border)">
+                        <div
+                            class="d-flex flex-wrap align-center justify-space-between ga-3 mb-5 pb-3"
+                            style="border-bottom: 1px solid var(--sw-border)"
+                        >
                             <div>
                                 <div class="text-overline font-weight-bold" style="color: #4a7c59; line-height: 1.2">ADDRESS BOOK</div>
                                 <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Sổ địa chỉ giao hàng</h3>
@@ -903,9 +935,17 @@ onMounted(() => {
                             >
                                 <div>
                                     <div class="d-flex align-center flex-wrap ga-2 mb-1">
-                                        <span class="font-weight-bold text-body-2" style="color: #3a3835">{{ addr.tenNguoiNhan || profileInfo.ten }}</span>
+                                        <span class="font-weight-bold text-body-2" style="color: #3a3835">{{
+                                            addr.tenNguoiNhan || profileInfo.ten
+                                        }}</span>
                                         <span class="text-caption text-medium-emphasis">| {{ addr.sdtNguoiNhan || profileInfo.sdt }}</span>
-                                        <v-chip v-if="addr.laMacDinh" size="x-small" color="#4a7c59" variant="flat" class="text-white font-weight-bold">
+                                        <v-chip
+                                            v-if="addr.laMacDinh"
+                                            size="x-small"
+                                            color="#4a7c59"
+                                            variant="flat"
+                                            class="text-white font-weight-bold"
+                                        >
                                             Mặc định
                                         </v-chip>
                                     </div>
@@ -925,8 +965,20 @@ onMounted(() => {
                                     >
                                         Đặt mặc định
                                     </v-btn>
-                                    <v-btn icon="mdi-pencil-outline" size="x-small" variant="text" color="#3a3835" @click="openEditAddressDialog(addr)" />
-                                    <v-btn icon="mdi-delete-outline" size="x-small" variant="text" color="error" @click="handleDeleteAddress(addr)" />
+                                    <v-btn
+                                        icon="mdi-pencil-outline"
+                                        size="x-small"
+                                        variant="text"
+                                        color="#3a3835"
+                                        @click="openEditAddressDialog(addr)"
+                                    />
+                                    <v-btn
+                                        icon="mdi-delete-outline"
+                                        size="x-small"
+                                        variant="text"
+                                        color="error"
+                                        @click="handleDeleteAddress(addr)"
+                                    />
                                 </div>
                             </div>
                         </div>
@@ -938,7 +990,10 @@ onMounted(() => {
         <!-- Dialog Thêm / Sửa địa chỉ -->
         <v-dialog v-model="addressBookDialog" max-width="560">
             <v-card class="pa-0 overflow-hidden" style="border-radius: 2px; border: 1px solid var(--sw-border)">
-                <div class="pa-5 d-flex align-center justify-space-between" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
+                <div
+                    class="pa-5 d-flex align-center justify-space-between"
+                    style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)"
+                >
                     <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">
                         {{ editingAddressId ? 'Chỉnh sửa địa chỉ' : 'Thêm địa chỉ mới' }}
                     </h3>
@@ -947,22 +1002,58 @@ onMounted(() => {
                 <v-card-text class="pa-6">
                     <v-row dense>
                         <v-col cols="12" sm="6">
-                            <v-text-field v-model="addressBookForm.tenNguoiNhan" label="Tên người nhận *" variant="outlined" density="comfortable" color="#4a7c59" />
+                            <v-text-field
+                                v-model="addressBookForm.tenNguoiNhan"
+                                label="Tên người nhận *"
+                                variant="outlined"
+                                density="comfortable"
+                                color="#4a7c59"
+                            />
                         </v-col>
                         <v-col cols="12" sm="6">
-                            <v-text-field v-model="addressBookForm.sdtNguoiNhan" label="Số điện thoại *" variant="outlined" density="comfortable" color="#4a7c59" />
+                            <v-text-field
+                                v-model="addressBookForm.sdtNguoiNhan"
+                                label="Số điện thoại *"
+                                variant="outlined"
+                                density="comfortable"
+                                color="#4a7c59"
+                            />
                         </v-col>
                         <v-col cols="12" sm="4">
-                            <v-text-field v-model="addressBookForm.tinh" label="Tỉnh / Thành phố" variant="outlined" density="comfortable" color="#4a7c59" />
+                            <v-text-field
+                                v-model="addressBookForm.tinh"
+                                label="Tỉnh / Thành phố"
+                                variant="outlined"
+                                density="comfortable"
+                                color="#4a7c59"
+                            />
                         </v-col>
                         <v-col cols="12" sm="4">
-                            <v-text-field v-model="addressBookForm.thanhPho" label="Quận / Huyện" variant="outlined" density="comfortable" color="#4a7c59" />
+                            <v-text-field
+                                v-model="addressBookForm.thanhPho"
+                                label="Quận / Huyện"
+                                variant="outlined"
+                                density="comfortable"
+                                color="#4a7c59"
+                            />
                         </v-col>
                         <v-col cols="12" sm="4">
-                            <v-text-field v-model="addressBookForm.phuongXa" label="Phường / Xã" variant="outlined" density="comfortable" color="#4a7c59" />
+                            <v-text-field
+                                v-model="addressBookForm.phuongXa"
+                                label="Phường / Xã"
+                                variant="outlined"
+                                density="comfortable"
+                                color="#4a7c59"
+                            />
                         </v-col>
                         <v-col cols="12">
-                            <v-text-field v-model="addressBookForm.diaChiChiTiet" label="Địa chỉ chi tiết (số nhà, tên đường) *" variant="outlined" density="comfortable" color="#4a7c59" />
+                            <v-text-field
+                                v-model="addressBookForm.diaChiChiTiet"
+                                label="Địa chỉ chi tiết (số nhà, tên đường) *"
+                                variant="outlined"
+                                density="comfortable"
+                                color="#4a7c59"
+                            />
                         </v-col>
                         <v-col cols="12">
                             <v-checkbox v-model="addressBookForm.laMacDinh" label="Đặt làm địa chỉ mặc định" color="#4a7c59" hide-details />
@@ -971,7 +1062,14 @@ onMounted(() => {
                 </v-card-text>
                 <v-card-actions class="px-6 pb-5 pt-0 justify-end ga-2">
                     <v-btn variant="text" class="text-none" @click="addressBookDialog = false">Hủy</v-btn>
-                    <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none font-weight-bold text-white px-6" :loading="savingAddress" @click="saveAddressBookItem">
+                    <v-btn
+                        color="#4a7c59"
+                        variant="flat"
+                        rounded="0"
+                        class="text-none font-weight-bold text-white px-6"
+                        :loading="savingAddress"
+                        @click="saveAddressBookItem"
+                    >
                         Lưu địa chỉ
                     </v-btn>
                 </v-card-actions>
@@ -981,7 +1079,10 @@ onMounted(() => {
         <!-- Đổi mật khẩu dialog -->
         <v-dialog v-model="passwordDialog" max-width="500">
             <v-card class="pa-0 overflow-hidden" style="border-radius: 2px; border: 1px solid var(--sw-border)">
-                <div class="pa-5 d-flex align-center justify-space-between" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
+                <div
+                    class="pa-5 d-flex align-center justify-space-between"
+                    style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)"
+                >
                     <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Đổi mật khẩu</h3>
                     <v-btn icon="mdi-close" variant="text" size="small" color="#3a3835" @click="passwordDialog = false"></v-btn>
                 </div>
@@ -1022,16 +1123,22 @@ onMounted(() => {
                             density="comfortable"
                             prepend-inner-icon="mdi-lock-check-outline"
                             color="#4a7c59"
-                            :rules="[
-                                ...passwordRules,
-                                (v) => v === passwordData.matKhauMoi || 'Mật khẩu xác nhận không khớp'
-                            ]"
+                            :rules="[...passwordRules, (v) => v === passwordData.matKhauMoi || 'Mật khẩu xác nhận không khớp']"
                         ></v-text-field>
                     </v-form>
                 </v-card-text>
                 <v-card-actions class="pa-4 justify-end" style="background: var(--sw-surface); border-top: 1px solid var(--sw-border)">
-                    <v-btn variant="outlined" color="#3a3835" rounded="0" class="text-none font-weight-bold" @click="passwordDialog = false">Hủy</v-btn>
-                    <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none font-weight-bold px-5 text-white" @click="submitChangePassword">Xác nhận đổi</v-btn>
+                    <v-btn variant="outlined" color="#3a3835" rounded="0" class="text-none font-weight-bold" @click="passwordDialog = false"
+                        >Hủy</v-btn
+                    >
+                    <v-btn
+                        color="#4a7c59"
+                        variant="flat"
+                        rounded="0"
+                        class="text-none font-weight-bold px-5 text-white"
+                        @click="submitChangePassword"
+                        >Xác nhận đổi</v-btn
+                    >
                 </v-card-actions>
             </v-card>
         </v-dialog>

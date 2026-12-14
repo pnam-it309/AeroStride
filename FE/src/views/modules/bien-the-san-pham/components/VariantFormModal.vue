@@ -622,7 +622,14 @@ const headerTitle = computed(() => (props.mode === 'create' ? 'Thêm biến th�
                                             </div>
                                         </div>
                                     </div>
-                                    <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh biến thể sản phẩm" @change="handleImageUpload" />
+                                    <input
+                                        type="file"
+                                        ref="fileInput"
+                                        class="d-none"
+                                        accept="image/*"
+                                        aria-label="Tải ảnh biến thể sản phẩm"
+                                        @change="handleImageUpload"
+                                    />
                                 </div>
                             </div>
                         </v-col>

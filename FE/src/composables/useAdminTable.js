@@ -10,9 +10,9 @@ import { ref, watch, onActivated } from 'vue';
  */
 export function useAdminTable(fetchFn, initialFilters = {}) {
     const items = ref([]);
-    const loading = ref(true);        // backward-compat alias = initialLoading || fetching
+    const loading = ref(true); // backward-compat alias = initialLoading || fetching
     const initialLoading = ref(true); // chưa có data lần nào → skeleton
-    const fetching = ref(false);      // đang tải lại (pagination / filter) → dim
+    const fetching = ref(false); // đang tải lại (pagination / filter) → dim
     const pagination = ref({
         page: 1,
         size: 10,

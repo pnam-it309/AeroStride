@@ -33,6 +33,11 @@ public final class RoutesConstant {
     public static final String ADMIN_THONG_KE = ADMIN + "/thong-ke";
     public static final String ADMIN_AI_ASSISTANT = ADMIN + "/ai-assistant";
     public static final String ADMIN_DANH_GIA = ADMIN + "/danh-gia";
+    public static final String ADMIN_DOI_TRA = ADMIN + "/doi-tra";
+    public static final String ADMIN_KHO = ADMIN + "/kho";
+    public static final String ADMIN_LIEN_HE = ADMIN + "/lien-he";
+    public static final String ADMIN_CMS = ADMIN + "/cms";
+    public static final String ADMIN_GHN = ADMIN + "/ghn";
 
     // Staff routes
     public static final String STAFF = API_PREFIX + "/staff";
@@ -50,6 +55,12 @@ public final class RoutesConstant {
     public static final String CUSTOMER_SAN_PHAM = CUSTOMER + "/san-pham";
     public static final String CUSTOMER_SITEMAP = CUSTOMER + "/sitemap";
     public static final String CUSTOMER_PHIEU_GIAM_GIA = CUSTOMER + "/phieu-giam-gia";
+    public static final String CUSTOMER_REVIEW = CUSTOMER + "/review";
+    public static final String CUSTOMER_DOI_TRA = CUSTOMER + "/doi-tra";
+    public static final String CUSTOMER_CMS = CUSTOMER + "/cms";
+    public static final String CUSTOMER_LOYALTY = CUSTOMER + "/loyalty";
+    public static final String CUSTOMER_WISHLIST = CUSTOMER + "/wishlist";
+    public static final String CUSTOMER_BACK_IN_STOCK = CUSTOMER + "/back-in-stock";
 
     // Other API routes
     public static final String PAYMENT = API_PREFIX + "/payment";
@@ -58,6 +69,7 @@ public final class RoutesConstant {
     public static final String CONFIG_SHIPPING = CONFIG + "/shipping";
     public static final String COMMON = API_PREFIX + "/common";
     public static final String COMMON_CCCD = COMMON + "/cccd";
+    public static final String COMMON_GHN = COMMON + "/ghn";
     public static final String CRON = API_PREFIX + "/cron";
 
     // Common Sub-paths (Compatibility)

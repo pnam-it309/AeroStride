@@ -53,13 +53,7 @@ const calculatedShortfall = computed(() => {
 </script>
 
 <template>
-    <v-dialog
-        :model-value="show"
-        max-width="560"
-        persistent
-        transition="dialog-transition"
-        @update:model-value="!$event && emit('close')"
-    >
+    <v-dialog :model-value="show" max-width="560" persistent transition="dialog-transition" @update:model-value="!$event && emit('close')">
         <v-card class="voucher-ineligible-card pa-6 bg-white border elevation-10 rounded-2xl overflow-hidden">
             <!-- Modal Header -->
             <div class="d-flex align-center justify-space-between mb-4 pb-2 border-b">
@@ -71,18 +65,10 @@ const calculatedShortfall = computed(() => {
                         <div class="text-h6 font-weight-bold text-slate-900 line-height-tight" style="font-size: 16.5px !important">
                             Phiếu giảm giá chưa đủ điều kiện
                         </div>
-                        <div class="text-caption text-slate-500 mt-0.5">
-                            Giá trị đơn hàng chưa đạt mức tối thiểu yêu cầu
-                        </div>
+                        <div class="text-caption text-slate-500 mt-0.5">Giá trị đơn hàng chưa đạt mức tối thiểu yêu cầu</div>
                     </div>
                 </div>
-                <v-btn
-                    icon
-                    variant="text"
-                    size="small"
-                    class="text-slate-400 hover:text-slate-700 rounded-lg"
-                    @click="emit('close')"
-                >
+                <v-btn icon variant="text" size="small" class="text-slate-400 hover:text-slate-700 rounded-lg" @click="emit('close')">
                     <XIcon size="20" />
                 </v-btn>
             </div>
@@ -91,7 +77,10 @@ const calculatedShortfall = computed(() => {
             <div class="warning-banner d-flex align-center ga-3 px-3.5 py-3 mb-4">
                 <AlertTriangleIcon size="20" class="warning-icon flex-shrink-0" />
                 <div class="warning-text font-weight-medium text-amber-950">
-                    {{ message || `Đơn hàng chưa đạt giá trị tối thiểu của phiếu giảm giá [${voucherCode}]. Cần thêm ${formatCurrency(calculatedShortfall)} để áp dụng.` }}
+                    {{
+                        message ||
+                        `Đơn hàng chưa đạt giá trị tối thiểu của phiếu giảm giá [${voucherCode}]. Cần thêm ${formatCurrency(calculatedShortfall)} để áp dụng.`
+                    }}
                 </div>
             </div>
 
@@ -134,11 +123,12 @@ const calculatedShortfall = computed(() => {
                     <!-- Row 3: Cần mua thêm (Highlight) -->
                     <div class="d-flex justify-space-between align-center py-1">
                         <div class="d-flex align-center ga-1.5">
-                            <span class="font-weight-bold text-amber-900" style="font-size: 13.5px">
-                                Cần mua thêm:
-                            </span>
+                            <span class="font-weight-bold text-amber-900" style="font-size: 13.5px"> Cần mua thêm: </span>
                         </div>
-                        <div class="shortfall-badge px-3 py-1 rounded-lg font-weight-black text-amber-700 font-tabular" style="font-size: 14.5px">
+                        <div
+                            class="shortfall-badge px-3 py-1 rounded-lg font-weight-black text-amber-700 font-tabular"
+                            style="font-size: 14.5px"
+                        >
                             +{{ formatCurrency(calculatedShortfall) }}
                         </div>
                     </div>
@@ -150,7 +140,8 @@ const calculatedShortfall = computed(() => {
                 <InfoCircleIcon size="18" class="text-blue-600 flex-shrink-0 mt-0.5" />
                 <div class="text-caption text-slate-600 line-height-relaxed">
                     <span class="font-weight-bold text-slate-800">Gợi ý xử lý:</span>
-                    Bạn có thể bấm <strong>Hủy phiếu giảm giá</strong> để thanh toán theo giá gốc, hoặc bấm <strong>Mua thêm sản phẩm</strong> để tiếp tục thêm biến thể vào giỏ hàng đạt điều kiện.
+                    Bạn có thể bấm <strong>Hủy phiếu giảm giá</strong> để thanh toán theo giá gốc, hoặc bấm
+                    <strong>Mua thêm sản phẩm</strong> để tiếp tục thêm biến thể vào giỏ hàng đạt điều kiện.
                 </div>
             </div>
 
@@ -181,7 +172,9 @@ const calculatedShortfall = computed(() => {
 <style scoped>
 .voucher-ineligible-card {
     border-radius: 18px !important;
-    box-shadow: 0 20px 45px -10px rgba(15, 23, 42, 0.18), 0 8px 18px rgba(15, 23, 42, 0.08) !important;
+    box-shadow:
+        0 20px 45px -10px rgba(15, 23, 42, 0.18),
+        0 8px 18px rgba(15, 23, 42, 0.08) !important;
 }
 
 .warning-icon-circle {

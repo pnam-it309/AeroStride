@@ -10,9 +10,9 @@ import { reactive, ref } from 'vue';
  */
 export function useServerPagination(fetchPage, { pageSize = 10, onError, onLoaded } = {}) {
     const items = ref([]);
-    const loading = ref(true);        // backward-compat: initialLoading || fetching
+    const loading = ref(true); // backward-compat: initialLoading || fetching
     const initialLoading = ref(true); // skeleton phase
-    const fetching = ref(false);      // dim phase
+    const fetching = ref(false); // dim phase
     const pagination = reactive({ page: 1, size: pageSize });
     const totalElements = ref(0);
     const totalPages = ref(1);

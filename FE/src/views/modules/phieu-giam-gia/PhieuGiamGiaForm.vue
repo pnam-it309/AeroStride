@@ -435,7 +435,6 @@ onMounted(init);
             </div>
         </div>
 
-
         <v-row class="pb-16 animate-fade-in">
             <!-- SINGLE CARD FORM (Image 2 style - Optimized layout) -->
             <v-col cols="12">
@@ -774,7 +773,9 @@ onMounted(init);
                                 style="min-height: 220px"
                             >
                                 <v-progress-circular indeterminate color="primary" size="36" class="mb-3" />
-                                <span class="text-slate-500 font-weight-medium" style="font-size: 13px">Đang tải danh sách khách hàng...</span>
+                                <span class="text-slate-500 font-weight-medium" style="font-size: 13px"
+                                    >Đang tải danh sách khách hàng...</span
+                                >
                             </div>
                             <div
                                 v-else-if="paginatedCustomers.length === 0"
@@ -787,7 +788,10 @@ onMounted(init);
                                 >
                                     <v-icon icon="mdi-account-search-outline" size="28" style="color: #94a3b8 !important" />
                                 </div>
-                                <span class="text-slate-600 font-weight-medium text-center" style="font-size: 13px !important; line-height: 1.5">
+                                <span
+                                    class="text-slate-600 font-weight-medium text-center"
+                                    style="font-size: 13px !important; line-height: 1.5"
+                                >
                                     Không tìm thấy khách hàng nào phù hợp.
                                 </span>
                             </div>

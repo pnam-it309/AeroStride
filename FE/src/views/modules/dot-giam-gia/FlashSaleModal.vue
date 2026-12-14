@@ -52,7 +52,7 @@ const generateCampaignDetails = () => {
     const d = new Date(selectedDate.value);
     const dateFormatted = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
     const slotLabel = isCustomSlot.value ? `${customStartTime.value} - ${customEndTime.value}` : selectedSlot.value.label;
-    
+
     campaignCode.value = `FS${Date.now().toString().slice(-6)}`;
     campaignName.value = `⚡ Flash Sale Giờ Vàng ${slotLabel} (${dateFormatted})`;
 };
@@ -68,8 +68,10 @@ const calculateTimestamps = () => {
     if (isCustomSlot.value) {
         const [sh, sm] = customStartTime.value.split(':').map(Number);
         const [eh, em] = customEndTime.value.split(':').map(Number);
-        startH = sh; startM = sm;
-        endH = eh; endM = em;
+        startH = sh;
+        startM = sm;
+        endH = eh;
+        endM = em;
     } else {
         startH = selectedSlot.value.startHour;
         startM = selectedSlot.value.startMin;
@@ -110,26 +112,26 @@ watch(dialog, (open) => {
 const filteredProducts = computed(() => {
     if (!searchProduct.value.trim()) return productList.value;
     const q = searchProduct.value.toLowerCase().trim();
-    return productList.value.filter(p => 
-        (p.tenSanPham && p.tenSanPham.toLowerCase().includes(q)) ||
-        (p.maSanPham && p.maSanPham.toLowerCase().includes(q)) ||
-        (p.tenMauSac && p.tenMauSac.toLowerCase().includes(q)) ||
-        (p.tenKichThuoc && p.tenKichThuoc.toLowerCase().includes(q))
+    return productList.value.filter(
+        (p) =>
+            (p.tenSanPham && p.tenSanPham.toLowerCase().includes(q)) ||
+            (p.maSanPham && p.maSanPham.toLowerCase().includes(q)) ||
+            (p.tenMauSac && p.tenMauSac.toLowerCase().includes(q)) ||
+            (p.tenKichThuoc && p.tenKichThuoc.toLowerCase().includes(q))
     );
 });
 
 const isAllSelected = computed(() => {
-    return filteredProducts.value.length > 0 && 
-        filteredProducts.value.every(p => selectedVariantIds.value.includes(p.id));
+    return filteredProducts.value.length > 0 && filteredProducts.value.every((p) => selectedVariantIds.value.includes(p.id));
 });
 
 const toggleSelectAll = () => {
     if (isAllSelected.value) {
-        const currentFilteredIds = new Set(filteredProducts.value.map(p => p.id));
-        selectedVariantIds.value = selectedVariantIds.value.filter(id => !currentFilteredIds.has(id));
+        const currentFilteredIds = new Set(filteredProducts.value.map((p) => p.id));
+        selectedVariantIds.value = selectedVariantIds.value.filter((id) => !currentFilteredIds.has(id));
     } else {
         const currentIds = new Set(selectedVariantIds.value);
-        filteredProducts.value.forEach(p => currentIds.add(p.id));
+        filteredProducts.value.forEach((p) => currentIds.add(p.id));
         selectedVariantIds.value = Array.from(currentIds);
     }
 };
@@ -211,14 +213,16 @@ const handleSave = async () => {
                     </div>
                     <div>
                         <h3 class="text-h6 font-weight-black text-white mb-0">Thiết Lập Flash Sale Khung Giờ Vàng</h3>
-                        <p class="text-caption text-amber-lighten-4 mb-0">Tạo chiến dịch giảm giá thần tốc với đồng hồ đếm ngược trên trang chủ</p>
+                        <p class="text-caption text-amber-lighten-4 mb-0">
+                            Tạo chiến dịch giảm giá thần tốc với đồng hồ đếm ngược trên trang chủ
+                        </p>
                     </div>
                 </div>
                 <v-btn icon="mdi-close" variant="text" color="white" density="compact" @click="dialog = false" />
             </div>
 
             <!-- Body -->
-            <v-card-text class="pa-6" style="max-height: 70vh;">
+            <v-card-text class="pa-6" style="max-height: 70vh">
                 <!-- 1. Chọn ngày & khung giờ -->
                 <div class="section-title mb-3">
                     <v-icon icon="mdi-clock-fast" color="primary" class="mr-2" size="18" />
@@ -274,11 +278,25 @@ const handleSave = async () => {
                 <v-row v-if="isCustomSlot" class="mb-4 bg-slate-50 pa-3 rounded-lg border">
                     <v-col cols="12" sm="6">
                         <label for="flash-sale-start-time" class="form-label">Giờ bắt đầu</label>
-                        <v-text-field id="flash-sale-start-time" v-model="customStartTime" type="time" variant="outlined" density="compact" hide-details />
+                        <v-text-field
+                            id="flash-sale-start-time"
+                            v-model="customStartTime"
+                            type="time"
+                            variant="outlined"
+                            density="compact"
+                            hide-details
+                        />
                     </v-col>
                     <v-col cols="12" sm="6">
                         <label for="flash-sale-end-time" class="form-label">Giờ kết thúc</label>
-                        <v-text-field id="flash-sale-end-time" v-model="customEndTime" type="time" variant="outlined" density="compact" hide-details />
+                        <v-text-field
+                            id="flash-sale-end-time"
+                            v-model="customEndTime"
+                            type="time"
+                            variant="outlined"
+                            density="compact"
+                            hide-details
+                        />
                     </v-col>
                 </v-row>
 
@@ -302,7 +320,7 @@ const handleSave = async () => {
                                 variant="outlined"
                                 density="compact"
                                 hide-details
-                                style="max-width: 140px;"
+                                style="max-width: 140px"
                             />
                             <div class="d-flex flex-wrap gap-1 ml-2">
                                 <v-chip
@@ -352,7 +370,7 @@ const handleSave = async () => {
                         density="compact"
                         hide-details
                         clearable
-                        style="max-width: 320px;"
+                        style="max-width: 320px"
                     />
                 </div>
 
@@ -366,7 +384,7 @@ const handleSave = async () => {
                     <table v-else class="w-100 product-table">
                         <thead class="bg-slate-100">
                             <tr>
-                                <th style="width: 44px;" class="text-center">
+                                <th style="width: 44px" class="text-center">
                                     <v-checkbox-btn
                                         :model-value="isAllSelected"
                                         @update:model-value="toggleSelectAll"
@@ -377,7 +395,9 @@ const handleSave = async () => {
                                 <th class="text-left py-2 font-weight-bold text-caption text-slate-700">Sản phẩm / Biến thể</th>
                                 <th class="text-center py-2 font-weight-bold text-caption text-slate-700">Số lượng</th>
                                 <th class="text-right py-2 font-weight-bold text-caption text-slate-700">Giá gốc</th>
-                                <th class="text-right py-2 font-weight-bold text-caption text-deep-orange">Giá Flash Sale (-{{ discountPercent }}%)</th>
+                                <th class="text-right py-2 font-weight-bold text-caption text-deep-orange">
+                                    Giá Flash Sale (-{{ discountPercent }}%)
+                                </th>
                             </tr>
                         </thead>
                         <tbody>
@@ -385,20 +405,17 @@ const handleSave = async () => {
                                 v-for="item in filteredProducts"
                                 :key="item.id"
                                 :class="{ 'selected-row': selectedVariantIds.includes(item.id) }"
-                                @click="() => {
-                                    const idx = selectedVariantIds.indexOf(item.id);
-                                    if (idx >= 0) selectedVariantIds.splice(idx, 1);
-                                    else selectedVariantIds.push(item.id);
-                                }"
+                                @click="
+                                    () => {
+                                        const idx = selectedVariantIds.indexOf(item.id);
+                                        if (idx >= 0) selectedVariantIds.splice(idx, 1);
+                                        else selectedVariantIds.push(item.id);
+                                    }
+                                "
                                 class="cursor-pointer border-b hover:bg-slate-50"
                             >
                                 <td class="text-center" @click.stop>
-                                    <v-checkbox-btn
-                                        v-model="selectedVariantIds"
-                                        :value="item.id"
-                                        color="primary"
-                                        density="compact"
-                                    />
+                                    <v-checkbox-btn v-model="selectedVariantIds" :value="item.id" color="primary" density="compact" />
                                 </td>
                                 <td class="py-2">
                                     <div class="d-flex align-center ga-3">
@@ -421,22 +438,22 @@ const handleSave = async () => {
                                     </div>
                                 </td>
                                 <td class="text-center py-2">
-                                    <v-chip size="x-small" :color="(item.soLuongTon || item.soLuong) > 0 ? 'success' : 'error'" variant="tonal">
-                                        {{ (item.soLuongTon || item.soLuong) || 0 }} đôi
+                                    <v-chip
+                                        size="x-small"
+                                        :color="(item.soLuongTon || item.soLuong) > 0 ? 'success' : 'error'"
+                                        variant="tonal"
+                                    >
+                                        {{ item.soLuongTon || item.soLuong || 0 }} đôi
                                     </v-chip>
                                 </td>
                                 <td class="text-right py-2 font-weight-medium text-slate-500">
                                     {{ formatCurrency(item.giaBan) }}
                                 </td>
                                 <td class="text-right py-2 font-weight-bold text-deep-orange">
-                                    {{ formatCurrency(item.giaBan * (100 - discountPercent) / 100) }}
+                                    {{ formatCurrency((item.giaBan * (100 - discountPercent)) / 100) }}
                                 </td>
                             </tr>
-                            <TableEmptyState
-                                v-if="filteredProducts.length === 0"
-                                :colspan="5"
-                                text="Không tìm thấy sản phẩm phù hợp"
-                            />
+                            <TableEmptyState v-if="filteredProducts.length === 0" :colspan="5" text="Không tìm thấy sản phẩm phù hợp" />
                         </tbody>
                     </table>
                 </div>
@@ -445,9 +462,7 @@ const handleSave = async () => {
             <!-- Actions -->
             <v-divider />
             <v-card-actions class="px-6 py-3 bg-slate-50 d-flex justify-end gap-2">
-                <v-btn variant="outlined" color="grey-darken-1" @click="dialog = false">
-                    Hủy bỏ
-                </v-btn>
+                <v-btn variant="outlined" color="grey-darken-1" @click="dialog = false"> Hủy bỏ </v-btn>
                 <v-btn
                     color="amber-darken-3"
                     variant="flat"
@@ -501,7 +516,8 @@ const handleSave = async () => {
     border-collapse: collapse;
 }
 
-.product-table th, .product-table td {
+.product-table th,
+.product-table td {
     padding: 8px 12px;
 }
 
@@ -514,8 +530,17 @@ const handleSave = async () => {
 }
 
 @keyframes pulse {
-    0% { transform: scale(1); filter: drop-shadow(0 0 2px #fbbf24); }
-    50% { transform: scale(1.15); filter: drop-shadow(0 0 8px #f59e0b); }
-    100% { transform: scale(1); filter: drop-shadow(0 0 2px #fbbf24); }
+    0% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 2px #fbbf24);
+    }
+    50% {
+        transform: scale(1.15);
+        filter: drop-shadow(0 0 8px #f59e0b);
+    }
+    100% {
+        transform: scale(1);
+        filter: drop-shadow(0 0 2px #fbbf24);
+    }
 }
 </style>

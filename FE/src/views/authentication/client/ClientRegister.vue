@@ -52,8 +52,8 @@ onMounted(() => {
                             HÀNH TRÌNH<br /><span style="color: var(--sw-accent)">BẮT ĐẦU ĐÂY</span>
                         </h1>
                         <p class="text-body-1 font-weight-medium max-w-md mx-auto mb-8 leading-relaxed" style="color: var(--sw-ink-2)">
-                            Tạo tài khoản miễn phí và khám phá bộ sưu tập giày thể thao chính hãng của AeroStride. Trải nghiệm mua sắm cá nhân
-                            hóa dành riêng cho bạn.
+                            Tạo tài khoản miễn phí và khám phá bộ sưu tập giày thể thao chính hãng của AeroStride. Trải nghiệm mua sắm cá
+                            nhân hóa dành riêng cho bạn.
                         </p>
 
                         <!-- Benefits list -->
@@ -154,7 +154,7 @@ onMounted(() => {
 }
 
 .hero-text {
-    font-family: 'Be Vietnam Pro', sans-serif !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
     line-height: 1.06;
     text-shadow: none;
 }

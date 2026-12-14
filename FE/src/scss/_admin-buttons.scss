@@ -79,34 +79,35 @@
 
 .add-btn-primary {
     height: $admin-control-height !important;
-    padding: 0 18px !important;
+    padding: 0 16px !important;
     border-radius: $admin-radius-btn !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
     background: $brand-navy !important;
     color: #fff !important;
-    box-shadow: 0 2px 8px rgba(30, 37, 124, 0.22) !important;
-    transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1) !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, filter 0.15s ease !important;
 
     &:hover {
-        box-shadow: 0 4px 14px rgba(30, 37, 124, 0.34) !important;
+        box-shadow: none !important;
         filter: brightness(1.08);
     }
 }
 
 .admin-btn-secondary {
     height: $admin-control-height !important;
-    padding: 0 16px !important;
+    padding: 0 14px !important;
     border-radius: $admin-radius-btn !important;
-    font-size: 13.5px !important;
+    font-size: 13px !important;
     font-weight: 600 !important;
-    background: #f8fafc !important;
+    background: #ffffff !important;
     color: #334155 !important;
     border: 1px solid #cbd5e1 !important;
-    transition: all 0.2s ease !important;
+    box-shadow: none !important;
+    transition: background-color 0.15s ease, border-color 0.15s ease !important;
 
     &:hover {
-        background: #f1f5f9 !important;
+        background: #f8fafc !important;
         border-color: #94a3b8 !important;
         color: #0f172a !important;
     }
@@ -114,38 +115,41 @@
 
 .admin-btn-export,
 .admin-btn-qr {
-    @extend .add-btn-primary;
-    background: #107c41 !important; // Excel / QR Green
-    color: #ffffff !important;
-    box-shadow: 0 4px 14px rgba(16, 124, 65, 0.3) !important;
+    @extend .admin-btn-secondary;
+    color: #166534 !important;
+    border-color: #bbf7d0 !important;
+    background: #f0fdf4 !important;
 
     &:hover {
-        color: #ffffff !important;
-        box-shadow: 0 6px 20px rgba(16, 124, 65, 0.45) !important;
+        background: #dcfce7 !important;
+        border-color: #86efac !important;
+        color: #14532d !important;
     }
 }
 
 .admin-btn-orange {
-    @extend .add-btn-primary;
-    background: #ea580c !important; // Orange
-    color: #ffffff !important;
-    box-shadow: 0 4px 14px rgba(234, 88, 12, 0.3) !important;
+    @extend .admin-btn-secondary;
+    color: #9a3412 !important;
+    border-color: #fed7aa !important;
+    background: #fff7ed !important;
 
     &:hover {
-        color: #ffffff !important;
-        box-shadow: 0 6px 20px rgba(234, 88, 12, 0.45) !important;
+        background: #ffedd5 !important;
+        border-color: #fdba74 !important;
+        color: #7c2d12 !important;
     }
 }
 
 .admin-btn-sky {
-    @extend .add-btn-primary;
-    background: #0284c7 !important; // Bright Sky Blue
-    color: #ffffff !important;
-    box-shadow: 0 4px 14px rgba(2, 132, 199, 0.3) !important;
+    @extend .admin-btn-secondary;
+    color: #075985 !important;
+    border-color: #bae6fd !important;
+    background: #f0f9ff !important;
 
     &:hover {
-        color: #ffffff !important;
-        box-shadow: 0 6px 20px rgba(2, 132, 199, 0.45) !important;
+        background: #e0f2fe !important;
+        border-color: #7dd3fc !important;
+        color: #0c4a6e !important;
     }
 }
 

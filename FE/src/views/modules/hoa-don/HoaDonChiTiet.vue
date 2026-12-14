@@ -190,7 +190,6 @@ const confirmHoanPhi = () => {
     };
 };
 
-
 // --- Đổi giá sản phẩm: phát hiện & áp giá mới ---
 const isPriceChanged = (item) => item.giaHienTai != null && Number(item.giaHienTai) !== Number(item.donGia);
 
@@ -264,11 +263,14 @@ const copySuccess = ref(false);
 const canTaoLinkThanhToanLai = computed(() => {
     if (!order.value) return false;
     const currentStatus = order.value.trangThai;
-    const isChoXacNhan = currentStatus === ORDER_STATUS.CHO_XAC_NHAN || currentStatus === ORDER_STATUS_ORDINALS.CHO_XAC_NHAN || String(currentStatus) === '0';
+    const isChoXacNhan =
+        currentStatus === ORDER_STATUS.CHO_XAC_NHAN ||
+        currentStatus === ORDER_STATUS_ORDINALS.CHO_XAC_NHAN ||
+        String(currentStatus) === '0';
     if (!isChoXacNhan) return false;
 
-    const isPaid = order.value.listsGiaoDichThanhToan?.some((gd) =>
-        (gd.trangThai === 1 || gd.trangThai === '1' || gd.trangThai === 'NGUNG_HOAT_DONG') && gd.maGiaoDichNgoai
+    const isPaid = order.value.listsGiaoDichThanhToan?.some(
+        (gd) => (gd.trangThai === 1 || gd.trangThai === '1' || gd.trangThai === 'NGUNG_HOAT_DONG') && gd.maGiaoDichNgoai
     );
     return !isPaid;
 });
@@ -301,7 +303,11 @@ const handleTaoLinkThanhToanLai = async () => {
             addNotification({ title: 'Thành công', subtitle: 'Tạo link thanh toán VNPay thành công', color: 'success' });
         }
     } catch (error) {
-        addNotification({ title: 'Lỗi', subtitle: error?.response?.data?.message || 'Không thể tạo link thanh toán VNPay', color: 'error' });
+        addNotification({
+            title: 'Lỗi',
+            subtitle: error?.response?.data?.message || 'Không thể tạo link thanh toán VNPay',
+            color: 'error'
+        });
     } finally {
         repayLoading.value = false;
     }
@@ -313,7 +319,9 @@ const copyRepayUrl = async () => {
             await navigator.clipboard.writeText(repayUrl.value);
             copySuccess.value = true;
             addNotification({ title: 'Đã sao chép', subtitle: 'Đã copy link thanh toán vào bộ nhớ tạm', color: 'success' });
-            setTimeout(() => { copySuccess.value = false; }, 2000);
+            setTimeout(() => {
+                copySuccess.value = false;
+            }, 2000);
         } catch (e) {
             console.error(e);
         }
@@ -593,21 +601,13 @@ const allowedStatuses = computed(() => {
             case ORDER_STATUS.XAC_NHAN:
                 return item.value === ORDER_STATUS.CHO_GIAO || item.value === ORDER_STATUS.DA_HUY;
             case ORDER_STATUS.CHO_GIAO:
-                return (
-                    item.value === ORDER_STATUS.DANG_GIAO ||
-                    item.value === ORDER_STATUS.DA_HUY
-                );
+                return item.value === ORDER_STATUS.DANG_GIAO || item.value === ORDER_STATUS.DA_HUY;
             case ORDER_STATUS.DANG_GIAO:
-                return (
-                    item.value === ORDER_STATUS.HOAN_THANH ||
-                    item.value === ORDER_STATUS.DA_HUY
-                );
+                return item.value === ORDER_STATUS.HOAN_THANH || item.value === ORDER_STATUS.DA_HUY;
             case ORDER_STATUS.GIAO_THAT_BAI:
             case ORDER_STATUS.KHACH_KHONG_NHAN:
                 return (
-                    item.value === ORDER_STATUS.DANG_GIAO ||
-                    item.value === ORDER_STATUS.HOAN_THANH ||
-                    item.value === ORDER_STATUS.HOAN_DON
+                    item.value === ORDER_STATUS.DANG_GIAO || item.value === ORDER_STATUS.HOAN_THANH || item.value === ORDER_STATUS.HOAN_DON
                 );
             case ORDER_STATUS.DA_HUY:
                 return item.value === ORDER_STATUS.CHO_XAC_NHAN;
@@ -678,10 +678,14 @@ const getPaymentMethodColor = (tenPhuongThuc) => {
 
 const formatPaymentMethodName = (pay) => {
     if (!pay) return 'Chưa xác định';
-    const name = typeof pay === 'string' ? pay : (pay.tenPhuongThuc || '');
-    const note = typeof pay === 'object' ? (pay.ghiChu || '') : '';
-    const upperName = String(name || '').toUpperCase().trim();
-    const upperNote = String(note || '').toUpperCase().trim();
+    const name = typeof pay === 'string' ? pay : pay.tenPhuongThuc || '';
+    const note = typeof pay === 'object' ? pay.ghiChu || '' : '';
+    const upperName = String(name || '')
+        .toUpperCase()
+        .trim();
+    const upperNote = String(note || '')
+        .toUpperCase()
+        .trim();
 
     if (upperName === 'TIEN_MAT' || upperName.includes('TIỀN MẶT') || upperName.includes('TIEN MAT') || upperName === 'CASH') {
         return 'Tiền mặt';
@@ -692,7 +696,12 @@ const formatPaymentMethodName = (pay) => {
     if (upperName === 'VNPAY' || upperName.includes('VNPAY') || upperNote.includes('VNPAY')) {
         return 'VNPay';
     }
-    if (upperName === 'CHUYEN_KHOAN' || upperName.includes('CHUYỂN KHOẢN') || upperName.includes('CHUYEN KHOAN') || upperName === 'ONLINE') {
+    if (
+        upperName === 'CHUYEN_KHOAN' ||
+        upperName.includes('CHUYỂN KHOẢN') ||
+        upperName.includes('CHUYEN KHOAN') ||
+        upperName === 'ONLINE'
+    ) {
         return 'Chuyển khoản';
     }
     if (name && name.trim()) {
@@ -734,15 +743,64 @@ const getPaymentStatusText = (pay) => {
 };
 
 const STEP_CONFIG = {
-    [ORDER_STATUS_ORDINALS.CHO_XAC_NHAN]: { key: ORDER_STATUS_ORDINALS.CHO_XAC_NHAN, label: 'Chờ xác nhận', icon: CalendarIcon, note: 'Đơn hàng mới tạo' },
-    [ORDER_STATUS_ORDINALS.XAC_NHAN]: { key: ORDER_STATUS_ORDINALS.XAC_NHAN, label: 'Đã xác nhận', icon: CircleCheckIcon, note: 'Đơn hàng đã được xác nhận' },
-    [ORDER_STATUS_ORDINALS.CHO_GIAO]: { key: ORDER_STATUS_ORDINALS.CHO_GIAO, label: 'Chờ giao', icon: PackageIcon, note: 'Đơn hàng chờ giao' },
-    [ORDER_STATUS_ORDINALS.DANG_GIAO]: { key: ORDER_STATUS_ORDINALS.DANG_GIAO, label: 'Đang giao', icon: TruckIcon, note: 'Đơn hàng đang được giao' },
-    [ORDER_STATUS_ORDINALS.HOAN_THANH]: { key: ORDER_STATUS_ORDINALS.HOAN_THANH, label: 'Hoàn thành', icon: CheckIcon, note: 'Đơn hàng đã hoàn thành' },
-    [ORDER_STATUS_ORDINALS.DA_HUY]: { key: ORDER_STATUS_ORDINALS.DA_HUY, label: 'Đã hủy', icon: CircleXIcon, note: 'Đơn hàng bị hủy', isException: true },
-    [ORDER_STATUS_ORDINALS.GIAO_THAT_BAI]: { key: ORDER_STATUS_ORDINALS.GIAO_THAT_BAI, label: 'Giao thất bại', icon: AlertCircleIcon, note: 'Giao hàng không thành công', isException: true },
-    [ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN]: { key: ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN, label: 'Khách không nhận', icon: CircleXIcon, note: 'Khách từ chối nhận hàng', isException: true },
-    [ORDER_STATUS_ORDINALS.HOAN_DON]: { key: ORDER_STATUS_ORDINALS.HOAN_DON, label: 'Hoàn đơn', icon: CircleXIcon, note: 'Đơn hàng hoàn về kho', isException: true }
+    [ORDER_STATUS_ORDINALS.CHO_XAC_NHAN]: {
+        key: ORDER_STATUS_ORDINALS.CHO_XAC_NHAN,
+        label: 'Chờ xác nhận',
+        icon: CalendarIcon,
+        note: 'Đơn hàng mới tạo'
+    },
+    [ORDER_STATUS_ORDINALS.XAC_NHAN]: {
+        key: ORDER_STATUS_ORDINALS.XAC_NHAN,
+        label: 'Đã xác nhận',
+        icon: CircleCheckIcon,
+        note: 'Đơn hàng đã được xác nhận'
+    },
+    [ORDER_STATUS_ORDINALS.CHO_GIAO]: {
+        key: ORDER_STATUS_ORDINALS.CHO_GIAO,
+        label: 'Chờ giao',
+        icon: PackageIcon,
+        note: 'Đơn hàng chờ giao'
+    },
+    [ORDER_STATUS_ORDINALS.DANG_GIAO]: {
+        key: ORDER_STATUS_ORDINALS.DANG_GIAO,
+        label: 'Đang giao',
+        icon: TruckIcon,
+        note: 'Đơn hàng đang được giao'
+    },
+    [ORDER_STATUS_ORDINALS.HOAN_THANH]: {
+        key: ORDER_STATUS_ORDINALS.HOAN_THANH,
+        label: 'Hoàn thành',
+        icon: CheckIcon,
+        note: 'Đơn hàng đã hoàn thành'
+    },
+    [ORDER_STATUS_ORDINALS.DA_HUY]: {
+        key: ORDER_STATUS_ORDINALS.DA_HUY,
+        label: 'Đã hủy',
+        icon: CircleXIcon,
+        note: 'Đơn hàng bị hủy',
+        isException: true
+    },
+    [ORDER_STATUS_ORDINALS.GIAO_THAT_BAI]: {
+        key: ORDER_STATUS_ORDINALS.GIAO_THAT_BAI,
+        label: 'Giao thất bại',
+        icon: AlertCircleIcon,
+        note: 'Giao hàng không thành công',
+        isException: true
+    },
+    [ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN]: {
+        key: ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN,
+        label: 'Khách không nhận',
+        icon: CircleXIcon,
+        note: 'Khách từ chối nhận hàng',
+        isException: true
+    },
+    [ORDER_STATUS_ORDINALS.HOAN_DON]: {
+        key: ORDER_STATUS_ORDINALS.HOAN_DON,
+        label: 'Hoàn đơn',
+        icon: CircleXIcon,
+        note: 'Đơn hàng hoàn về kho',
+        isException: true
+    }
 };
 
 const timelineSteps = computed(() => {
@@ -810,9 +868,7 @@ const timelineSteps = computed(() => {
         : [];
 
     // Xây dựng danh sách các mốc trạng thái (milestones)
-    const milestones = [
-        { key: ORDER_STATUS_ORDINALS.CHO_XAC_NHAN, timestamp: order.value?.ngayTao }
-    ];
+    const milestones = [{ key: ORDER_STATUS_ORDINALS.CHO_XAC_NHAN, timestamp: order.value?.ngayTao }];
 
     for (const log of rawLogs) {
         const ord = getOrderStatusOrdinal(log?.trangThaiMoi);
@@ -920,32 +976,33 @@ const requestStatusUpdate = (status) => {
             'Khách hẹn giao lại sau'
         ];
     } else if (targetOrdinal === ORDER_STATUS_ORDINALS.DANG_GIAO) {
-        suggestions = [
-            'Lấy hàng thay thế giao lại cho khách',
-            'Giao lại lần 2 theo lịch hẹn khách',
-            'Điều phối đơn vị vận chuyển mới'
-        ];
+        suggestions = ['Lấy hàng thay thế giao lại cho khách', 'Giao lại lần 2 theo lịch hẹn khách', 'Điều phối đơn vị vận chuyển mới'];
     } else if (targetOrdinal === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN) {
-        suggestions = [
-            'Khách đổi ý không muốn mua nữa',
-            'Khách không đủ tiền nhận hàng',
-            'Hàng không đúng mẫu yêu cầu'
-        ];
+        suggestions = ['Khách đổi ý không muốn mua nữa', 'Khách không đủ tiền nhận hàng', 'Hàng không đúng mẫu yêu cầu'];
     }
 
     confirmDialog.value = {
         show: true,
-        title: targetOrdinal === ORDER_STATUS_ORDINALS.DANG_GIAO && (getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI || getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN)
-            ? 'Giao lại đơn hàng'
-            : 'Cập nhật trạng thái',
-        message: targetOrdinal === ORDER_STATUS_ORDINALS.DANG_GIAO && (getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI || getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN)
-            ? `Xác nhận lấy hàng thay thế để giao lại đơn hàng #${order.value.maHoaDon || ''}? Hệ thống sẽ kiểm tra và trừ tồn kho hàng thay thế.`
-            : `Xác nhận chuyển đơn hàng sang trạng thái [${getStatusLabel(targetStatus)}]?`,
+        title:
+            targetOrdinal === ORDER_STATUS_ORDINALS.DANG_GIAO &&
+            (getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI ||
+                getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN)
+                ? 'Giao lại đơn hàng'
+                : 'Cập nhật trạng thái',
+        message:
+            targetOrdinal === ORDER_STATUS_ORDINALS.DANG_GIAO &&
+            (getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI ||
+                getOrderStatusOrdinal(order.value.trangThai) === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN)
+                ? `Xác nhận lấy hàng thay thế để giao lại đơn hàng #${order.value.maHoaDon || ''}? Hệ thống sẽ kiểm tra và trừ tồn kho hàng thay thế.`
+                : `Xác nhận chuyển đơn hàng sang trạng thái [${getStatusLabel(targetStatus)}]?`,
         color: 'primary',
         showInput: true,
         inputLabel: 'Ghi chú cập nhật',
         suggestions,
-        inputRequired: targetOrdinal === ORDER_STATUS_ORDINALS.DA_HUY || targetOrdinal === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI || targetOrdinal === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN, // Yêu cầu ghi chú khi hủy đơn hoặc giao không thành công
+        inputRequired:
+            targetOrdinal === ORDER_STATUS_ORDINALS.DA_HUY ||
+            targetOrdinal === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI ||
+            targetOrdinal === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN, // Yêu cầu ghi chú khi hủy đơn hoặc giao không thành công
         action: async (note) => {
             confirmDialog.value.loading = true;
             try {
@@ -1135,7 +1192,9 @@ onMounted(() => {
                             {{
                                 order.maNhanVien || order.tenNhanVien
                                     ? `${order.tenNhanVien || ''} (${order.maNhanVien || ''})`.trim()
-                                    : (order.orderType === 'ONLINE' && order.trangThai === 0 ? 'Chưa tiếp nhận' : 'Chưa gán')
+                                    : order.orderType === 'ONLINE' && order.trangThai === 0
+                                      ? 'Chưa tiếp nhận'
+                                      : 'Chưa gán'
                             }}
                         </span>
                     </div>
@@ -1158,16 +1217,16 @@ onMounted(() => {
                 <transition-group name="timeline-anim">
                     <div
                         v-for="(step, index) in timelineSteps"
-                        :key="step.uniqueKey || (step.key + '-' + index)"
+                        :key="step.uniqueKey || step.key + '-' + index"
                         class="timeline-step"
                         :class="[
                             step.state,
-                            step.isException ? ('step-exception step-exception-' + step.key) : '',
+                            step.isException ? 'step-exception step-exception-' + step.key : '',
                             step.state === 'active' ? 'text-' + step.tone : 'text-slate-400'
                         ]"
                     >
                         <div class="node-section">
-                            <div class="node" :class="[step.state, step.isException ? ('node-exception node-exception-' + step.key) : '']">
+                            <div class="node" :class="[step.state, step.isException ? 'node-exception node-exception-' + step.key : '']">
                                 <component :is="getStepIcon(step)" size="22" />
                             </div>
                         </div>
@@ -1217,7 +1276,11 @@ onMounted(() => {
                             <v-col cols="12" sm="8">
                                 <div
                                     class="text-body-2 pa-2 rounded-lg d-flex justify-space-between align-center border font-weight-medium"
-                                    :class="computedNgayThanhToan ? 'bg-emerald-50 text-emerald-800 border-emerald-200' : 'bg-slate-50 text-slate-500 border-slate-200'"
+                                    :class="
+                                        computedNgayThanhToan
+                                            ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                                            : 'bg-slate-50 text-slate-500 border-slate-200'
+                                    "
                                 >
                                     <span>{{ computedNgayThanhToan ? formatDateTime(computedNgayThanhToan) : 'Chưa thanh toán' }}</span>
                                     <v-icon size="16" :class="computedNgayThanhToan ? 'text-emerald-600' : 'text-slate-400'">
@@ -1303,7 +1366,12 @@ onMounted(() => {
                                                 <div class="text-body-2 text-slate-500 mb-1">Email</div>
                                                 <div class="text-body-2 text-slate-800 d-flex align-center">
                                                     <v-icon color="primary" class="mr-2" size="18">mdi-email-check</v-icon>
-                                                    <span>{{ order.emailKhachHang || order.emailNguoiNhan || order.khachHang?.email || 'Không có email' }}</span>
+                                                    <span>{{
+                                                        order.emailKhachHang ||
+                                                        order.emailNguoiNhan ||
+                                                        order.khachHang?.email ||
+                                                        'Không có email'
+                                                    }}</span>
                                                 </div>
                                             </div>
                                             <div class="info-item">
@@ -1431,17 +1499,36 @@ onMounted(() => {
                             <div v-if="campaignDiscountAmount > 0" class="summary-row mb-3">
                                 <span class="text-slate-500">Đợt giảm giá:</span>
                                 <div class="text-right d-flex align-center justify-end ga-1.5">
-                                    <v-chip size="x-small" color="error" variant="flat" class="font-weight-bold">-{{ campaignDiscountPercent }}%</v-chip>
-                                    <span class="text-body-2 font-weight-bold text-error">-{{ formatCurrency(campaignDiscountAmount) }}</span>
+                                    <v-chip size="x-small" color="error" variant="flat" class="font-weight-bold"
+                                        >-{{ campaignDiscountPercent }}%</v-chip
+                                    >
+                                    <span class="text-body-2 font-weight-bold text-error"
+                                        >-{{ formatCurrency(campaignDiscountAmount) }}</span
+                                    >
                                 </div>
                             </div>
                             <div class="summary-row mb-3">
                                 <span class="text-slate-500">Phiếu giảm giá:</span>
                                 <div class="text-right d-flex align-center justify-end">
-                                    <template v-if="order.maPhieuGiamGia || order.phieuGiamGia?.ma || order.phieuGiamGiaCaNhan?.phieuGiamGia?.ma">
-                                        <span class="text-body-2 font-weight-bold text-slate-800">{{ order.maPhieuGiamGia || order.phieuGiamGia?.ma || order.phieuGiamGiaCaNhan?.phieuGiamGia?.ma }}</span>
-                                        <span v-if="order.tenPhieuGiamGia || order.phieuGiamGia?.ten || order.phieuGiamGiaCaNhan?.phieuGiamGia?.ten" class="text-caption text-slate-500 ms-1 font-weight-normal">
-                                            ({{ order.tenPhieuGiamGia || order.phieuGiamGia?.ten || order.phieuGiamGiaCaNhan?.phieuGiamGia?.ten }})
+                                    <template
+                                        v-if="order.maPhieuGiamGia || order.phieuGiamGia?.ma || order.phieuGiamGiaCaNhan?.phieuGiamGia?.ma"
+                                    >
+                                        <span class="text-body-2 font-weight-bold text-slate-800">{{
+                                            order.maPhieuGiamGia || order.phieuGiamGia?.ma || order.phieuGiamGiaCaNhan?.phieuGiamGia?.ma
+                                        }}</span>
+                                        <span
+                                            v-if="
+                                                order.tenPhieuGiamGia ||
+                                                order.phieuGiamGia?.ten ||
+                                                order.phieuGiamGiaCaNhan?.phieuGiamGia?.ten
+                                            "
+                                            class="text-caption text-slate-500 ms-1 font-weight-normal"
+                                        >
+                                            ({{
+                                                order.tenPhieuGiamGia ||
+                                                order.phieuGiamGia?.ten ||
+                                                order.phieuGiamGiaCaNhan?.phieuGiamGia?.ten
+                                            }})
                                         </span>
                                     </template>
                                     <template v-else-if="orderDiscountAmount > 0">
@@ -1579,8 +1666,10 @@ onMounted(() => {
                                             </div>
                                             <div class="text-body-2 text-slate-700 d-flex align-center">
                                                 <v-icon color="primary" class="mr-2" size="18">mdi-account-check-outline</v-icon>
-                                                <span><span class="font-weight-medium">Người xác nhận:</span>
-                                                    {{ formatNguoiXacNhanThanhToan(pay, order) }}</span>
+                                                <span
+                                                    ><span class="font-weight-medium">Người xác nhận:</span>
+                                                    {{ formatNguoiXacNhanThanhToan(pay, order) }}</span
+                                                >
                                             </div>
                                         </div>
                                         <div class="text-right d-flex flex-column align-end">
@@ -1620,7 +1709,7 @@ onMounted(() => {
                         variant="flat"
                         class="rounded-lg px-6"
                         height="44"
-                        style="background-color: #1e257c !important; color: #ffffff !important;"
+                        style="background-color: #1e257c !important; color: #ffffff !important"
                         :loading="repayLoading"
                         @click="handleTaoLinkThanhToanLai"
                     >
@@ -1630,14 +1719,7 @@ onMounted(() => {
                         <span class="text-white font-weight-bold">Tạo QR / Link VNPay</span>
                     </v-btn>
 
-                    <v-btn
-                        v-if="canHoanPhi"
-                        variant="flat"
-                        color="deep-purple"
-                        class="rounded-lg px-6"
-                        height="44"
-                        @click="confirmHoanPhi"
-                    >
+                    <v-btn v-if="canHoanPhi" variant="flat" color="deep-purple" class="rounded-lg px-6" height="44" @click="confirmHoanPhi">
                         <template v-slot:prepend>
                             <v-icon size="18" class="mr-1">mdi-cash-refund</v-icon>
                         </template>
@@ -1655,7 +1737,7 @@ onMounted(() => {
                             variant="flat"
                             class="rounded-lg px-6"
                             height="44"
-                            style="background-color: #f59e0b !important; color: #ffffff !important;"
+                            style="background-color: #f59e0b !important; color: #ffffff !important"
                             @click="requestStatusUpdate(ORDER_STATUS.GIAO_THAT_BAI)"
                         >
                             <template v-slot:prepend>
@@ -1668,7 +1750,7 @@ onMounted(() => {
                             variant="flat"
                             class="rounded-lg px-6"
                             height="44"
-                            style="background-color: #ef4444 !important; color: #ffffff !important;"
+                            style="background-color: #ef4444 !important; color: #ffffff !important"
                             @click="requestStatusUpdate(ORDER_STATUS.KHACH_KHONG_NHAN)"
                         >
                             <template v-slot:prepend>
@@ -1679,12 +1761,21 @@ onMounted(() => {
                     </template>
 
                     <!-- Nút Giao lại đơn hàng khi Giao thất bại hoặc Khách không nhận -->
-                    <template v-if="order.trangThai === ORDER_STATUS.GIAO_THAT_BAI || order.trangThai === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI || String(order.trangThai) === '7' || order.trangThai === ORDER_STATUS.KHACH_KHONG_NHAN || order.trangThai === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN || String(order.trangThai) === '8'">
+                    <template
+                        v-if="
+                            order.trangThai === ORDER_STATUS.GIAO_THAT_BAI ||
+                            order.trangThai === ORDER_STATUS_ORDINALS.GIAO_THAT_BAI ||
+                            String(order.trangThai) === '7' ||
+                            order.trangThai === ORDER_STATUS.KHACH_KHONG_NHAN ||
+                            order.trangThai === ORDER_STATUS_ORDINALS.KHACH_KHONG_NHAN ||
+                            String(order.trangThai) === '8'
+                        "
+                    >
                         <v-btn
                             variant="flat"
                             class="rounded-lg px-6"
                             height="44"
-                            style="background-color: #1e257c !important; color: #ffffff !important;"
+                            style="background-color: #1e257c !important; color: #ffffff !important"
                             @click="requestStatusUpdate(ORDER_STATUS.DANG_GIAO)"
                         >
                             <template v-slot:prepend>
@@ -1714,14 +1805,7 @@ onMounted(() => {
                         </template>
                         In hóa đơn
                     </v-btn>
-                    <v-btn
-                        v-if="canEditOrder"
-                        color="primary"
-                        variant="flat"
-                        class="rounded-lg px-6"
-                        height="44"
-                        @click="openEditModal"
-                    >
+                    <v-btn v-if="canEditOrder" color="primary" variant="flat" class="rounded-lg px-6" height="44" @click="openEditModal">
                         <template v-slot:prepend>
                             <PencilIcon size="18" class="mr-2" />
                         </template>
@@ -1862,11 +1946,25 @@ onMounted(() => {
                             <template v-else-if="item.phanTramGiam && item.phanTramGiam > 0">
                                 <div class="d-flex flex-column align-center">
                                     <div class="d-flex align-center justify-center ga-1">
-                                        <span class="text-decoration-line-through text-slate-400 text-caption">{{ formatCurrency(item.giaGoc) }}</span>
-                                        <v-chip size="x-small" color="error" variant="flat" class="font-weight-bold px-1" style="height: 16px; font-size: 10px">-{{ item.phanTramGiam }}%</v-chip>
+                                        <span class="text-decoration-line-through text-slate-400 text-caption">{{
+                                            formatCurrency(item.giaGoc)
+                                        }}</span>
+                                        <v-chip
+                                            size="x-small"
+                                            color="error"
+                                            variant="flat"
+                                            class="font-weight-bold px-1"
+                                            style="height: 16px; font-size: 10px"
+                                            >-{{ item.phanTramGiam }}%</v-chip
+                                        >
                                     </div>
                                     <span class="font-weight-medium text-slate-900">{{ formatCurrency(item.donGia) }}</span>
-                                    <span v-if="item.tenDotGiamGia" class="text-caption text-primary font-weight-medium" style="font-size: 11px">{{ item.tenDotGiamGia }}</span>
+                                    <span
+                                        v-if="item.tenDotGiamGia"
+                                        class="text-caption text-primary font-weight-medium"
+                                        style="font-size: 11px"
+                                        >{{ item.tenDotGiamGia }}</span
+                                    >
                                 </div>
                             </template>
                             <template v-else>{{ formatCurrency(item.donGia) }}</template>
@@ -1913,13 +2011,7 @@ onMounted(() => {
                             </div>
                         </div>
                     </div>
-                    <v-btn
-                        icon
-                        variant="text"
-                        size="small"
-                        class="history-close-btn rounded-circle"
-                        @click="showHistoryModal = false"
-                    >
+                    <v-btn icon variant="text" size="small" class="history-close-btn rounded-circle" @click="showHistoryModal = false">
                         <v-icon size="20" color="#ffffff">mdi-close</v-icon>
                     </v-btn>
                 </div>
@@ -2077,7 +2169,14 @@ onMounted(() => {
                                 </v-col>
 
                                 <!-- Status Update Note (Visible if status changed) -->
-                                <v-col cols="12" v-if="editForm.trangThai && getOrderStatusOrdinal(editForm.trangThai) !== getOrderStatusOrdinal(order.trangThai)" class="mb-2">
+                                <v-col
+                                    cols="12"
+                                    v-if="
+                                        editForm.trangThai &&
+                                        getOrderStatusOrdinal(editForm.trangThai) !== getOrderStatusOrdinal(order.trangThai)
+                                    "
+                                    class="mb-2"
+                                >
                                     <span class="text-body-2 text-warning font-weight-bold d-block mb-2">Mô tả cập nhật trạng thái</span>
                                     <v-text-field
                                         v-model="editForm.ghiChuTrangThai"
@@ -2191,7 +2290,8 @@ onMounted(() => {
                 </div>
                 <v-card-text class="pa-6 text-center">
                     <div class="mb-3 text-subtitle-2 text-slate-600">
-                        Đơn hàng: <strong class="text-slate-800">#{{ order.maHoaDon }}</strong> — Số tiền: <strong class="text-primary">{{ formatCurrency(orderTotalAmount) }}</strong>
+                        Đơn hàng: <strong class="text-slate-800">#{{ order.maHoaDon }}</strong> — Số tiền:
+                        <strong class="text-primary">{{ formatCurrency(orderTotalAmount) }}</strong>
                     </div>
                     <div v-if="repayQrUrl" class="d-flex justify-center my-4 pa-3 bg-slate-50 rounded-xl border">
                         <img :src="repayQrUrl" alt="QR VNPay" style="width: 220px; height: 220px; object-fit: contain" />
@@ -2199,42 +2299,17 @@ onMounted(() => {
                     <p class="text-caption text-slate-500 mb-4">
                         Khách hàng có thể quét mã QR bằng App Ngân hàng / VNPay hoặc truy cập đường link bên dưới.
                     </p>
-                    <v-text-field
-                        :model-value="repayUrl"
-                        readonly
-                        density="compact"
-                        variant="outlined"
-                        class="mb-3"
-                        hide-details
-                    >
+                    <v-text-field :model-value="repayUrl" readonly density="compact" variant="outlined" class="mb-3" hide-details>
                         <template v-slot:append-inner>
-                            <v-btn
-                                size="small"
-                                variant="text"
-                                color="primary"
-                                class="font-weight-bold"
-                                @click="copyRepayUrl"
-                            >
+                            <v-btn size="small" variant="text" color="primary" class="font-weight-bold" @click="copyRepayUrl">
                                 <v-icon start size="16">{{ copySuccess ? 'mdi-check' : 'mdi-content-copy' }}</v-icon>
                                 {{ copySuccess ? 'Đã chép' : 'Sao chép' }}
                             </v-btn>
                         </template>
                     </v-text-field>
                     <div class="d-flex ga-2 mt-4">
-                        <v-btn
-                            variant="outlined"
-                            class="flex-grow-1 font-weight-bold"
-                            @click="showRepayDialog = false"
-                        >
-                            Đóng
-                        </v-btn>
-                        <v-btn
-                            color="primary"
-                            variant="flat"
-                            class="flex-grow-1 font-weight-bold"
-                            :href="repayUrl"
-                            target="_blank"
-                        >
+                        <v-btn variant="outlined" class="flex-grow-1 font-weight-bold" @click="showRepayDialog = false"> Đóng </v-btn>
+                        <v-btn color="primary" variant="flat" class="flex-grow-1 font-weight-bold" :href="repayUrl" target="_blank">
                             <v-icon start size="16">mdi-open-in-new</v-icon>
                             Mở cổng thanh toán
                         </v-btn>

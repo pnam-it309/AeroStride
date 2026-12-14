@@ -15,14 +15,7 @@ const profile = ref(null);
 const activeTab = ref('profile');
 
 // Location composable for address selection
-const {
-    provinces,
-    districts,
-    wards,
-    fetchProvinces,
-    fetchDistricts,
-    fetchWards
-} = useLocation({ allowFallback: true });
+const { provinces, districts, wards, fetchProvinces, fetchDistricts, fetchWards } = useLocation({ allowFallback: true });
 
 // Edit Profile State
 const isEditing = ref(false);
@@ -339,12 +332,8 @@ onMounted(() => {
                                         <v-icon size="14" class="mr-1" color="#1e257c">mdi-shield-check</v-icon>
                                         {{ chucVu }}
                                     </span>
-                                    <span class="code-badge" v-if="profile.ma">
-                                        Mã: {{ profile.ma }}
-                                    </span>
-                                    <span class="code-badge" v-if="profile.tenTaiKhoan">
-                                        @{{ profile.tenTaiKhoan }}
-                                    </span>
+                                    <span class="code-badge" v-if="profile.ma"> Mã: {{ profile.ma }} </span>
+                                    <span class="code-badge" v-if="profile.tenTaiKhoan"> @{{ profile.tenTaiKhoan }} </span>
                                 </div>
                             </div>
                         </div>
@@ -378,7 +367,7 @@ onMounted(() => {
                     <div class="profile-nav-tabs">
                         <button
                             type="button"
-                            :class="['profile-tab-item', { 'active': activeTab === 'profile' }]"
+                            :class="['profile-tab-item', { active: activeTab === 'profile' }]"
                             @click="onTabChange('profile')"
                         >
                             <v-icon start size="18">mdi-account-circle-outline</v-icon>
@@ -386,7 +375,7 @@ onMounted(() => {
                         </button>
                         <button
                             type="button"
-                            :class="['profile-tab-item', { 'active': activeTab === 'account' }]"
+                            :class="['profile-tab-item', { active: activeTab === 'account' }]"
                             @click="onTabChange('account')"
                         >
                             <v-icon start size="18">mdi-shield-lock-outline</v-icon>
@@ -569,7 +558,13 @@ onMounted(() => {
                                 <v-col cols="12" md="6">
                                     <div class="mb-3">
                                         <div class="form-input-label">Giới tính</div>
-                                        <v-radio-group v-model="editForm.gioiTinh" inline hide-details density="compact" class="gender-radio-group">
+                                        <v-radio-group
+                                            v-model="editForm.gioiTinh"
+                                            inline
+                                            hide-details
+                                            density="compact"
+                                            class="gender-radio-group"
+                                        >
                                             <v-radio label="Nam" :value="true" color="primary" />
                                             <v-radio label="Nữ" :value="false" color="primary" />
                                         </v-radio-group>
@@ -661,12 +656,7 @@ onMounted(() => {
                             </v-row>
 
                             <div class="d-flex justify-end ga-3 mt-4">
-                                <v-btn
-                                    variant="outlined"
-                                    color="grey-darken-1"
-                                    class="text-none px-5 rounded-lg"
-                                    @click="cancelEditing"
-                                >
+                                <v-btn variant="outlined" color="grey-darken-1" class="text-none px-5 rounded-lg" @click="cancelEditing">
                                     Hủy
                                 </v-btn>
                                 <v-btn
@@ -691,9 +681,7 @@ onMounted(() => {
                             </div>
                             <div>
                                 <h3 class="text-subtitle-1 font-weight-bold text-slate-800 mb-0">Đổi mật khẩu tài khoản</h3>
-                                <p class="text-caption text-slate-500 mb-0">
-                                    Bảo vệ tài khoản với mật khẩu mạnh và an toàn
-                                </p>
+                                <p class="text-caption text-slate-500 mb-0">Bảo vệ tài khoản với mật khẩu mạnh và an toàn</p>
                             </div>
                         </div>
 
@@ -713,7 +701,9 @@ onMounted(() => {
                                 <div class="pa-5 rounded-xl border bg-white h-100 d-flex flex-column justify-space-between">
                                     <div>
                                         <div class="mb-3">
-                                            <label for="hoso-pw-old" class="form-input-label">Mật khẩu hiện tại <span class="text-error">*</span></label>
+                                            <label for="hoso-pw-old" class="form-input-label"
+                                                >Mật khẩu hiện tại <span class="text-error">*</span></label
+                                            >
                                             <v-text-field
                                                 id="hoso-pw-old"
                                                 v-model="pwForm.matKhauCu"
@@ -730,7 +720,9 @@ onMounted(() => {
                                         </div>
 
                                         <div class="mb-3">
-                                            <label for="hoso-pw-new" class="form-input-label">Mật khẩu mới <span class="text-error">*</span></label>
+                                            <label for="hoso-pw-new" class="form-input-label"
+                                                >Mật khẩu mới <span class="text-error">*</span></label
+                                            >
                                             <v-text-field
                                                 id="hoso-pw-new"
                                                 v-model="pwForm.matKhauMoi"
@@ -747,7 +739,9 @@ onMounted(() => {
                                         </div>
 
                                         <div class="mb-4">
-                                            <label for="hoso-pw-confirm" class="form-input-label">Xác nhận mật khẩu mới <span class="text-error">*</span></label>
+                                            <label for="hoso-pw-confirm" class="form-input-label"
+                                                >Xác nhận mật khẩu mới <span class="text-error">*</span></label
+                                            >
                                             <v-text-field
                                                 id="hoso-pw-confirm"
                                                 v-model="pwForm.xacNhanMatKhau"
@@ -789,7 +783,7 @@ onMounted(() => {
                                             <v-icon color="#1e257c" size="18" class="mr-2">mdi-shield-alert-outline</v-icon>
                                             Yêu cầu bảo mật mật khẩu
                                         </h4>
-                                        <ul class="text-caption text-slate-600 pl-4 mb-4" style="line-height: 1.8;">
+                                        <ul class="text-caption text-slate-600 pl-4 mb-4" style="line-height: 1.8">
                                             <li>Mật khẩu mới phải có tối thiểu <strong>6 ký tự</strong>.</li>
                                             <li>Nên bao gồm cả chữ hoa, chữ thường và chữ số.</li>
                                             <li>Không sử dụng thông tin dễ đoán như ngày sinh, số điện thoại.</li>

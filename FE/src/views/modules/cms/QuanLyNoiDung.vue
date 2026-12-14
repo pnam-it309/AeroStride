@@ -1,12 +1,17 @@
 <script setup>
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import api from '@/services/apiService';
 import { useToastStore } from '@/stores/toastStore';
-import { AdminBreadcrumbs } from '@/components/common';
+import { AdminFilter, AdminTable, AdminPagination } from '@/components/common';
 
 const toastStore = useToastStore();
 const activeTab = ref('news');
 const loading = ref(false);
+const isRefreshing = ref(false);
+const searchKeyword = ref('');
+const statusFilter = ref('');
+const page = ref(1);
+const pageSize = ref(10);
 
 const newsList = ref([]);
 const bannerList = ref([]);
@@ -39,6 +44,45 @@ const bannerForm = ref({
 
 const categoryOptions = ['Giới giày', 'Sự kiện', 'Khuyến mãi', 'Bảo quản'];
 
+const newsHeaders = [
+    { text: 'STT', width: '60px', align: 'center' },
+    { text: 'Tiêu đề bài viết', width: '340px', align: 'start' },
+    { text: 'Danh mục', width: '130px', align: 'center' },
+    { text: 'Tác giả / Ngày', width: '170px', align: 'start' },
+    { text: 'Hiển thị', width: '130px', align: 'center' },
+    { text: 'Thao tác', width: '110px', align: 'center' }
+];
+
+const bannerHeaders = [
+    { text: 'STT', width: '60px', align: 'center' },
+    { text: 'Thứ tự', width: '90px', align: 'center' },
+    { text: 'Tiêu đề & Nhãn', width: '320px', align: 'start' },
+    { text: 'Link đích', width: '180px', align: 'start' },
+    { text: 'Trạng thái', width: '120px', align: 'center' },
+    { text: 'Thao tác', width: '110px', align: 'center' }
+];
+
+const currentHeaders = computed(() => (activeTab.value === 'news' ? newsHeaders : bannerHeaders));
+
+const filteredItems = computed(() => {
+    const kw = searchKeyword.value.trim().toLowerCase();
+    const list = activeTab.value === 'news' ? newsList.value : bannerList.value;
+    return list.filter((item) => {
+        if (statusFilter.value === 'visible' && !item.hienThi) return false;
+        if (statusFilter.value === 'hidden' && item.hienThi) return false;
+        if (!kw) return true;
+        return [item.tieuDe, item.tomTat, item.danhMuc, item.tacGia, item.nhanTag, item.moTaNgan, item.duongDanDich]
+            .filter(Boolean)
+            .some((v) => String(v).toLowerCase().includes(kw));
+    });
+});
+
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredItems.value.length / pageSize.value)));
+const paginatedItems = computed(() => {
+    const start = (page.value - 1) * pageSize.value;
+    return filteredItems.value.slice(start, start + pageSize.value);
+});
+
 const fetchCmsData = async () => {
     loading.value = true;
     try {
@@ -50,6 +94,15 @@ const fetchCmsData = async () => {
     } finally {
         loading.value = false;
     }
+};
+
+const handleRefresh = async () => {
+    isRefreshing.value = true;
+    searchKeyword.value = '';
+    statusFilter.value = '';
+    page.value = 1;
+    await fetchCmsData();
+    isRefreshing.value = false;
 };
 
 const openCreateNews = () => {
@@ -180,119 +233,137 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="pa-2">
-        <AdminBreadcrumbs
-            title="Quản lý Nội dung CMS (Tin tức & Banner)"
-            :items="[{ title: 'Trang chủ', to: '/admin/thong-ke' }, { title: 'CMS Tin tức & Banner', disabled: true }]"
-        />
+    <v-container fluid class="admin-module-page font-body">
+        <div class="filter-shell">
+            <AdminFilter title="Bộ lọc" :loading="loading" :is-refreshing="isRefreshing" @refresh="handleRefresh">
+                <v-col cols="12" sm="5" md="4" class="filter-cell">
+                    <div class="filter-field-label">Tìm kiếm</div>
+                    <v-text-field
+                        v-model="searchKeyword"
+                        placeholder="Tiêu đề, danh mục, tác giả, nhãn..."
+                        variant="outlined"
+                        bg-color="white"
+                        density="compact"
+                        hide-details
+                        clearable
+                        prepend-inner-icon="mdi-magnify"
+                        @update:model-value="page = 1"
+                    />
+                </v-col>
+                <v-col cols="12" sm="4" md="3" class="filter-cell">
+                    <div class="filter-field-label">Loại nội dung</div>
+                    <v-select
+                        v-model="activeTab"
+                        :items="[
+                            { value: 'news', title: `Bài viết Tin tức (${newsList.length})` },
+                            { value: 'banners', title: `Banner Trang chủ (${bannerList.length})` }
+                        ]"
+                        item-title="title"
+                        item-value="value"
+                        variant="outlined"
+                        bg-color="white"
+                        density="compact"
+                        hide-details
+                        @update:model-value="page = 1"
+                    />
+                </v-col>
+                <v-col cols="12" sm="3" md="3" class="filter-cell">
+                    <div class="filter-field-label">Trạng thái</div>
+                    <v-select
+                        v-model="statusFilter"
+                        :items="[
+                            { value: '', title: 'Tất cả' },
+                            { value: 'visible', title: 'Đang hiển thị' },
+                            { value: 'hidden', title: 'Đã ẩn' }
+                        ]"
+                        item-title="title"
+                        item-value="value"
+                        variant="outlined"
+                        bg-color="white"
+                        density="compact"
+                        hide-details
+                        @update:model-value="page = 1"
+                    />
+                </v-col>
+            </AdminFilter>
+        </div>
 
-        <v-card class="rounded-xl elevation-2 pa-5 mt-4">
-            <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-                <v-tabs v-model="activeTab" color="primary">
-                    <v-tab value="news" class="text-none font-weight-bold">
-                        <v-icon start>mdi-newspaper-variant-outline</v-icon>
-                        Bài viết Tin tức ({{ newsList.length }})
-                    </v-tab>
-                    <v-tab value="banners" class="text-none font-weight-bold">
-                        <v-icon start>mdi-image-multiple-outline</v-icon>
-                        Banner Trang chủ ({{ bannerList.length }})
-                    </v-tab>
-                </v-tabs>
+        <AdminTable
+            :title="activeTab === 'news' ? 'Danh sách bài viết Tin tức' : 'Danh sách Banner Trang chủ'"
+            :add-button-text="activeTab === 'news' ? 'Đăng bài viết' : 'Thêm banner'"
+            :headers="currentHeaders"
+            :items="paginatedItems"
+            :total-count="filteredItems.length"
+            :loading="loading"
+            :empty-text="activeTab === 'news' ? 'Chưa có bài viết nào.' : 'Chưa có banner CMS nào.'"
+            @add="activeTab === 'news' ? openCreateNews() : openCreateBanner()"
+        >
+            <template #row="{ item, index }">
+                <tr v-if="activeTab === 'news'" class="data-row">
+                    <td class="data-cell text-center">{{ (page - 1) * pageSize + index + 1 }}</td>
+                    <td class="data-cell text-left">
+                        <div class="font-weight-medium text-slate-800 text-truncate" :title="item.tieuDe">{{ item.tieuDe }}</div>
+                        <div class="text-caption text-slate-500 text-truncate" :title="item.tomTat">{{ item.tomTat }}</div>
+                    </td>
+                    <td class="data-cell text-center">
+                        <span class="status-chip status-chip-draft">{{ item.danhMuc }}</span>
+                    </td>
+                    <td class="data-cell text-left text-caption">
+                        <div class="text-slate-800">{{ item.tacGia }}</div>
+                        <div class="text-slate-500">{{ item.ngayDang }}</div>
+                    </td>
+                    <td class="data-cell text-center">
+                        <span class="status-chip" :class="item.hienThi ? 'status-chip-active' : 'status-chip-inactive'">
+                            {{ item.hienThi ? 'Đang hiển thị' : 'Đã ẩn' }}
+                        </span>
+                    </td>
+                    <td class="data-cell action-cell">
+                        <div class="action-controls">
+                            <v-btn icon="mdi-pencil-outline" class="action-icon-btn" title="Sửa" @click="openEditNews(item)" />
+                            <v-btn icon="mdi-delete-outline" class="action-icon-btn" title="Xóa" @click="deleteNews(item)" />
+                        </div>
+                    </td>
+                </tr>
+                <tr v-else class="data-row">
+                    <td class="data-cell text-center">{{ (page - 1) * pageSize + index + 1 }}</td>
+                    <td class="data-cell text-center font-weight-semibold">#{{ item.thuTu }}</td>
+                    <td class="data-cell text-left">
+                        <div class="font-weight-medium text-slate-800 text-truncate">{{ item.tieuDe }}</div>
+                        <div class="text-caption text-slate-500 text-truncate">{{ item.nhanTag }} — {{ item.moTaNgan }}</div>
+                    </td>
+                    <td class="data-cell text-left text-caption text-primary text-truncate">{{ item.duongDanDich }}</td>
+                    <td class="data-cell text-center">
+                        <span class="status-chip" :class="item.hienThi ? 'status-chip-active' : 'status-chip-inactive'">
+                            {{ item.hienThi ? 'Hiển thị' : 'Ẩn' }}
+                        </span>
+                    </td>
+                    <td class="data-cell action-cell">
+                        <div class="action-controls">
+                            <v-btn icon="mdi-pencil-outline" class="action-icon-btn" title="Sửa" @click="openEditBanner(item)" />
+                            <v-btn icon="mdi-delete-outline" class="action-icon-btn" title="Xóa" @click="deleteBanner(item)" />
+                        </div>
+                    </td>
+                </tr>
+            </template>
 
-                <v-btn
-                    color="primary"
-                    variant="flat"
-                    class="text-none font-weight-bold"
-                    prepend-icon="mdi-plus"
-                    @click="activeTab === 'news' ? openCreateNews() : openCreateBanner()"
-                >
-                    {{ activeTab === 'news' ? 'Đăng bài viết mới' : 'Thêm banner mới' }}
-                </v-btn>
-            </div>
-
-            <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-2" />
-
-            <!-- Tab 1: Tin tức -->
-            <v-table v-if="activeTab === 'news'" density="comfortable">
-                <thead>
-                    <tr>
-                        <th scope="col">Tiêu đề bài viết</th>
-                        <th scope="col">Danh mục</th>
-                        <th scope="col">Tác giả / Ngày</th>
-                        <th scope="col">Hiển thị</th>
-                        <th scope="col" class="text-right">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-if="!loading && newsList.length === 0">
-                        <td colspan="5" class="text-center py-8 text-medium-emphasis">Chưa có bài viết nào.</td>
-                    </tr>
-                    <tr v-for="item in newsList" :key="item.id">
-                        <td style="max-width: 380px">
-                            <div class="font-weight-bold text-body-2">{{ item.tieuDe }}</div>
-                            <div class="text-caption text-medium-emphasis text-truncate">{{ item.tomTat }}</div>
-                        </td>
-                        <td>
-                            <v-chip size="x-small" color="primary" variant="tonal" class="font-weight-bold">{{ item.danhMuc }}</v-chip>
-                        </td>
-                        <td class="text-caption">
-                            <div>{{ item.tacGia }}</div>
-                            <div class="text-medium-emphasis">{{ item.ngayDang }}</div>
-                        </td>
-                        <td>
-                            <v-chip size="x-small" :color="item.hienThi ? 'success' : 'default'" variant="flat">
-                                {{ item.hienThi ? 'Đang hiển thị' : 'Đã ẩn' }}
-                            </v-chip>
-                        </td>
-                        <td class="text-right">
-                            <v-btn icon="mdi-pencil-outline" size="x-small" variant="text" color="primary" @click="openEditNews(item)" />
-                            <v-btn icon="mdi-delete-outline" size="x-small" variant="text" color="error" @click="deleteNews(item)" />
-                        </td>
-                    </tr>
-                </tbody>
-            </v-table>
-
-            <!-- Tab 2: Banner -->
-            <v-table v-else density="comfortable">
-                <thead>
-                    <tr>
-                        <th scope="col">Thứ tự</th>
-                        <th scope="col">Tiêu đề & Nhãn</th>
-                        <th scope="col">Link đích</th>
-                        <th scope="col">Trạng thái</th>
-                        <th scope="col" class="text-right">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-if="!loading && bannerList.length === 0">
-                        <td colspan="5" class="text-center py-8 text-medium-emphasis">
-                            Chưa có banner CMS nào. Hãy bấm "Thêm banner mới" để hiển thị ngay trên trang chủ.
-                        </td>
-                    </tr>
-                    <tr v-for="b in bannerList" :key="b.id">
-                        <td class="font-weight-bold">#{{ b.thuTu }}</td>
-                        <td>
-                            <div class="font-weight-bold text-body-2">{{ b.tieuDe }}</div>
-                            <div class="text-caption text-medium-emphasis">{{ b.nhanTag }} — {{ b.moTaNgan }}</div>
-                        </td>
-                        <td class="text-caption text-primary">{{ b.duongDanDich }}</td>
-                        <td>
-                            <v-chip size="x-small" :color="b.hienThi ? 'success' : 'default'" variant="flat">
-                                {{ b.hienThi ? 'Hiển thị' : 'Ẩn' }}
-                            </v-chip>
-                        </td>
-                        <td class="text-right">
-                            <v-btn icon="mdi-pencil-outline" size="x-small" variant="text" color="primary" @click="openEditBanner(b)" />
-                            <v-btn icon="mdi-delete-outline" size="x-small" variant="text" color="error" @click="deleteBanner(b)" />
-                        </td>
-                    </tr>
-                </tbody>
-            </v-table>
-        </v-card>
+            <template #footer>
+                <AdminPagination
+                    v-model="page"
+                    :page-size="pageSize"
+                    :total-pages="totalPages"
+                    :total-elements="filteredItems.length"
+                    :current-size="paginatedItems.length"
+                    @update:page-size="
+                        pageSize = $event;
+                        page = 1;
+                    "
+                />
+            </template>
+        </AdminTable>
 
         <!-- Dialog News -->
         <v-dialog v-model="newsDialog" max-width="640">
-            <v-card class="rounded-xl pa-6">
+            <v-card class="pa-6">
                 <h3 class="text-h6 font-weight-bold mb-4">{{ editingNewsId ? 'Chỉnh sửa bài viết' : 'Đăng bài viết mới' }}</h3>
                 <v-row dense>
                     <v-col cols="12">
@@ -318,15 +389,15 @@ onMounted(() => {
                     </v-col>
                 </v-row>
                 <div class="d-flex justify-end ga-2 mt-4">
-                    <v-btn variant="text" class="text-none" @click="newsDialog = false">Hủy</v-btn>
-                    <v-btn color="primary" variant="flat" class="text-none" :loading="newsSaving" @click="saveNews">Lưu bài viết</v-btn>
+                    <v-btn class="admin-btn-secondary text-none" @click="newsDialog = false">Hủy</v-btn>
+                    <v-btn class="add-btn-primary text-none" :loading="newsSaving" @click="saveNews">Lưu bài viết</v-btn>
                 </div>
             </v-card>
         </v-dialog>
 
         <!-- Dialog Banner -->
         <v-dialog v-model="bannerDialog" max-width="580">
-            <v-card class="rounded-xl pa-6">
+            <v-card class="pa-6">
                 <h3 class="text-h6 font-weight-bold mb-4">{{ editingBannerId ? 'Chỉnh sửa Banner' : 'Thêm Banner Trang chủ' }}</h3>
                 <v-row dense>
                     <v-col cols="12">
@@ -345,17 +416,21 @@ onMounted(() => {
                         <v-text-field v-model="bannerForm.hinhAnh" label="URL hình ảnh Banner" variant="outlined" />
                     </v-col>
                     <v-col cols="12">
-                        <v-text-field v-model="bannerForm.duongDanDich" label="Đường dẫn khi bấm (VD: /shoes, /vouchers)" variant="outlined" />
+                        <v-text-field
+                            v-model="bannerForm.duongDanDich"
+                            label="Đường dẫn khi bấm (VD: /shoes, /vouchers)"
+                            variant="outlined"
+                        />
                     </v-col>
                     <v-col cols="12">
                         <v-switch v-model="bannerForm.hienThi" label="Hiển thị trên Trang chủ" color="success" hide-details />
                     </v-col>
                 </v-row>
                 <div class="d-flex justify-end ga-2 mt-4">
-                    <v-btn variant="text" class="text-none" @click="bannerDialog = false">Hủy</v-btn>
-                    <v-btn color="primary" variant="flat" class="text-none" :loading="bannerSaving" @click="saveBanner">Lưu Banner</v-btn>
+                    <v-btn class="admin-btn-secondary text-none" @click="bannerDialog = false">Hủy</v-btn>
+                    <v-btn class="add-btn-primary text-none" :loading="bannerSaving" @click="saveBanner">Lưu Banner</v-btn>
                 </div>
             </v-card>
         </v-dialog>
-    </div>
+    </v-container>
 </template>

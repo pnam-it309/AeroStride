@@ -65,11 +65,13 @@ const statusOptions = LICH_LAM_VIEC_STATUS_OPTIONS;
 const formStatusOptions = LICH_LAM_VIEC_STATUS_OPTIONS.filter((o) => o.value !== 'Tất cả');
 
 const getScheduleStatusBadge = (status) => {
-    return LICH_LAM_VIEC_STATUS_CONFIG[status] || {
-        label: status || 'Chưa vào ca',
-        color: 'grey',
-        icon: 'mdi-clock-outline'
-    };
+    return (
+        LICH_LAM_VIEC_STATUS_CONFIG[status] || {
+            label: status || 'Chưa vào ca',
+            color: 'grey',
+            icon: 'mdi-clock-outline'
+        }
+    );
 };
 
 // Add Dialog State
@@ -354,12 +356,8 @@ const saveSchedule = async () => {
         let res;
 
         // Ensure ca and nhanVien are arrays for the API
-        const nhanVienArray = Array.isArray(addForm.value.nhanVien)
-            ? addForm.value.nhanVien
-            : [addForm.value.nhanVien].filter(Boolean);
-        const caArray = Array.isArray(addForm.value.ca)
-            ? addForm.value.ca
-            : [addForm.value.ca].filter(Boolean);
+        const nhanVienArray = Array.isArray(addForm.value.nhanVien) ? addForm.value.nhanVien : [addForm.value.nhanVien].filter(Boolean);
+        const caArray = Array.isArray(addForm.value.ca) ? addForm.value.ca : [addForm.value.ca].filter(Boolean);
 
         const submitData = {
             ...addForm.value,
@@ -472,7 +470,7 @@ const autoSchedulePeriodStr = computed(() => {
     if (!tableWeekDays.value || tableWeekDays.value.length < 7) return '';
     const monStr = tableWeekDays.value[MonStrIndex() || 0];
     const sunStr = tableWeekDays.value[SunStrIndex() || 6];
-    
+
     const format = (str) => {
         if (!str) return '';
         const parts = str.split('-');
@@ -481,7 +479,7 @@ const autoSchedulePeriodStr = computed(() => {
         }
         return str;
     };
-    
+
     return `${format(monStr)} - ${format(sunStr)}`;
 });
 
@@ -541,16 +539,16 @@ const executeAutoSchedule = async () => {
         addNotification({ title: 'Lỗi', subtitle: 'Không xác định được khoảng thời gian tuần!', color: 'error' });
         return;
     }
-    
+
     loading.value = true;
     showAutoScheduleDialog.value = false;
-    
+
     try {
         const res = await apiService.post(API_LICH_LAM_VIEC.AUTO_SCHEDULE, {
             startDate: targetDays[0],
             endDate: targetDays[6]
         });
-        
+
         if (res.data.success) {
             addNotification({
                 title: 'Thành công',
@@ -693,11 +691,11 @@ const tableRows = computed(() => {
         if (!employeeMap[item.nhanVien]) {
             if (isStaff.value) {
                 const staff = currentStaffInfo.value;
-                const isCurrentStaff = staff && (
-                    item.nhanVienId === staff.id ||
-                    (staff.ma && item.maNhanVien && item.maNhanVien.toLowerCase() === staff.ma.toLowerCase()) ||
-                    (staff.ten && item.nhanVien && item.nhanVien.toLowerCase() === staff.ten.toLowerCase())
-                );
+                const isCurrentStaff =
+                    staff &&
+                    (item.nhanVienId === staff.id ||
+                        (staff.ma && item.maNhanVien && item.maNhanVien.toLowerCase() === staff.ma.toLowerCase()) ||
+                        (staff.ten && item.nhanVien && item.nhanVien.toLowerCase() === staff.ten.toLowerCase()));
                 if (!isCurrentStaff) return;
             }
 
@@ -1105,7 +1103,9 @@ onMounted(() => {
                 />
                 <v-text-field
                     v-else
-                    :model-value="currentStaffInfo ? `${currentStaffInfo.ten} (${currentStaffInfo.ma})` : (currentUser?.username || 'Nhân viên')"
+                    :model-value="
+                        currentStaffInfo ? `${currentStaffInfo.ten} (${currentStaffInfo.ma})` : currentUser?.username || 'Nhân viên'
+                    "
                     variant="outlined"
                     density="compact"
                     hide-details
@@ -1167,15 +1167,19 @@ onMounted(() => {
                 </div>
                 <div class="d-flex align-center flex-wrap justify-end admin-toolbar-actions ga-2">
                     <template v-if="canManageSchedule">
-                        <v-btn prepend-icon="mdi-calendar-sync" variant="flat" class="admin-btn-orange" :disabled="loading" @click="openAutoScheduleDialog">
+                        <v-btn
+                            prepend-icon="mdi-calendar-sync"
+                            variant="flat"
+                            class="admin-btn-orange"
+                            :disabled="loading"
+                            @click="openAutoScheduleDialog"
+                        >
                             Xếp ca tự động
                         </v-btn>
                         <v-btn prepend-icon="mdi-download" variant="flat" class="admin-btn-export" @click="handleDownloadTemplate">
                             Xuất Excel
                         </v-btn>
-                        <v-btn prepend-icon="mdi-upload" variant="flat" class="admin-btn-sky" @click="handleImport">
-                            Nhập Excel
-                        </v-btn>
+                        <v-btn prepend-icon="mdi-upload" variant="flat" class="admin-btn-sky" @click="handleImport"> Nhập Excel </v-btn>
                         <v-btn prepend-icon="mdi-plus" variant="flat" color="primary" class="add-btn-primary" @click="handleAdd">
                             Tạo lịch mới
                         </v-btn>
@@ -1185,13 +1189,7 @@ onMounted(() => {
 
             <!-- View Selection Tabs -->
             <div class="border-b bg-white px-3">
-                <v-tabs
-                    v-model="mainTab"
-                    bg-color="transparent"
-                    color="primary"
-                    class="admin-tabs"
-                    height="48"
-                >
+                <v-tabs v-model="mainTab" bg-color="transparent" color="primary" class="admin-tabs" height="48">
                     <v-tab value="table" class="text-none px-6 font-weight-bold">
                         <v-icon start size="16" class="mr-1">mdi-table-large</v-icon>
                         Bảng lịch làm việc
@@ -1227,7 +1225,9 @@ onMounted(() => {
                             </td>
                             <!-- Nhân viên -->
                             <td class="data-cell text-left px-4">
-                                <div class="text-slate-800 font-weight-medium text-truncate" :title="item.nhanVien">{{ item.nhanVien }}</div>
+                                <div class="text-slate-800 font-weight-medium text-truncate" :title="item.nhanVien">
+                                    {{ item.nhanVien }}
+                                </div>
                             </td>
                             <!-- Ca làm -->
                             <td class="data-cell text-center">
@@ -1438,7 +1438,9 @@ onMounted(() => {
                                                 @click="canManageSchedule ? handleAddForCellAndShift(dayObj.date, shift.tenCa) : null"
                                             >
                                                 <v-icon v-if="canManageSchedule" size="18" color="grey-lighten-1">mdi-plus</v-icon>
-                                                <div class="text-caption text-grey-lighten-1" :class="{ 'mt-1': canManageSchedule }">Trống</div>
+                                                <div class="text-caption text-grey-lighten-1" :class="{ 'mt-1': canManageSchedule }">
+                                                    Trống
+                                                </div>
                                             </div>
                                         </td>
                                     </tr>
@@ -1453,7 +1455,11 @@ onMounted(() => {
                     </div>
 
                     <!-- 2. MONTH VIEW (Chia đều) -->
-                    <div v-else-if="calendarTab === 'month'" class="calendar-container flex-grow-1 overflow-y-auto pa-4 bg-white" style="min-height: 0">
+                    <div
+                        v-else-if="calendarTab === 'month'"
+                        class="calendar-container flex-grow-1 overflow-y-auto pa-4 bg-white"
+                        style="min-height: 0"
+                    >
                         <div class="calendar-header-row mb-2">
                             <div
                                 v-for="day in ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'Chủ Nhật']"
@@ -1542,13 +1548,17 @@ onMounted(() => {
                                     <th class="header-cell text-center" style="width: 95px; white-space: nowrap">Giờ vào</th>
                                     <th class="header-cell text-center" style="width: 95px; white-space: nowrap">Giờ ra</th>
                                     <th class="header-cell text-center" style="width: 130px; white-space: nowrap">Trạng thái</th>
-                                    <th v-if="canManageSchedule" class="header-cell text-center" style="width: 80px; white-space: nowrap">Thao tác</th>
+                                    <th v-if="canManageSchedule" class="header-cell text-center" style="width: 80px; white-space: nowrap">
+                                        Thao tác
+                                    </th>
                                 </tr>
                             </thead>
                             <tbody>
                                 <tr v-for="(s, idx) in selectedCellSchedules" :key="s.id" class="data-row">
                                     <td class="data-cell text-center font-weight-medium text-slate-500">{{ idx + 1 }}</td>
-                                    <td class="data-cell text-center font-mono font-weight-bold text-primary">{{ s.maNhanVien || getEmployeeCode(s) }}</td>
+                                    <td class="data-cell text-center font-mono font-weight-bold text-primary">
+                                        {{ s.maNhanVien || getEmployeeCode(s) }}
+                                    </td>
                                     <td class="data-cell text-left font-weight-medium text-slate-800">{{ s.nhanVien }}</td>
                                     <td class="data-cell text-center">
                                         <v-chip v-if="s.gioVao" size="x-small" variant="tonal" color="success" class="font-weight-bold">
@@ -1799,19 +1809,17 @@ onMounted(() => {
         <!-- Auto Schedule Confirm Dialog -->
         <v-dialog v-model="showAutoScheduleDialog" max-width="500">
             <v-card class="rounded-xl pa-4">
-                <v-card-title class="text-h6 font-weight-bold d-flex align-center" style="color: #b91c1c;">
+                <v-card-title class="text-h6 font-weight-bold d-flex align-center" style="color: #b91c1c">
                     <v-icon color="red-darken-2" class="mr-3">mdi-alert-circle-outline</v-icon>
                     Xác nhận xếp ca tự động
                 </v-card-title>
                 <v-card-text class="py-2">
-                    <p class="text-slate-700 mb-1" style="font-size: 14px;">
-                        Chọn khoảng thời gian muốn xếp ca tự động:
-                    </p>
+                    <p class="text-slate-700 mb-1" style="font-size: 14px">Chọn khoảng thời gian muốn xếp ca tự động:</p>
                     <v-radio-group v-model="selectedAutoScheduleWeek" column hide-details class="mt-2 mb-4">
                         <v-radio value="current" color="primary" class="mb-2">
                             <template v-slot:label>
                                 <div>
-                                    <div class="font-weight-bold text-slate-800" style="font-size: 13px;">Tuần này</div>
+                                    <div class="font-weight-bold text-slate-800" style="font-size: 13px">Tuần này</div>
                                     <div class="text-caption text-slate-500">{{ currentWeekStr }}</div>
                                 </div>
                             </template>
@@ -1819,20 +1827,23 @@ onMounted(() => {
                         <v-radio value="next" color="primary">
                             <template v-slot:label>
                                 <div>
-                                    <div class="font-weight-bold text-slate-800" style="font-size: 13px;">Tuần sau</div>
+                                    <div class="font-weight-bold text-slate-800" style="font-size: 13px">Tuần sau</div>
                                     <div class="text-caption text-slate-500">{{ nextWeekStr }}</div>
                                 </div>
                             </template>
                         </v-radio>
                     </v-radio-group>
                     <v-alert type="warning" variant="tonal" density="compact" class="text-caption rounded-lg">
-                        <strong>Cảnh báo:</strong> Hành động này sẽ <strong>XÓA và GHI ĐÈ</strong> toàn bộ lịch làm việc hiện tại trong tuần được chọn. Dữ liệu cũ sẽ không thể khôi phục.
+                        <strong>Cảnh báo:</strong> Hành động này sẽ <strong>XÓA và GHI ĐÈ</strong> toàn bộ lịch làm việc hiện tại trong tuần
+                        được chọn. Dữ liệu cũ sẽ không thể khôi phục.
                     </v-alert>
                 </v-card-text>
                 <v-card-actions class="pa-4">
                     <v-spacer></v-spacer>
                     <v-btn variant="text" color="grey" @click="showAutoScheduleDialog = false" :disabled="loading">Hủy</v-btn>
-                    <v-btn color="error" variant="flat" @click="executeAutoSchedule" :loading="loading" class="px-6 rounded-lg">Đồng ý</v-btn>
+                    <v-btn color="error" variant="flat" @click="executeAutoSchedule" :loading="loading" class="px-6 rounded-lg"
+                        >Đồng ý</v-btn
+                    >
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -2067,10 +2078,10 @@ onMounted(() => {
 }
 
 /* Differentiate Saturday/Sunday columns in the month grid */
-.calendar-grid-month .month-day-cell:nth-child(7n+6) {
+.calendar-grid-month .month-day-cell:nth-child(7n + 6) {
     background-color: #f0f9ff;
 }
-.calendar-grid-month .month-day-cell:nth-child(7n+6):hover {
+.calendar-grid-month .month-day-cell:nth-child(7n + 6):hover {
     background-color: #e0f2fe;
 }
 

@@ -6,12 +6,7 @@
             <div class="d-flex justify-space-between align-center border-b pb-2 mb-3 ga-2 flex-wrap">
                 <div class="d-flex align-center ga-2 flex-shrink-0">
                     <span class="font-weight-bold text-black" style="font-size: 15px !important">Khách hàng</span>
-                    <span
-                        v-if="order?.idKhachHang"
-                        class="customer-purchase-badge"
-                    >
-                        Số lần mua: {{ customerForm.tongDonHang || 0 }}
-                    </span>
+                    <span v-if="order?.idKhachHang" class="customer-purchase-badge"> Số lần mua: {{ customerForm.tongDonHang || 0 }} </span>
                 </div>
 
                 <div class="d-flex align-center ga-2">
@@ -94,7 +89,9 @@
                                     </span>
                                 </v-avatar>
                                 <div class="d-flex flex-column text-truncate">
-                                    <span class="customer-name-text text-truncate">{{ c.tenKhachHang || c.hoTen || c.ten || 'Khách hàng' }}</span>
+                                    <span class="customer-name-text text-truncate">{{
+                                        c.tenKhachHang || c.hoTen || c.ten || 'Khách hàng'
+                                    }}</span>
                                     <span class="customer-email-text text-truncate">{{ c.email || 'Chưa đăng ký email' }}</span>
                                 </div>
                             </div>
@@ -162,7 +159,14 @@
                         maxlength="10"
                         autocomplete="off"
                         class="navy-input-field flex-grow-1"
-                        @input="(e) => { customerForm.sdt = String(e.target.value || '').replace(/\D/g, '').slice(0, 10); emitFormChange(); }"
+                        @input="
+                            (e) => {
+                                customerForm.sdt = String(e.target.value || '')
+                                    .replace(/\D/g, '')
+                                    .slice(0, 10);
+                                emitFormChange();
+                            }
+                        "
                     />
                     <v-text-field
                         v-model="customerForm.email"
@@ -184,9 +188,7 @@
             <div v-if="isGiaoHang" class="shipping-wrapper">
                 <v-card class="pos-navy-card pa-4">
                     <div class="d-flex justify-space-between align-center border-b pb-2 mb-3">
-                        <div class="font-weight-bold text-black flex-shrink-0" style="font-size: 15px !important">
-                            Thông tin nhận hàng
-                        </div>
+                        <div class="font-weight-bold text-black flex-shrink-0" style="font-size: 15px !important">Thông tin nhận hàng</div>
                         <div class="d-flex align-center ga-1 flex-shrink-0">
                             <v-btn
                                 v-if="order?.idKhachHang"
@@ -286,7 +288,14 @@
                                 autocomplete="off"
                                 class="navy-input-field flex-grow-1"
                                 style="width: 50%"
-                                @input="(e) => { recipientPhone = String(e.target.value || '').replace(/\D/g, '').slice(0, 10); emitShippingChange(); }"
+                                @input="
+                                    (e) => {
+                                        recipientPhone = String(e.target.value || '')
+                                            .replace(/\D/g, '')
+                                            .slice(0, 10);
+                                        emitShippingChange();
+                                    }
+                                "
                             />
                         </div>
                     </div>
@@ -357,7 +366,7 @@ const recipientWard = ref(props.initialShipping.ward);
 // Toggle người nhận khác
 const isDifferentRecipient = ref(
     !!(props.initialShipping.name && props.initialShipping.name !== props.initialCustomerForm.ten) ||
-    !!(props.initialShipping.phone && props.initialShipping.phone !== props.initialCustomerForm.sdt)
+        !!(props.initialShipping.phone && props.initialShipping.phone !== props.initialCustomerForm.sdt)
 );
 
 const showAddressModal = ref(false);
@@ -447,8 +456,7 @@ const applyAddressFromModal = async (addr) => {
             const currentDistricts = Array.isArray(distList) && distList.length ? distList : districtsShip.value;
 
             let matchedDistrict =
-                currentDistricts.find((d) => String(d.code) === String(addr.thanhPho)) ||
-                matchLocation(currentDistricts, addr.thanhPho);
+                currentDistricts.find((d) => String(d.code) === String(addr.thanhPho)) || matchLocation(currentDistricts, addr.thanhPho);
 
             if (matchedDistrict) {
                 recipientDistrict.value = matchedDistrict.code;
@@ -890,7 +898,9 @@ watch(
     background: #ffffff !important;
     border: 1px solid #cbd5e1 !important;
     border-radius: 12px !important;
-    box-shadow: 0 20px 40px -6px rgba(15, 23, 42, 0.25), 0 8px 16px -2px rgba(15, 23, 42, 0.12) !important;
+    box-shadow:
+        0 20px 40px -6px rgba(15, 23, 42, 0.25),
+        0 8px 16px -2px rgba(15, 23, 42, 0.12) !important;
     z-index: 9999 !important;
     overflow: hidden !important;
     padding: 0;

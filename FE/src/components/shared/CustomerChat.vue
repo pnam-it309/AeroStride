@@ -6,7 +6,7 @@ import { API_CHAT } from '@/constants/apiPaths';
 import { CHAT_SENDER_TYPE } from '@/constants/appConstants';
 import { useAuthStore } from '@/stores/authStore';
 import { validateChatMessage } from '@/utils/chatModeration';
-import { marked } from 'marked';
+import { renderSafeMarkdown } from '@/utils/htmlSanitizer';
 import ProductShowcaseCard from './ProductShowcaseCard.vue';
 import { useRouter } from 'vue-router';
 import { dichVuFile } from '@/services/core/dichVuFile';
@@ -78,7 +78,7 @@ const getSecureRandomSuffix = (len = 9) => {
         }
         const bytes = new Uint8Array(len);
         window.crypto.getRandomValues(bytes);
-        return Array.from(bytes, b => (b % 36).toString(36)).join('');
+        return Array.from(bytes, (b) => (b % 36).toString(36)).join('');
     }
     return Date.now().toString(36).slice(-len);
 };
@@ -482,7 +482,7 @@ const sendMessage = () => {
     const now = Date.now();
 
     // Kiểm tra Rate Limit: Gửi quá 4 tin nhắn trong vòng 2 giây
-    recentSendTimestamps.value = recentSendTimestamps.value.filter(t => now - t < 2000);
+    recentSendTimestamps.value = recentSendTimestamps.value.filter((t) => now - t < 2000);
     recentSendTimestamps.value.push(now);
 
     if (recentSendTimestamps.value.length > 4) {
@@ -502,7 +502,7 @@ const sendMessage = () => {
         if (recentSentTexts.value.length > 4) {
             recentSentTexts.value.shift();
         }
-        if (recentSentTexts.value.length === 4 && recentSentTexts.value.every(t => t === userMsg)) {
+        if (recentSentTexts.value.length === 4 && recentSentTexts.value.every((t) => t === userMsg)) {
             chatHistory.value.push({
                 id: Date.now(),
                 sender: 'system',
@@ -735,7 +735,7 @@ onMounted(() => {
             const text = data.text || data.noiDung || '';
             const image = data.imageUrl || data.image || data.hinhAnh || null;
             const rawSender = data.sender || data.nguoiGui || 'bot';
-            const isFromCustomer = (rawSender === CHAT_SENDER_TYPE.CUSTOMER || rawSender === 'customer' || rawSender === 'CUSTOMER');
+            const isFromCustomer = rawSender === CHAT_SENDER_TYPE.CUSTOMER || rawSender === 'customer' || rawSender === 'CUSTOMER';
             const sender = isFromCustomer ? 'user' : rawSender;
 
             // Dừng typing indicator khi nhận được tin nhắn từ bot hoặc staff
@@ -752,7 +752,7 @@ onMounted(() => {
 
             const parsed = {
                 ...data,
-                id: data.id || ('msg_' + Date.now()),
+                id: data.id || 'msg_' + Date.now(),
                 sender,
                 text,
                 image,
@@ -762,11 +762,11 @@ onMounted(() => {
             // 1. Nếu là tin nhắn từ user: Khớp chính xác tin nhắn tạm thời theo nội dung/tempId để thay thế
             if (sender === 'user') {
                 const tempIndex = chatHistory.value.findIndex(
-                    (m) => m.sender === 'user' && typeof m.id === 'string' && m.id.startsWith('temp_') && (
-                        (data.clientTempId && m.id === data.clientTempId) ||
-                        m.text === text ||
-                        (m.image && m.image === image)
-                    )
+                    (m) =>
+                        m.sender === 'user' &&
+                        typeof m.id === 'string' &&
+                        m.id.startsWith('temp_') &&
+                        ((data.clientTempId && m.id === data.clientTempId) || m.text === text || (m.image && m.image === image))
                 );
                 if (tempIndex !== -1) {
                     chatHistory.value[tempIndex] = {
@@ -943,7 +943,14 @@ const openChatImage = (url) => {
                             </div>
                         </div>
                     </div>
-                    <v-btn icon="mdi-minus" variant="text" size="small" color="#3a3835" aria-label="Thu gọn cửa sổ chat" @click="isOpen = false"></v-btn>
+                    <v-btn
+                        icon="mdi-minus"
+                        variant="text"
+                        size="small"
+                        color="#3a3835"
+                        aria-label="Thu gọn cửa sổ chat"
+                        @click="isOpen = false"
+                    ></v-btn>
                 </div>
 
                 <!-- Guest notice banner (2 min timeout) -->
@@ -969,7 +976,7 @@ const openChatImage = (url) => {
                         <!-- System Message -->
                         <template v-if="msg.sender === 'system'">
                             <div class="system-msg-wrap" :class="{ 'is-warning': msg.isWarning }">
-                                <span class="system-msg" v-html="marked(msg.text)"></span>
+                                <span class="system-msg" v-html="renderSafeMarkdown(msg.text)"></span>
                             </div>
                         </template>
 
@@ -993,21 +1000,24 @@ const openChatImage = (url) => {
                                         @click="openChatImage(msg.image || msg.imageUrl || msg.hinhAnh)"
                                     />
                                 </div>
-                                <div v-if="msg.text" class="message-bubble" v-html="marked(msg.text)"></div>
+                                <div v-if="msg.text" class="message-bubble" v-html="renderSafeMarkdown(msg.text)"></div>
 
                                 <!-- Product Showcase in Chat -->
                                 <div v-if="msg.products && msg.products.length" class="product-showcase-list mt-3">
-                                    <ProductShowcaseCard v-for="(p, pIdx) in msg.products" :key="p.idSanPham || p.id || pIdx" :product="p" @view-detail="goToDetail" />
+                                    <ProductShowcaseCard
+                                        v-for="(p, pIdx) in msg.products"
+                                        :key="p.idSanPham || p.id || pIdx"
+                                        :product="p"
+                                        @view-detail="goToDetail"
+                                    />
                                 </div>
 
                                 <!-- Inline Quick Suggestions -->
-                                <div v-if="msg.sender !== 'user' && msg.suggestions && msg.suggestions.length" class="inline-suggestions-list mt-2">
-                                    <button
-                                        v-for="s in msg.suggestions"
-                                        :key="s"
-                                        class="inline-sugg-pill"
-                                        @click="sendSuggestion(s)"
-                                    >
+                                <div
+                                    v-if="msg.sender !== 'user' && msg.suggestions && msg.suggestions.length"
+                                    class="inline-suggestions-list mt-2"
+                                >
+                                    <button v-for="s in msg.suggestions" :key="s" class="inline-sugg-pill" @click="sendSuggestion(s)">
                                         <v-icon size="12" class="mr-1 text-primary">mdi-lightning-bolt</v-icon>
                                         {{ s }}
                                     </button>
@@ -1097,7 +1107,14 @@ const openChatImage = (url) => {
                                 :disabled="isChatLocked"
                                 @click="triggerImageUpload"
                             ></v-btn>
-                            <input type="file" ref="fileInput" accept="image/*" aria-label="Tải ảnh đính kèm" style="display: none" @change="handleImageUpload" />
+                            <input
+                                type="file"
+                                ref="fileInput"
+                                accept="image/*"
+                                aria-label="Tải ảnh đính kèm"
+                                style="display: none"
+                                @change="handleImageUpload"
+                            />
 
                             <textarea
                                 v-model="message"

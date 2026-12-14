@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
+import { ORDER_STATUS } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
 import { orderService, type Order } from '@/services/orderService';
 import { OrderCard } from '@/components/OrderCard';
@@ -24,10 +25,10 @@ import { LinearProgressBar } from '@/components/ui/LinearProgressBar';
 
 const STATUS_TABS = [
   { key: '', label: 'Tất cả' },
-  { key: 'CHO_XAC_NHAN', label: 'Chờ xác nhận' },
-  { key: 'DANG_GIAO', label: 'Đang giao' },
-  { key: 'HOAN_THANH', label: 'Hoàn thành' },
-  { key: 'DA_HUY', label: 'Đã hủy' },
+  { key: ORDER_STATUS.CHO_XAC_NHAN, label: 'Chờ xác nhận' },
+  { key: ORDER_STATUS.DANG_GIAO, label: 'Đang giao' },
+  { key: ORDER_STATUS.HOAN_THANH, label: 'Hoàn thành' },
+  { key: ORDER_STATUS.DA_HUY, label: 'Đã hủy' },
 ];
 
 export default function OrdersScreen() {

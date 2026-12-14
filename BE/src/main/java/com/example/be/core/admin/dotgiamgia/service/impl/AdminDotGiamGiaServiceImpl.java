@@ -68,7 +68,7 @@ public class AdminDotGiamGiaServiceImpl implements AdminDotGiamGiaService {
         final Long finalStart = startLong;
         final Long finalEnd = endLong;
 
-        Specification<DotGiamGia> spec = Specification.where(AdminDotGiamGiaSpecification.keywordLike(request.getKeyword()))
+        Specification<DotGiamGia> spec = AdminDotGiamGiaSpecification.keywordLike(request.getKeyword())
                 .and(AdminDotGiamGiaSpecification.filterTrangThai(request.getTrangThai(), System.currentTimeMillis()))
                 .and(AdminDotGiamGiaSpecification.startDateAfter(finalStart))
                 .and(AdminDotGiamGiaSpecification.endDateBefore(finalEnd));

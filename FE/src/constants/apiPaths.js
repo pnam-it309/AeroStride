@@ -5,6 +5,7 @@ export const API_DEFAULTS = {
 
 export const API_BASE = {
     ADMIN: '/admin',
+    COMMON: '/common',
     PUBLIC: '/public',
     AUTH: '/auth'
 };
@@ -44,6 +45,7 @@ export const API_PRODUCT = {
 export const API_COMMON = {
     PAYMENT: '/payment',
     STORAGE: '/storage',
+    GHN: `${API_BASE.COMMON}/ghn`,
     CODE_GENERATE: `${API_BASE.ADMIN}/common/code/generate`
 };
 
@@ -66,6 +68,7 @@ export const API_CHAT = {
     READ: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/read`,
     DELETE: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}`,
     SEND: `${API_BASE.ADMIN}/chat/send`,
+    SUMMARIZE: (id) => `${API_BASE.ADMIN}/chat/summarize/${id}`,
     CUSTOMER_BASE: '/customer/chat',
     CUSTOMER_SEND: '/customer/chat/send'
 };

@@ -52,10 +52,7 @@ const {
             sortDirection: p.sortDirection,
             ...(nTrangThai !== null ? { trangThai: nTrangThai } : {})
         };
-        const [res] = await Promise.all([
-            dichVuHoaDon.layHoaDonPhanTrang(params),
-            loadCounts()
-        ]);
+        const [res] = await Promise.all([dichVuHoaDon.layHoaDonPhanTrang(params), loadCounts()]);
 
         // Trả về response để useAdminTable tự động trích xuất content, totalElements và totalPages theo đúng bộ lọc hiện tại
         return res?.data || res;
@@ -450,7 +447,10 @@ onMounted(() => loadOrders());
                     </td>
 
                     <td class="data-cell">
-                        <v-chip :class="['status-chip', getOrderTypeClass(item.orderType, item.loaiDon, item.deliveryMethod)]" variant="flat">
+                        <v-chip
+                            :class="['status-chip', getOrderTypeClass(item.orderType, item.loaiDon, item.deliveryMethod)]"
+                            variant="flat"
+                        >
                             {{ getOrderTypeLabel(item.orderType, item.loaiDon, item.deliveryMethod) }}
                         </v-chip>
                     </td>

@@ -29,7 +29,7 @@ const {
     filters,
     loadData: loadEmployees,
     handleFilter,
-    handleReset,
+    handleReset
 } = useAdminTable(
     async (params) => {
         const payload = { ...params };
@@ -303,7 +303,9 @@ onMounted(() => {
                         <div class="text-slate-800 font-weight-medium text-no-wrap" :title="item.ten">{{ item.ten || '-' }}</div>
                     </td>
                     <td class="data-cell text-left px-4">
-                        <div class="text-slate-800 font-weight-medium text-no-wrap" :title="item.tenTaiKhoan">{{ item.tenTaiKhoan || '-' }}</div>
+                        <div class="text-slate-800 font-weight-medium text-no-wrap" :title="item.tenTaiKhoan">
+                            {{ item.tenTaiKhoan || '-' }}
+                        </div>
                         <div class="text-caption text-slate-500 text-no-wrap" :title="item.email">{{ item.email || '-' }}</div>
                     </td>
                     <td class="data-cell text-center">

@@ -444,7 +444,12 @@ onMounted(() => {
                                 <span class="text-slate-400">Mở:</span> {{ formatDate(item.thoiGianMoCa || item.thoiGianVaoCa) }}
                             </div>
                             <div class="text-slate-700 font-weight-medium text-caption">
-                                <span class="text-slate-400">Chốt:</span> {{ (item.thoiGianChotCa || item.thoiGianRaCa) ? formatDate(item.thoiGianChotCa || item.thoiGianRaCa) : '--:--' }}
+                                <span class="text-slate-400">Chốt:</span>
+                                {{
+                                    item.thoiGianChotCa || item.thoiGianRaCa
+                                        ? formatDate(item.thoiGianChotCa || item.thoiGianRaCa)
+                                        : '--:--'
+                                }}
                             </div>
                         </div>
                     </td>
@@ -462,7 +467,15 @@ onMounted(() => {
                     </td>
                     <!-- Chênh lệch -->
                     <td class="data-cell text-start font-mono font-weight-bold">
-                        <span :class="Number(item.tienChenhLech || 0) < 0 ? 'text-error' : Number(item.tienChenhLech || 0) > 0 ? 'text-success' : 'text-slate-500'">
+                        <span
+                            :class="
+                                Number(item.tienChenhLech || 0) < 0
+                                    ? 'text-error'
+                                    : Number(item.tienChenhLech || 0) > 0
+                                      ? 'text-success'
+                                      : 'text-slate-500'
+                            "
+                        >
                             {{ formatCurrency(item.tienChenhLech || 0) }}
                         </span>
                     </td>

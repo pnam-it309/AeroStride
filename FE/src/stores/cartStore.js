@@ -292,7 +292,8 @@ if (typeof window !== 'undefined') {
                 webSocketService.connect((message) => {
                     if (
                         message &&
-                        (message.type === 'PRODUCT_STOCK_UPDATE' || (message.id && message.soLuongTon !== undefined && message.maChiTietSanPham))
+                        (message.type === 'PRODUCT_STOCK_UPDATE' ||
+                            (message.id && message.soLuongTon !== undefined && message.maChiTietSanPham))
                     ) {
                         try {
                             const store = useCartStore();
@@ -306,4 +307,3 @@ if (typeof window !== 'undefined') {
         });
     }, 1000);
 }
-

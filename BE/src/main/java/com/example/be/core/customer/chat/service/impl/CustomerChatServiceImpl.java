@@ -1,5 +1,7 @@
 package com.example.be.core.customer.chat.service.impl;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.core.customer.chat.model.response.CustomerTinNhanResponse;
 import com.example.be.core.customer.chat.repository.CustomerCuocHoiThoaiRepository;
 import com.example.be.core.customer.chat.repository.CustomerTinNhanRepository;
@@ -109,7 +111,7 @@ public class CustomerChatServiceImpl implements CustomerChatService {
 
         if (conversationId != null && !conversationId.isEmpty() && !conversationId.equals("undefined")) {
             conversation = conversationRepository.findById(conversationId)
-                    .orElseThrow(() -> new RuntimeException(ChatConstants.ERR_CONVERSATION_NOT_FOUND));
+                    .orElseThrow(() -> new BusinessException(ChatConstants.ERR_CONVERSATION_NOT_FOUND));
         } else if (sessionId != null && !sessionId.isEmpty()) {
             boolean isNew = conversationRepository.findByMaPhien(sessionId).isEmpty();
             conversation = conversationRepository.findByMaPhien(sessionId)
@@ -130,7 +132,7 @@ public class CustomerChatServiceImpl implements CustomerChatService {
                 publishNotification(notification);
             }
         } else {
-            throw new RuntimeException("Phải có Conversation ID hoặc Session ID");
+            throw new BusinessException("Phải có Conversation ID hoặc Session ID");
         }
 
         // Tự động gắn Khách Hàng vào cuộc hội thoại nếu chưa có
@@ -150,7 +152,7 @@ public class CustomerChatServiceImpl implements CustomerChatService {
 
         // Kiểm tra nếu là nhân viên gửi thì cuộc trò chuyện phải được tiếp nhận
         if (ChatConstants.SENDER_TYPE_STAFF.equals(senderType) && Boolean.FALSE.equals(conversation.getDaChapNhan()) && conversation.getLoaiHoiThoai() == CuocHoiThoai.LoaiHoiThoai.CUSTOMER) {
-            throw new RuntimeException(ChatConstants.ERR_CONVERSATION_NOT_ACCEPTED);
+            throw new BusinessException(ChatConstants.ERR_CONVERSATION_NOT_ACCEPTED);
         }
 
         // Xử lý ảnh: lưu data URI bền vững vào database
@@ -231,7 +233,7 @@ public class CustomerChatServiceImpl implements CustomerChatService {
     @Transactional
     public void submitRating(String sessionId, Integer rating, String feedback) {
         CuocHoiThoai conversation = conversationRepository.findByMaPhien(sessionId)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy cuộc trò chuyện."));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy cuộc trò chuyện."));
 
         conversation.setDanhGiaChat(rating);
         conversation.setPhanHoiChat(feedback);

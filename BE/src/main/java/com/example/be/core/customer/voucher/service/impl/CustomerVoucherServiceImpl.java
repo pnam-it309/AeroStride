@@ -9,12 +9,14 @@ import com.example.be.infrastructure.constants.LoaiPhieuGiamGia;
 import com.example.be.infrastructure.constants.TrangThai;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+@Transactional(readOnly = true)
 public class CustomerVoucherServiceImpl implements CustomerVoucherService {
 
     private final CustomerVoucherRepository voucherRepository;

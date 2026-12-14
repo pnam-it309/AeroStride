@@ -33,10 +33,14 @@ const saveSnapshot = (voucherList) => {
         const snapshot = {};
         voucherList.forEach((v) => {
             snapshot[v.id] = {};
-            COMPARE_FIELDS.forEach((f) => { snapshot[v.id][f] = v[f]; });
+            COMPARE_FIELDS.forEach((f) => {
+                snapshot[v.id][f] = v[f];
+            });
         });
         localStorage.setItem(SNAPSHOT_KEY, JSON.stringify(snapshot));
-    } catch { /* ignore quota errors */ }
+    } catch {
+        /* ignore quota errors */
+    }
 };
 
 const detectChanges = (voucherList, snapshot) => {
@@ -71,8 +75,12 @@ const fetchVouchers = async () => {
 const copyToClipboard = (code) => {
     navigator.clipboard
         .writeText(code)
-        .then(() => { toast.success(`Đã sao chép mã: ${code}`); })
-        .catch((err) => { console.error('Could not copy text: ', err); });
+        .then(() => {
+            toast.success(`Đã sao chép mã: ${code}`);
+        })
+        .catch((err) => {
+            console.error('Could not copy text: ', err);
+        });
 };
 
 const formatPrice = (price) => {
@@ -98,7 +106,6 @@ onMounted(() => {
     });
 });
 </script>
-
 
 <template>
     <div class="voucher-listing-page sw-page min-vh-100">
@@ -126,7 +133,7 @@ onMounted(() => {
             >
                 <strong>Một số phiếu giảm giá vừa được cập nhật điều kiện.</strong>
                 Vui lòng kiểm tra lại các mã được đánh dấu
-                <span class="font-weight-bold" style="color:#d97706">"Đã cập nhật"</span>
+                <span class="font-weight-bold" style="color: #d97706">"Đã cập nhật"</span>
                 trước khi sử dụng để tránh nhầm lẫn.
             </v-alert>
 
@@ -138,10 +145,7 @@ onMounted(() => {
 
             <v-row v-else-if="vouchers.length > 0">
                 <v-col v-for="v in vouchers" :key="v.id" cols="12" md="6" lg="4">
-                    <div
-                        class="voucher-card"
-                        :class="{ 'voucher-card--updated': changedVoucherIds.has(v.id) }"
-                    >
+                    <div class="voucher-card" :class="{ 'voucher-card--updated': changedVoucherIds.has(v.id) }">
                         <!-- Badge "Đã cập nhật" -->
                         <div v-if="changedVoucherIds.has(v.id)" class="updated-badge">
                             <v-icon size="11" class="mr-1">mdi-refresh</v-icon>
@@ -165,7 +169,13 @@ onMounted(() => {
                             <div class="voucher-action">
                                 <div class="code-box">
                                     <span class="code">{{ v.ma }}</span>
-                                    <v-btn icon="mdi-content-copy" variant="text" size="small" aria-label="Sao chép mã" @click="copyToClipboard(v.ma)"></v-btn>
+                                    <v-btn
+                                        icon="mdi-content-copy"
+                                        variant="text"
+                                        size="small"
+                                        aria-label="Sao chép mã"
+                                        @click="copyToClipboard(v.ma)"
+                                    ></v-btn>
                                 </div>
                                 <v-btn color="#4a7c59" block class="mt-2 font-weight-bold text-white" @click="copyToClipboard(v.ma)"
                                     >SAO CHÉP MÃ</v-btn
@@ -178,7 +188,9 @@ onMounted(() => {
 
             <div v-else class="voucher-empty-box text-center py-16">
                 <v-icon size="56" color="grey-lighten-1">mdi-ticket-outline</v-icon>
-                <p class="text-h6 font-weight-bold mt-4" style="color: var(--sw-title, #3a3835)">Hiện tại chưa có mã giảm giá nào khả dụng.</p>
+                <p class="text-h6 font-weight-bold mt-4" style="color: var(--sw-title, #3a3835)">
+                    Hiện tại chưa có mã giảm giá nào khả dụng.
+                </p>
                 <v-btn color="#4a7c59" class="mt-6 px-8 text-white font-weight-bold" height="46" to="/shoes">TIẾP TỤC MUA SẮM</v-btn>
             </div>
         </v-container>
@@ -203,7 +215,9 @@ onMounted(() => {
     border: 1px solid var(--sw-border, #e6e1d8);
     overflow: hidden;
     position: relative;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
     &:hover {
         transform: translateY(-2px);
@@ -250,7 +264,7 @@ onMounted(() => {
 }
 
 .voucher-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1rem;
     font-weight: 800;
     color: var(--sw-title, #3a3835);

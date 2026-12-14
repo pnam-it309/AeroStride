@@ -90,15 +90,12 @@ const normalizeVariant = (v, fallbackProduct = {}) => {
     const thuongHieu = v.tenThuongHieu || v.thuongHieu || fallbackProduct.tenThuongHieu || fallbackProduct.thuongHieu || '--';
     const chatLieu = v.tenChatLieu || v.chatLieu || fallbackProduct.tenChatLieu || fallbackProduct.chatLieu || '--';
     const loaiSan = v.loaiSan || fallbackProduct.loaiSan || '--';
-    const giaGoc = v.giaGoc !== null && v.giaGoc !== undefined ? Number(v.giaGoc) : (v.giaBan !== null && v.giaBan !== undefined ? Number(v.giaBan) : 0);
+    const giaGoc =
+        v.giaGoc !== null && v.giaGoc !== undefined ? Number(v.giaGoc) : v.giaBan !== null && v.giaBan !== undefined ? Number(v.giaBan) : 0;
     const anhMauc =
-        v.hinhAnh ||
-        v.urlAnh ||
-        v.anhMauc ||
-        (v.images?.length > 0 ? v.images[0].duongDanAnh : null) ||
-        fallbackProduct.hinhAnh ||
-        '';
-    const maMauHex = v.maMauHex || v.maMau || (v.mauSac ? (v.mauSac.maMauHex || v.mauSac.maMau) : '') || getColorHexByName(color) || '#cbd5e1';
+        v.hinhAnh || v.urlAnh || v.anhMauc || (v.images?.length > 0 ? v.images[0].duongDanAnh : null) || fallbackProduct.hinhAnh || '';
+    const maMauHex =
+        v.maMauHex || v.maMau || (v.mauSac ? v.mauSac.maMauHex || v.mauSac.maMau : '') || getColorHexByName(color) || '#cbd5e1';
 
     return {
         ...v,
@@ -170,7 +167,8 @@ const loadProductVariants = async (product) => {
     }
 
     loadingProductVariants.value[product.id] = true;
-    const fetchPromise = dichVuBienThe.layBienTheTheoSanPham(product.id)
+    const fetchPromise = dichVuBienThe
+        .layBienTheTheoSanPham(product.id)
         .then((rawVariants) => {
             const normalized = (rawVariants || []).map((v) => normalizeVariant(v, product));
             variantsCache.value.set(product.id, normalized);
@@ -216,9 +214,7 @@ const isProductSelected = (product) => {
 const isProductIndeterminate = (product) => {
     const variants = variantsCache.value.get(product.id) || product.variants;
     if (!variants || variants.length === 0) {
-        return Array.from(selectedVariantsMap.value.values()).some(
-            (v) => (v.idSanPham || v.sanPhamId) === product.id
-        );
+        return Array.from(selectedVariantsMap.value.values()).some((v) => (v.idSanPham || v.sanPhamId) === product.id);
     }
     const selectedCount = variants.filter((v) => selectedVariantsMap.value.has(v.id)).length;
     return selectedCount > 0 && selectedCount < variants.length;
@@ -486,9 +482,7 @@ const init = async () => {
                 dichVuDotGiamGia.layDanhSachBienTheApDung(route.params.id).catch(() => [])
             );
         } else {
-            promises.push(
-                generateRandomCode('DotGiamGia').catch(() => 'DGG' + Date.now().toString().slice(-6))
-            );
+            promises.push(generateRandomCode('DotGiamGia').catch(() => 'DGG' + Date.now().toString().slice(-6)));
         }
 
         const results = await Promise.all(promises);
@@ -530,7 +524,7 @@ const init = async () => {
             });
             selectedVariantsMap.value = newMap;
         } else {
-            form.value.ma = results[3] || ('DGG' + Date.now().toString().slice(-6));
+            form.value.ma = results[3] || 'DGG' + Date.now().toString().slice(-6);
         }
     } catch (e) {
         console.error('Error during init:', e);
@@ -715,7 +709,6 @@ onMounted(init);
                 </v-btn>
             </div>
         </div>
-
 
         <v-row class="campaign-equal-row pb-16" align="stretch">
             <v-col cols="12" md="5" class="d-flex">
@@ -926,16 +919,30 @@ onMounted(init);
                                             <template v-if="expandedProductIds.includes(item.id)">
                                                 <tr v-if="loadingProductVariants[item.id]" class="variant-row bg-slate-50">
                                                     <td colspan="4" class="text-center py-3 text-slate-500 text-caption">
-                                                        <v-progress-circular indeterminate size="16" width="2" color="primary" class="mr-2" />
+                                                        <v-progress-circular
+                                                            indeterminate
+                                                            size="16"
+                                                            width="2"
+                                                            color="primary"
+                                                            class="mr-2"
+                                                        />
                                                         Đang tải biến thể của sản phẩm...
                                                     </td>
                                                 </tr>
-                                                <tr v-else-if="!item.variants || item.variants.length === 0" class="variant-row bg-slate-50">
+                                                <tr
+                                                    v-else-if="!item.variants || item.variants.length === 0"
+                                                    class="variant-row bg-slate-50"
+                                                >
                                                     <td colspan="4" class="text-center py-3 text-slate-400 text-caption">
                                                         Sản phẩm chưa có biến thể hoạt động nào.
                                                     </td>
                                                 </tr>
-                                                <tr v-else v-for="variant in item.variants" :key="variant.id" class="variant-row bg-slate-50">
+                                                <tr
+                                                    v-else
+                                                    v-for="variant in item.variants"
+                                                    :key="variant.id"
+                                                    class="variant-row bg-slate-50"
+                                                >
                                                     <td class="data-cell text-right pr-3"></td>
                                                     <td class="data-cell text-center">
                                                         <div class="d-flex align-center justify-center" style="height: 32px">
@@ -977,11 +984,19 @@ onMounted(init);
                                 >
                                     <div
                                         class="empty-state-icon-box d-flex align-center justify-center rounded-circle mb-3"
-                                        style="width: 68px; height: 68px; background: rgba(241, 245, 249, 0.8); border: 1.5px dashed #cbd5e1"
+                                        style="
+                                            width: 68px;
+                                            height: 68px;
+                                            background: rgba(241, 245, 249, 0.8);
+                                            border: 1.5px dashed #cbd5e1;
+                                        "
                                     >
                                         <v-icon icon="mdi-database-search-outline" size="32" style="color: #94a3b8 !important" />
                                     </div>
-                                    <span class="text-slate-600 text-center font-weight-medium" style="font-size: 14px !important; line-height: 1.5; max-width: 420px">
+                                    <span
+                                        class="text-slate-600 text-center font-weight-medium"
+                                        style="font-size: 14px !important; line-height: 1.5; max-width: 420px"
+                                    >
                                         Không tìm thấy sản phẩm nào.
                                     </span>
                                 </div>
@@ -1155,7 +1170,9 @@ onMounted(init);
                                         <th class="header-cell text-center text-no-wrap">Chất liệu</th>
                                         <th class="header-cell text-center text-no-wrap">Kích cỡ</th>
                                         <th class="header-cell text-center text-no-wrap">Màu sắc</th>
-                                        <th v-if="!isDetailView" class="header-cell text-center text-no-wrap" style="width: 70px">Thao tác</th>
+                                        <th v-if="!isDetailView" class="header-cell text-center text-no-wrap" style="width: 70px">
+                                            Thao tác
+                                        </th>
                                     </tr>
                                 </thead>
                                 <tbody v-if="filteredSelectedDetails.length > 0">
@@ -1182,7 +1199,11 @@ onMounted(init);
                                         <td class="data-cell text-center py-2">
                                             <div class="product-image-container d-inline-block position-relative">
                                                 <v-avatar rounded="lg" size="44" class="border overflow-hidden">
-                                                    <SafeProductImage :src="item.anhMauc || item.hinhAnh" :alt="item.tenSanPham" :iconSize="22" />
+                                                    <SafeProductImage
+                                                        :src="item.anhMauc || item.hinhAnh"
+                                                        :alt="item.tenSanPham"
+                                                        :iconSize="22"
+                                                    />
                                                 </v-avatar>
                                                 <div v-if="form.soTienGiam > 0" class="discount-badge">-{{ form.soTienGiam }}%</div>
                                             </div>
@@ -1250,7 +1271,10 @@ onMounted(init);
                                 >
                                     <v-icon icon="mdi-database-search-outline" size="32" style="color: #94a3b8 !important" />
                                 </div>
-                                <span class="text-slate-600 text-center font-weight-medium" style="font-size: 14px !important; line-height: 1.5; max-width: 420px">
+                                <span
+                                    class="text-slate-600 text-center font-weight-medium"
+                                    style="font-size: 14px !important; line-height: 1.5; max-width: 420px"
+                                >
                                     Không tìm thấy sản phẩm nào phù hợp.
                                 </span>
                             </div>

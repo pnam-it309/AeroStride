@@ -84,17 +84,42 @@
                         <div class="time-picker-section">
                             <div v-if="range" class="d-flex ga-4">
                                 <div class="flex-grow-1">
-                                    <label for="datepicker-start-time" class="text-caption text-grey font-weight-bold mb-1 d-block">Từ</label>
-                                    <v-text-field id="datepicker-start-time" v-model="startTimeStr" type="time" variant="outlined" density="compact" hide-details />
+                                    <label for="datepicker-start-time" class="text-caption text-grey font-weight-bold mb-1 d-block"
+                                        >Từ</label
+                                    >
+                                    <v-text-field
+                                        id="datepicker-start-time"
+                                        v-model="startTimeStr"
+                                        type="time"
+                                        variant="outlined"
+                                        density="compact"
+                                        hide-details
+                                    />
                                 </div>
                                 <div class="flex-grow-1">
-                                    <label for="datepicker-end-time" class="text-caption text-grey font-weight-bold mb-1 d-block">Đến</label>
-                                    <v-text-field id="datepicker-end-time" v-model="endTimeStr" type="time" variant="outlined" density="compact" hide-details />
+                                    <label for="datepicker-end-time" class="text-caption text-grey font-weight-bold mb-1 d-block"
+                                        >Đến</label
+                                    >
+                                    <v-text-field
+                                        id="datepicker-end-time"
+                                        v-model="endTimeStr"
+                                        type="time"
+                                        variant="outlined"
+                                        density="compact"
+                                        hide-details
+                                    />
                                 </div>
                             </div>
                             <div v-else>
                                 <label for="datepicker-single-time" class="text-caption text-grey font-weight-bold mb-1 d-block">Giờ</label>
-                                <v-text-field id="datepicker-single-time" v-model="singleTimeStr" type="time" variant="outlined" density="compact" hide-details />
+                                <v-text-field
+                                    id="datepicker-single-time"
+                                    v-model="singleTimeStr"
+                                    type="time"
+                                    variant="outlined"
+                                    density="compact"
+                                    hide-details
+                                />
                             </div>
                         </div>
                     </template>
@@ -187,7 +212,9 @@ const parseToLocalDate = (value) => {
         if (/^\d{4}-\d{2}-\d{2}/.test(trimmed)) {
             const [datePart, timePart] = trimmed.split(/[T ]/);
             const [y, m, d] = datePart.split('-').map(Number);
-            let hour = 0, min = 0, sec = 0;
+            let hour = 0,
+                min = 0,
+                sec = 0;
             if (timePart) {
                 const tParts = timePart.split(':').map(Number);
                 hour = tParts[0] || 0;
@@ -200,7 +227,8 @@ const parseToLocalDate = (value) => {
         if (/^\d{1,2}\/\d{1,2}\/\d{4}/.test(trimmed)) {
             const [datePart, timePart] = trimmed.split(' ');
             const [d, m, y] = datePart.split('/').map(Number);
-            let hour = 0, min = 0;
+            let hour = 0,
+                min = 0;
             if (timePart) {
                 const tParts = timePart.split(':').map(Number);
                 hour = tParts[0] || 0;
@@ -269,7 +297,7 @@ const yearOptions = computed(() => {
     const currentYear = new Date().getFullYear();
     const min = getEffectiveMinDate();
     const max = toDateStart(props.maxDate);
-    const startYear = props.disablePast ? currentYear : (min ? Math.min(min.getFullYear(), currentYear - 20) : currentYear - 50);
+    const startYear = props.disablePast ? currentYear : min ? Math.min(min.getFullYear(), currentYear - 20) : currentYear - 50;
     const endYear = max ? Math.max(max.getFullYear(), currentYear + 10) : currentYear + 10;
     const years = [];
     for (let y = startYear; y <= endYear; y++) {

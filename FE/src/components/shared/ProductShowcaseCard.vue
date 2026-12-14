@@ -69,12 +69,7 @@ const originalPrice = computed(() => {
         <div class="card-inner">
             <!-- Visual Section -->
             <div class="visual-section">
-                <v-img
-                    :src="displayImage"
-                    cover
-                    class="product-image"
-                    @error="handleImgError"
-                >
+                <v-img :src="displayImage" cover class="product-image" @error="handleImgError">
                     <template v-slot:placeholder>
                         <div class="d-flex align-center justify-center fill-height bg-grey-lighten-4">
                             <v-progress-circular indeterminate size="20" width="2" color="primary" />
@@ -143,7 +138,9 @@ const originalPrice = computed(() => {
     min-width: 224px;
     max-width: 224px;
     flex-shrink: 0;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
     border: 1px solid #e2e8f0;
     box-shadow: none !important;
     cursor: pointer;
@@ -206,7 +203,7 @@ const originalPrice = computed(() => {
 }
 
 .product-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 0.84rem;
     font-weight: 700;
     color: var(--sw-title, #3a3835);
@@ -265,7 +262,7 @@ const originalPrice = computed(() => {
 .view-btn {
     height: 34px !important;
     border-radius: 2px !important;
-    font-family: 'Be Vietnam Pro', sans-serif !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: 0.72rem !important;
     letter-spacing: 0.06em !important;
     text-transform: uppercase !important;

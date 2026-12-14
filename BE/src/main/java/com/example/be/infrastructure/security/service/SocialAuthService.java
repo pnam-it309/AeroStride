@@ -97,7 +97,7 @@ public class SocialAuthService {
 
         // 5. Tạo token đăng nhập
         String username = khachHang.getTenTaiKhoan();
-        String role = "ROLE_" + VaiTro.KHACH_HANG.name();
+        String role = VaiTro.ROLE_CUSTOMER;
         String accessToken = jwtTokenProvider.generateToken(username);
         var refreshToken = refreshTokenService.createRefreshToken(username, role);
 

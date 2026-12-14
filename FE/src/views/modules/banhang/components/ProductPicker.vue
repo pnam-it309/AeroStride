@@ -98,7 +98,9 @@ const loadFilterOptions = async () => {
                 else if (val && Array.isArray(val.content)) list = val.content;
                 else if (val && Array.isArray(val.data)) list = val.data;
 
-                return list.filter((item) => !item.trangThai || item.trangThai === SYSTEM_STATUS.ACTIVE || item.trangThai === 'DANG_HOAT_DONG');
+                return list.filter(
+                    (item) => !item.trangThai || item.trangThai === SYSTEM_STATUS.ACTIVE || item.trangThai === 'DANG_HOAT_DONG'
+                );
             }
             return [];
         };
@@ -180,7 +182,7 @@ watch(
         }
 
         isRestoringOrderFilter = true;
-        const current = (newOrderId && orderFiltersMap.value[newOrderId]) ? orderFiltersMap.value[newOrderId] : getDefaultFilter();
+        const current = newOrderId && orderFiltersMap.value[newOrderId] ? orderFiltersMap.value[newOrderId] : getDefaultFilter();
 
         store.filterThuongHieu = current.thuongHieu || 'ALL';
         store.filterMucDich = current.mucDich || 'ALL';
@@ -582,8 +584,17 @@ onUnmounted(() => {
                                 <div class="text-right flex-shrink-0 pl-3 d-flex flex-column align-end justify-center">
                                     <template v-if="variant.phanTramGiam > 0">
                                         <div class="d-flex align-center ga-1">
-                                            <span class="price-text font-weight-bold" style="color: #dc2626 !important">{{ formatCurrency(variant.giaBan) }}</span>
-                                            <v-chip size="x-small" color="error" variant="flat" class="font-weight-bold px-1" style="height: 16px; font-size: 10px">-{{ variant.phanTramGiam }}%</v-chip>
+                                            <span class="price-text font-weight-bold" style="color: #dc2626 !important">{{
+                                                formatCurrency(variant.giaBan)
+                                            }}</span>
+                                            <v-chip
+                                                size="x-small"
+                                                color="error"
+                                                variant="flat"
+                                                class="font-weight-bold px-1"
+                                                style="height: 16px; font-size: 10px"
+                                                >-{{ variant.phanTramGiam }}%</v-chip
+                                            >
                                         </div>
                                         <span
                                             class="text-caption text-slate-400 text-decoration-line-through"
@@ -643,12 +654,7 @@ onUnmounted(() => {
         </div>
 
         <!-- QR Scanner Dialog -->
-        <ScannerDialog
-            v-model="showScanner"
-            :scanner-element-id="scannerElementId"
-            @stop="stopScanner"
-            @scan-file="onScanFile"
-        />
+        <ScannerDialog v-model="showScanner" :scanner-element-id="scannerElementId" @stop="stopScanner" @scan-file="onScanFile" />
     </div>
 </template>
 

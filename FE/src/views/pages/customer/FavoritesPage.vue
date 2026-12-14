@@ -94,9 +94,7 @@ const fetchFavorites = async (silent = false) => {
             return;
         }
 
-        const promises = favoriteIds.map((id) =>
-            dichVuSanPhamPublic.layChiTietSanPham(id).catch(() => null)
-        );
+        const promises = favoriteIds.map((id) => dichVuSanPhamPublic.layChiTietSanPham(id).catch(() => null));
         const results = await Promise.all(promises);
 
         const validProducts = [];
@@ -215,7 +213,11 @@ const removeFavorite = async (id, event) => {
                             <div class="sw-index text-uppercase mb-1">
                                 {{ p.tenThuongHieu || 'AEROSTRIDE' }}
                             </div>
-                            <h3 class="text-subtitle-1 font-weight-bold mb-2 text-truncate" style="color: var(--sw-title, #3a3835)" :title="p.tenSanPham">
+                            <h3
+                                class="text-subtitle-1 font-weight-bold mb-2 text-truncate"
+                                style="color: var(--sw-title, #3a3835)"
+                                :title="p.tenSanPham"
+                            >
                                 {{ p.tenSanPham }}
                             </h3>
                             <div class="d-flex align-center justify-space-between pt-2 border-t">
@@ -242,11 +244,10 @@ const removeFavorite = async (id, event) => {
                 <v-icon size="56" color="grey-lighten-1" class="mb-4">mdi-heart-broken-outline</v-icon>
                 <h2 class="text-h5 font-weight-black mb-2" style="color: var(--sw-title, #3a3835)">Chưa có sản phẩm yêu thích nào</h2>
                 <p class="text-body-2 text-slate-600 mb-6 max-w-500 mx-auto">
-                    Bạn chưa thả tim mẫu giày nào. Hãy khám phá ngay bộ sưu tập giày thể thao AeroStride để chọn cho mình đôi giày ưng ý nhất.
+                    Bạn chưa thả tim mẫu giày nào. Hãy khám phá ngay bộ sưu tập giày thể thao AeroStride để chọn cho mình đôi giày ưng ý
+                    nhất.
                 </p>
-                <button type="button" class="sw-btn sw-btn--primary" @click="router.push('/shoes')">
-                    Khám phá sản phẩm ngay →
-                </button>
+                <button type="button" class="sw-btn sw-btn--primary" @click="router.push('/shoes')">Khám phá sản phẩm ngay →</button>
             </div>
         </v-container>
 
@@ -267,7 +268,9 @@ const removeFavorite = async (id, event) => {
     border-radius: 2px;
     border: 1px solid #e2e8f0;
     overflow: hidden;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 }
 
 .product-fav-card:hover {

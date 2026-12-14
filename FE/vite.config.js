@@ -15,9 +15,12 @@ function optimizeTablerIcons() {
                 const regex = /import\s+\{([^}]+)\}\s+from\s+['"]vue-tabler-icons['"]/g;
                 return {
                     code: code.replace(regex, (match, imports) => {
-                        const iconNames = imports.split(',').map(i => i.trim()).filter(Boolean);
+                        const iconNames = imports
+                            .split(',')
+                            .map((i) => i.trim())
+                            .filter(Boolean);
                         // Redirect to specific files so Vite doesn't load the entire library index
-                        return iconNames.map(icon => `import ${icon} from 'vue-tabler-icons/icons/${icon}.js';`).join('\n');
+                        return iconNames.map((icon) => `import ${icon} from 'vue-tabler-icons/icons/${icon}.js';`).join('\n');
                     }),
                     map: null
                 };
@@ -54,8 +57,8 @@ export default defineConfig(({ mode }) => {
                 disable: mode === 'development',
                 threshold: 10240,
                 algorithm: 'gzip',
-                ext: '.gz',
-            }),
+                ext: '.gz'
+            })
         ],
         base: '/',
         resolve: {
@@ -67,7 +70,7 @@ export default defineConfig(({ mode }) => {
             preprocessorOptions: {
                 scss: {
                     // Tắt sourcemap cho CSS ở bản build để nhẹ hơn, nhưng bật ở dev để debug
-                    sourceMap: mode === 'development',
+                    sourceMap: mode === 'development'
                 }
             }
         },
@@ -101,27 +104,27 @@ export default defineConfig(({ mode }) => {
             allowedHosts: true,
             watch: {
                 // Chỉ bật usePolling khi chạy trong Docker (WSL2), trên Windows chạy local thì tắt đi để tránh mất 20s+ khởi động
-                usePolling: env.IS_DOCKER === 'true' || process.env.CHOKIDAR_USEPOLLING === 'true', 
+                usePolling: env.IS_DOCKER === 'true' || process.env.CHOKIDAR_USEPOLLING === 'true',
                 interval: 1000,
                 // Bổ sung thêm các thư mục không cần thiết để giảm tải quá trình quét của Polling (khi bật)
-                ignored: ['**/node_modules/**', '**/dist/**', '**/.git/**', '**/.vscode/**', '**/.idea/**'],
+                ignored: ['**/node_modules/**', '**/dist/**', '**/.git/**', '**/.vscode/**', '**/.idea/**']
             },
             host: true,
             strictPort: true,
             port: devPort,
             hmr: {
-                clientPort: devPort,
+                clientPort: devPort
             },
             proxy: {
                 '/api': {
                     target: backendTarget,
                     changeOrigin: true,
-                    secure: false,
+                    secure: false
                 },
                 '/uploads': {
                     target: backendTarget,
                     changeOrigin: true,
-                    secure: false,
+                    secure: false
                 },
                 '/ws': {
                     target: backendTarget,
@@ -146,7 +149,7 @@ export default defineConfig(({ mode }) => {
                             console.error('ws-chat proxy error:', err);
                         });
                     }
-                },
+                }
             }
         }
     };

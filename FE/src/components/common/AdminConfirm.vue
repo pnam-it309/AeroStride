@@ -42,7 +42,13 @@ const handleCancel = () => {
 </script>
 
 <template>
-    <v-dialog :model-value="props.show" @update:model-value="val => emit('update:show', val)" max-width="480" persistent transition="confirm-dialog-transition">
+    <v-dialog
+        :model-value="props.show"
+        @update:model-value="(val) => emit('update:show', val)"
+        max-width="480"
+        persistent
+        transition="confirm-dialog-transition"
+    >
         <v-card class="premium-confirm-card">
             <v-card-text class="pa-8 pb-4">
                 <div class="d-flex align-start">

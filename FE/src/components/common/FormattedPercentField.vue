@@ -75,11 +75,7 @@ watch(
 
 const handleKeydown = (event) => {
     // Cho phép các phím điều hướng, phím xóa và tổ hợp phím tắt (Ctrl/Cmd/Alt)
-    const allowedKeys = [
-        'Backspace', 'Delete', 'Tab', 'Escape', 'Enter',
-        'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown',
-        'Home', 'End'
-    ];
+    const allowedKeys = ['Backspace', 'Delete', 'Tab', 'Escape', 'Enter', 'ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
     if (allowedKeys.includes(event.key) || event.ctrlKey || event.metaKey || event.altKey) {
         return;
     }

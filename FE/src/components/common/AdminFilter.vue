@@ -49,7 +49,7 @@ const emit = defineEmits(['refresh', 'search']);
 <style scoped>
 /* Scoped styles kept minimal; core styles moved to _admin-common.scss */
 :deep(.v-field) {
-    border-radius: 10px !important;
+    border-radius: var(--admin-radius-control, 8px) !important;
 }
 
 :deep(.reset-btn .mdi-loading) {

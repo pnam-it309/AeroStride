@@ -65,8 +65,7 @@ public class SecurityConfig {
 
     @Bean
     public AuthenticationProvider authenticationProvider(UserDetailsService userDetailsService, PasswordEncoder passwordEncoder) {
-        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider();
-        authProvider.setUserDetailsService(userDetailsService);
+        DaoAuthenticationProvider authProvider = new DaoAuthenticationProvider(userDetailsService);
         authProvider.setPasswordEncoder(passwordEncoder);
         // Quan trọng: Set false để không ghi đè UsernameNotFoundException thành BadCredentialsException
         authProvider.setHideUserNotFoundExceptions(false);
@@ -85,10 +84,10 @@ public class SecurityConfig {
                     .forEach(config::addAllowedOriginPattern);
         }
 
-        // Always allow production domains, Render subdomains, and local dev
+        // Always allow production domains, AeroStride Render deployments, and local dev
         config.addAllowedOriginPattern("https://*.aerostride.me");
         config.addAllowedOriginPattern("https://aerostride.me");
-        config.addAllowedOriginPattern("https://*.onrender.com");
+        config.addAllowedOriginPattern("https://aerostride*.onrender.com");
         config.addAllowedOriginPattern("http://localhost:*");
         config.addAllowedOriginPattern("http://127.0.0.1:*");
 
@@ -112,6 +111,13 @@ public class SecurityConfig {
         http.formLogin(AbstractHttpConfigurer::disable);
         http.httpBasic(AbstractHttpConfigurer::disable);
         http.sessionManagement(sess -> sess.sessionCreationPolicy(SessionCreationPolicy.STATELESS));
+        http.headers(headers -> headers
+                .contentTypeOptions(org.springframework.security.config.Customizer.withDefaults())
+                .frameOptions(frame -> frame.deny())
+                .referrerPolicy(ref -> ref.policy(
+                        org.springframework.security.web.header.writers.ReferrerPolicyHeaderWriter.ReferrerPolicy.STRICT_ORIGIN_WHEN_CROSS_ORIGIN))
+                .addHeaderWriter(new org.springframework.security.web.header.writers.StaticHeadersWriter(
+                        "Permissions-Policy", "geolocation=(), microphone=(), camera=()")));
 
         http.exceptionHandling(e -> {
             e.accessDeniedHandler(customAccessDeniedHandler);
@@ -126,10 +132,18 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.OPTIONS, "/**").permitAll()
 
                 // Allow public GET for product reviews
-                .requestMatchers(org.springframework.http.HttpMethod.GET, "/api/v1/customer/review/product/**").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.CUSTOMER_REVIEW + "/product/**").permitAll()
+
+                // Allow public VNPay callback & guest payment URL creation (confirm-order requires ADMIN/STAFF)
+                .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.PAYMENT + "/vnpay-callback").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.POST, RoutesConstant.PAYMENT + "/create").permitAll()
+                .requestMatchers(RoutesConstant.PAYMENT + "/confirm-order/**").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
 
                 // Public endpoints
                 .requestMatchers(SecurityConstants.PUBLIC_URLS).permitAll()
+
+                // Restrict remaining actuator endpoints to ADMIN
+                .requestMatchers("/actuator/**").hasRole(VaiTro.ADMIN)
 
                 // Modular route configurations (ordered before general authenticated prefix)
                 .requestMatchers(RoutesConstant.STAFF + "/**").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)

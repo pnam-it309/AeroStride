@@ -7,7 +7,7 @@ const props = defineProps({
     items: { type: Array, default: () => [] },
     loading: { type: Boolean, default: false },
     initialLoading: { type: Boolean, default: false }, // lần đầu tải → skeleton
-    fetching: { type: Boolean, default: false },        // pagination/filter → dim
+    fetching: { type: Boolean, default: false }, // pagination/filter → dim
     addButtonText: { type: String, default: 'Thêm mới' },
     showAddButton: { type: Boolean, default: true },
     showExportButton: { type: Boolean, default: false },
@@ -29,11 +29,9 @@ const props = defineProps({
 const emit = defineEmits(['add', 'export', 'import', 'downloadTemplate', 'empty-action']);
 
 // isSkeletonMode: dùng initialLoading nếu được pass, fallback về loading & items rỗng
-const isSkeletonMode = () =>
-    props.initialLoading || (props.loading && props.items.length === 0 && !props.fetching);
+const isSkeletonMode = () => props.initialLoading || (props.loading && props.items.length === 0 && !props.fetching);
 
-const isFetchingMode = () =>
-    props.fetching || (props.loading && props.items.length > 0);
+const isFetchingMode = () => props.fetching || (props.loading && props.items.length > 0);
 </script>
 
 <template>
@@ -99,13 +97,7 @@ const isFetchingMode = () =>
                 :style="maxHeight ? { maxHeight: typeof maxHeight === 'number' ? `${maxHeight}px` : maxHeight } : undefined"
             >
                 <!-- Top Progress Bar khi pagination/filter (fetching mode) -->
-                <v-progress-linear
-                    v-if="isFetchingMode()"
-                    indeterminate
-                    color="primary"
-                    height="2.5"
-                    class="table-fetching-bar"
-                />
+                <v-progress-linear v-if="isFetchingMode()" indeterminate color="primary" height="2.5" class="table-fetching-bar" />
 
                 <table class="native-admin-table">
                     <thead>
@@ -134,20 +126,14 @@ const isFetchingMode = () =>
                     <tbody v-if="isSkeletonMode()" class="skeleton-tbody">
                         <tr v-for="r in skeletonRows" :key="'sk-' + r" class="skeleton-row">
                             <td v-if="selectable" class="text-center px-0"><div class="skeleton-cell skeleton-check"></div></td>
-                            <td v-for="(header, idx) in (headers.length ? headers : Array(4).fill({}))"
-                                :key="idx"
-                                class="skeleton-td"
-                            >
+                            <td v-for="(header, idx) in headers.length ? headers : Array(4).fill({})" :key="idx" class="skeleton-td">
                                 <div class="skeleton-cell" :style="{ width: idx === 0 ? '40%' : idx === 1 ? '60%' : '50%' }"></div>
                             </td>
                         </tr>
                     </tbody>
 
                     <!-- Real data rows -->
-                    <tbody
-                        v-else-if="items.length > 0"
-                        :class="['table-body-transition', { 'table-is-fetching': isFetchingMode() }]"
-                    >
+                    <tbody v-else-if="items.length > 0" :class="['table-body-transition', { 'table-is-fetching': isFetchingMode() }]">
                         <template v-for="(item, index) in items" :key="item.id ?? index">
                             <slot name="row" :item="item" :index="index"></slot>
                         </template>
@@ -247,7 +233,11 @@ const isFetchingMode = () =>
 }
 
 @keyframes skeleton-shimmer {
-    0% { background-position: 200% 0; }
-    100% { background-position: -200% 0; }
+    0% {
+        background-position: 200% 0;
+    }
+    100% {
+        background-position: -200% 0;
+    }
 }
 </style>

@@ -190,7 +190,7 @@ export const useNotificationStore = defineStore('notification', {
 
         markChatRead(conversationId) {
             if (conversationId) {
-                this.unreadChatConvIds = this.unreadChatConvIds.filter(id => id !== conversationId);
+                this.unreadChatConvIds = this.unreadChatConvIds.filter((id) => id !== conversationId);
                 localStorage.setItem('unread_chat_conv_ids', JSON.stringify(this.unreadChatConvIds));
             }
         },
@@ -218,16 +218,19 @@ export const useNotificationStore = defineStore('notification', {
                         if (type === 'CUSTOMER') {
                             // 1. Nếu chưa ai tiếp nhận -> CHỈ hiển thị số khi có số chưa đọc (> 0) từ server
                             if (!c.isAccepted && !c.daChapNhan) {
-                                return (c.unread > 0 || c.chuaDoc > 0);
+                                return c.unread > 0 || c.chuaDoc > 0;
                             }
                             // 2. Nếu ĐÃ TIẾP NHẬN -> CHỈ nhân viên đang tiếp nhận mới thấy số
-                            if (currentUsername && (c.staffUsername === currentUsername || c.staffId === currentUsername || c.staffId === user?.id)) {
-                                return (c.unread > 0 || c.chuaDoc > 0);
+                            if (
+                                currentUsername &&
+                                (c.staffUsername === currentUsername || c.staffId === currentUsername || c.staffId === user?.id)
+                            ) {
+                                return c.unread > 0 || c.chuaDoc > 0;
                             }
                             return false;
                         } else {
                             // INTERNAL
-                            return (c.unread > 0 || c.chuaDoc > 0);
+                            return c.unread > 0 || c.chuaDoc > 0;
                         }
                     })
                     .map((c) => c.id)

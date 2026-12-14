@@ -26,7 +26,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(BusinessException.class)
     public ResponseEntity<ApiResponse<Object>> handleBusinessException(BusinessException e, HttpServletRequest request) {
         log.warn("Business Warning at {}: {}", request.getRequestURI(), e.getMessage());
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, "ERR_BUSINESS_LOGIC", e.getMessage(), request.getRequestURI(), ErrorSeverity.RECOVERABLE);
+        HttpStatus status = e.getStatus() != null ? e.getStatus() : HttpStatus.BAD_REQUEST;
+        return buildErrorResponse(status, "ERR_BUSINESS_LOGIC", e.getMessage(), request.getRequestURI(), ErrorSeverity.RECOVERABLE);
     }
 
     @ExceptionHandler(RateLimitException.class)
@@ -86,7 +87,8 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(org.springframework.http.converter.HttpMessageNotReadableException.class)
     public ResponseEntity<ApiResponse<Object>> handleHttpMessageNotReadableException(org.springframework.http.converter.HttpMessageNotReadableException e, HttpServletRequest request) {
         log.warn("JSON Parse error at {}: {}", request.getRequestURI(), e.getMessage());
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, "ERR_JSON_PARSE", e.getMessage(), request.getRequestURI(), ErrorSeverity.SYNTAX);
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "ERR_JSON_PARSE",
+                "Dữ liệu gửi lên không đúng định dạng JSON.", request.getRequestURI(), ErrorSeverity.SYNTAX);
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
@@ -115,7 +117,7 @@ public class GlobalExceptionHandler {
             org.springframework.web.HttpRequestMethodNotSupportedException e, HttpServletRequest request) {
         log.warn("Method not supported at {}: {}", request.getRequestURI(), e.getMessage());
         return buildErrorResponse(HttpStatus.METHOD_NOT_ALLOWED, "ERR_METHOD_NOT_ALLOWED",
-                e.getMessage(), request.getRequestURI(), ErrorSeverity.SYNTAX);
+                "Phương thức HTTP không được hỗ trợ.", request.getRequestURI(), ErrorSeverity.SYNTAX);
     }
 
     @ExceptionHandler(Exception.class)

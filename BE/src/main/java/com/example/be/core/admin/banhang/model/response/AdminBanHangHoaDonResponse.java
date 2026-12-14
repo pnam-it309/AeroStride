@@ -22,7 +22,7 @@ public class AdminBanHangHoaDonResponse {
     private com.example.be.entity.PhieuGiamGia phieuGiamGia;
     private OrderType orderType;
     private DeliveryMethod deliveryMethod;
-    @Deprecated
+    // Legacy field: FE va hoa don cu van doc/gui loaiDon; nguon chinh la orderType + deliveryMethod.
     private String loaiDon;
     private BigDecimal tongTienHang; // Tổng tiền hàng gốc
     private BigDecimal tienGiamGiaSanPham; // Tiền giảm do đợt giảm giá SP

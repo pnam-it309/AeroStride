@@ -14,6 +14,8 @@ import { getBackendErrorMessage } from '@/utils/errorUtils';
 import { formatDate } from '@/utils/formatters';
 import { dichVuDanhGia } from '@/services/admin/dichVuDanhGia';
 import api from '@/services/apiService';
+import { API_ADMIN } from '@/constants/apiPaths';
+import { DANH_GIA_STATUS, DANH_GIA_STATUS_LABELS, DANH_GIA_RATING_OPTIONS, getDanhGiaStatusChip } from '@/constants/danhGiaConstants';
 
 // Reply dialog state
 const replyDialog = ref(false);
@@ -34,7 +36,7 @@ const submitShopReply = async () => {
     }
     replyLoading.value = true;
     try {
-        await api.put(`/admin/danh-gia/${replyTarget.value.id}/reply`, {
+        await api.put(`${API_ADMIN.DANH_GIA}/${replyTarget.value.id}/reply`, {
             phanHoiShop: replyContent.value.trim()
         });
         addNotification({ title: 'Thành công', subtitle: 'Đã gửi phản hồi đánh giá thành công.', color: 'success' });
@@ -48,24 +50,14 @@ const submitShopReply = async () => {
 };
 
 // Icons
-import {
-    SparklesIcon,
-    PhotoIcon,
-    EyeIcon
-} from 'vue-tabler-icons';
+import { SparklesIcon, PhotoIcon, EyeIcon } from 'vue-tabler-icons';
 
 // Centralized Admin Icons
 import { ADMIN_ICONS } from '@/constants/adminIcons';
 import SafeProductImage from '@/views/modules/san-pham/components/SafeProductImage.vue';
 
 // Common Admin Components
-import {
-    AdminFilter,
-    AdminTable,
-    AdminPagination,
-    AdminConfirm,
-    AdminBreadcrumbs
-} from '@/components/common';
+import { AdminFilter, AdminTable, AdminPagination, AdminConfirm, AdminBreadcrumbs } from '@/components/common';
 
 import { useAuthStore } from '@/stores/authStore';
 import { isManagementRole } from '@/constants/appConstants';
@@ -86,14 +78,7 @@ const configData = ref({
 });
 const isUpdatingConfig = ref(false);
 
-const ratingFilterOptions = [
-    { title: 'Tất cả số sao', value: null },
-    { title: '5 sao (Xuất sắc)', value: 5 },
-    { title: '4 sao (Tốt)', value: 4 },
-    { title: '3 sao (Bình thường)', value: 3 },
-    { title: '2 sao (Kém)', value: 2 },
-    { title: '1 sao (Rất tệ)', value: 1 }
-];
+const ratingFilterOptions = DANH_GIA_RATING_OPTIONS;
 
 const loadConfigAndStats = async () => {
     try {
@@ -120,7 +105,7 @@ const {
             page: params.page,
             size: params.size,
             keyword: params.keyword || params.search || undefined,
-            trangThai: (params.trangThai && params.trangThai !== 'ALL') ? params.trangThai : undefined,
+            trangThai: params.trangThai && params.trangThai !== DANH_GIA_STATUS.ALL ? params.trangThai : undefined,
             diemDanhGia: params.diemDanhGia || undefined
         };
         const res = await dichVuDanhGia.getAll(payload);
@@ -129,7 +114,7 @@ const {
     },
     {
         keyword: '',
-        trangThai: 'ALL',
+        trangThai: DANH_GIA_STATUS.ALL,
         diemDanhGia: null
     }
 );
@@ -141,7 +126,7 @@ const onRefresh = async () => {
 };
 
 const handleTabChange = (val) => {
-    filters.value.trangThai = val || 'ALL';
+    filters.value.trangThai = val || DANH_GIA_STATUS.ALL;
     pagination.value.page = 1;
     loadReviews();
 };
@@ -173,11 +158,41 @@ const handleToggleAutoApprove = async () => {
 };
 
 const statusTabs = computed(() => [
-    { title: 'Tất cả', value: 'ALL', count: configData.value.total, color: 'primary', icon: 'mdi-view-grid-outline' },
-    { title: 'Chờ duyệt', value: 'PENDING', count: configData.value.pending, color: 'warning', icon: 'mdi-clock-outline' },
-    { title: 'Đã duyệt', value: 'APPROVED', count: configData.value.approved, color: 'success', icon: 'mdi-check-circle-outline' },
-    { title: 'Từ chối', value: 'REJECTED', count: configData.value.rejected, color: 'error', icon: 'mdi-close-circle-outline' },
-    { title: 'Spam', value: 'SPAM', count: configData.value.spam, color: 'grey-darken-1', icon: 'mdi-alert-circle-outline' }
+    {
+        title: DANH_GIA_STATUS_LABELS[DANH_GIA_STATUS.ALL],
+        value: DANH_GIA_STATUS.ALL,
+        count: configData.value.total,
+        color: 'primary',
+        icon: 'mdi-view-grid-outline'
+    },
+    {
+        title: DANH_GIA_STATUS_LABELS[DANH_GIA_STATUS.PENDING],
+        value: DANH_GIA_STATUS.PENDING,
+        count: configData.value.pending,
+        color: 'warning',
+        icon: 'mdi-clock-outline'
+    },
+    {
+        title: DANH_GIA_STATUS_LABELS[DANH_GIA_STATUS.APPROVED],
+        value: DANH_GIA_STATUS.APPROVED,
+        count: configData.value.approved,
+        color: 'success',
+        icon: 'mdi-check-circle-outline'
+    },
+    {
+        title: DANH_GIA_STATUS_LABELS[DANH_GIA_STATUS.REJECTED],
+        value: DANH_GIA_STATUS.REJECTED,
+        count: configData.value.rejected,
+        color: 'error',
+        icon: 'mdi-close-circle-outline'
+    },
+    {
+        title: DANH_GIA_STATUS_LABELS[DANH_GIA_STATUS.SPAM],
+        value: DANH_GIA_STATUS.SPAM,
+        count: configData.value.spam,
+        color: 'grey-darken-1',
+        icon: 'mdi-alert-circle-outline'
+    }
 ]);
 
 const tableHeaders = [
@@ -190,19 +205,7 @@ const tableHeaders = [
     { text: 'Hành động', width: '130px', align: 'center' }
 ];
 
-const getStatusChip = (status) => {
-    switch (status) {
-        case 'APPROVED':
-            return { text: 'Đã duyệt', icon: 'mdi-check-circle', chipClass: 'status-chip-active' };
-        case 'REJECTED':
-            return { text: 'Từ chối', icon: 'mdi-close-circle', chipClass: 'status-chip-inactive' };
-        case 'SPAM':
-            return { text: 'Spam', icon: 'mdi-alert-circle', chipClass: 'status-chip-draft' };
-        case 'PENDING':
-        default:
-            return { text: 'Chờ duyệt', icon: 'mdi-clock-outline', chipClass: 'status-chip-pending' };
-    }
-};
+const getStatusChip = getDanhGiaStatusChip;
 
 const getIndex = (index) => {
     return (pagination.value.page - 1) * pagination.value.size + index + 1;
@@ -294,12 +297,7 @@ onMounted(async () => {
         <div class="mb-2"></div>
 
         <!-- Filter Component with Search & Rating Select -->
-        <AdminFilter
-            title="Bộ lọc"
-            :loading="loading"
-            :is-refreshing="isRefreshing"
-            @refresh="onRefresh"
-        >
+        <AdminFilter title="Bộ lọc" :loading="loading" :is-refreshing="isRefreshing" @refresh="onRefresh">
             <v-col cols="12" sm="6" md="7" lg="8" class="filter-cell pb-1">
                 <div class="filter-field-label">Tìm kiếm</div>
                 <v-text-field
@@ -342,7 +340,7 @@ onMounted(async () => {
             >
                 <template #extra-actions>
                     <!-- Auto-Approval Toggle Switch Card (Chỉ dành cho Admin) -->
-                    <div 
+                    <div
                         v-if="isAdmin"
                         class="auto-approve-card px-3 py-1.5 rounded-xl d-flex align-center"
                         :class="{ 'active-card': configData.autoApprove }"
@@ -352,11 +350,9 @@ onMounted(async () => {
                                 <SparklesIcon size="15" class="icon-spark" />
                             </v-avatar>
                             <div class="text-left">
-                                <div class="font-weight-bold label-text" style="font-size: 13px; line-height: 1.2;">Tự động phê duyệt</div>
-                                <div class="desc-text" style="font-size: 11px !important; line-height: 1.1; margin-top: 1px;">
-                                    {{ configData.autoApprove 
-                                        ? 'Hiển thị ngay lập tức' 
-                                        : 'Đánh giá chờ duyệt' }}
+                                <div class="font-weight-bold label-text" style="font-size: 13px; line-height: 1.2">Tự động phê duyệt</div>
+                                <div class="desc-text" style="font-size: 11px !important; line-height: 1.1; margin-top: 1px">
+                                    {{ configData.autoApprove ? 'Hiển thị ngay lập tức' : 'Đánh giá chờ duyệt' }}
                                 </div>
                             </div>
                         </div>
@@ -384,12 +380,7 @@ onMounted(async () => {
                         @update:model-value="handleTabChange"
                         height="48"
                     >
-                        <v-tab
-                            v-for="tab in statusTabs"
-                            :key="tab.title"
-                            :value="tab.value"
-                            class="text-none px-4 tab-item"
-                        >
+                        <v-tab v-for="tab in statusTabs" :key="tab.title" :value="tab.value" class="text-none px-4 tab-item">
                             <v-icon start size="16" class="mr-1">{{ tab.icon }}</v-icon>
                             {{ tab.title }}
                             <v-chip
@@ -419,11 +410,20 @@ onMounted(async () => {
                                     <v-icon icon="mdi-account" color="indigo-darken-2" size="18"></v-icon>
                                 </v-avatar>
                                 <div class="d-flex flex-column text-truncate" style="max-width: 145px">
-                                    <span class="font-weight-semibold text-slate-800 text-truncate" :title="item.tenKhachHang" style="font-size: 13px">
+                                    <span
+                                        class="font-weight-semibold text-slate-800 text-truncate"
+                                        :title="item.tenKhachHang"
+                                        style="font-size: 13px"
+                                    >
                                         {{ item.tenKhachHang || 'Khách vãng lai' }}
                                     </span>
-                                    <span class="text-caption text-slate-500 text-truncate" :title="item.soDienThoai" style="font-size: 11.5px">
-                                        <v-icon size="12" class="mr-0.5 text-slate-400">mdi-phone</v-icon>{{ item.soDienThoai || 'Chưa có SĐT' }}
+                                    <span
+                                        class="text-caption text-slate-500 text-truncate"
+                                        :title="item.soDienThoai"
+                                        style="font-size: 11.5px"
+                                    >
+                                        <v-icon size="12" class="mr-0.5 text-slate-400">mdi-phone</v-icon
+                                        >{{ item.soDienThoai || 'Chưa có SĐT' }}
                                     </span>
                                 </div>
                             </div>
@@ -465,12 +465,19 @@ onMounted(async () => {
                                 </div>
 
                                 <!-- Review Content -->
-                                <div class="text-slate-700 review-content-clamp" :title="item.noiDung" style="font-size: 13px; line-height: 1.45;">
+                                <div
+                                    class="text-slate-700 review-content-clamp"
+                                    :title="item.noiDung"
+                                    style="font-size: 13px; line-height: 1.45"
+                                >
                                     {{ item.noiDung || '(Không có nội dung nhận xét)' }}
                                 </div>
 
                                 <!-- Attached Images / Video -->
-                                <div v-if="parseImages(item.hinhAnhDanhGia).length > 0 || item.videoDanhGia" class="d-flex align-center flex-wrap ga-2 mt-2">
+                                <div
+                                    v-if="parseImages(item.hinhAnhDanhGia).length > 0 || item.videoDanhGia"
+                                    class="d-flex align-center flex-wrap ga-2 mt-2"
+                                >
                                     <v-avatar
                                         v-for="(img, idx) in parseImages(item.hinhAnhDanhGia)"
                                         :key="idx"
@@ -523,12 +530,7 @@ onMounted(async () => {
                         <td class="data-cell text-center action-cell px-2">
                             <div class="d-flex align-center justify-center action-controls">
                                 <!-- Phản hồi khách hàng -->
-                                <v-btn
-                                    variant="text"
-                                    class="action-icon-btn"
-                                    color="primary"
-                                    @click.stop="openReplyDialog(item)"
-                                >
+                                <v-btn variant="text" class="action-icon-btn" color="primary" @click.stop="openReplyDialog(item)">
                                     <v-icon size="16">{{ item.phanHoiShop ? 'mdi-comment-check-outline' : 'mdi-reply-outline' }}</v-icon>
                                     <v-tooltip activator="parent" location="top">
                                         {{ item.phanHoiShop ? 'Sửa phản hồi của shop' : 'Phản hồi đánh giá' }}
@@ -540,7 +542,14 @@ onMounted(async () => {
                                     v-if="item.trangThai !== 'APPROVED'"
                                     variant="text"
                                     class="action-icon-btn"
-                                    @click.stop="handleUpdateStatus(item.id, 'APPROVED', 'Phê duyệt đánh giá', 'Bạn có chắc chắn muốn phê duyệt đánh giá này để hiển thị công khai trên cửa hàng?')"
+                                    @click.stop="
+                                        handleUpdateStatus(
+                                            item.id,
+                                            'APPROVED',
+                                            'Phê duyệt đánh giá',
+                                            'Bạn có chắc chắn muốn phê duyệt đánh giá này để hiển thị công khai trên cửa hàng?'
+                                        )
+                                    "
                                 >
                                     <component :is="ADMIN_ICONS.ACTION.APPROVE" size="15" />
                                     <v-tooltip activator="parent" location="top">Phê duyệt</v-tooltip>
@@ -551,7 +560,14 @@ onMounted(async () => {
                                     v-if="item.trangThai !== 'REJECTED'"
                                     variant="text"
                                     class="action-icon-btn"
-                                    @click.stop="handleUpdateStatus(item.id, 'REJECTED', 'Từ chối đánh giá', 'Bạn có chắc chắn muốn từ chối và ẩn đánh giá này khỏi cửa hàng?')"
+                                    @click.stop="
+                                        handleUpdateStatus(
+                                            item.id,
+                                            'REJECTED',
+                                            'Từ chối đánh giá',
+                                            'Bạn có chắc chắn muốn từ chối và ẩn đánh giá này khỏi cửa hàng?'
+                                        )
+                                    "
                                 >
                                     <component :is="ADMIN_ICONS.ACTION.REJECT" size="15" />
                                     <v-tooltip activator="parent" location="top">Từ chối</v-tooltip>
@@ -562,18 +578,21 @@ onMounted(async () => {
                                     v-if="item.trangThai !== 'SPAM'"
                                     variant="text"
                                     class="action-icon-btn"
-                                    @click.stop="handleUpdateStatus(item.id, 'SPAM', 'Đánh dấu Spam', 'Bạn có chắc chắn muốn đánh dấu đánh giá này là SPAM rác?')"
+                                    @click.stop="
+                                        handleUpdateStatus(
+                                            item.id,
+                                            'SPAM',
+                                            'Đánh dấu Spam',
+                                            'Bạn có chắc chắn muốn đánh dấu đánh giá này là SPAM rác?'
+                                        )
+                                    "
                                 >
                                     <component :is="ADMIN_ICONS.ACTION.SPAM" size="15" />
                                     <v-tooltip activator="parent" location="top">Đánh dấu Spam</v-tooltip>
                                 </v-btn>
 
                                 <!-- Xóa vĩnh viễn -->
-                                <v-btn
-                                    variant="text"
-                                    class="action-icon-btn"
-                                    @click.stop="handleDelete(item.id)"
-                                >
+                                <v-btn variant="text" class="action-icon-btn" @click.stop="handleDelete(item.id)">
                                     <component :is="ADMIN_ICONS.ACTION.DELETE" size="15" />
                                     <v-tooltip activator="parent" location="top">Xóa vĩnh viễn</v-tooltip>
                                 </v-btn>
@@ -636,11 +655,15 @@ onMounted(async () => {
 
         <v-dialog v-model="previewModal.show" max-width="650">
             <v-card class="rounded-2xl overflow-hidden bg-black elevation-8">
-                <div v-if="previewModal.type === 'image'" class="d-flex align-center justify-center" style="min-height: 300px; max-height: 80vh;">
+                <div
+                    v-if="previewModal.type === 'image'"
+                    class="d-flex align-center justify-center"
+                    style="min-height: 300px; max-height: 80vh"
+                >
                     <v-img :src="previewModal.src" max-height="75vh" contain></v-img>
                 </div>
                 <div v-else-if="previewModal.type === 'video'" class="pa-2 d-flex align-center justify-center">
-                    <video :src="previewModal.src" controls autoplay style="max-width: 100%; max-height: 70vh; border-radius: 8px;"></video>
+                    <video :src="previewModal.src" controls autoplay style="max-width: 100%; max-height: 70vh; border-radius: 8px"></video>
                 </div>
                 <v-card-actions class="justify-end pa-3 bg-grey-darken-4">
                     <v-btn color="white" variant="text" prepend-icon="mdi-close" @click="previewModal.show = false">Đóng</v-btn>
@@ -666,7 +689,9 @@ onMounted(async () => {
 }
 
 .hover-scale {
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        box-shadow 0.2s ease;
 }
 
 .hover-scale:hover {

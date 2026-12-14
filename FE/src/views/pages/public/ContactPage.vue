@@ -160,7 +160,13 @@ onMounted(() => {
                             </div>
                             <h3 class="text-h6 font-weight-bold text-slate-900 mb-2">Email Hỗ Trợ</h3>
                             <p class="text-body-2 text-slate-600 mb-2">support@aerostride.vn<br />cskh@aerostride.vn</p>
-                            <v-btn color="amber-darken-3" variant="text" size="small" href="mailto:support@aerostride.vn" class="font-weight-bold">
+                            <v-btn
+                                color="amber-darken-3"
+                                variant="text"
+                                size="small"
+                                href="mailto:support@aerostride.vn"
+                                class="font-weight-bold"
+                            >
                                 Gửi Email
                             </v-btn>
                         </v-card>
@@ -172,12 +178,28 @@ onMounted(() => {
                     <v-col cols="12" md="7" class="pr-md-6 mb-8 mb-md-0">
                         <v-card class="rounded-xl pa-8 elevation-3 border">
                             <h3 class="text-h5 font-weight-black text-slate-900 mb-2">Gửi Yêu Cầu Hỗ Trợ</h3>
-                            <p class="text-slate-600 text-body-2 mb-6">Hãy điền thông tin bên dưới, chuyên viên CSKH sẽ phản hồi trong vòng 30 phút.</p>
+                            <p class="text-slate-600 text-body-2 mb-6">
+                                Hãy điền thông tin bên dưới, chuyên viên CSKH sẽ phản hồi trong vòng 30 phút.
+                            </p>
 
-                            <v-alert v-if="showSuccess" type="success" variant="tonal" class="mb-6 rounded-lg" closable @click:close="showSuccess = false">
+                            <v-alert
+                                v-if="showSuccess"
+                                type="success"
+                                variant="tonal"
+                                class="mb-6 rounded-lg"
+                                closable
+                                @click:close="showSuccess = false"
+                            >
                                 {{ successMessage }}
                             </v-alert>
-                            <v-alert v-if="showError" type="error" variant="tonal" class="mb-6 rounded-lg" closable @click:close="showError = false">
+                            <v-alert
+                                v-if="showError"
+                                type="error"
+                                variant="tonal"
+                                class="mb-6 rounded-lg"
+                                closable
+                                @click:close="showError = false"
+                            >
                                 {{ errorMessage }}
                             </v-alert>
 
@@ -204,7 +226,10 @@ onMounted(() => {
                                             density="comfortable"
                                             hide-details="auto"
                                             class="modern-input"
-                                            :rules="[(v) => !!v?.trim() || 'Vui lòng nhập số điện thoại', (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'Số điện thoại không hợp lệ']"
+                                            :rules="[
+                                                (v) => !!v?.trim() || 'Vui lòng nhập số điện thoại',
+                                                (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'Số điện thoại không hợp lệ'
+                                            ]"
                                         ></v-text-field>
                                     </v-col>
                                     <v-col cols="12" class="mb-3">
@@ -217,7 +242,10 @@ onMounted(() => {
                                             density="comfortable"
                                             hide-details="auto"
                                             class="modern-input"
-                                            :rules="[(v) => !v || /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(v?.trim() || '') || 'Email không hợp lệ']"
+                                            :rules="[
+                                                (v) =>
+                                                    !v || /^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(v?.trim() || '') || 'Email không hợp lệ'
+                                            ]"
                                         ></v-text-field>
                                     </v-col>
                                     <v-col cols="12" class="mb-3">
@@ -269,11 +297,7 @@ onMounted(() => {
                             <p class="text-slate-600 text-body-2 mb-6">Giải đáp nhanh các câu hỏi phổ biến từ khách hàng.</p>
 
                             <v-expansion-panels variant="accordion" class="rounded-xl overflow-hidden elevation-1">
-                                <v-expansion-panel
-                                    v-for="(item, i) in faqs"
-                                    :key="i"
-                                    class="border-b"
-                                >
+                                <v-expansion-panel v-for="(item, i) in faqs" :key="i" class="border-b">
                                     <v-expansion-panel-title class="font-weight-bold text-slate-800 text-body-2 pa-4">
                                         {{ item.q }}
                                     </v-expansion-panel-title>
@@ -354,7 +378,9 @@ onMounted(() => {
 }
 
 .hover-lift {
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
     &:hover {
         transform: translateY(-2px);
         border-color: #4a7c59 !important;

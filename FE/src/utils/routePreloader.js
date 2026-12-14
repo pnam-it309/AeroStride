@@ -4,21 +4,23 @@
  * to eliminate first-load lag when switching screens.
  */
 
+import { PATH } from '@/router/routePaths';
+
 const routeModuleMap = {
-    '/admin/thong-ke': () => import('@/views/modules/ThongKe.vue'),
-    '/admin/ban-hang': () => import('@/views/modules/banhang/BanHang.vue'),
-    '/admin/san-pham': () => import('@/views/modules/san-pham/SanPham.vue'),
-    '/admin/san-pham/bien-the': () => import('@/views/modules/bien-the-san-pham/BienTheSanPham.vue'),
-    '/admin/hoa-don': () => import('@/views/modules/hoa-don/HoaDon.vue'),
-    '/admin/khach-hang': () => import('@/views/modules/khachhang/KhachHang.vue'),
-    '/admin/nhan-vien': () => import('@/views/modules/nhanvien/NhanVien.vue'),
-    '/admin/dot-giam-gia': () => import('@/views/modules/dot-giam-gia/DotGiamGia.vue'),
-    '/admin/phieu-giam-gia': () => import('@/views/modules/phieu-giam-gia/PhieuGiamGia.vue'),
-    '/admin/thuoc-tinh': () => import('@/views/modules/thuoctinh/ThuocTinh.vue'),
-    '/admin/lich-lam-viec': () => import('@/views/modules/lich-lam-viec/LichLamViec.vue'),
-    '/admin/lich-su-hoat-dong': () => import('@/views/modules/lich-lam-viec/LichSuHoatDong.vue'),
-    '/admin/ban-giao-ca': () => import('@/views/modules/lich-lam-viec/BanGiaoCa.vue'),
-    '/admin/chat': () => import('@/views/chat/ChatManagement.vue')
+    [PATH.DASHBOARD]: () => import('@/views/modules/ThongKe.vue'),
+    [PATH.BAN_HANG]: () => import('@/views/modules/banhang/BanHang.vue'),
+    [PATH.SAN_PHAM]: () => import('@/views/modules/san-pham/SanPham.vue'),
+    [PATH.BIEN_THE_SAN_PHAM]: () => import('@/views/modules/bien-the-san-pham/BienTheSanPham.vue'),
+    [PATH.HOA_DON]: () => import('@/views/modules/hoa-don/HoaDon.vue'),
+    [PATH.KHACH_HANG]: () => import('@/views/modules/khachhang/KhachHang.vue'),
+    [PATH.NHAN_VIEN]: () => import('@/views/modules/nhanvien/NhanVien.vue'),
+    [PATH.DOT_GIAM_GIA]: () => import('@/views/modules/dot-giam-gia/DotGiamGia.vue'),
+    [PATH.PHIEU_GIAM_GIA]: () => import('@/views/modules/phieu-giam-gia/PhieuGiamGia.vue'),
+    [PATH.THUOC_TINH]: () => import('@/views/modules/thuoctinh/ThuocTinh.vue'),
+    [PATH.LICH_LAM_VIEC]: () => import('@/views/modules/lich-lam-viec/LichLamViec.vue'),
+    [PATH.LICH_SU_HOAT_DONG]: () => import('@/views/modules/lich-lam-viec/LichSuHoatDong.vue'),
+    [PATH.BAN_GIAO_CA]: () => import('@/views/modules/lich-lam-viec/BanGiaoCa.vue'),
+    [PATH.QUAN_LY_CHAT]: () => import('@/views/chat/ChatManagement.vue')
 };
 
 const preloadedRoutes = new Set();

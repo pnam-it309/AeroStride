@@ -54,16 +54,18 @@ export const socialAuthService = {
         const googleClientId = this.getGoogleClientId(clientId);
         if (!googleClientId) return;
 
-        this.ensureGoogleSdkLoaded().then(() => {
-            if (window.google?.accounts?.id && callback) {
-                window.google.accounts.id.initialize({
-                    client_id: googleClientId,
-                    callback: callback
-                });
-            }
-        }).catch((e) => {
-            console.warn('[SocialAuthService] Khởi tạo Google SDK:', e.message);
-        });
+        this.ensureGoogleSdkLoaded()
+            .then(() => {
+                if (window.google?.accounts?.id && callback) {
+                    window.google.accounts.id.initialize({
+                        client_id: googleClientId,
+                        callback: callback
+                    });
+                }
+            })
+            .catch((e) => {
+                console.warn('[SocialAuthService] Khởi tạo Google SDK:', e.message);
+            });
     },
 
     /**

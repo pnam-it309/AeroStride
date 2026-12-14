@@ -11,7 +11,8 @@ describe('FormattedPercentField.vue', () => {
             global: {
                 stubs: {
                     'v-text-field': {
-                        template: '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keydown="$emit(\'keydown\', $event)" />',
+                        template:
+                            '<input :value="modelValue" @input="$emit(\'update:modelValue\', $event.target.value)" @keydown="$emit(\'keydown\', $event)" />',
                         props: ['modelValue']
                     }
                 }

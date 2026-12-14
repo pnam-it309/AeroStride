@@ -4,6 +4,7 @@ import com.example.be.core.common.dto.ApiResponse;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.jobs.KeepAliveJob;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -15,6 +16,7 @@ import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.Map;
 
+@Slf4j
 @RestController
 @RequestMapping(RoutesConstant.CRON)
 @RequiredArgsConstructor
@@ -22,10 +24,6 @@ public class CronController {
 
     private final KeepAliveJob keepAliveJob;
 
-    /**
-     * Endpoint công khai cho phép dịch vụ cron bên ngoài (hoặc curl) gọi vào để trigger job hoặc ping backend + DB.
-     * Hỗ trợ cả GET và POST tại: /api/v1/cron/ping
-     */
     @GetMapping("/ping")
     public ResponseEntity<ApiResponse<Map<String, Object>>> pingGet() {
         return handlePing();
@@ -36,11 +34,6 @@ public class CronController {
         return handlePing();
     }
 
-    /**
-     * Endpoint công khai chuyên dùng để ping trực tiếp tới Database (Aiven MySQL) bằng SELECT 1.
-     * Trả về 200 OK nếu DB hoạt động, 503 Service Unavailable nếu DB mất kết nối.
-     * Hỗ trợ cả GET và POST tại: /api/v1/cron/ping-db
-     */
     @GetMapping("/ping-db")
     public ResponseEntity<ApiResponse<Map<String, Object>>> pingDbGet() {
         return handlePingDb();
@@ -58,8 +51,8 @@ public class CronController {
         result.put("dbStatus", dbResult.up() ? "UP" : "DOWN");
         result.put("dbLatencyMs", dbResult.latencyMs());
         result.put("executedAt", LocalDateTime.now().toString());
-        if (!dbResult.up() && dbResult.error() != null) {
-            result.put("dbError", dbResult.error());
+        if (!dbResult.up()) {
+            log.warn("Cron ping detected database connectivity failure: {}", dbResult.error());
         }
         return ResponseEntity.ok(ApiResponse.success(result, "Trigger cronjob thành công"));
     }
@@ -73,7 +66,7 @@ public class CronController {
         if (dbResult.up()) {
             return ResponseEntity.ok(ApiResponse.success(result, "Database đang hoạt động bình thường"));
         }
-        result.put("error", dbResult.error());
+        log.warn("Cron ping-db failed: {}", dbResult.error());
         ApiResponse<Map<String, Object>> response = ApiResponse.<Map<String, Object>>builder()
                 .success(false)
                 .status(HttpStatus.SERVICE_UNAVAILABLE.value())

@@ -3,7 +3,7 @@
  * (Tỉnh/Thành phố -> Quận/Huyện -> Phường/Xã + Địa chỉ chi tiết)
  */
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useRef } from 'react';
 import {
   StyleSheet,
   View,
@@ -130,6 +130,11 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
     }
   }, [initialTinhThanh, initialQuanHuyen, initialPhuongXa, initialDiaChiChiTiet, initialFullAddress]);
 
+  const onChangeRef = useRef(onChange);
+  useEffect(() => {
+    onChangeRef.current = onChange;
+  }, [onChange]);
+
   // Emit changes whenever any component updates
   useEffect(() => {
     const pName = tinhThanh?.name || '';
@@ -140,7 +145,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
     const parts = [detail, wName, dName, pName].filter(Boolean);
     const fullAddress = parts.join(', ');
 
-    onChange({
+    onChangeRef.current({
       tinhThanh: pName,
       tinhThanhCode: tinhThanh?.code,
       quanHuyen: dName,

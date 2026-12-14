@@ -216,16 +216,19 @@ const handleVnPayReturn = async () => {
         console.error('VNPay verify error:', error);
         toastStore.error('Không xác nhận được kết quả thanh toán. Vui lòng kiểm tra lại đơn hàng.');
     } finally {
-        // Dọn query params khỏi URL
-        router.replace({ path: `/my-orders/${route.params.id}` });
+        // Dọn query params VNPay khỏi URL, giữ lại code/phone nếu có để khách vãng lai vẫn xem lại được đơn
+        const preservedQuery = {};
+        if (params.code) preservedQuery.code = params.code;
+        if (params.phone) preservedQuery.phone = params.phone;
+        router.replace({ path: `/my-orders/${route.params.id}`, query: preservedQuery });
     }
 };
 
 const fetchOrder = async () => {
     loading.value = true;
     try {
-        if (route.query.code || route.query.phone) {
-            order.value = await dichVuDatHang.traCuuDonHang(route.query.code || '', route.query.phone || '');
+        if (route.query.code && route.query.phone) {
+            order.value = await dichVuDatHang.traCuuDonHang(route.query.code, route.query.phone);
         } else {
             order.value = await dichVuDatHang.layChiTietDonHang(route.params.id);
         }
@@ -381,7 +384,9 @@ onMounted(async () => {
         <StorePageHeader
             kicker="02 // CHI TIẾT ĐƠN HÀNG"
             :title="order?.maHoaDon ? `Đơn hàng ${order.maHoaDon}` : 'Chi tiết đơn hàng'"
-            :subtitle="order?.ngayTao ? `Đặt lúc ${formatDateFull(order.ngayTao)}` : 'Theo dõi trạng thái xử lý, giao vận và thông tin thanh toán.'"
+            :subtitle="
+                order?.ngayTao ? `Đặt lúc ${formatDateFull(order.ngayTao)}` : 'Theo dõi trạng thái xử lý, giao vận và thông tin thanh toán.'
+            "
             :breadcrumbs="[{ label: 'Đơn hàng của tôi', to: '/my-orders' }, { label: order?.maHoaDon || 'Chi tiết' }]"
         >
             <template #right>
@@ -390,12 +395,7 @@ onMounted(async () => {
                         <v-icon :icon="statusIcon(order.trangThai)" class="mr-2" size="18"></v-icon>
                         {{ statusLabel(order.trangThai) }}
                     </v-chip>
-                    <v-btn
-                        variant="outlined"
-                        rounded="0"
-                        class="sw-btn sw-btn--outline text-none"
-                        @click="router.push('/my-orders')"
-                    >
+                    <v-btn variant="outlined" rounded="0" class="sw-btn sw-btn--outline text-none" @click="router.push('/my-orders')">
                         <v-icon class="mr-1" size="18">mdi-arrow-left</v-icon>
                         Danh sách đơn
                     </v-btn>
@@ -411,7 +411,10 @@ onMounted(async () => {
 
             <div v-else-if="order">
                 <!-- Order Meta Sub-bar -->
-                <div class="order-header mb-8 pb-5 d-flex align-center justify-space-between flex-wrap ga-4" style="border-bottom: 1px solid var(--sw-border)">
+                <div
+                    class="order-header mb-8 pb-5 d-flex align-center justify-space-between flex-wrap ga-4"
+                    style="border-bottom: 1px solid var(--sw-border)"
+                >
                     <div class="d-flex align-center flex-wrap ga-6">
                         <div class="d-flex align-center">
                             <v-icon size="16" class="mr-2" color="#4a7c59">mdi-calendar-clock</v-icon>
@@ -419,7 +422,9 @@ onMounted(async () => {
                         </div>
                         <div v-if="order.ngayDuKienNhan" class="d-flex align-center">
                             <v-icon size="16" class="mr-2" color="#4a7c59">mdi-truck-fast-outline</v-icon>
-                            <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">Dự kiến nhận: {{ formatDate(order.ngayDuKienNhan) }}</span>
+                            <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)"
+                                >Dự kiến nhận: {{ formatDate(order.ngayDuKienNhan) }}</span
+                            >
                         </div>
                     </div>
                     <div v-if="order.trangThai === 'HOAN_THANH'" class="d-flex flex-wrap ga-2">
@@ -467,7 +472,10 @@ onMounted(async () => {
                     </div>
                 </div>
                 <!-- Trạng thái bất thường (Hủy / Hoàn) -->
-                <div v-else-if="isCancelled" class="cancelled-banner section-block mb-8 d-flex align-center justify-space-between flex-wrap ga-3">
+                <div
+                    v-else-if="isCancelled"
+                    class="cancelled-banner section-block mb-8 d-flex align-center justify-space-between flex-wrap ga-3"
+                >
                     <div class="d-flex align-center">
                         <v-icon size="22" class="mr-3" color="#991b1b">{{ statusIcon(order.trangThai) }}</v-icon>
                         <span>Đơn hàng đã {{ statusLabel(order.trangThai).toLowerCase() }}</span>
@@ -487,12 +495,18 @@ onMounted(async () => {
                     </v-btn>
                 </div>
                 <!-- Trạng thái giao thất bại / khách không nhận -->
-                <div v-else-if="order.trangThai === ORDER_STATUS.GIAO_THAT_BAI || order.trangThai === ORDER_STATUS.KHACH_KHONG_NHAN" class="cancelled-banner section-block mb-8 d-flex align-center justify-space-between flex-wrap ga-3" style="background: #fffbeb; border: 1px solid #fde68a;">
+                <div
+                    v-else-if="order.trangThai === ORDER_STATUS.GIAO_THAT_BAI || order.trangThai === ORDER_STATUS.KHACH_KHONG_NHAN"
+                    class="cancelled-banner section-block mb-8 d-flex align-center justify-space-between flex-wrap ga-3"
+                    style="background: #fffbeb; border: 1px solid #fde68a"
+                >
                     <div class="d-flex align-center">
                         <v-icon size="22" class="mr-3" color="#d97706">{{ statusIcon(order.trangThai) }}</v-icon>
-                        <span style="color: #b45309; font-weight: 600;">Đơn hàng: {{ statusLabel(order.trangThai) }}</span>
+                        <span style="color: #b45309; font-weight: 600">Đơn hàng: {{ statusLabel(order.trangThai) }}</span>
                     </div>
-                    <span class="text-caption text-amber-800 font-weight-medium">Đơn vị vận chuyển sẽ liên hệ lại hoặc hỗ trợ giao lại cho bạn</span>
+                    <span class="text-caption text-amber-800 font-weight-medium"
+                        >Đơn vị vận chuyển sẽ liên hệ lại hoặc hỗ trợ giao lại cho bạn</span
+                    >
                 </div>
 
                 <v-row class="content-grid">
@@ -506,8 +520,12 @@ onMounted(async () => {
                                         <v-icon color="#4a7c59" size="22">mdi-package-variant</v-icon>
                                     </div>
                                     <div>
-                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Sản phẩm đã đặt</h3>
-                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">{{ order.items?.length || 0 }} sản phẩm</p>
+                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">
+                                            Sản phẩm đã đặt
+                                        </h3>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">
+                                            {{ order.items?.length || 0 }} sản phẩm
+                                        </p>
                                     </div>
                                 </div>
                                 <div v-if="order.choPhepSuaSanPham">
@@ -554,7 +572,10 @@ onMounted(async () => {
                                 class="detail-product d-flex align-center ga-4 py-4"
                                 :class="{ 'border-top': i > 0 }"
                             >
-                                <div class="detail-thumb-wrapper overflow-hidden" style="width: 76px; height: 76px; border: 1px solid var(--sw-border); border-radius: 2px">
+                                <div
+                                    class="detail-thumb-wrapper overflow-hidden"
+                                    style="width: 76px; height: 76px; border: 1px solid var(--sw-border); border-radius: 2px"
+                                >
                                     <SafeProductImage
                                         :src="item.hinhAnh"
                                         :fallbackSrc="DEFAULT_SHOE_IMAGE"
@@ -563,7 +584,9 @@ onMounted(async () => {
                                     />
                                 </div>
                                 <div class="flex-grow-1 min-w-0">
-                                    <p class="text-body-1 font-weight-bold mb-1 text-truncate" style="color: var(--sw-title)">{{ item.tenSanPham }}</p>
+                                    <p class="text-body-1 font-weight-bold mb-1 text-truncate" style="color: var(--sw-title)">
+                                        {{ item.tenSanPham }}
+                                    </p>
                                     <div class="d-flex align-center flex-wrap ga-2">
                                         <v-chip
                                             size="x-small"
@@ -604,7 +627,18 @@ onMounted(async () => {
                                                 :value="editQuantities[item.idChiTietSanPham]"
                                                 @input="handleQuantityInput(item.idChiTietSanPham, $event)"
                                                 @blur="handleQuantityBlur(item.idChiTietSanPham)"
-                                                style="width: 48px; height: 28px; border: 1px solid var(--sw-border-strong); border-radius: 2px; text-align: center; font-size: 13px; font-weight: 700; color: var(--sw-title); outline: none; background: #ffffff;"
+                                                style="
+                                                    width: 48px;
+                                                    height: 28px;
+                                                    border: 1px solid var(--sw-border-strong);
+                                                    border-radius: 2px;
+                                                    text-align: center;
+                                                    font-size: 13px;
+                                                    font-weight: 700;
+                                                    color: var(--sw-title);
+                                                    outline: none;
+                                                    background: #ffffff;
+                                                "
                                             />
                                             <v-btn
                                                 icon
@@ -620,8 +654,19 @@ onMounted(async () => {
                                         <span v-else class="text-caption" style="color: var(--sw-muted)">x{{ item.soLuong }}</span>
                                     </div>
                                     <div class="d-flex align-center ga-2 mt-1">
-                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">{{ formatPrice(item.donGia) }} / sản phẩm</p>
-                                        <v-chip v-if="item.phanTramGiam && item.phanTramGiam > 0" size="x-small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-bold px-1 text-white" style="height: 16px; font-size: 10px">-{{ item.phanTramGiam }}%</v-chip>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">
+                                            {{ formatPrice(item.donGia) }} / sản phẩm
+                                        </p>
+                                        <v-chip
+                                            v-if="item.phanTramGiam && item.phanTramGiam > 0"
+                                            size="x-small"
+                                            color="#4a7c59"
+                                            variant="flat"
+                                            rounded="0"
+                                            class="font-weight-bold px-1 text-white"
+                                            style="height: 16px; font-size: 10px"
+                                            >-{{ item.phanTramGiam }}%</v-chip
+                                        >
                                     </div>
                                     <div
                                         v-if="isPriceChanged(item)"
@@ -634,7 +679,9 @@ onMounted(async () => {
                                         </span>
                                     </div>
                                 </div>
-                                <span class="text-body-1 font-weight-bold text-right flex-shrink-0" style="color: var(--sw-title)">{{ formatPrice(item.thanhTien) }}</span>
+                                <span class="text-body-1 font-weight-bold text-right flex-shrink-0" style="color: var(--sw-title)">{{
+                                    formatPrice(item.thanhTien)
+                                }}</span>
                             </div>
                         </div>
 
@@ -646,8 +693,12 @@ onMounted(async () => {
                                         <v-icon color="#4a7c59" size="22">mdi-timeline-clock-outline</v-icon>
                                     </div>
                                     <div>
-                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Lịch sử đơn hàng</h3>
-                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">Các cập nhật trạng thái đơn hàng ({{ uniqueOrderStatusHistories.length }})</p>
+                                        <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">
+                                            Lịch sử đơn hàng
+                                        </h3>
+                                        <p class="text-caption mb-0" style="color: var(--sw-muted)">
+                                            Các cập nhật trạng thái đơn hàng ({{ uniqueOrderStatusHistories.length }})
+                                        </p>
                                     </div>
                                 </div>
                             </div>
@@ -663,7 +714,9 @@ onMounted(async () => {
                                         class="timeline-item-custom"
                                     >
                                         <div>
-                                            <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">{{ statusLabel(ls.trangThai) }}</p>
+                                            <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">
+                                                {{ statusLabel(ls.trangThai) }}
+                                            </p>
                                             <p class="text-caption mb-1 d-flex align-center" style="color: var(--sw-muted)">
                                                 <v-icon size="12" class="mr-1">mdi-clock-outline</v-icon>
                                                 {{ formatDateFull(ls.thoiGian) }}
@@ -671,7 +724,11 @@ onMounted(async () => {
                                             <p
                                                 v-if="ls.ghiChu"
                                                 class="text-caption mb-0 pa-3 mt-1"
-                                                style="background: var(--sw-surface); border-left: 2px solid var(--sw-accent); color: var(--sw-ink-2)"
+                                                style="
+                                                    background: var(--sw-surface);
+                                                    border-left: 2px solid var(--sw-accent);
+                                                    color: var(--sw-ink-2);
+                                                "
                                             >
                                                 <v-icon size="12" class="mr-1">mdi-comment-text-outline</v-icon>
                                                 {{ formatStatusNote(ls.ghiChu) }}
@@ -692,7 +749,9 @@ onMounted(async () => {
                                     <div class="card-icon mr-4 sw-icon-box">
                                         <v-icon color="#4a7c59" size="22">mdi-truck-outline</v-icon>
                                     </div>
-                                    <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Thông tin giao hàng</h3>
+                                    <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">
+                                        Thông tin giao hàng
+                                    </h3>
                                 </div>
                                 <v-btn
                                     v-if="order.choPhepSuaThongTin"
@@ -727,13 +786,17 @@ onMounted(async () => {
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
                                         <v-icon size="14" class="mr-1">mdi-phone-outline</v-icon>Điện thoại
                                     </div>
-                                    <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">{{ order.soDienThoaiNguoiNhan }}</p>
+                                    <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">
+                                        {{ order.soDienThoaiNguoiNhan }}
+                                    </p>
                                 </div>
                                 <div class="shipping-row">
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
                                         <v-icon size="14" class="mr-1">mdi-map-marker-outline</v-icon>Địa chỉ
                                     </div>
-                                    <p class="text-body-2 font-weight-medium mb-0" style="color: var(--sw-ink-2)">{{ order.diaChiNguoiNhan }}</p>
+                                    <p class="text-body-2 font-weight-medium mb-0" style="color: var(--sw-ink-2)">
+                                        {{ order.diaChiNguoiNhan }}
+                                    </p>
                                 </div>
                                 <div v-if="order.ngayDuKienNhan" class="shipping-row">
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
@@ -757,13 +820,19 @@ onMounted(async () => {
                             <div class="payment-details pa-4" style="background: var(--sw-surface); border: 1px solid var(--sw-border)">
                                 <div class="d-flex justify-space-between mb-3">
                                     <span class="text-body-2" style="color: var(--sw-ink-2)">Tạm tính</span>
-                                    <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">{{ formatPrice(order.tongTien) }}</span>
+                                    <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">{{
+                                        formatPrice(order.tongTien)
+                                    }}</span>
                                 </div>
                                 <div class="d-flex justify-space-between mb-3">
                                     <span class="text-body-2" style="color: var(--sw-ink-2)">Phí vận chuyển</span>
                                     <span
                                         class="text-body-2 font-weight-medium"
-                                        :style="!order.phiVanChuyen || order.phiVanChuyen == 0 ? 'color: var(--sw-accent)' : 'color: var(--sw-title)'"
+                                        :style="
+                                            !order.phiVanChuyen || order.phiVanChuyen == 0
+                                                ? 'color: var(--sw-accent)'
+                                                : 'color: var(--sw-title)'
+                                        "
                                     >
                                         <v-icon v-if="!order.phiVanChuyen || order.phiVanChuyen == 0" size="14" color="#4a7c59" class="mr-1"
                                             >mdi-check-circle</v-icon
@@ -809,12 +878,18 @@ onMounted(async () => {
                                         {{ order.maVoucher }}
                                     </v-chip>
                                 </div>
-                                <div v-if="order.tienHoanTraTruoc" class="pa-3 mt-3" style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 2px">
+                                <div
+                                    v-if="order.tienHoanTraTruoc"
+                                    class="pa-3 mt-3"
+                                    style="background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 2px"
+                                >
                                     <div class="d-flex align-center text-success font-weight-bold text-caption">
                                         <v-icon size="16" class="mr-1" color="success">mdi-cash-refund</v-icon>
                                         Đơn hàng có khoản hoàn tiền thừa: {{ formatPrice(order.tienHoanTraTruoc) }}
                                     </div>
-                                    <p class="text-caption text-slate-600 mb-0 mt-1">Cửa hàng sẽ liên hệ hoàn tiền chênh lệch này cho quý khách.</p>
+                                    <p class="text-caption text-slate-600 mb-0 mt-1">
+                                        Cửa hàng sẽ liên hệ hoàn tiền chênh lệch này cho quý khách.
+                                    </p>
                                 </div>
                             </div>
                         </div>
@@ -848,7 +923,9 @@ onMounted(async () => {
                                 <v-icon size="32" color="#4a7c59">mdi-alert-circle-outline</v-icon>
                             </div>
                             <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">Cần hủy đơn hàng?</h4>
-                            <p class="text-caption mb-4" style="color: var(--sw-ink-2)">Đơn hàng của bạn đang chờ xác nhận, bạn có thể hủy nếu cần.</p>
+                            <p class="text-caption mb-4" style="color: var(--sw-ink-2)">
+                                Đơn hàng của bạn đang chờ xác nhận, bạn có thể hủy nếu cần.
+                            </p>
                             <v-btn
                                 style="color: var(--sw-accent); border-color: var(--sw-accent)"
                                 variant="outlined"
@@ -868,7 +945,11 @@ onMounted(async () => {
 
         <!-- Edit Shipping Info Dialog -->
         <v-dialog v-model="showEditDialog" max-width="520">
-            <v-card class="pa-6 border" elevation="10" style="border-radius: 2px !important; border-top: 3px solid #4a7c59 !important; background: #ffffff !important;">
+            <v-card
+                class="pa-6 border"
+                elevation="10"
+                style="border-radius: 2px !important; border-top: 3px solid #4a7c59 !important; background: #ffffff !important"
+            >
                 <div class="d-flex align-center justify-space-between mb-5">
                     <div class="d-flex align-center">
                         <div class="card-icon mr-3 sw-icon-box">
@@ -891,7 +972,10 @@ onMounted(async () => {
                     prepend-inner-icon="mdi-account-outline"
                     maxlength="100"
                     counter="100"
-                    :rules="[(v) => !!v?.trim() || 'Vui lòng nhập tên người nhận', (v) => (v && v.trim().length >= 2) || 'Tên từ 2 đến 100 ký tự']"
+                    :rules="[
+                        (v) => !!v?.trim() || 'Vui lòng nhập tên người nhận',
+                        (v) => (v && v.trim().length >= 2) || 'Tên từ 2 đến 100 ký tự'
+                    ]"
                 />
                 <v-text-field
                     v-model="editForm.soDienThoaiNguoiNhan"
@@ -905,7 +989,10 @@ onMounted(async () => {
                     prepend-inner-icon="mdi-phone-outline"
                     maxlength="10"
                     counter="10"
-                    :rules="[(v) => !!v?.trim() || 'Vui lòng nhập SĐT', (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'SĐT 10 số không hợp lệ']"
+                    :rules="[
+                        (v) => !!v?.trim() || 'Vui lòng nhập SĐT',
+                        (v) => /^0[35789][0-9]{8}$/.test(v?.trim() || '') || 'SĐT 10 số không hợp lệ'
+                    ]"
                 />
                 <v-textarea
                     v-model="editForm.diaChiNguoiNhan"
@@ -921,7 +1008,10 @@ onMounted(async () => {
                     prepend-inner-icon="mdi-map-marker-outline"
                     maxlength="255"
                     counter="255"
-                    :rules="[(v) => !!v?.trim() || 'Vui lòng nhập địa chỉ', (v) => (v && v.trim().length >= 5) || 'Địa chỉ tối thiểu 5 ký tự']"
+                    :rules="[
+                        (v) => !!v?.trim() || 'Vui lòng nhập địa chỉ',
+                        (v) => (v && v.trim().length >= 5) || 'Địa chỉ tối thiểu 5 ký tự'
+                    ]"
                 />
                 <v-textarea
                     v-model="editForm.ghiChu"
@@ -977,7 +1067,11 @@ onMounted(async () => {
 
         <!-- Cancel Dialog -->
         <v-dialog v-model="showCancelDialog" max-width="440">
-            <v-card class="pa-6 border" elevation="10" style="border-radius: 2px !important; border-top: 3px solid #4a7c59 !important; background: #ffffff !important;">
+            <v-card
+                class="pa-6 border"
+                elevation="10"
+                style="border-radius: 2px !important; border-top: 3px solid #4a7c59 !important; background: #ffffff !important"
+            >
                 <div class="text-center mb-6">
                     <div class="cancel-dialog-icon mx-auto mb-4">
                         <v-icon size="40" color="#4a7c59">mdi-alert-circle-outline</v-icon>
@@ -985,8 +1079,7 @@ onMounted(async () => {
                     <h3 class="text-h6 font-weight-bold mb-2" style="color: var(--sw-title)">Xác nhận hủy đơn hàng</h3>
                     <p class="text-body-2" style="color: var(--sw-ink-2)">
                         Bạn có chắc chắn muốn hủy đơn hàng
-                        <strong style="color: var(--sw-title)">{{ order?.maHoaDon }}</strong
-                        >? <br />Thao tác này không thể hoàn tác.
+                        <strong style="color: var(--sw-title)">{{ order?.maHoaDon }}</strong>? <br />Thao tác này không thể hoàn tác.
                     </p>
                 </div>
                 <div class="d-flex ga-3">
@@ -1060,7 +1153,14 @@ onMounted(async () => {
                 />
                 <div class="d-flex justify-end ga-2 mt-4">
                     <v-btn variant="text" class="text-none" @click="showRmaDialog = false">Hủy</v-btn>
-                    <v-btn color="#4a7c59" variant="flat" rounded="0" class="text-none text-white font-weight-bold px-5" :loading="rmaSubmitting" @click="submitRmaRequest">
+                    <v-btn
+                        color="#4a7c59"
+                        variant="flat"
+                        rounded="0"
+                        class="text-none text-white font-weight-bold px-5"
+                        :loading="rmaSubmitting"
+                        @click="submitRmaRequest"
+                    >
                         Gửi yêu cầu
                     </v-btn>
                 </div>

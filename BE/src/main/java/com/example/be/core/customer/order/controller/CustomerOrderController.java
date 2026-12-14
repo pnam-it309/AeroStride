@@ -7,6 +7,7 @@ import com.example.be.core.customer.order.model.request.CustomerUpdateShippingRe
 import com.example.be.core.customer.order.model.response.CustomerOrderResponse;
 import com.example.be.core.customer.order.service.CustomerOrderService;
 import com.example.be.entity.PhieuGiamGia;
+import com.example.be.infrastructure.config.ratelimit.RateLimit;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
 import jakarta.validation.Valid;
@@ -35,6 +36,7 @@ public class CustomerOrderController {
 
     // Xử lý thanh toán và tạo đơn hàng trực tuyến cho khách hàng
     @PostMapping("/checkout")
+    @RateLimit(limit = 10)
     public ResponseEntity<ApiResponse<CustomerOrderResponse>> checkout(
             @Valid @RequestBody CustomerOrderCheckoutRequest request,
             Authentication authentication
@@ -72,6 +74,7 @@ public class CustomerOrderController {
 
     // Tra cứu đơn hàng công khai (dành cho khách vãng lai)
     @GetMapping("/track")
+    @RateLimit(limit = 15)
     public ResponseEntity<ApiResponse<CustomerOrderResponse>> trackOrder(
             @RequestParam(required = false) String maHoaDon,
             @RequestParam(required = false) String soDienThoai
@@ -83,6 +86,7 @@ public class CustomerOrderController {
 
     // Xem chi tiết một đơn hàng cụ thể của khách hàng
     @GetMapping("/{id}")
+    @PreAuthorize(VaiTro.PRE_AUTH_CUSTOMER)
     public ResponseEntity<ApiResponse<CustomerOrderResponse>> getOrderDetail(
             @PathVariable String id,
             Authentication authentication
@@ -134,6 +138,7 @@ public class CustomerOrderController {
 
     // Tạo lại URL thanh toán VNPay cho đơn chuyển khoản chưa thanh toán (thanh toán lại)
     @PostMapping("/{id}/vnpay-url")
+    @PreAuthorize(VaiTro.PRE_AUTH_CUSTOMER)
     public ResponseEntity<ApiResponse<String>> createVnPayUrl(
             @PathVariable String id,
             @RequestParam String returnUrl,

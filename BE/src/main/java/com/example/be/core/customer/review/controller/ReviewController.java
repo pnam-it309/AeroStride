@@ -4,21 +4,25 @@ import com.example.be.core.common.dto.ApiResponse;
 import com.example.be.core.customer.review.model.request.ReviewRequest;
 import com.example.be.core.customer.review.service.ReviewService;
 import com.example.be.core.customer.review.model.response.CustomerReviewResponse;
+import com.example.be.infrastructure.constants.RoutesConstant;
+import com.example.be.infrastructure.constants.VaiTro;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
-@RequestMapping("/api/v1/customer/review")
+@RequestMapping(RoutesConstant.CUSTOMER_REVIEW)
 @RequiredArgsConstructor
 public class ReviewController {
 
     private final ReviewService reviewService;
 
     @PostMapping("/submit")
+    @PreAuthorize(VaiTro.PRE_AUTH_CUSTOMER)
     public ResponseEntity<ApiResponse<CustomerReviewResponse>> submitReview(@RequestBody ReviewRequest request) {
         CustomerReviewResponse response = reviewService.submitReview(request);
         String message = "APPROVED".equalsIgnoreCase(response.getTrangThai())
@@ -37,10 +41,11 @@ public class ReviewController {
     }
 
     @GetMapping("/check-eligibility")
+    @PreAuthorize(VaiTro.PRE_AUTH_CUSTOMER)
     public ResponseEntity<ApiResponse<Boolean>> checkEligibility(
             @RequestParam String idHoaDon,
             @RequestParam String idSanPham,
-            @RequestParam String idKhachHang) {
+            @RequestParam(required = false) String idKhachHang) {
         boolean eligible = reviewService.checkEligibility(idHoaDon, idSanPham, idKhachHang);
         return ResponseEntity.ok(ApiResponse.success(eligible));
     }

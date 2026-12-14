@@ -21,7 +21,7 @@ public class AdminHoaDonRequest extends PageRequest {
 
     private OrderType orderType;
 
-    @Deprecated
+    // Legacy field: FE va hoa don cu van doc/gui loaiDon; nguon chinh la orderType + deliveryMethod.
     private String loaiDon;
 
     private String ngayTao;       // Nhận chuỗi "yyyy-MM-dd" từ input type="date" của FE

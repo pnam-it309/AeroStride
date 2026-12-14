@@ -2,13 +2,17 @@
 import { ref, onMounted, computed } from 'vue';
 import api from '@/services/apiService';
 import { useToastStore } from '@/stores/toastStore';
-import { AdminBreadcrumbs } from '@/components/common';
+import { AdminFilter, AdminTable, AdminPagination } from '@/components/common';
 
 const toastStore = useToastStore();
 const loading = ref(false);
+const isRefreshing = ref(false);
 const items = ref([]);
 const statusFilter = ref('');
 const searchKeyword = ref('');
+const page = ref(1);
+const pageSize = ref(10);
+
 const detailDialog = ref(false);
 const activeItem = ref(null);
 const editStatus = ref('MOI');
@@ -16,19 +20,31 @@ const editNote = ref('');
 const saving = ref(false);
 
 const statusOptions = [
-    { value: '', label: 'Tất cả', color: 'default' },
-    { value: 'MOI', label: 'Mới', color: 'error' },
-    { value: 'DANG_XU_LY', label: 'Đang xử lý', color: 'warning' },
-    { value: 'DA_PHAN_HOI', label: 'Đã phản hồi', color: 'success' }
+    { value: '', title: 'Tất cả trạng thái' },
+    { value: 'MOI', title: 'Mới' },
+    { value: 'DANG_XU_LY', title: 'Đang xử lý' },
+    { value: 'DA_PHAN_HOI', title: 'Đã phản hồi' }
 ];
 
-const statusLabel = (s) => statusOptions.find((x) => x.value === s)?.label || s;
-const statusColor = (s) => statusOptions.find((x) => x.value === s)?.color || 'default';
+const tableHeaders = [
+    { text: 'STT', width: '60px', align: 'center' },
+    { text: 'Khách hàng', width: '160px', align: 'start' },
+    { text: 'Liên lạc', width: '200px', align: 'start' },
+    { text: 'Chủ đề & Nội dung', width: '280px', align: 'start' },
+    { text: 'Thời gian', width: '145px', align: 'center' },
+    { text: 'Trạng thái', width: '130px', align: 'center' },
+    { text: 'Thao tác', width: '125px', align: 'center' }
+];
 
-const formatDate = (ms) => {
-    if (!ms) return '—';
-    return new Date(ms).toLocaleString('vi-VN');
-};
+const statusLabel = (s) => statusOptions.find((x) => x.value === s)?.title || s;
+const statusChipClass = (s) => (s === 'DA_PHAN_HOI' ? 'status-chip-active' : s === 'MOI' ? 'status-chip-inactive' : 'status-chip-pending');
+const formatDate = (ms) => (ms ? new Date(ms).toLocaleString('vi-VN') : '—');
+
+const totalPages = computed(() => Math.max(1, Math.ceil(items.value.length / pageSize.value)));
+const paginatedItems = computed(() => {
+    const start = (page.value - 1) * pageSize.value;
+    return items.value.slice(start, start + pageSize.value);
+});
 
 const fetchContacts = async () => {
     loading.value = true;
@@ -38,11 +54,21 @@ const fetchContacts = async () => {
         if (searchKeyword.value.trim()) params.keyword = searchKeyword.value.trim();
         const res = await api.get('/admin/lien-he', { params });
         items.value = res.data?.data || [];
-    } catch (err) {
+        page.value = 1;
+    } catch {
         toastStore.error('Không thể tải danh sách liên hệ.');
     } finally {
         loading.value = false;
     }
+};
+
+const handleRefresh = async () => {
+    isRefreshing.value = true;
+    searchKeyword.value = '';
+    statusFilter.value = '';
+    page.value = 1;
+    await fetchContacts();
+    isRefreshing.value = false;
 };
 
 const openDetail = (item) => {
@@ -63,7 +89,7 @@ const saveStatus = async () => {
         toastStore.success('Đã cập nhật trạng thái liên hệ.');
         detailDialog.value = false;
         await fetchContacts();
-    } catch (err) {
+    } catch {
         toastStore.error('Cập nhật thất bại.');
     } finally {
         saving.value = false;
@@ -90,106 +116,107 @@ const deleteContact = async (item) => {
     }
 };
 
-const newCount = computed(() => items.value.filter((i) => i.trangThaiXuLy === 'MOI').length);
-
 onMounted(() => {
     void fetchContacts();
 });
 </script>
 
 <template>
-    <div class="pa-2">
-        <AdminBreadcrumbs
-            title="Hộp thư Liên hệ khách hàng"
-            :items="[{ title: 'Trang chủ', to: '/admin/thong-ke' }, { title: 'Hộp thư liên hệ', disabled: true }]"
-        />
-
-        <v-card class="rounded-xl elevation-2 pa-5 mt-4">
-            <div class="d-flex flex-wrap align-center justify-space-between ga-3 mb-4">
-                <div class="d-flex flex-wrap ga-2">
-                    <v-chip
-                        v-for="opt in statusOptions"
-                        :key="opt.value"
-                        :color="statusFilter === opt.value ? 'primary' : undefined"
-                        :variant="statusFilter === opt.value ? 'flat' : 'outlined'"
-                        class="cursor-pointer font-weight-bold"
-                        @click="
-                            statusFilter = opt.value;
-                            fetchContacts();
-                        "
-                    >
-                        {{ opt.label }}
-                        <span v-if="opt.value === 'MOI' && newCount > 0" class="ml-1">({{ newCount }})</span>
-                    </v-chip>
-                </div>
-
-                <div class="d-flex align-center ga-2">
+    <v-container fluid class="admin-module-page font-body">
+        <div class="filter-shell">
+            <AdminFilter title="Bộ lọc" :loading="loading" :is-refreshing="isRefreshing" @refresh="handleRefresh">
+                <v-col cols="12" sm="6" md="5" class="filter-cell">
+                    <div class="filter-field-label">Tìm kiếm</div>
                     <v-text-field
                         v-model="searchKeyword"
-                        density="compact"
+                        placeholder="Tên, SĐT, email, chủ đề..."
                         variant="outlined"
+                        bg-color="white"
+                        density="compact"
                         hide-details
-                        placeholder="Tìm tên, SĐT, email, chủ đề..."
+                        clearable
                         prepend-inner-icon="mdi-magnify"
-                        style="min-width: 260px"
                         @keyup.enter="fetchContacts"
+                        @click:clear="fetchContacts"
                     />
-                    <v-btn color="primary" variant="flat" class="text-none" @click="fetchContacts">Tìm</v-btn>
-                </div>
-            </div>
+                </v-col>
+                <v-col cols="12" sm="4" md="3" class="filter-cell">
+                    <div class="filter-field-label">Trạng thái</div>
+                    <v-select
+                        v-model="statusFilter"
+                        :items="statusOptions"
+                        item-title="title"
+                        item-value="value"
+                        variant="outlined"
+                        bg-color="white"
+                        density="compact"
+                        hide-details
+                        @update:model-value="fetchContacts"
+                    />
+                </v-col>
+            </AdminFilter>
+        </div>
 
-            <v-progress-linear v-if="loading" indeterminate color="primary" class="mb-2" />
-
-            <v-table density="comfortable">
-                <thead>
-                    <tr>
-                        <th scope="col">Khách hàng</th>
-                        <th scope="col">Liên lạc</th>
-                        <th scope="col">Chủ đề & Nội dung</th>
-                        <th scope="col">Thời gian</th>
-                        <th scope="col">Trạng thái</th>
-                        <th scope="col" class="text-right">Thao tác</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    <tr v-if="!loading && items.length === 0">
-                        <td colspan="6" class="text-center py-8 text-medium-emphasis">Chưa có yêu cầu liên hệ nào.</td>
-                    </tr>
-                    <tr v-for="item in items" :key="item.id">
-                        <td class="font-weight-bold">{{ item.ten }}</td>
-                        <td>
-                            <div class="text-body-2">{{ item.sdt || '—' }}</div>
-                            <div class="text-caption text-medium-emphasis">{{ item.email || '—' }}</div>
-                        </td>
-                        <td style="max-width: 340px">
-                            <div class="font-weight-medium text-body-2">{{ item.chuDe }}</div>
-                            <div class="text-caption text-medium-emphasis text-truncate">{{ item.noiDung }}</div>
-                        </td>
-                        <td class="text-caption">{{ formatDate(item.ngayTao) }}</td>
-                        <td>
-                            <v-chip size="small" :color="statusColor(item.trangThaiXuLy)" variant="tonal" class="font-weight-bold">
-                                {{ statusLabel(item.trangThaiXuLy) }}
-                            </v-chip>
-                        </td>
-                        <td class="text-right">
-                            <v-btn size="x-small" variant="text" color="primary" icon="mdi-eye-outline" @click="openDetail(item)" />
+        <AdminTable
+            title="Hộp thư liên hệ khách hàng"
+            :show-add-button="false"
+            :headers="tableHeaders"
+            :items="paginatedItems"
+            :total-count="items.length"
+            :loading="loading"
+            empty-text="Chưa có yêu cầu liên hệ nào."
+        >
+            <template #row="{ item, index }">
+                <tr class="data-row">
+                    <td class="data-cell text-center">{{ (page - 1) * pageSize + index + 1 }}</td>
+                    <td class="data-cell text-left font-weight-medium text-slate-800">{{ item.ten }}</td>
+                    <td class="data-cell text-left">
+                        <div>{{ item.sdt || '—' }}</div>
+                        <div class="text-caption text-slate-500 text-truncate">{{ item.email || '—' }}</div>
+                    </td>
+                    <td class="data-cell text-left">
+                        <div class="font-weight-medium text-slate-800 text-truncate" :title="item.chuDe">{{ item.chuDe }}</div>
+                        <div class="text-caption text-slate-500 text-truncate" :title="item.noiDung">{{ item.noiDung }}</div>
+                    </td>
+                    <td class="data-cell text-center text-caption">{{ formatDate(item.ngayTao) }}</td>
+                    <td class="data-cell text-center">
+                        <span class="status-chip" :class="statusChipClass(item.trangThaiXuLy)">
+                            {{ statusLabel(item.trangThaiXuLy) }}
+                        </span>
+                    </td>
+                    <td class="data-cell action-cell">
+                        <div class="action-controls">
+                            <v-btn icon="mdi-eye-outline" class="action-icon-btn" title="Xem chi tiết" @click="openDetail(item)" />
                             <v-btn
                                 v-if="item.trangThaiXuLy !== 'DA_PHAN_HOI'"
-                                size="x-small"
-                                variant="text"
-                                color="success"
                                 icon="mdi-check-circle-outline"
+                                class="action-icon-btn"
+                                title="Đánh dấu đã phản hồi"
                                 @click="quickUpdateStatus(item, 'DA_PHAN_HOI')"
                             />
-                            <v-btn size="x-small" variant="text" color="error" icon="mdi-delete-outline" @click="deleteContact(item)" />
-                        </td>
-                    </tr>
-                </tbody>
-            </v-table>
-        </v-card>
+                            <v-btn icon="mdi-delete-outline" class="action-icon-btn" title="Xóa" @click="deleteContact(item)" />
+                        </div>
+                    </td>
+                </tr>
+            </template>
+
+            <template #footer>
+                <AdminPagination
+                    v-model="page"
+                    :page-size="pageSize"
+                    :total-pages="totalPages"
+                    :total-elements="items.length"
+                    :current-size="paginatedItems.length"
+                    @update:page-size="
+                        pageSize = $event;
+                        page = 1;
+                    "
+                />
+            </template>
+        </AdminTable>
 
         <v-dialog v-model="detailDialog" max-width="580">
-            <v-card v-if="activeItem" class="rounded-xl pa-6">
+            <v-card v-if="activeItem" class="pa-6">
                 <div class="d-flex justify-space-between align-center mb-4">
                     <h3 class="text-h6 font-weight-bold">Chi tiết yêu cầu liên hệ</h3>
                     <v-btn icon="mdi-close" variant="text" size="small" @click="detailDialog = false" />
@@ -202,7 +229,7 @@ onMounted(() => {
                     v-model="editStatus"
                     label="Trạng thái xử lý"
                     :items="statusOptions.filter((o) => o.value)"
-                    item-title="label"
+                    item-title="title"
                     item-value="value"
                     variant="outlined"
                     density="comfortable"
@@ -210,10 +237,10 @@ onMounted(() => {
                 />
                 <v-textarea v-model="editNote" label="Ghi chú nội bộ / Nội dung đã phản hồi" variant="outlined" rows="3" />
                 <div class="d-flex justify-end ga-2 mt-4">
-                    <v-btn variant="text" class="text-none" @click="detailDialog = false">Đóng</v-btn>
-                    <v-btn color="primary" variant="flat" class="text-none" :loading="saving" @click="saveStatus">Lưu cập nhật</v-btn>
+                    <v-btn class="admin-btn-secondary text-none" @click="detailDialog = false">Đóng</v-btn>
+                    <v-btn class="add-btn-primary text-none" :loading="saving" @click="saveStatus">Lưu cập nhật</v-btn>
                 </div>
             </v-card>
         </v-dialog>
-    </div>
+    </v-container>
 </template>

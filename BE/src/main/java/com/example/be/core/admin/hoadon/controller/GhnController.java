@@ -2,7 +2,7 @@ package com.example.be.core.admin.hoadon.controller;
 
 import com.example.be.infrastructure.client.GhnClient;
 import com.example.be.infrastructure.constants.RoutesConstant;
-import org.springframework.beans.factory.annotation.Autowired;
+import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -10,12 +10,11 @@ import java.util.List;
 import java.util.Map;
 
 @RestController
-@RequestMapping({RoutesConstant.ADMIN + "/ghn", "/api/admin/ghn"})
-@CrossOrigin(origins = "*")
+@RequestMapping({RoutesConstant.ADMIN_GHN, RoutesConstant.COMMON_GHN})
+@RequiredArgsConstructor
 public class GhnController {
 
-    @Autowired
-    private GhnClient ghnClient;
+    private final GhnClient ghnClient;
 
     @GetMapping("/provinces")
     public ResponseEntity<?> getProvinces() {

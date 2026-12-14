@@ -188,7 +188,8 @@ onMounted(() => {
     window.scrollTo(0, 0);
     setSeoMeta({
         title: 'Giới Thiệu | AeroStride',
-        description: 'Khám phá câu chuyện thương hiệu AeroStride, sứ mệnh và hành trình mang đến những đôi giày thể thao đẳng cấp nhất cho người Việt.'
+        description:
+            'Khám phá câu chuyện thương hiệu AeroStride, sứ mệnh và hành trình mang đến những đôi giày thể thao đẳng cấp nhất cho người Việt.'
     });
     void fetchStatsFromApi();
 });
@@ -217,12 +218,7 @@ onMounted(() => {
                     show-arrows="hover"
                     class="about-carousel"
                 >
-                    <v-carousel-item
-                        v-for="(slide, index) in heroSlides"
-                        :key="index"
-                        :src="slide.image"
-                        cover
-                    >
+                    <v-carousel-item v-for="(slide, index) in heroSlides" :key="index" :src="slide.image" cover>
                         <div class="carousel-overlay d-flex align-center">
                             <v-container class="text-center text-white py-12">
                                 <v-chip
@@ -230,7 +226,11 @@ onMounted(() => {
                                     size="small"
                                     rounded="0"
                                     class="font-weight-bold mb-4 tracking-wider"
-                                    style="color: #ffffff !important; border-color: rgba(255, 255, 255, 0.5) !important; background: rgba(58, 56, 53, 0.45);"
+                                    style="
+                                        color: #ffffff !important;
+                                        border-color: rgba(255, 255, 255, 0.5) !important;
+                                        background: rgba(58, 56, 53, 0.45);
+                                    "
                                 >
                                     {{ slide.badge }}
                                 </v-chip>
@@ -257,7 +257,11 @@ onMounted(() => {
                                         size="x-large"
                                         rounded="0"
                                         class="font-weight-bold px-8"
-                                        style="color: #ffffff !important; border-color: rgba(255, 255, 255, 0.7) !important; background: rgba(58, 56, 53, 0.45);"
+                                        style="
+                                            color: #ffffff !important;
+                                            border-color: rgba(255, 255, 255, 0.7) !important;
+                                            background: rgba(58, 56, 53, 0.45);
+                                        "
                                         append-icon="mdi-shopping-outline"
                                         @click="goToProducts"
                                     >
@@ -332,19 +336,27 @@ onMounted(() => {
                                 <v-chip color="primary" variant="tonal" size="small" class="font-weight-bold mb-3">VỀ AEROSTRIDE</v-chip>
                                 <h2 class="text-h3 font-weight-black text-slate-900 mb-6">Chúng Tôi Là Ai?</h2>
                                 <p class="text-body-1 text-slate-700 leading-relaxed mb-4">
-                                    Được khởi nguồn vào năm 2024, <strong>AeroStride</strong> sinh ra từ tình yêu mãnh liệt với các bộ môn thể thao và văn hóa Sneakers năng động. Chúng tôi đặt mục tiêu xóa bỏ mọi lo ngại về hàng giả, hàng nhái bằng việc cung cấp 100% sản phẩm chính hãng với tiêu chuẩn dịch vụ khách hàng cao cấp nhất.
+                                    Được khởi nguồn vào năm 2024, <strong>AeroStride</strong> sinh ra từ tình yêu mãnh liệt với các bộ môn
+                                    thể thao và văn hóa Sneakers năng động. Chúng tôi đặt mục tiêu xóa bỏ mọi lo ngại về hàng giả, hàng nhái
+                                    bằng việc cung cấp 100% sản phẩm chính hãng với tiêu chuẩn dịch vụ khách hàng cao cấp nhất.
                                 </p>
                                 <p class="text-body-1 text-slate-700 leading-relaxed mb-6">
-                                    "Aero" đại diện cho sự nhẹ nhàng, bứt phá không giới hạn, còn "Stride" là từng sải bước tự tin hướng về phía trước. Mỗi đôi giày bạn mua tại AeroStride không chỉ là một phụ kiện thời trang, mà là người bạn đồng hành tin cậy trên từng chặng đường chinh phục mục tiêu cá nhân.
+                                    "Aero" đại diện cho sự nhẹ nhàng, bứt phá không giới hạn, còn "Stride" là từng sải bước tự tin hướng về
+                                    phía trước. Mỗi đôi giày bạn mua tại AeroStride không chỉ là một phụ kiện thời trang, mà là người bạn
+                                    đồng hành tin cậy trên từng chặng đường chinh phục mục tiêu cá nhân.
                                 </p>
                                 <div class="d-flex ga-4">
                                     <div class="border-l-4 border-primary pl-4">
                                         <div class="text-h6 font-weight-black text-primary">SỨ MỆNH</div>
-                                        <div class="text-caption text-slate-600">Truyền cảm hứng và nâng tầm sức khỏe người Việt qua từng bước chạy.</div>
+                                        <div class="text-caption text-slate-600">
+                                            Truyền cảm hứng và nâng tầm sức khỏe người Việt qua từng bước chạy.
+                                        </div>
                                     </div>
                                     <div class="border-l-4 border-secondary pl-4">
                                         <div class="text-h6 font-weight-black text-secondary">TẦM NHÌN</div>
-                                        <div class="text-caption text-slate-600">Trở thành chuỗi bán lẻ giày thể thao công nghệ hàng đầu Đông Nam Á.</div>
+                                        <div class="text-caption text-slate-600">
+                                            Trở thành chuỗi bán lẻ giày thể thao công nghệ hàng đầu Đông Nam Á.
+                                        </div>
                                     </div>
                                 </div>
                             </v-col>
@@ -408,7 +420,9 @@ onMounted(() => {
                         <div class="text-center max-w-700 mx-auto mb-12">
                             <v-chip color="primary" variant="tonal" size="small" class="font-weight-bold mb-3">LỊCH SỬ & TẦM NHÌN</v-chip>
                             <h2 class="text-h3 font-weight-black text-slate-900 mb-3">Hành Trình Phát Triển</h2>
-                            <p class="text-slate-600">Từ những bước đi đầu tiên đến hệ sinh thái giày thể thao chính hãng hàng đầu Việt Nam</p>
+                            <p class="text-slate-600">
+                                Từ những bước đi đầu tiên đến hệ sinh thái giày thể thao chính hãng hàng đầu Việt Nam
+                            </p>
                         </div>
                         <v-row justify="center">
                             <v-col cols="12" lg="11">
@@ -427,22 +441,24 @@ onMounted(() => {
                                             </div>
                                         </template>
 
-                                         <v-card class="timeline-card-premium overflow-hidden border" elevation="0">
+                                        <v-card class="timeline-card-premium overflow-hidden border" elevation="0">
                                             <v-row no-gutters>
                                                 <!-- Image Column -->
                                                 <v-col cols="12" md="4" class="position-relative">
-                                                    <v-img
-                                                        :src="item.image"
-                                                        height="100%"
-                                                        min-height="220"
-                                                        cover
-                                                        class="timeline-img"
-                                                    >
+                                                    <v-img :src="item.image" height="100%" min-height="220" cover class="timeline-img">
                                                         <div class="img-gradient-overlay d-flex flex-column justify-space-between pa-4">
-                                                            <v-chip size="small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-black align-self-start text-white">
+                                                            <v-chip
+                                                                size="small"
+                                                                color="#4a7c59"
+                                                                variant="flat"
+                                                                rounded="0"
+                                                                class="font-weight-black align-self-start text-white"
+                                                            >
                                                                 NĂM {{ item.year }}
                                                             </v-chip>
-                                                            <div class="timeline-stats-badge pa-2.5 text-caption font-weight-bold text-white">
+                                                            <div
+                                                                class="timeline-stats-badge pa-2.5 text-caption font-weight-bold text-white"
+                                                            >
                                                                 <v-icon size="15" class="mr-1" color="#edf5f0">mdi-trophy-outline</v-icon>
                                                                 {{ item.stats }}
                                                             </div>
@@ -454,15 +470,27 @@ onMounted(() => {
                                                 <v-col cols="12" md="8" class="pa-6 d-flex flex-column justify-space-between bg-white">
                                                     <div>
                                                         <div class="d-flex align-center justify-space-between flex-wrap ga-2 mb-2">
-                                                            <span class="text-caption font-weight-bold text-uppercase tracking-wider" style="color: var(--sw-accent)">
+                                                            <span
+                                                                class="text-caption font-weight-bold text-uppercase tracking-wider"
+                                                                style="color: var(--sw-accent)"
+                                                            >
                                                                 {{ item.period }}
                                                             </span>
-                                                            <v-chip size="x-small" variant="flat" rounded="0" style="background: var(--sw-accent-soft); color: var(--sw-accent)" class="font-weight-bold">
+                                                            <v-chip
+                                                                size="x-small"
+                                                                variant="flat"
+                                                                rounded="0"
+                                                                style="background: var(--sw-accent-soft); color: var(--sw-accent)"
+                                                                class="font-weight-bold"
+                                                            >
                                                                 {{ item.badge }}
                                                             </v-chip>
                                                         </div>
 
-                                                        <h3 class="text-h5 font-weight-black mb-3 leading-snug" style="color: var(--sw-title)">
+                                                        <h3
+                                                            class="text-h5 font-weight-black mb-3 leading-snug"
+                                                            style="color: var(--sw-title)"
+                                                        >
                                                             {{ item.title }}
                                                         </h3>
 
@@ -497,22 +525,19 @@ onMounted(() => {
                     <!-- Tab 4: Team (Bố cục 5 cột vừa vặn, không bị kéo ngang) -->
                     <div v-else-if="activeTab === 'team'" class="animate-fade-in">
                         <div class="text-center max-w-700 mx-auto mb-12">
-                            <v-chip color="#4a7c59" variant="tonal" size="small" rounded="0" class="font-weight-bold mb-3">BAN LÃNH ĐẠO</v-chip>
+                            <v-chip color="#4a7c59" variant="tonal" size="small" rounded="0" class="font-weight-bold mb-3"
+                                >BAN LÃNH ĐẠO</v-chip
+                            >
                             <h2 class="text-h3 font-weight-black mb-3" style="color: var(--sw-title)">Đội Ngũ Quản Lý & Lãnh Đạo</h2>
-                            <p style="color: var(--sw-ink-2)">Đội ngũ quản trị viên và lãnh đạo kiến tạo nên trải nghiệm thể thao hàng đầu tại AeroStride</p>
+                            <p style="color: var(--sw-ink-2)">
+                                Đội ngũ quản trị viên và lãnh đạo kiến tạo nên trải nghiệm thể thao hàng đầu tại AeroStride
+                            </p>
                         </div>
 
                         <!-- 5 Balanced Columns Grid -->
                         <div class="team-grid-container">
                             <v-row justify="center" class="ga-y-6">
-                                <v-col
-                                    v-for="(member, idx) in teamMembers"
-                                    :key="idx"
-                                    cols="12"
-                                    sm="6"
-                                    md="4"
-                                    class="team-col-5"
-                                >
+                                <v-col v-for="(member, idx) in teamMembers" :key="idx" cols="12" sm="6" md="4" class="team-col-5">
                                     <v-card
                                         class="team-card-balanced h-100 overflow-hidden border bg-white d-flex flex-column"
                                         elevation="0"
@@ -526,7 +551,13 @@ onMounted(() => {
                                                 </template>
                                             </v-img>
                                             <div class="team-avatar-overlay d-flex align-end pa-3">
-                                                <v-chip size="x-small" color="#4a7c59" variant="flat" rounded="0" class="font-weight-black text-white">
+                                                <v-chip
+                                                    size="x-small"
+                                                    color="#4a7c59"
+                                                    variant="flat"
+                                                    rounded="0"
+                                                    class="font-weight-black text-white"
+                                                >
                                                     QUẢN LÝ #0{{ idx + 1 }}
                                                 </v-chip>
                                             </div>
@@ -534,17 +565,35 @@ onMounted(() => {
 
                                         <v-card-text class="pa-4 d-flex flex-column justify-space-between flex-grow-1">
                                             <div>
-                                                <h3 class="text-subtitle-1 font-weight-black mb-1 leading-snug" style="color: var(--sw-title)">{{ member.name }}</h3>
-                                                <div class="text-caption font-weight-bold mb-2 line-clamp-1" style="color: var(--sw-accent)">{{ member.role }}</div>
-                                                <p class="text-caption italic line-clamp-3 mb-0" style="color: var(--sw-ink-2)">"{{ member.quote }}"</p>
+                                                <h3
+                                                    class="text-subtitle-1 font-weight-black mb-1 leading-snug"
+                                                    style="color: var(--sw-title)"
+                                                >
+                                                    {{ member.name }}
+                                                </h3>
+                                                <div
+                                                    class="text-caption font-weight-bold mb-2 line-clamp-1"
+                                                    style="color: var(--sw-accent)"
+                                                >
+                                                    {{ member.role }}
+                                                </div>
+                                                <p class="text-caption italic line-clamp-3 mb-0" style="color: var(--sw-ink-2)">
+                                                    "{{ member.quote }}"
+                                                </p>
                                             </div>
 
-                                            <div v-if="member.email || member.sdt" class="mt-3 pt-2 border-t text-caption d-flex flex-column ga-1" style="color: var(--sw-muted)">
-                                                <span v-if="member.email" class="text-truncate d-flex align-center" style="font-size: 11px;">
-                                                    <v-icon size="12" class="mr-1" color="#4a7c59">mdi-email-outline</v-icon>{{ member.email }}
+                                            <div
+                                                v-if="member.email || member.sdt"
+                                                class="mt-3 pt-2 border-t text-caption d-flex flex-column ga-1"
+                                                style="color: var(--sw-muted)"
+                                            >
+                                                <span v-if="member.email" class="text-truncate d-flex align-center" style="font-size: 11px">
+                                                    <v-icon size="12" class="mr-1" color="#4a7c59">mdi-email-outline</v-icon
+                                                    >{{ member.email }}
                                                 </span>
-                                                <span v-if="member.sdt" class="d-flex align-center" style="font-size: 11px;">
-                                                    <v-icon size="12" class="mr-1" color="#4a7c59">mdi-phone-outline</v-icon>{{ member.sdt }}
+                                                <span v-if="member.sdt" class="d-flex align-center" style="font-size: 11px">
+                                                    <v-icon size="12" class="mr-1" color="#4a7c59">mdi-phone-outline</v-icon
+                                                    >{{ member.sdt }}
                                                 </span>
                                             </div>
                                         </v-card-text>
@@ -584,7 +633,9 @@ onMounted(() => {
             <section class="py-16 bg-white text-center border-t">
                 <v-container class="max-w-700">
                     <h2 class="text-h4 font-weight-black mb-4" style="color: var(--sw-title)">Sẵn Sàng Trải Nghiệm Cùng AeroStride?</h2>
-                    <p class="text-body-1 mb-8" style="color: var(--sw-ink-2)">Khám phá hàng ngàn mẫu giày thể thao đỉnh cao đến từ Nike, Adidas, Puma, Mizuno ngay hôm nay!</p>
+                    <p class="text-body-1 mb-8" style="color: var(--sw-ink-2)">
+                        Khám phá hàng ngàn mẫu giày thể thao đỉnh cao đến từ Nike, Adidas, Puma, Mizuno ngay hôm nay!
+                    </p>
                     <v-btn
                         color="#4a7c59"
                         variant="flat"
@@ -705,7 +756,9 @@ onMounted(() => {
 
 .hover-lift {
     border-radius: 2px !important;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
     &:hover {
         transform: translateY(-4px);
         border-color: var(--sw-accent) !important;
@@ -742,7 +795,9 @@ onMounted(() => {
     background: #ffffff;
     border: 1px solid var(--sw-border);
     border-radius: 2px !important;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
     &:hover {
         transform: translateY(-4px);
@@ -787,7 +842,9 @@ onMounted(() => {
 
 .team-card-balanced {
     border-radius: 2px !important;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
     &:hover {
         transform: translateY(-4px);

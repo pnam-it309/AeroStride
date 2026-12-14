@@ -1,5 +1,5 @@
 <script setup>
-import { ref, computed, onMounted } from 'vue';
+import { ref, computed, onMounted, onActivated, onDeactivated, onBeforeUnmount } from 'vue';
 import { AdminBreadcrumbs, AdminFilter, AdminTable, AdminPagination } from '@/components/common';
 import AppDatePicker from '@/components/common/AppDatePicker.vue';
 import { formatCurrency, formatNumber } from '@/utils/formatters';
@@ -12,7 +12,18 @@ import apexchart from 'vue3-apexcharts';
 
 const toastStore = useToastStore();
 const loading = ref(true);
+const isChartsVisible = ref(true);
 const lowStockAlerts = ref([]);
+
+onActivated(() => {
+    isChartsVisible.value = true;
+});
+onDeactivated(() => {
+    isChartsVisible.value = false;
+});
+onBeforeUnmount(() => {
+    isChartsVisible.value = false;
+});
 
 const fetchLowStockAlerts = async () => {
     try {
@@ -789,9 +800,8 @@ const loadStatistics = async () => {
                     doanhThuDaHuy: overview.doanhThuDaHuy || 0
                 };
 
-                const effectiveTopProducts = (overview.topSanPhamBanChay && overview.topSanPhamBanChay.length > 0)
-                    ? overview.topSanPhamBanChay
-                    : [];
+                const effectiveTopProducts =
+                    overview.topSanPhamBanChay && overview.topSanPhamBanChay.length > 0 ? overview.topSanPhamBanChay : [];
 
                 if (effectiveTopProducts.length > 0) {
                     topProducts.value = effectiveTopProducts.map((item) => ({
@@ -806,9 +816,10 @@ const loadStatistics = async () => {
                     topProducts.value = [];
                 }
 
-                const effectiveBrandShares = (Array.isArray(overview.tyTrongTheoThuongHieu) && overview.tyTrongTheoThuongHieu.length > 0)
-                    ? overview.tyTrongTheoThuongHieu
-                    : [];
+                const effectiveBrandShares =
+                    Array.isArray(overview.tyTrongTheoThuongHieu) && overview.tyTrongTheoThuongHieu.length > 0
+                        ? overview.tyTrongTheoThuongHieu
+                        : [];
 
                 const brandShares = effectiveBrandShares
                     .map((item) => ({
@@ -825,9 +836,7 @@ const loadStatistics = async () => {
                 donutChartKey.value += 1;
                 statusBarChartKey.value += 1;
 
-                const effectiveCustomers = (overview.topKhachHang && overview.topKhachHang.length > 0)
-                    ? overview.topKhachHang
-                    : [];
+                const effectiveCustomers = overview.topKhachHang && overview.topKhachHang.length > 0 ? overview.topKhachHang : [];
 
                 if (effectiveCustomers.length > 0) {
                     customerPurchaseStats.value = effectiveCustomers.map((item) => ({
@@ -841,9 +850,7 @@ const loadStatistics = async () => {
                     customerPurchaseStats.value = [];
                 }
 
-                const effectiveEmployees = (overview.topNhanVien && overview.topNhanVien.length > 0)
-                    ? overview.topNhanVien
-                    : [];
+                const effectiveEmployees = overview.topNhanVien && overview.topNhanVien.length > 0 ? overview.topNhanVien : [];
 
                 if (effectiveEmployees.length > 0) {
                     employeePurchaseStats.value = effectiveEmployees.map((item) => ({
@@ -903,7 +910,10 @@ const loadStatistics = async () => {
             };
 
             // Cập nhật biểu đồ Area
-            const maxMonthlyCustomers = safeMax(months.map((m) => m.customers), 0);
+            const maxMonthlyCustomers = safeMax(
+                months.map((m) => m.customers),
+                0
+            );
             if (areaChartOptions.value.yaxis && areaChartOptions.value.yaxis[1]) {
                 areaChartOptions.value.yaxis[1].max = maxMonthlyCustomers > 100 ? undefined : 100;
             }
@@ -1283,13 +1293,7 @@ onMounted(async () => {
         />
 
         <!-- Low-Stock Alert Banner (<= 5 đôi) -->
-        <v-alert
-            v-if="lowStockAlerts.length > 0"
-            type="warning"
-            variant="tonal"
-            class="mt-4 rounded-xl"
-            prominent
-        >
+        <v-alert v-if="lowStockAlerts.length > 0" type="warning" variant="tonal" class="mt-4 rounded-xl" prominent>
             <div class="d-flex flex-wrap align-center justify-space-between ga-3">
                 <div>
                     <div class="font-weight-bold text-subtitle-2">
@@ -1348,12 +1352,12 @@ onMounted(async () => {
                         variant="flat"
                         class="stats-export-btn px-5 ml-2 font-weight-medium"
                         height="40"
-                        style="background-color: #107c41 !important; color: #ffffff !important;"
+                        style="background-color: #107c41 !important; color: #ffffff !important"
                         :loading="exporting"
                         @click="exportExcelStatistics"
                     >
-                        <v-icon start size="18" color="white" style="color: #ffffff !important;">mdi-microsoft-excel</v-icon>
-                        <span style="color: #ffffff !important; font-weight: 600;">Xuất báo cáo Excel</span>
+                        <v-icon start size="18" color="white" style="color: #ffffff !important">mdi-microsoft-excel</v-icon>
+                        <span style="color: #ffffff !important; font-weight: 600">Xuất báo cáo Excel</span>
                     </v-btn>
                 </div>
             </div>
@@ -1385,7 +1389,14 @@ onMounted(async () => {
                         <div v-if="loading" class="panel-loader panel-loader-tall">
                             <v-progress-circular indeterminate color="primary" />
                         </div>
-                        <apexchart v-else :key="startHourlyChartKey" type="line" height="280" :options="startHourlyChartOptions" :series="startHourlyChartSeries" />
+                        <apexchart
+                            v-else-if="isChartsVisible"
+                            :key="startHourlyChartKey"
+                            type="line"
+                            height="280"
+                            :options="startHourlyChartOptions"
+                            :series="startHourlyChartSeries"
+                        />
                     </div>
                 </section>
 
@@ -1413,7 +1424,14 @@ onMounted(async () => {
                         <div v-if="loading" class="panel-loader panel-loader-tall">
                             <v-progress-circular indeterminate color="primary" />
                         </div>
-                        <apexchart v-else :key="endHourlyChartKey" type="line" height="280" :options="endHourlyChartOptions" :series="endHourlyChartSeries" />
+                        <apexchart
+                            v-else-if="isChartsVisible"
+                            :key="endHourlyChartKey"
+                            type="line"
+                            height="280"
+                            :options="endHourlyChartOptions"
+                            :series="endHourlyChartSeries"
+                        />
                     </div>
                 </section>
             </div>
@@ -1439,7 +1457,14 @@ onMounted(async () => {
                         <div v-if="loading" class="panel-loader panel-loader-tall">
                             <v-progress-circular indeterminate color="primary" />
                         </div>
-                        <apexchart v-else :key="areaChartKey" type="line" height="310" :options="areaChartOptions" :series="areaChartSeries" />
+                        <apexchart
+                            v-else-if="isChartsVisible"
+                            :key="areaChartKey"
+                            type="line"
+                            height="310"
+                            :options="areaChartOptions"
+                            :series="areaChartSeries"
+                        />
                     </div>
                 </section>
 
@@ -1465,6 +1490,7 @@ onMounted(async () => {
                                 </article>
                             </div>
                             <apexchart
+                                v-if="isChartsVisible"
                                 :key="statusBarChartKey"
                                 class="status-bar-chart"
                                 type="bar"
@@ -1488,18 +1514,24 @@ onMounted(async () => {
                     <div v-if="loading" class="panel-loader">
                         <v-progress-circular indeterminate color="primary" />
                     </div>
-                    <div v-else-if="!hasValidDonutData" class="d-flex flex-column align-center justify-center py-10 px-4 w-100 animate-fade-in text-center">
+                    <div
+                        v-else-if="!hasValidDonutData"
+                        class="d-flex flex-column align-center justify-center py-10 px-4 w-100 animate-fade-in text-center"
+                    >
                         <div
                             class="empty-state-icon-box d-flex align-center justify-center rounded-circle mb-3 mx-auto"
                             style="width: 56px; height: 56px; background: rgba(241, 245, 249, 0.8); border: 1.5px dashed #cbd5e1"
                         >
                             <v-icon icon="mdi-chart-donut" size="26" style="color: #94a3b8 !important" />
                         </div>
-                        <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px">Không có dữ liệu trong thời gian này</span>
+                        <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px"
+                            >Không có dữ liệu trong thời gian này</span
+                        >
                     </div>
                     <div v-else class="category-chart-body">
                         <div class="category-donut-wrap">
                             <apexchart
+                                v-if="isChartsVisible"
                                 :key="donutChartKey"
                                 type="donut"
                                 height="330"
@@ -1524,14 +1556,19 @@ onMounted(async () => {
                         <v-progress-circular indeterminate color="primary" />
                     </div>
                     <div v-else class="cust-stats-table-container">
-                        <div v-if="revenueCycles.length === 0" class="d-flex flex-column align-center justify-center py-8 px-4 w-100 animate-fade-in text-center">
+                        <div
+                            v-if="revenueCycles.length === 0"
+                            class="d-flex flex-column align-center justify-center py-8 px-4 w-100 animate-fade-in text-center"
+                        >
                             <div
                                 class="empty-state-icon-box d-flex align-center justify-center rounded-circle mb-3 mx-auto"
                                 style="width: 56px; height: 56px; background: rgba(241, 245, 249, 0.8); border: 1.5px dashed #cbd5e1"
                             >
                                 <v-icon icon="mdi-calendar-remove-outline" size="26" style="color: #94a3b8 !important" />
                             </div>
-                            <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px">Không có dữ liệu chu kỳ doanh thu</span>
+                            <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px"
+                                >Không có dữ liệu chu kỳ doanh thu</span
+                            >
                         </div>
                         <table v-else class="cust-stats-table">
                             <thead>
@@ -1573,14 +1610,19 @@ onMounted(async () => {
                         <v-progress-circular indeterminate color="primary" />
                     </div>
                     <div v-else class="cust-stats-table-container">
-                        <div v-if="customerPurchaseStats.length === 0" class="d-flex flex-column align-center justify-center py-8 px-4 w-100 animate-fade-in text-center">
+                        <div
+                            v-if="customerPurchaseStats.length === 0"
+                            class="d-flex flex-column align-center justify-center py-8 px-4 w-100 animate-fade-in text-center"
+                        >
                             <div
                                 class="empty-state-icon-box d-flex align-center justify-center rounded-circle mb-3 mx-auto"
                                 style="width: 56px; height: 56px; background: rgba(241, 245, 249, 0.8); border: 1.5px dashed #cbd5e1"
                             >
                                 <v-icon icon="mdi-account-off-outline" size="26" style="color: #94a3b8 !important" />
                             </div>
-                            <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px">Không có dữ liệu của khách hàng nào</span>
+                            <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px"
+                                >Không có dữ liệu của khách hàng nào</span
+                            >
                         </div>
                         <table v-else class="cust-stats-table">
                             <thead>
@@ -1634,14 +1676,19 @@ onMounted(async () => {
                         <v-progress-circular indeterminate color="primary" />
                     </div>
                     <div v-else class="cust-stats-table-container">
-                        <div v-if="employeePurchaseStats.length === 0" class="d-flex flex-column align-center justify-center py-8 px-4 w-100 animate-fade-in text-center">
+                        <div
+                            v-if="employeePurchaseStats.length === 0"
+                            class="d-flex flex-column align-center justify-center py-8 px-4 w-100 animate-fade-in text-center"
+                        >
                             <div
                                 class="empty-state-icon-box d-flex align-center justify-center rounded-circle mb-3 mx-auto"
                                 style="width: 56px; height: 56px; background: rgba(241, 245, 249, 0.8); border: 1.5px dashed #cbd5e1"
                             >
                                 <v-icon icon="mdi-account-tie-voice-off-outline" size="26" style="color: #94a3b8 !important" />
                             </div>
-                            <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px">Không có dữ liệu của nhân viên nào</span>
+                            <span class="text-slate-600 font-weight-medium" style="font-size: 13.5px"
+                                >Không có dữ liệu của nhân viên nào</span
+                            >
                         </div>
                         <table v-else class="cust-stats-table">
                             <thead>
@@ -1697,7 +1744,10 @@ onMounted(async () => {
                     <div class="product-stats-title">
                         <v-icon color="#e11d48" size="17">mdi-cube-outline</v-icon>
                         <h2>Thống kê sản phẩm</h2>
-                        <span v-if="isFallbackYearData" class="text-caption text-amber-800 bg-amber-50 border border-amber-200 rounded-pill px-2 py-0.5 ml-2 font-weight-medium">
+                        <span
+                            v-if="isFallbackYearData"
+                            class="text-caption text-amber-800 bg-amber-50 border border-amber-200 rounded-pill px-2 py-0.5 ml-2 font-weight-medium"
+                        >
                             (Dữ liệu năm {{ selectedYear }})
                         </span>
                     </div>
@@ -1707,7 +1757,9 @@ onMounted(async () => {
                     <v-progress-circular indeterminate color="primary" />
                 </div>
                 <div v-else class="product-table-section">
-                    <div class="product-filter-bar d-flex flex-wrap align-center justify-space-between ga-3 mb-4 pa-2 bg-slate-50 rounded-lg border">
+                    <div
+                        class="product-filter-bar d-flex flex-wrap align-center justify-space-between ga-3 mb-4 pa-2 bg-slate-50 rounded-lg border"
+                    >
                         <div class="d-flex align-center ga-3 flex-grow-1" style="max-width: 680px">
                             <v-text-field
                                 v-model="productSearchKeyword"
@@ -1725,10 +1777,7 @@ onMounted(async () => {
 
                             <v-select
                                 v-model="productBrandId"
-                                :items="[
-                                    { title: 'Tất cả thương hiệu', value: null },
-                                    ...brandOptions
-                                ]"
+                                :items="[{ title: 'Tất cả thương hiệu', value: null }, ...brandOptions]"
                                 density="compact"
                                 variant="outlined"
                                 hide-details
@@ -1736,7 +1785,12 @@ onMounted(async () => {
                                 placeholder="Thương hiệu"
                                 class="compact-input"
                                 style="min-width: 200px; max-width: 240px"
-                                @update:model-value="() => { productPage = 1; fetchProductStats(); }"
+                                @update:model-value="
+                                    () => {
+                                        productPage = 1;
+                                        fetchProductStats();
+                                    }
+                                "
                             ></v-select>
                         </div>
                         <div class="d-flex align-center ga-2 flex-wrap">
@@ -1778,26 +1832,70 @@ onMounted(async () => {
                                 <th scope="col" class="header-cell text-center" style="width: 120px">Thương hiệu</th>
                                 <th scope="col" class="header-cell text-center" style="width: 110px">Màu sắc</th>
                                 <th scope="col" class="header-cell text-center" style="width: 90px">Kích thước</th>
-                                <th scope="col" class="header-cell text-center cursor-pointer select-none" style="width: 120px" @click="toggleSoldSort">
+                                <th
+                                    scope="col"
+                                    class="header-cell text-center cursor-pointer select-none"
+                                    style="width: 120px"
+                                    @click="toggleSoldSort"
+                                >
                                     <div class="d-inline-flex align-center justify-center ga-1 font-weight-bold">
                                         <span>Đã bán</span>
-                                        <v-icon size="16" :color="(!productSortBy || productSortBy === 'bestSelling' || productSortBy === 'slowSelling') ? 'primary' : 'slate-400'">
-                                            {{ productSortBy === 'slowSelling' ? 'mdi-sort-numeric-ascending' : (productSortBy === 'bestSelling' ? 'mdi-sort-numeric-descending' : 'mdi-swap-vertical') }}
+                                        <v-icon
+                                            size="16"
+                                            :color="
+                                                !productSortBy || productSortBy === 'bestSelling' || productSortBy === 'slowSelling'
+                                                    ? 'primary'
+                                                    : 'slate-400'
+                                            "
+                                        >
+                                            {{
+                                                productSortBy === 'slowSelling'
+                                                    ? 'mdi-sort-numeric-ascending'
+                                                    : productSortBy === 'bestSelling'
+                                                      ? 'mdi-sort-numeric-descending'
+                                                      : 'mdi-swap-vertical'
+                                            }}
                                         </v-icon>
                                     </div>
                                     <v-tooltip activator="parent" location="top">
-                                        {{ productSortBy === 'bestSelling' ? 'Sắp xếp: Đã bán cao nhất (Bấm để đổi sang thấp nhất)' : (productSortBy === 'slowSelling' ? 'Sắp xếp: Đã bán thấp nhất (Bấm để đổi sang cao nhất)' : 'Bấm để sắp xếp theo Đã bán') }}
+                                        {{
+                                            productSortBy === 'bestSelling'
+                                                ? 'Sắp xếp: Đã bán cao nhất (Bấm để đổi sang thấp nhất)'
+                                                : productSortBy === 'slowSelling'
+                                                  ? 'Sắp xếp: Đã bán thấp nhất (Bấm để đổi sang cao nhất)'
+                                                  : 'Bấm để sắp xếp theo Đã bán'
+                                        }}
                                     </v-tooltip>
                                 </th>
-                                <th scope="col" class="header-cell text-center cursor-pointer select-none" style="width: 140px" @click="toggleRevenueSort">
+                                <th
+                                    scope="col"
+                                    class="header-cell text-center cursor-pointer select-none"
+                                    style="width: 140px"
+                                    @click="toggleRevenueSort"
+                                >
                                     <div class="d-inline-flex align-center justify-center ga-1 font-weight-bold">
                                         <span>Doanh thu</span>
-                                        <v-icon size="16" :color="productSortBy && productSortBy.startsWith('revenue') ? 'primary' : 'slate-400'">
-                                            {{ productSortBy === 'revenueAsc' ? 'mdi-sort-numeric-ascending' : (productSortBy === 'revenueDesc' ? 'mdi-sort-numeric-descending' : 'mdi-swap-vertical') }}
+                                        <v-icon
+                                            size="16"
+                                            :color="productSortBy && productSortBy.startsWith('revenue') ? 'primary' : 'slate-400'"
+                                        >
+                                            {{
+                                                productSortBy === 'revenueAsc'
+                                                    ? 'mdi-sort-numeric-ascending'
+                                                    : productSortBy === 'revenueDesc'
+                                                      ? 'mdi-sort-numeric-descending'
+                                                      : 'mdi-swap-vertical'
+                                            }}
                                         </v-icon>
                                     </div>
                                     <v-tooltip activator="parent" location="top">
-                                        {{ productSortBy === 'revenueDesc' ? 'Sắp xếp: Doanh thu cao nhất (Bấm để đổi sang thấp nhất)' : (productSortBy === 'revenueAsc' ? 'Sắp xếp: Doanh thu thấp nhất (Bấm để đổi sang cao nhất)' : 'Bấm để sắp xếp theo Doanh thu') }}
+                                        {{
+                                            productSortBy === 'revenueDesc'
+                                                ? 'Sắp xếp: Doanh thu cao nhất (Bấm để đổi sang thấp nhất)'
+                                                : productSortBy === 'revenueAsc'
+                                                  ? 'Sắp xếp: Doanh thu thấp nhất (Bấm để đổi sang cao nhất)'
+                                                  : 'Bấm để sắp xếp theo Doanh thu'
+                                        }}
                                     </v-tooltip>
                                 </th>
                             </tr>
@@ -1805,13 +1903,27 @@ onMounted(async () => {
 
                         <template #row="{ item, index }">
                             <tr class="data-row" :key="`${item.maSku || item.maSanPham}-${index}`">
-                                <td class="data-cell text-center font-weight-medium text-slate-500">{{ (productPage - 1) * productPageSize + index + 1 }}</td>
+                                <td class="data-cell text-center font-weight-medium text-slate-500">
+                                    {{ (productPage - 1) * productPageSize + index + 1 }}
+                                </td>
                                 <td class="data-cell text-center font-mono font-weight-bold text-primary">{{ item.maSanPham || '--' }}</td>
-                                <td class="data-cell text-center font-mono font-weight-semibold text-slate-700" style="white-space: nowrap; min-width: 170px">{{ item.maSku || '--' }}</td>
+                                <td
+                                    class="data-cell text-center font-mono font-weight-semibold text-slate-700"
+                                    style="white-space: nowrap; min-width: 170px"
+                                >
+                                    {{ item.maSku || '--' }}
+                                </td>
                                 <td class="data-cell text-left" style="max-width: 240px">
                                     <div class="product-name-cell" style="justify-content: flex-start; text-align: left; max-width: 230px">
-                                        <span class="font-weight-medium text-truncate d-block" style="color: #1e293b; max-width: 220px" :title="item.name">{{ item.name }}</span>
-                                        <small style="color: #64748b; font-size: 11px">{{ isFallbackYearData ? 'Dữ liệu năm ' + selectedYear : 'Thời gian chọn' }}</small>
+                                        <span
+                                            class="font-weight-medium text-truncate d-block"
+                                            style="color: #1e293b; max-width: 220px"
+                                            :title="item.name"
+                                            >{{ item.name }}</span
+                                        >
+                                        <small style="color: #64748b; font-size: 11px">{{
+                                            isFallbackYearData ? 'Dữ liệu năm ' + selectedYear : 'Thời gian chọn'
+                                        }}</small>
                                     </div>
                                 </td>
                                 <td class="data-cell text-center">
@@ -1841,8 +1953,12 @@ onMounted(async () => {
                                         {{ item.kichThuoc || '--' }}
                                     </v-chip>
                                 </td>
-                                <td class="data-cell text-center font-weight-bold" style="color: #1e293b">{{ formatNumber(item.quantity) }}</td>
-                                <td class="data-cell text-center font-weight-bold" style="color: #e11d48">{{ formatCurrency(item.revenue) }}</td>
+                                <td class="data-cell text-center font-weight-bold" style="color: #1e293b">
+                                    {{ formatNumber(item.quantity) }}
+                                </td>
+                                <td class="data-cell text-center font-weight-bold" style="color: #e11d48">
+                                    {{ formatCurrency(item.revenue) }}
+                                </td>
                             </tr>
                         </template>
 
@@ -1871,4 +1987,3 @@ onMounted(async () => {
     color: #ffffff !important;
 }
 </style>
-

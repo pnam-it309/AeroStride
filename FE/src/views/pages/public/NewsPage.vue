@@ -9,6 +9,7 @@ import LogoClient from '@/layouts/full/logo/LogoClient.vue';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
 import { dichVuTinTuc } from '@/services/public/dichVuTinTuc';
+import { sanitizeHtml } from '@/utils/htmlSanitizer';
 
 const { setSeoMeta } = useSeoMeta();
 const router = useRouter();
@@ -48,7 +49,8 @@ const fetchNewsFromApi = async () => {
 const filteredNews = computed(() => {
     return newsList.value.filter((n) => {
         const matchCat = activeCategory.value === 'Tất cả' || n.category === activeCategory.value;
-        const matchKeyword = !searchKeyword.value.trim() ||
+        const matchKeyword =
+            !searchKeyword.value.trim() ||
             n.title.toLowerCase().includes(searchKeyword.value.toLowerCase()) ||
             n.excerpt.toLowerCase().includes(searchKeyword.value.toLowerCase());
         return matchCat && matchKeyword;
@@ -157,7 +159,15 @@ onMounted(() => {
                     <v-icon size="64" color="grey-lighten-1" class="mb-4">mdi-text-search-line</v-icon>
                     <h3 class="text-h6 font-weight-bold text-slate-700 mb-2">Không tìm thấy bài viết phù hợp</h3>
                     <p class="text-slate-500 text-body-2 mb-6">Thử thay đổi từ khóa hoặc chọn chuyên mục khác</p>
-                    <v-btn color="primary" variant="outlined" rounded="pill" @click="searchKeyword = ''; activeCategory = 'Tất cả'">
+                    <v-btn
+                        color="primary"
+                        variant="outlined"
+                        rounded="pill"
+                        @click="
+                            searchKeyword = '';
+                            activeCategory = 'Tất cả';
+                        "
+                    >
                         Đặt lại bộ lọc
                     </v-btn>
                 </div>
@@ -174,10 +184,14 @@ onMounted(() => {
                         </v-col>
                         <v-col cols="12" md="5" class="d-flex flex-column justify-center pa-8 pa-md-10 bg-white">
                             <div class="d-flex align-center ga-2 mb-3">
-                                <v-chip color="primary" size="small" class="font-weight-bold text-white">{{ filteredNews[0].category }}</v-chip>
+                                <v-chip color="primary" size="small" class="font-weight-bold text-white">{{
+                                    filteredNews[0].category
+                                }}</v-chip>
                                 <span class="text-caption text-slate-500">&bull; {{ filteredNews[0].date }}</span>
                             </div>
-                            <h2 class="text-h4 font-weight-black text-slate-900 mb-4 line-clamp-2 title-hover">{{ filteredNews[0].title }}</h2>
+                            <h2 class="text-h4 font-weight-black text-slate-900 mb-4 line-clamp-2 title-hover">
+                                {{ filteredNews[0].title }}
+                            </h2>
                             <p class="text-body-1 text-slate-600 mb-6 line-clamp-3">{{ filteredNews[0].excerpt }}</p>
                             <div class="d-flex align-center justify-space-between mt-auto">
                                 <span class="text-caption font-weight-bold text-slate-700">Tác giả: {{ filteredNews[0].author }}</span>
@@ -192,7 +206,7 @@ onMounted(() => {
                 <!-- News Grid -->
                 <v-row v-if="filteredNews.length > 0">
                     <v-col
-                        v-for="news in (activeCategory === 'Tất cả' && !searchKeyword ? filteredNews.slice(1) : filteredNews)"
+                        v-for="news in activeCategory === 'Tất cả' && !searchKeyword ? filteredNews.slice(1) : filteredNews"
                         :key="news.id"
                         cols="12"
                         sm="6"
@@ -204,7 +218,9 @@ onMounted(() => {
                         >
                             <div class="image-wrapper">
                                 <v-img :src="news.image" height="220" cover class="news-img"></v-img>
-                                <v-chip color="primary" size="small" class="category-chip shadow-sm text-white font-weight-bold">{{ news.category }}</v-chip>
+                                <v-chip color="primary" size="small" class="category-chip shadow-sm text-white font-weight-bold">{{
+                                    news.category
+                                }}</v-chip>
                             </div>
                             <v-card-text class="d-flex flex-column flex-grow-1 pa-5">
                                 <div class="text-caption text-slate-400 mb-2 d-flex align-center justify-space-between">
@@ -234,7 +250,9 @@ onMounted(() => {
             <v-card v-if="selectedArticle" style="border-radius: 2px" class="overflow-hidden">
                 <v-card-title class="modal-news-header d-flex align-center justify-space-between px-6 py-4">
                     <div class="d-flex align-center ga-2">
-                        <v-chip color="#4a7c59" variant="flat" size="small" rounded="0" class="font-weight-bold text-white">{{ selectedArticle.category }}</v-chip>
+                        <v-chip color="#4a7c59" variant="flat" size="small" rounded="0" class="font-weight-bold text-white">{{
+                            selectedArticle.category
+                        }}</v-chip>
                         <span class="text-caption" style="color: var(--sw-muted)">{{ selectedArticle.date }}</span>
                     </div>
                     <v-btn icon variant="text" size="small" class="modal-close-btn" @click="showDetailModal = false">
@@ -268,13 +286,11 @@ onMounted(() => {
 
                     <v-img :src="selectedArticle.image" height="360" cover class="rounded-xl mb-6 shadow-sm"></v-img>
 
-                    <div class="article-body text-slate-800 leading-relaxed mb-8" v-html="selectedArticle.content"></div>
+                    <div class="article-body text-slate-800 leading-relaxed mb-8" v-html="sanitizeHtml(selectedArticle.content)"></div>
 
                     <!-- Comments Section -->
                     <div class="comments-section border-t pt-6">
-                        <h3 class="text-h6 font-weight-bold text-slate-900 mb-4">
-                            Bình luận ({{ selectedArticle.comments.length }})
-                        </h3>
+                        <h3 class="text-h6 font-weight-bold text-slate-900 mb-4">Bình luận ({{ selectedArticle.comments.length }})</h3>
 
                         <div v-if="selectedArticle.comments.length > 0" class="mb-6">
                             <div v-for="(c, idx) in selectedArticle.comments" :key="idx" class="bg-grey-lighten-5 pa-4 rounded-lg mb-3">
@@ -411,7 +427,9 @@ onMounted(() => {
     border: 1px solid var(--sw-border) !important;
     border-radius: 2px !important;
     box-shadow: none !important;
-    transition: transform 0.2s ease, border-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        border-color 0.2s ease;
     &:hover {
         transform: translateY(-4px);
         border-color: var(--sw-accent) !important;

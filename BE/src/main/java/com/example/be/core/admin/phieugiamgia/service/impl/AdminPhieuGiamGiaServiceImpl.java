@@ -97,8 +97,7 @@ public class AdminPhieuGiamGiaServiceImpl implements AdminPhieuGiamGiaService {
         final Long finalTuNgay = tuNgayLong;
         final Long finalDenNgay = denNgayLong;
 
-        Specification<PhieuGiamGia> spec = Specification
-                .where(AdminPhieuGiamGiaSpecification.keywordLike(req.getKeyword()))
+        Specification<PhieuGiamGia> spec = AdminPhieuGiamGiaSpecification.keywordLike(req.getKeyword())
                 .and(AdminPhieuGiamGiaSpecification.hasLoaiPhieu(req.getLoaiPhieu()))
                 .and(AdminPhieuGiamGiaSpecification.hasHinhThuc(req.getHinhThuc()))
                 .and(AdminPhieuGiamGiaSpecification.hasTrangThai(req.getTrangThai()))

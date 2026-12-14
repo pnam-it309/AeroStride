@@ -1,7 +1,7 @@
 .thong-ke-container {
     height: 100%;
     overflow-y: auto !important;
-    background: #f6f7fb;
+    background: var(--admin-bg, #f1f5f9);
 
     input,
     .v-field__input,
@@ -30,9 +30,9 @@
 .stats-toolbar,
 .kpi-card,
 .stats-panel {
-    border: 1px solid #e4e8f0;
-    background: #ffffff;
-    box-shadow: 0 14px 35px rgba(15, 23, 42, 0.06);
+    border: 1px solid var(--admin-border, #e2e8f0);
+    background: var(--admin-surface, #ffffff);
+    box-shadow: var(--admin-shadow-card, 0 1px 2px rgba(15, 23, 42, 0.04));
 }
 
 .stats-toolbar {

@@ -36,11 +36,7 @@ const navigateCrumb = (to) => {
                 <span class="sw-crumb-link" @click="navigateCrumb(PATH.LANDING)">Trang chủ</span>
                 <template v-for="(crumb, idx) in breadcrumbs" :key="idx">
                     <span class="sw-crumb-sep">/</span>
-                    <span
-                        v-if="crumb.to && idx < breadcrumbs.length - 1"
-                        class="sw-crumb-link"
-                        @click="navigateCrumb(crumb.to)"
-                    >
+                    <span v-if="crumb.to && idx < breadcrumbs.length - 1" class="sw-crumb-link" @click="navigateCrumb(crumb.to)">
                         {{ crumb.label }}
                     </span>
                     <span v-else class="sw-crumb-active">{{ crumb.label }}</span>

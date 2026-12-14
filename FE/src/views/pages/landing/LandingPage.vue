@@ -48,8 +48,16 @@ const toastStore = useToastStore();
 const { activeSection, handleLogout, handlePreloaderFinish, isLoading, isLoggedIn, LANDING_SECTIONS, isSectionWarm, mouseX, mouseY } =
     useLandingPage();
 
-const { heroProduct, isCatalogLoading, howProducts, topVariantsByQty, problemProducts, landingProducts, featuredVariants, discountedVariants } =
-    useLandingCatalog(activeSection);
+const {
+    heroProduct,
+    isCatalogLoading,
+    howProducts,
+    topVariantsByQty,
+    problemProducts,
+    landingProducts,
+    featuredVariants,
+    discountedVariants
+} = useLandingCatalog(activeSection);
 
 // SEO Setup
 const { setSeoMeta } = useSeoMeta();
@@ -309,7 +317,8 @@ onMounted(async () => {
                             </h1>
 
                             <p class="hero-subtitle">
-                                Giày thể thao chính hãng được tuyển chọn theo hiệu năng đệm, độ hoàn trả năng lượng và độ bám sân cho từng bước chạy.
+                                Giày thể thao chính hãng được tuyển chọn theo hiệu năng đệm, độ hoàn trả năng lượng và độ bám sân cho từng
+                                bước chạy.
                             </p>
 
                             <div class="hero-actions-row">
@@ -317,9 +326,7 @@ onMounted(async () => {
                                     <span>Khám phá ngay</span>
                                     <v-icon size="16">mdi-arrow-right</v-icon>
                                 </button>
-                                <button type="button" class="sw-btn sw-btn--outline" @click="scrollToCategories">
-                                    Xem bộ sưu tập
-                                </button>
+                                <button type="button" class="sw-btn sw-btn--outline" @click="scrollToCategories">Xem bộ sưu tập</button>
                             </div>
 
                             <!-- Micro Architectural Metrics Strip -->
@@ -382,9 +389,7 @@ onMounted(async () => {
                                     <v-icon size="14" color="#4a7c59">mdi-rotate-3d-variant</v-icon>
                                     Kéo để xoay 360° • Cuộn để phóng cận đế
                                 </span>
-                                <button type="button" class="stage-cta-link" @click="router.push(PATH.VOUCHERS)">
-                                    Săn voucher →
-                                </button>
+                                <button type="button" class="stage-cta-link" @click="router.push(PATH.VOUCHERS)">Săn voucher →</button>
                             </div>
                         </div>
                     </div>
@@ -487,10 +492,7 @@ onMounted(async () => {
 
                     <div class="categories-grid-row">
                         <!-- Category 01: CHẠY BỘ -->
-                        <article
-                            class="category-card"
-                            @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md1' } })"
-                        >
+                        <article class="category-card" @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md1' } })">
                             <div class="category-media">
                                 <span class="category-index-tag">01 // ROAD &amp; MARATHON</span>
                                 <img :src="shoe1Img" alt="Chạy bộ" class="category-shoe-img" />
@@ -507,10 +509,7 @@ onMounted(async () => {
                         </article>
 
                         <!-- Category 02: TẬP LUYỆN -->
-                        <article
-                            class="category-card"
-                            @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md3' } })"
-                        >
+                        <article class="category-card" @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md3' } })">
                             <div class="category-media">
                                 <span class="category-index-tag">02 // GYM &amp; TRAINING</span>
                                 <img :src="shoe2Img" alt="Tập luyện" class="category-shoe-img" />
@@ -527,10 +526,7 @@ onMounted(async () => {
                         </article>
 
                         <!-- Category 03: CHẠY TỐC ĐỘ -->
-                        <article
-                            class="category-card"
-                            @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md2' } })"
-                        >
+                        <article class="category-card" @click="router.push({ path: PATH.SHOES, query: { mucDichChayId: 'md2' } })">
                             <div class="category-media">
                                 <span class="category-index-tag">03 // TEMPO &amp; RACE</span>
                                 <img :src="shoe3Img" alt="Chạy tốc độ" class="category-shoe-img" />
@@ -615,12 +611,8 @@ onMounted(async () => {
                                 <div v-if="product.phanTramGiam > 0" class="sale-tag-badge badge-discount">
                                     -{{ Math.round(product.phanTramGiam) }}%
                                 </div>
-                                <div v-else-if="product.badgeType === 'NEW'" class="sale-tag-badge badge-new">
-                                    MỚI
-                                </div>
-                                <div v-else-if="product.badgeType === 'HOT'" class="sale-tag-badge badge-hot">
-                                    BÁN CHẠY
-                                </div>
+                                <div v-else-if="product.badgeType === 'NEW'" class="sale-tag-badge badge-new">MỚI</div>
+                                <div v-else-if="product.badgeType === 'HOT'" class="sale-tag-badge badge-hot">BÁN CHẠY</div>
 
                                 <button
                                     type="button"
@@ -641,9 +633,7 @@ onMounted(async () => {
                                     <span v-if="product.tenDotGiamGia" class="category-sub-chip chip-discount">
                                         {{ product.tenDotGiamGia }}
                                     </span>
-                                    <span v-else-if="product.phanTramGiam > 0" class="category-sub-chip chip-discount">
-                                        ƯU ĐÃI
-                                    </span>
+                                    <span v-else-if="product.phanTramGiam > 0" class="category-sub-chip chip-discount"> ƯU ĐÃI </span>
                                 </div>
 
                                 <h3 class="product-name-title">{{ product.tenSanPham }}</h3>
@@ -652,7 +642,11 @@ onMounted(async () => {
                                     class="d-flex align-center justify-space-between mb-2 text-caption text-slate-500"
                                     v-if="product.daBan > 0 || product.diemDanhGia > 0"
                                 >
-                                    <span class="d-inline-flex align-center font-weight-bold" style="color: #3a3835" v-if="product.diemDanhGia > 0">
+                                    <span
+                                        class="d-inline-flex align-center font-weight-bold"
+                                        style="color: #3a3835"
+                                        v-if="product.diemDanhGia > 0"
+                                    >
                                         <v-icon size="13" color="#4a7c59" class="mr-1">mdi-star</v-icon>
                                         {{ product.diemDanhGia }}
                                     </span>
@@ -687,11 +681,10 @@ onMounted(async () => {
                     <div class="sw-lab-grid">
                         <div class="sw-lab-left">
                             <span class="sw-kicker">03 / AEROSTRIDE LAB — AI FIT ENGINE</span>
-                            <h2 class="sw-lab-title">
-                                Chưa biết đôi nào hợp dáng chân của bạn<span class="hero-dot">?</span>
-                            </h2>
+                            <h2 class="sw-lab-title">Chưa biết đôi nào hợp dáng chân của bạn<span class="hero-dot">?</span></h2>
                             <p class="sw-lab-desc">
-                                Trả lời nhanh 4 câu hỏi về mục đích vận động, dáng bàn chân và cự ly chạy. Hệ thống AI sẽ đề xuất chính xác đôi giày tối ưu nhất cho bạn trong 30 giây.
+                                Trả lời nhanh 4 câu hỏi về mục đích vận động, dáng bàn chân và cự ly chạy. Hệ thống AI sẽ đề xuất chính xác
+                                đôi giày tối ưu nhất cho bạn trong 30 giây.
                             </p>
                             <div class="sw-lab-actions">
                                 <button type="button" class="sw-btn sw-btn--primary" @click="router.push(PATH.AI_RECOMMEND)">
@@ -807,7 +800,7 @@ onMounted(async () => {
 }
 
 .hero-title {
-    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(2rem, 2.85vw, 2.72rem);
     font-weight: 900;
     line-height: 1.1;
@@ -878,7 +871,7 @@ onMounted(async () => {
 }
 
 .spec-val {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 13px;
     font-weight: 700;
     color: var(--sw-title, #3a3835);
@@ -914,7 +907,7 @@ onMounted(async () => {
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(3.5rem, 6vw, 5.5rem);
     font-weight: 900;
     font-style: italic;
@@ -1072,7 +1065,7 @@ onMounted(async () => {
 }
 
 .feature-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 13.5px;
     font-weight: 700;
     color: var(--sw-title, #3a3835);
@@ -1105,7 +1098,7 @@ onMounted(async () => {
 }
 
 .section-heading {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(1.55rem, 2.4vw, 2.15rem);
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -1129,7 +1122,9 @@ onMounted(async () => {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
     &:hover {
         border-color: var(--sw-accent, #4a7c59);
@@ -1188,7 +1183,7 @@ onMounted(async () => {
 }
 
 .category-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 1.15rem;
     font-weight: 800;
     letter-spacing: 0.02em;
@@ -1236,7 +1231,9 @@ onMounted(async () => {
     color: var(--sw-ink-2, #475569);
     cursor: pointer;
     border-right: 1px solid var(--sw-border, #e6e1d8);
-    transition: background-color 0.16s ease, color 0.16s ease;
+    transition:
+        background-color 0.16s ease,
+        color 0.16s ease;
 
     &:last-child {
         border-right: none;
@@ -1267,7 +1264,9 @@ onMounted(async () => {
     cursor: pointer;
     display: flex;
     flex-direction: column;
-    transition: border-color 0.2s ease, transform 0.2s ease;
+    transition:
+        border-color 0.2s ease,
+        transform 0.2s ease;
 
     &:hover {
         border-color: var(--sw-accent, #4a7c59);
@@ -1334,7 +1333,9 @@ onMounted(async () => {
     align-items: center;
     justify-content: center;
     cursor: pointer;
-    transition: border-color 0.16s ease, background-color 0.16s ease;
+    transition:
+        border-color 0.16s ease,
+        background-color 0.16s ease;
 
     &:hover {
         border-color: var(--sw-accent, #4a7c59);
@@ -1381,7 +1382,7 @@ onMounted(async () => {
 }
 
 .product-name-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 14.5px;
     font-weight: 700;
     line-height: 1.35;
@@ -1436,7 +1437,7 @@ onMounted(async () => {
 }
 
 .placeholder-text {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 15px;
     font-weight: 700;
     color: var(--sw-title, #3a3835);
@@ -1468,7 +1469,7 @@ onMounted(async () => {
 }
 
 .sw-lab-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(1.65rem, 2.7vw, 2.35rem);
     font-weight: 800;
     letter-spacing: -0.03em;
@@ -1525,7 +1526,7 @@ onMounted(async () => {
 }
 
 .lab-step-title {
-    font-family: 'Be Vietnam Pro', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 14.5px;
     font-weight: 700;
     color: var(--sw-title, #3a3835);

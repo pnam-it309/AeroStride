@@ -9,6 +9,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
+import { APP_ROLES } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
@@ -90,7 +91,7 @@ export default function AccountScreen() {
             </View>
             <Text style={styles.username}>{user.username}</Text>
             <Text style={styles.role}>
-              {user.role === 'ROLE_KHACH_HANG' ? 'Khách hàng' : user.role}
+              {user.role === APP_ROLES.CUSTOMER ? 'Khách hàng' : user.role}
             </Text>
             <Pressable
               style={({ pressed }) => [styles.editProfileBtn, { opacity: pressed ? 0.8 : 1 }]}

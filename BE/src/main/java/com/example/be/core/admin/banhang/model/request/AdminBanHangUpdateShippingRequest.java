@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 public class AdminBanHangUpdateShippingRequest {
     private OrderType orderType;
     private DeliveryMethod deliveryMethod;
-    @Deprecated
+    // Legacy field: FE va hoa don cu van doc/gui loaiDon; nguon chinh la orderType + deliveryMethod.
     private String loaiDon;
     private BigDecimal phiVanChuyen;
 }

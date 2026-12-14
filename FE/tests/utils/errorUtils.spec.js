@@ -17,12 +17,16 @@ describe('errorUtils', () => {
 
         it('chuyển đổi status code 404 và 500 sang tiếng Việt thân thiện', () => {
             expect(formatUserErrorMessage('404')).toBe('Không tìm thấy dữ liệu yêu cầu.');
-            expect(formatUserErrorMessage('Request failed with status code 500')).toBe('Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.');
+            expect(formatUserErrorMessage('Request failed with status code 500')).toBe(
+                'Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.'
+            );
         });
 
         it('chuyển đổi lỗi mạng và timeout sang tiếng Việt', () => {
             expect(formatUserErrorMessage('Network Error')).toBe('Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng của bạn.');
-            expect(formatUserErrorMessage('timeout of 10000ms exceeded')).toBe('Yêu cầu xử lý quá thời gian quy định. Vui lòng thử lại sau.');
+            expect(formatUserErrorMessage('timeout of 10000ms exceeded')).toBe(
+                'Yêu cầu xử lý quá thời gian quy định. Vui lòng thử lại sau.'
+            );
         });
 
         it('chuyển đổi mã lỗi hệ thống chuẩn', () => {

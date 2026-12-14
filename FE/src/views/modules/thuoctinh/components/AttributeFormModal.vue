@@ -49,7 +49,9 @@ const updateFormField = (field, value) => {
 
     // Kích thước có 2 trường tên và giá trị số; nhập ô nào cũng đồng bộ về cùng một số.
     if (props.selectedTab === 'sizes' && (field === 'ten' || field === 'giaTriKichThuoc')) {
-        const numericSize = String(value || '').replace(/[^0-9]/g, '').slice(0, 3);
+        const numericSize = String(value || '')
+            .replace(/[^0-9]/g, '')
+            .slice(0, 3);
         updatedForm.ten = numericSize;
         updatedForm.giaTriKichThuoc = numericSize;
     }
@@ -99,7 +101,11 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
                                     @update:model-value="
                                         updateFormField(
                                             'ten',
-                                            selectedTab === 'sizes' ? String($event || '').replace(/[^0-9]/g, '').slice(0, 3) : $event
+                                            selectedTab === 'sizes'
+                                                ? String($event || '')
+                                                      .replace(/[^0-9]/g, '')
+                                                      .slice(0, 3)
+                                                : $event
                                         )
                                     "
                                     placeholder="Nhập tên..."
@@ -150,7 +156,14 @@ const headerTitle = computed(() => (props.isEditMode ? 'Cập nhật' : 'Thêm m
                                 <v-text-field
                                     id="attr-form-size-val"
                                     :model-value="form.giaTriKichThuoc"
-                                    @update:model-value="updateFormField('giaTriKichThuoc', String($event || '').replace(/[^0-9]/g, '').slice(0, 3))"
+                                    @update:model-value="
+                                        updateFormField(
+                                            'giaTriKichThuoc',
+                                            String($event || '')
+                                                .replace(/[^0-9]/g, '')
+                                                .slice(0, 3)
+                                        )
+                                    "
                                     type="number"
                                     placeholder="Ví dụ: 42"
                                     variant="outlined"

@@ -324,7 +324,7 @@ public class AdminBanHangServiceImpl implements AdminBanHangService {
     @Transactional
     public AdminBanHangHoaDonResponse updateShippingAndChannel(String idHoaDon, com.example.be.core.admin.banhang.model.request.AdminBanHangUpdateShippingRequest request) {
         HoaDon hd = hoaDonRepository.findById(idHoaDon)
-                .orElseThrow(() -> new RuntimeException("Không tìm thấy hóa đơn"));
+                .orElseThrow(() -> new BusinessException("Không tìm thấy hóa đơn"));
 
         DeliveryMethod deliveryMethod = resolveDeliveryMethod(request.getDeliveryMethod(), request.getLoaiDon());
         hd.setOrderType(OrderType.IN_STORE);

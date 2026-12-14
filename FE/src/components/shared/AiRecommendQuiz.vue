@@ -83,7 +83,9 @@ const formatProductPrice = (prod) => {
 };
 
 const totalSteps = 5;
-const isFinished = computed(() => !currentQuestion.value && !loading.value && (history.value.length > 0 || recommendedProducts.value.length > 0));
+const isFinished = computed(
+    () => !currentQuestion.value && !loading.value && (history.value.length > 0 || recommendedProducts.value.length > 0)
+);
 const currentStep = computed(() => {
     if (isFinished.value) return totalSteps;
     return Math.min(history.value.length + 1, totalSteps);
@@ -116,7 +118,14 @@ const progressPercentage = computed(() => {
                             <div class="text-caption text-slate-200 mt-1">Trắc nghiệm tư vấn phong cách & công năng</div>
                         </div>
                     </div>
-                    <v-btn icon variant="text" size="small" class="quiz-close-btn rounded-circle" aria-label="Đóng trắc nghiệm gợi ý" @click="showDialog = false">
+                    <v-btn
+                        icon
+                        variant="text"
+                        size="small"
+                        class="quiz-close-btn rounded-circle"
+                        aria-label="Đóng trắc nghiệm gợi ý"
+                        @click="showDialog = false"
+                    >
                         <v-icon color="#ffffff" size="20">mdi-close</v-icon>
                     </v-btn>
                 </v-card-title>
@@ -288,7 +297,9 @@ const progressPercentage = computed(() => {
     color: #ffffff !important;
     text-transform: none;
     box-shadow: 0 8px 20px rgba(74, 124, 89, 0.28) !important;
-    transition: transform 0.2s ease, background-color 0.2s ease;
+    transition:
+        transform 0.2s ease,
+        background-color 0.2s ease;
 }
 
 .recommend-floating-btn:hover {
@@ -387,7 +398,9 @@ const progressPercentage = computed(() => {
     border: 1px solid #e6e1d8;
     overflow: hidden;
     cursor: pointer;
-    transition: border-color 0.18s ease, transform 0.18s ease;
+    transition:
+        border-color 0.18s ease,
+        transform 0.18s ease;
 }
 
 .result-product-card:hover {

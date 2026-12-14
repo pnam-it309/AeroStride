@@ -14,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
 import java.security.SecureRandom;
 import java.util.Optional;
 
@@ -79,8 +81,8 @@ public class PasswordResetService {
                 .build();
         otpRepository.save(otp);
 
-        log.info("[DEV OTP FALLBACK] AccountType={} Email={} OTP={} (expires in {} min)",
-                accountType, email, otpCode, OTP_EXPIRE_MINUTES);
+        log.info("Issued password reset OTP for accountType={} email={} (expires in {} min)",
+                accountType, maskEmail(email), OTP_EXPIRE_MINUTES);
         emailService.guiEmailOtpQuenMatKhau(email, displayName, otpCode, OTP_EXPIRE_MINUTES);
     }
 
@@ -127,9 +129,19 @@ public class PasswordResetService {
         if (entity.getExpiresAt() == null || System.currentTimeMillis() > entity.getExpiresAt()) {
             throw new BusinessException("Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.");
         }
-        if (!entity.getOtpCode().equals(otpCode.trim())) {
+        byte[] expectedBytes = entity.getOtpCode().getBytes(StandardCharsets.UTF_8);
+        byte[] providedBytes = otpCode.trim().getBytes(StandardCharsets.UTF_8);
+        if (!MessageDigest.isEqual(expectedBytes, providedBytes)) {
             throw new BusinessException("Mã OTP không chính xác.");
         }
         return entity;
+    }
+
+    private String maskEmail(String email) {
+        int at = email.indexOf('@');
+        if (at <= 1) {
+            return "***";
+        }
+        return email.charAt(0) + "***" + email.substring(at);
     }
 }

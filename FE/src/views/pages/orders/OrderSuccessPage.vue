@@ -56,8 +56,8 @@ onMounted(async () => {
                 console.warn('VNPay verification warning:', err);
             }
         }
-        if (route.query && (route.query.code || route.query.phone)) {
-            order.value = await dichVuDatHang.traCuuDonHang(route.query.code || '', route.query.phone || '');
+        if (route.query && route.query.code && route.query.phone) {
+            order.value = await dichVuDatHang.traCuuDonHang(route.query.code, route.query.phone);
         } else {
             order.value = await dichVuDatHang.layChiTietDonHang(route.params.id);
         }
@@ -91,7 +91,9 @@ onMounted(async () => {
                 <h1 class="success-title">Đặt hàng thành công!</h1>
 
                 <p class="order-code">
-                    <strong>Mã đơn hàng: #<span class="sw-mono-num">{{ order.maHoaDon }}</span></strong>
+                    <strong
+                        >Mã đơn hàng: #<span class="sw-mono-num">{{ order.maHoaDon }}</span></strong
+                    >
                 </p>
                 <p class="order-status">Trạng thái: {{ order.trangThaiDisplay }}</p>
                 <p class="order-total sw-mono-num">Tổng thanh toán: {{ formatPrice(order.tongTienSauGiam) }}</p>

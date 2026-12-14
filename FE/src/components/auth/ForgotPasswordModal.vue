@@ -153,7 +153,15 @@ const submitNewPassword = async () => {
                 <v-btn icon="mdi-close" variant="text" size="small" @click="isOpen = false" />
             </div>
 
-            <v-alert v-if="errorMsg" type="error" variant="tonal" density="compact" class="mb-4 rounded-lg" closable @click:close="errorMsg = ''">
+            <v-alert
+                v-if="errorMsg"
+                type="error"
+                variant="tonal"
+                density="compact"
+                class="mb-4 rounded-lg"
+                closable
+                @click:close="errorMsg = ''"
+            >
                 {{ errorMsg }}
             </v-alert>
             <v-alert v-if="successMsg" type="success" variant="tonal" density="compact" class="mb-4 rounded-lg">
@@ -197,7 +205,14 @@ const submitNewPassword = async () => {
                 />
                 <div class="d-flex justify-space-between align-center mb-3">
                     <v-btn variant="text" size="small" class="text-none" @click="step = 1">Đổi email</v-btn>
-                    <v-btn variant="text" size="small" color="primary" class="text-none" :disabled="cooldown > 0 || loading" @click="requestOtp">
+                    <v-btn
+                        variant="text"
+                        size="small"
+                        color="primary"
+                        class="text-none"
+                        :disabled="cooldown > 0 || loading"
+                        @click="requestOtp"
+                    >
                         {{ cooldown > 0 ? `Gửi lại (${cooldown}s)` : 'Gửi lại mã OTP' }}
                     </v-btn>
                 </div>
@@ -208,7 +223,9 @@ const submitNewPassword = async () => {
 
             <!-- Step 3: Set New Password -->
             <div v-else>
-                <p class="text-body-2 text-medium-emphasis mb-4">Nhập mật khẩu mới cho tài khoản <strong>{{ email }}</strong>.</p>
+                <p class="text-body-2 text-medium-emphasis mb-4">
+                    Nhập mật khẩu mới cho tài khoản <strong>{{ email }}</strong>.
+                </p>
                 <v-text-field
                     v-model="newPassword"
                     label="Mật khẩu mới"
@@ -228,7 +245,14 @@ const submitNewPassword = async () => {
                     :disabled="loading"
                     @keyup.enter="submitNewPassword"
                 />
-                <v-btn block color="primary" size="large" class="mt-2 font-weight-bold text-none" :loading="loading" @click="submitNewPassword">
+                <v-btn
+                    block
+                    color="primary"
+                    size="large"
+                    class="mt-2 font-weight-bold text-none"
+                    :loading="loading"
+                    @click="submitNewPassword"
+                >
                     Đặt lại mật khẩu
                 </v-btn>
             </div>

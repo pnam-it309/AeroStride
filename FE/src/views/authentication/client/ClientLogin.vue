@@ -45,7 +45,8 @@ onMounted(() => {
                             BƯỚC ĐI<br /><span style="color: var(--sw-accent)">ĐỘT PHÁ.</span>
                         </h1>
                         <p class="text-body-1 max-w-md mb-8 leading-relaxed" style="color: var(--sw-ink-2)">
-                            Khám phá bộ sưu tập giày thể thao chính hãng chuẩn hiệu năng. Quản lý đơn hàng, lưu yêu thích và nhận ưu đãi thành viên.
+                            Khám phá bộ sưu tập giày thể thao chính hãng chuẩn hiệu năng. Quản lý đơn hàng, lưu yêu thích và nhận ưu đãi
+                            thành viên.
                         </p>
 
                         <!-- Architectural Shoe Frame -->
@@ -79,7 +80,9 @@ onMounted(() => {
                         <!-- Header -->
                         <div class="mb-10 text-center">
                             <h2 class="text-h4 font-weight-black mb-3" style="color: var(--sw-title)">Chào mừng trở lại</h2>
-                            <p class="text-body-1" style="color: var(--sw-ink-2)">Đăng nhập để tiếp tục mua sắm và quản lý đơn hàng của bạn.</p>
+                            <p class="text-body-1" style="color: var(--sw-ink-2)">
+                                Đăng nhập để tiếp tục mua sắm và quản lý đơn hàng của bạn.
+                            </p>
                         </div>
 
                         <!-- Form Component -->
@@ -131,7 +134,7 @@ onMounted(() => {
 }
 
 .hero-text {
-    font-family: 'Be Vietnam Pro', sans-serif !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
     line-height: 1.06;
     text-shadow: none;
 }

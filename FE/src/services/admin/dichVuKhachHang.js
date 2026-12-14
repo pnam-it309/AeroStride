@@ -41,7 +41,8 @@ export const dichVuKhachHang = {
             return inFlightRequests.get(cacheKey);
         }
 
-        const promise = api.get(`${API_ADMIN.KHACH_HANG}/detail/${id}`)
+        const promise = api
+            .get(`${API_ADMIN.KHACH_HANG}/detail/${id}`)
             .then((res) => {
                 const data = res.data?.data || res.data;
                 customerDetailCache.set(id, data);
@@ -100,7 +101,8 @@ export const dichVuKhachHang = {
             return inFlightRequests.get(cacheKey);
         }
 
-        const promise = api.get(`${API_ADMIN.DIA_CHI}/khach-hang/${khId}`)
+        const promise = api
+            .get(`${API_ADMIN.DIA_CHI}/khach-hang/${khId}`)
             .then((res) => {
                 const data = res.data;
                 customerAddressCache.set(khId, data);

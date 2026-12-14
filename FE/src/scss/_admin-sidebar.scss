@@ -5,13 +5,13 @@
    ========================================================================== */
 
 .v-navigation-drawer {
-    box-shadow: 4px 0 24px -4px rgba(0, 0, 0, 0.06) !important;
-    border-right: none !important;
+    box-shadow: none !important;
+    border-right: 1px solid $admin-border !important;
 
     .v-list-item.sidebar-link {
-        transition: all 0.2s ease !important;
-        margin: 0 12px 4px 12px !important;
-        border-radius: 12px !important;
+        transition: background-color 0.15s ease, color 0.15s ease !important;
+        margin: 0 10px 3px 10px !important;
+        border-radius: 8px !important;
         color: $brand-slate !important;
 
         .v-ripple__container,

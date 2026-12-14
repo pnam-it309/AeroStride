@@ -147,7 +147,10 @@ const submitQuickAdd = async () => {
         return;
     }
 
-    if ((form.value.tinh || form.value.thanhPho || form.value.phuongXa) && (!form.value.tinh || !form.value.thanhPho || !form.value.phuongXa)) {
+    if (
+        (form.value.tinh || form.value.thanhPho || form.value.phuongXa) &&
+        (!form.value.tinh || !form.value.thanhPho || !form.value.phuongXa)
+    ) {
         addNotification({
             title: 'Địa chỉ chưa đầy đủ',
             subtitle: 'Nếu chọn địa chỉ, vui lòng chọn đủ Tỉnh/Thành phố, Quận/Huyện và Phường/Xã.',
@@ -256,7 +259,11 @@ const close = () => {
                             hide-details="auto"
                             class="mb-3 text-body-2"
                             maxlength="10"
-                            @input="form.sdt = String($event.target.value || '').replace(/[^0-9]/g, '').slice(0, 10)"
+                            @input="
+                                form.sdt = String($event.target.value || '')
+                                    .replace(/[^0-9]/g, '')
+                                    .slice(0, 10)
+                            "
                         />
                     </v-col>
                     <v-col cols="12" md="6">

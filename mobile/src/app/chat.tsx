@@ -19,15 +19,23 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { LinearGradient } from 'expo-linear-gradient';
-import { Ionicons, MaterialCommunityIcons, Feather } from '@expo/vector-icons';
+import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { chatService, type ChatMessage, SENDER_CUSTOMER } from '@/services/chatService';
 import { ChatSocket } from '@/services/chatSocket';
 
 const SENDER_BOT = 'bot';
-const SENDER_STAFF = 'staff';
 const POLL_DELAYS = [1200, 2600, 4200, 6000];
+
+function createOptimisticMessage(content: string): ChatMessage {
+  return {
+    id: `local-${Date.now()}`,
+    sender: SENDER_CUSTOMER,
+    text: content,
+    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+  };
+}
 
 export default function ChatScreen() {
   const theme = useTheme();
@@ -152,12 +160,7 @@ export default function ChatScreen() {
     if (!textToSend) setInput('');
     setSending(true);
 
-    const optimistic: ChatMessage = {
-      id: `local-${Date.now()}`,
-      sender: SENDER_CUSTOMER,
-      text: content,
-      time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
-    };
+    const optimistic = createOptimisticMessage(content);
     setMessages((prev) => [...prev, optimistic]);
 
     try {
@@ -172,8 +175,7 @@ export default function ChatScreen() {
 
   const renderItem = ({ item }: { item: ChatMessage }) => {
     const isMine = item.sender === SENDER_CUSTOMER;
-    const isBot = item.sender === SENDER_BOT || item.sender === 'bot';
-    const isStaff = item.sender === SENDER_STAFF || item.sender === 'staff';
+    const isBot = item.sender === SENDER_BOT;
 
     if (item.sender === 'system') {
       return (

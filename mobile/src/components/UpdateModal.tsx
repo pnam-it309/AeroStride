@@ -8,7 +8,6 @@ import {
   ActivityIndicator,
   Linking,
   Modal,
-  Platform,
   Pressable,
   StyleSheet,
   Text,

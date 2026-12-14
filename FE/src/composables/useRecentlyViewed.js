@@ -35,8 +35,7 @@ export function useRecentlyViewed() {
         }
     };
 
-    const getOtherRecentlyViewed = (currentId) =>
-        recentlyViewed.value.filter((item) => String(item.id) !== String(currentId)).slice(0, 4);
+    const getOtherRecentlyViewed = (currentId) => recentlyViewed.value.filter((item) => String(item.id) !== String(currentId)).slice(0, 4);
 
     return {
         recentlyViewed,

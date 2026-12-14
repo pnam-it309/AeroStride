@@ -81,7 +81,7 @@ defineProps({
     font-style: italic;
     letter-spacing: -0.02em;
     text-transform: uppercase;
-    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     color: var(--sw-title, #3a3835);
     display: block;
     line-height: 1;

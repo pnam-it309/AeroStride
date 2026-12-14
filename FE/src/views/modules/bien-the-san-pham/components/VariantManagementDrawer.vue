@@ -292,7 +292,14 @@ const setMainImage = async (imgId) => {
                     <v-window-item :value="1">
                         <!-- Advanced Upload Zone -->
                         <div class="mb-6">
-                            <input type="file" ref="fileInput" class="d-none" accept="image/*" aria-label="Tải ảnh biến thể sản phẩm" @change="handleFileChange" />
+                            <input
+                                type="file"
+                                ref="fileInput"
+                                class="d-none"
+                                accept="image/*"
+                                aria-label="Tải ảnh biến thể sản phẩm"
+                                @change="handleFileChange"
+                            />
                             <div
                                 class="upload-dropzone rounded-xl border border-dashed border-slate-100 pa-8 text-center cursor-pointer hover-border-primary transition-all"
                                 @click="triggerFileInput"

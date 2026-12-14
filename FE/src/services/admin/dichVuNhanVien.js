@@ -18,13 +18,13 @@ export const dichVuNhanVien = {
             try {
                 const response = await api.get(`${API_ADMIN.NHAN_VIEN}/options`);
                 const data = response.data?.data || response.data || [];
-                cachedStaffOptions = Array.isArray(data) ? data : (data.content || []);
+                cachedStaffOptions = Array.isArray(data) ? data : data.content || [];
                 return cachedStaffOptions;
             } catch (e) {
                 // Fallback nếu endpoint options chưa có
                 const fallbackRes = await api.get(`${API_ADMIN.NHAN_VIEN}/hien-thi`);
                 const fbData = fallbackRes.data?.data || fallbackRes.data || [];
-                cachedStaffOptions = Array.isArray(fbData) ? fbData : (fbData.content || []);
+                cachedStaffOptions = Array.isArray(fbData) ? fbData : fbData.content || [];
                 return cachedStaffOptions;
             } finally {
                 inFlightStaffOptions = null;

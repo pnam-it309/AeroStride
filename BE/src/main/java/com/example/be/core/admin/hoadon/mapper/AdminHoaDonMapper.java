@@ -28,6 +28,10 @@ public interface AdminHoaDonMapper {
     @Mapping(target = "tenPhieuGiamGia", expression = "java(hoaDon.getPhieuGiamGia() != null ? hoaDon.getPhieuGiamGia().getTen() : (hoaDon.getPhieuGiamGiaCaNhan() != null ? hoaDon.getPhieuGiamGiaCaNhan().getPhieuGiamGia().getTen() : null))")
     @Mapping(target = "canHoanPhi", expression = "java(canHoanPhi(hoaDon))")
     @Mapping(target = "ngayThanhToan", expression = "java(resolveNgayThanhToan(hoaDon))")
+    @Mapping(target = "tienHoanTraTruoc", ignore = true)
+    @Mapping(target = "phuPhiCanThu", ignore = true)
+    @Mapping(target = "daSuaThongTin", ignore = true)
+    @Mapping(target = "choPhepSuaThongTin", ignore = true)
     AdminHoaDonDetailResponse toDetailResponse(HoaDon hoaDon);
 
     @Mapping(target = "idCtsp", source = "chiTietSanPham.id")

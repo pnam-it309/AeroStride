@@ -21,7 +21,11 @@ defineEmits(['action']);
                 >
                     <v-icon :icon="icon || 'mdi-database-search-outline'" size="28" style="color: #94a3b8 !important" />
                 </div>
-                <span class="text-slate-600 text-center font-weight-medium" style="font-size: 13px !important; line-height: 1.5; max-width: 420px">{{ text }}</span>
+                <span
+                    class="text-slate-600 text-center font-weight-medium"
+                    style="font-size: 13px !important; line-height: 1.5; max-width: 420px"
+                    >{{ text }}</span
+                >
                 <span v-if="subtext" class="text-slate-400 text-center text-caption mt-1">{{ subtext }}</span>
                 <slot>
                     <v-btn

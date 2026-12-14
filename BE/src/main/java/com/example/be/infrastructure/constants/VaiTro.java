@@ -19,6 +19,9 @@ public enum VaiTro {
     public static final String ADMIN = "QUAN_LY";
     public static final String STAFF = "NHAN_VIEN";
     public static final String CUSTOMER = "KHACH_HANG";
+    public static final String ROLE_ADMIN = "ROLE_" + ADMIN;
+    public static final String ROLE_STAFF = "ROLE_" + STAFF;
+    public static final String ROLE_CUSTOMER = "ROLE_" + CUSTOMER;
 
     // SpEL expressions for @PreAuthorize annotations
     public static final String PRE_AUTH_ADMIN_ONLY = "hasRole('" + ADMIN + "')";

@@ -890,7 +890,10 @@ const toggleFavorite = async () => {
                 <v-col cols="12" md="6" lg="6" class="image-gallery">
                     <div class="product-gallery-wrapper">
                         <!-- Main Image Box (Vuông & To) -->
-                        <div class="bg-grey-lighten-4 mb-4 position-relative overflow-hidden main-image-box-custom" style="border: 1px solid var(--sw-border); border-radius: 2px">
+                        <div
+                            class="bg-grey-lighten-4 mb-4 position-relative overflow-hidden main-image-box-custom"
+                            style="border: 1px solid var(--sw-border); border-radius: 2px"
+                        >
                             <!-- Floating Zoom Button -->
                             <v-btn
                                 icon
@@ -938,10 +941,19 @@ const toggleFavorite = async () => {
 
                             <template v-else>
                                 <div class="d-flex flex-column align-center justify-center fill-height text-center pa-6">
-                                    <div class="mb-3 pa-4" style="background: var(--sw-accent-soft); border: 1px solid var(--sw-accent-border); border-radius: 2px">
+                                    <div
+                                        class="mb-3 pa-4"
+                                        style="
+                                            background: var(--sw-accent-soft);
+                                            border: 1px solid var(--sw-accent-border);
+                                            border-radius: 2px;
+                                        "
+                                    >
                                         <v-icon size="48" color="#4a7c59">mdi-shoe-sneaker</v-icon>
                                     </div>
-                                    <h4 class="text-subtitle-1 font-weight-bold mb-1" style="color: var(--sw-title)">{{ product.tenSanPham }}</h4>
+                                    <h4 class="text-subtitle-1 font-weight-bold mb-1" style="color: var(--sw-title)">
+                                        {{ product.tenSanPham }}
+                                    </h4>
                                     <p class="text-caption text-grey">Chưa có hình ảnh trực quan</p>
                                 </div>
                             </template>
@@ -1170,7 +1182,9 @@ const toggleFavorite = async () => {
                             </div>
 
                             <!-- Buy Now Button -->
-                            <v-btn flat rounded="0" color="#3a3835" class="buy-now-btn-new block w-100 text-white" @click="buyNow"> MUA NGAY </v-btn>
+                            <v-btn flat rounded="0" color="#3a3835" class="buy-now-btn-new block w-100 text-white" @click="buyNow">
+                                MUA NGAY
+                            </v-btn>
 
                             <!-- Back-in-Stock Notification Box when chosen variant is out of stock -->
                             <div
@@ -1393,11 +1407,30 @@ const toggleFavorite = async () => {
                         </v-col>
                     </v-row>
 
-                    <v-dialog :model-value="!!reviewPreviewImage" max-width="720" @update:model-value="(v) => { if (!v) reviewPreviewImage = ''; }">
+                    <v-dialog
+                        :model-value="!!reviewPreviewImage"
+                        max-width="720"
+                        @update:model-value="
+                            (v) => {
+                                if (!v) reviewPreviewImage = '';
+                            }
+                        "
+                    >
                         <v-card class="bg-white overflow-hidden" style="border-radius: 2px">
-                            <div class="d-flex align-center justify-space-between px-4 py-3" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
-                                <span class="text-subtitle-2 font-weight-bold" style="color: var(--sw-title)">Ảnh đánh giá từ khách hàng</span>
-                                <v-btn icon="mdi-close" variant="text" size="small" color="#3a3835" @click="reviewPreviewImage = ''"></v-btn>
+                            <div
+                                class="d-flex align-center justify-space-between px-4 py-3"
+                                style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)"
+                            >
+                                <span class="text-subtitle-2 font-weight-bold" style="color: var(--sw-title)"
+                                    >Ảnh đánh giá từ khách hàng</span
+                                >
+                                <v-btn
+                                    icon="mdi-close"
+                                    variant="text"
+                                    size="small"
+                                    color="#3a3835"
+                                    @click="reviewPreviewImage = ''"
+                                ></v-btn>
                             </div>
                             <div class="pa-4 d-flex justify-center" style="background: var(--sw-bg)">
                                 <v-img :src="reviewPreviewImage" max-height="70vh" contain class="w-100"></v-img>
@@ -1487,7 +1520,14 @@ const toggleFavorite = async () => {
             <v-icon size="80" color="grey-lighten-1" class="mb-4">mdi-shoe-sneaker</v-icon>
             <h2 class="text-h5 font-weight-bold mb-2">Sản phẩm không tồn tại hoặc đã bị gỡ bỏ</h2>
             <p class="text-body-1 text-grey-darken-1 mb-6">Rất tiếc, mẫu giày bạn đang tìm kiếm không có sẵn trong hệ thống.</p>
-            <v-btn color="#4a7c59" variant="flat" rounded="0" class="px-8 text-none font-weight-bold text-white" height="48" @click="router.push(PATH.SHOES)">
+            <v-btn
+                color="#4a7c59"
+                variant="flat"
+                rounded="0"
+                class="px-8 text-none font-weight-bold text-white"
+                height="48"
+                @click="router.push(PATH.SHOES)"
+            >
                 Khám phá danh sách giày
             </v-btn>
         </v-container>
@@ -1526,9 +1566,15 @@ const toggleFavorite = async () => {
 
         <!-- Image Detail / Lightbox Modal -->
         <v-dialog v-model="showImageLightbox" max-width="1000" class="image-lightbox-dialog">
-            <v-card class="bg-white overflow-hidden elevation-24 position-relative" style="border-radius: 2px; border: 1px solid var(--sw-border)">
+            <v-card
+                class="bg-white overflow-hidden elevation-24 position-relative"
+                style="border-radius: 2px; border: 1px solid var(--sw-border)"
+            >
                 <!-- Header Toolbar -->
-                <div class="d-flex align-center justify-space-between px-4 py-3" style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)">
+                <div
+                    class="d-flex align-center justify-space-between px-4 py-3"
+                    style="background: var(--sw-surface); border-bottom: 2px solid var(--sw-accent)"
+                >
                     <div class="d-flex align-center ga-2">
                         <v-icon color="#4a7c59" size="22">mdi-image-search-outline</v-icon>
                         <span class="text-subtitle-2 font-weight-bold text-truncate" style="max-width: 500px; color: var(--sw-title)">
@@ -1542,7 +1588,10 @@ const toggleFavorite = async () => {
                 </div>
 
                 <!-- Main Preview Area -->
-                <div class="position-relative d-flex align-center justify-center pa-4" style="min-height: 520px; max-height: 72vh; background: var(--sw-surface)">
+                <div
+                    class="position-relative d-flex align-center justify-center pa-4"
+                    style="min-height: 520px; max-height: 72vh; background: var(--sw-surface)"
+                >
                     <v-img
                         v-if="allImages[lightboxIndex]"
                         :src="allImages[lightboxIndex].duongDanAnh"
@@ -1564,7 +1613,13 @@ const toggleFavorite = async () => {
                             variant="flat"
                             color="white"
                             class="position-absolute"
-                            style="left: 16px; top: 50%; transform: translateY(-50%); border: 1px solid var(--sw-border); color: var(--sw-title)"
+                            style="
+                                left: 16px;
+                                top: 50%;
+                                transform: translateY(-50%);
+                                border: 1px solid var(--sw-border);
+                                color: var(--sw-title);
+                            "
                             size="large"
                             @click="prevLightboxImage"
                         ></v-btn>
@@ -1573,7 +1628,13 @@ const toggleFavorite = async () => {
                             variant="flat"
                             color="white"
                             class="position-absolute"
-                            style="right: 16px; top: 50%; transform: translateY(-50%); border: 1px solid var(--sw-border); color: var(--sw-title)"
+                            style="
+                                right: 16px;
+                                top: 50%;
+                                transform: translateY(-50%);
+                                border: 1px solid var(--sw-border);
+                                color: var(--sw-title);
+                            "
                             size="large"
                             @click="nextLightboxImage"
                         ></v-btn>
@@ -1636,7 +1697,7 @@ const toggleFavorite = async () => {
 }
 
 .product-title {
-    font-family: 'Be Vietnam Pro', sans-serif !important;
+    font-family: 'Plus Jakarta Sans', sans-serif !important;
     font-size: clamp(1.75rem, 2.8vw, 2.35rem) !important;
     font-weight: 800 !important;
     letter-spacing: -0.03em;
@@ -1945,7 +2006,7 @@ const toggleFavorite = async () => {
 
 /* Modern Product Detail Design Overrides */
 .product-brand-tag {
-    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: 13px;
     font-weight: 700;
     color: var(--sw-accent);
@@ -1954,7 +2015,7 @@ const toggleFavorite = async () => {
 }
 
 .product-title-new {
-    font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+    font-family: 'Plus Jakarta Sans', sans-serif;
     font-size: clamp(1.35rem, 3vw, 2rem);
     font-weight: 800;
     line-height: 1.25;
@@ -1990,7 +2051,7 @@ const toggleFavorite = async () => {
         font-size: clamp(1.4rem, 3vw, 1.875rem);
         font-weight: 800;
         color: #e53935;
-        font-family: 'Be Vietnam Pro', 'Inter', sans-serif;
+        font-family: 'Plus Jakarta Sans', sans-serif;
     }
 
     .old-price-label-new {

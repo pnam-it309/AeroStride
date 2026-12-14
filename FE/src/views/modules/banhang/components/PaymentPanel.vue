@@ -37,9 +37,7 @@
             <!-- Money Input (Chỉ hiển thị khi là Tiền mặt, VNPay tự động thanh toán chính xác số tiền) -->
             <template v-if="paymentMethod === 'CASH'">
                 <div class="d-flex align-center justify-space-between mb-3">
-                    <span class="text-slate-600" style="font-size: 13px !important">
-                        Tiền khách đưa
-                    </span>
+                    <span class="text-slate-600" style="font-size: 13px !important"> Tiền khách đưa </span>
                     <v-text-field
                         :model-value="receivedAmount > 0 ? formatNumberWithDots(receivedAmount) : ''"
                         :placeholder="formatNumberWithDots(finalCollectAmount || 0)"
@@ -109,11 +107,7 @@ const props = defineProps({
     hasItems: { type: Boolean, default: false }
 });
 
-const emit = defineEmits([
-    'update:paymentMethod',
-    'update:receivedAmount',
-    'checkout'
-]);
+const emit = defineEmits(['update:paymentMethod', 'update:receivedAmount', 'checkout']);
 
 const onAmountInput = (e) => {
     const val = parseNumberFromDots(e.target.value);

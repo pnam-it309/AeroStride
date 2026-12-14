@@ -3744,7 +3744,7 @@ const handleSave = async () => {
 </template>
 
 <style scoped lang="scss">
-@import '@/scss/pages/admin/_san-pham-form.scss';
+@use '@/scss/pages/admin/_san-pham-form.scss' as *;
 
 /* Style input text, placeholders and selections */
 :deep(.v-field__input),

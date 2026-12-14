@@ -53,7 +53,7 @@ public class CustomerLandingServiceImpl implements CustomerLandingService {
 
     @Override
     public List<CustomerLandingProductResponse> getLandingProducts(Integer size) {
-        Specification<SanPham> spec = Specification.where(CustomerSanPhamSpecification.notDeleted())
+        Specification<SanPham> spec = CustomerSanPhamSpecification.notDeleted()
                 .and(CustomerSanPhamSpecification.hasTrangThai(TrangThai.DANG_HOAT_DONG));
 
         Pageable pageable = PageRequest.of(0, size, Sort.by("ngayTao").descending());
@@ -302,12 +302,20 @@ public class CustomerLandingServiceImpl implements CustomerLandingService {
         java.util.Collections.reverse(reversed);
         columns.add(buildLoop(reversed, 3, 0));
 
-        columns.add(buildLoop(concat(final12.subList(4, final12.size()), final12.subList(0, 4)), 3, 0));
-        columns.add(buildLoop(concat(final12.subList(8, final12.size()), final12.subList(0, 8)), 3, 0));
-        columns.add(buildLoop(concat(final12.subList(2, final12.size()), final12.subList(0, 2)), 3, 0));
-        columns.add(buildLoop(concat(final12.subList(6, final12.size()), final12.subList(0, 6)), 3, 0));
+        columns.add(buildLoop(rotateList(final12, 4), 3, 0));
+        columns.add(buildLoop(rotateList(final12, 8), 3, 0));
+        columns.add(buildLoop(rotateList(final12, 2), 3, 0));
+        columns.add(buildLoop(rotateList(final12, 6), 3, 0));
 
         return columns;
+    }
+
+    private List<CustomerLandingFeatureItemResponse> rotateList(List<CustomerLandingFeatureItemResponse> items, int offset) {
+        if (items == null || items.isEmpty()) {
+            return Collections.emptyList();
+        }
+        int safeOffset = Math.floorMod(offset, items.size());
+        return concat(items.subList(safeOffset, items.size()), items.subList(0, safeOffset));
     }
 
     private List<CustomerLandingFeatureItemResponse> concat(List<CustomerLandingFeatureItemResponse> a, List<CustomerLandingFeatureItemResponse> b) {

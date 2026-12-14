@@ -25,13 +25,16 @@ SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
   const [percent, setPercent] = useState(0);
-  const [isReadyToDismiss, setIsReadyToDismiss] = useState(false);
 
-  const containerOpacity = useRef(new Animated.Value(1)).current;
-  const logoScale = useRef(new Animated.Value(0.85)).current;
-  const logoOpacity = useRef(new Animated.Value(0)).current;
-  const glowOpacity = useRef(new Animated.Value(0.3)).current;
-  const progressAnim = useRef(new Animated.Value(0)).current;
+  const [containerOpacity] = useState(() => new Animated.Value(1));
+  const [logoScale] = useState(() => new Animated.Value(0.85));
+  const [logoOpacity] = useState(() => new Animated.Value(0));
+  const [glowOpacity] = useState(() => new Animated.Value(0.3));
+  const [progressAnim] = useState(() => new Animated.Value(0));
+  const onFinishRef = useRef(onFinish);
+  useEffect(() => {
+    onFinishRef.current = onFinish;
+  }, [onFinish]);
 
   useEffect(() => {
     // Hide native splash immediately since custom screen is rendering
@@ -85,7 +88,6 @@ export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
           useNativeDriver: false,
         }).start(() => {
           setTimeout(() => {
-            setIsReadyToDismiss(true);
             // 4. Smooth Exit Animation
             Animated.timing(containerOpacity, {
               toValue: 0,
@@ -93,7 +95,7 @@ export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
               easing: Easing.out(Easing.ease),
               useNativeDriver: true,
             }).start(() => {
-              if (onFinish) onFinish();
+              onFinishRef.current?.();
             });
           }, 300);
         });
@@ -110,7 +112,7 @@ export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
     return () => {
       clearInterval(interval);
     };
-  }, []);
+  }, [containerOpacity, glowOpacity, logoOpacity, logoScale, progressAnim]);
 
   const progressWidth = progressAnim.interpolate({
     inputRange: [0, 1],

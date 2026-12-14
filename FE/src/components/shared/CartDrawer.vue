@@ -164,12 +164,11 @@ const handleCheckout = () => {
                     <div v-for="item in cartStore.cartItems" :key="item.idChiTietSanPham" class="cart-item px-6 py-4">
                         <div class="d-flex ga-4">
                             <!-- Product Image -->
-                            <div class="cart-item-image position-relative rounded-xl overflow-hidden" style="width: 90px; height: 90px; flex-shrink: 0">
-                                <SafeProductImage
-                                    :src="item.hinhAnh"
-                                    :alt="item.tenSanPham"
-                                    :iconSize="32"
-                                />
+                            <div
+                                class="cart-item-image position-relative rounded-xl overflow-hidden"
+                                style="width: 90px; height: 90px; flex-shrink: 0"
+                            >
+                                <SafeProductImage :src="item.hinhAnh" :alt="item.tenSanPham" :iconSize="32" />
                                 <span class="qty-circle">{{ item.soLuong }}</span>
                             </div>
 
@@ -183,12 +182,33 @@ const handleCheckout = () => {
                                 </p>
                                 <div class="mt-auto">
                                     <div class="d-flex align-center flex-wrap ga-2 mb-2">
-                                        <p class="cart-item-price text-body-1 font-weight-bold mb-0" :style="{ color: item.phanTramGiam > 0 ? '#dc2626' : '#4a7c59' }">{{ formatPrice(item.giaBan) }}</p>
+                                        <p
+                                            class="cart-item-price text-body-1 font-weight-bold mb-0"
+                                            :style="{ color: item.phanTramGiam > 0 ? '#dc2626' : '#4a7c59' }"
+                                        >
+                                            {{ formatPrice(item.giaBan) }}
+                                        </p>
                                         <template v-if="item.phanTramGiam > 0 && item.giaGoc && Number(item.giaGoc) > Number(item.giaBan)">
-                                            <span class="text-caption text-grey text-decoration-line-through">{{ formatPrice(item.giaGoc) }}</span>
-                                            <v-chip size="x-small" color="error" variant="flat" class="font-weight-bold px-1" style="height: 16px; font-size: 10px">-{{ item.phanTramGiam }}%</v-chip>
+                                            <span class="text-caption text-grey text-decoration-line-through">{{
+                                                formatPrice(item.giaGoc)
+                                            }}</span>
+                                            <v-chip
+                                                size="x-small"
+                                                color="error"
+                                                variant="flat"
+                                                class="font-weight-bold px-1"
+                                                style="height: 16px; font-size: 10px"
+                                                >-{{ item.phanTramGiam }}%</v-chip
+                                            >
                                         </template>
-                                        <v-chip v-if="item.tenDotGiamGia" size="x-small" color="error" variant="tonal" class="font-weight-medium px-1" style="height: 16px; font-size: 10px">
+                                        <v-chip
+                                            v-if="item.tenDotGiamGia"
+                                            size="x-small"
+                                            color="error"
+                                            variant="tonal"
+                                            class="font-weight-medium px-1"
+                                            style="height: 16px; font-size: 10px"
+                                        >
                                             {{ item.tenDotGiamGia }}
                                         </v-chip>
                                     </div>
@@ -537,7 +557,9 @@ const handleCheckout = () => {
     color: #3a3835 !important;
     border-radius: 2px !important;
     height: 48px !important;
-    transition: border-color 0.18s ease, color 0.18s ease;
+    transition:
+        border-color 0.18s ease,
+        color 0.18s ease;
 
     &:hover {
         background-color: #edf5f0 !important;

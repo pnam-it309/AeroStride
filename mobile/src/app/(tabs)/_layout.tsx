@@ -7,7 +7,6 @@ import { StyleSheet, View, Text, useColorScheme, Platform } from 'react-native';
 import { Tabs } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { BlurView } from 'expo-blur';
 import { Colors, Brand, FontSizes, FontWeights } from '@/constants/theme';
 import { useCart } from '@/context/CartContext';
 

@@ -61,11 +61,14 @@ const filters = reactive({
     khoangGia: [MIN_VARIANT_PRICE, MAX_VARIANT_PRICE]
 });
 
-watch(() => filters.keyword, (newVal) => {
-    if (typeof newVal === 'string' && /^\s+/.test(newVal)) {
-        filters.keyword = newVal.trimStart();
+watch(
+    () => filters.keyword,
+    (newVal) => {
+        if (typeof newVal === 'string' && /^\s+/.test(newVal)) {
+            filters.keyword = newVal.trimStart();
+        }
     }
-});
+);
 
 // Phân trang + tải dữ liệu server-side (composable dùng chung với SanPham)
 const {
@@ -817,8 +820,22 @@ onBeforeUnmount(() => {
                         clearable
                         maxlength="100"
                         class="compact-input"
-                        @input="(e) => { if (e?.target?.value && /^\s+/.test(e.target.value)) { e.target.value = e.target.value.trimStart(); filters.keyword = e.target.value; } }"
-                        @blur="(e) => { if (e?.target?.value) { e.target.value = e.target.value.trim(); filters.keyword = e.target.value; } }"
+                        @input="
+                            (e) => {
+                                if (e?.target?.value && /^\s+/.test(e.target.value)) {
+                                    e.target.value = e.target.value.trimStart();
+                                    filters.keyword = e.target.value;
+                                }
+                            }
+                        "
+                        @blur="
+                            (e) => {
+                                if (e?.target?.value) {
+                                    e.target.value = e.target.value.trim();
+                                    filters.keyword = e.target.value;
+                                }
+                            }
+                        "
                     />
                 </v-col>
                 <v-col cols="12" md="2">
@@ -1029,13 +1046,35 @@ onBeforeUnmount(() => {
                     </td>
                     <td class="data-cell text-center">
                         <div v-if="item.phanTramGiam && Number(item.phanTramGiam) > 0" class="d-flex flex-column align-center">
-                            <span class="text-caption text-slate-400 text-decoration-line-through" style="font-size: 11px; line-height: 1.1">{{ formatCurrency(item.giaGoc || item.giaBan / (1 - Number(item.phanTramGiam) / 100)) }}</span>
+                            <span
+                                class="text-caption text-slate-400 text-decoration-line-through"
+                                style="font-size: 11px; line-height: 1.1"
+                                >{{ formatCurrency(item.giaGoc || item.giaBan / (1 - Number(item.phanTramGiam) / 100)) }}</span
+                            >
                             <div class="d-flex align-center justify-center ga-1 mt-0.5">
-                                <span class="text-primary font-weight-bold text-truncate" style="font-size: 13px; color: #1e40af !important;">{{ formatCurrency(item.giaBan) }}</span>
-                                <v-chip size="x-small" color="error" variant="flat" class="px-1 font-weight-bold" style="height: 16px; font-size: 10px; background-color: #ef4444 !important; color: #ffffff !important">-{{ item.phanTramGiam }}%</v-chip>
+                                <span
+                                    class="text-primary font-weight-bold text-truncate"
+                                    style="font-size: 13px; color: #1e40af !important"
+                                    >{{ formatCurrency(item.giaBan) }}</span
+                                >
+                                <v-chip
+                                    size="x-small"
+                                    color="error"
+                                    variant="flat"
+                                    class="px-1 font-weight-bold"
+                                    style="height: 16px; font-size: 10px; background-color: #ef4444 !important; color: #ffffff !important"
+                                    >-{{ item.phanTramGiam }}%</v-chip
+                                >
                             </div>
                         </div>
-                        <div v-else class="text-primary font-weight-bold text-truncate" style="color: #1e40af !important;" :title="formatCurrency(item.giaBan)">{{ formatCurrency(item.giaBan) }}</div>
+                        <div
+                            v-else
+                            class="text-primary font-weight-bold text-truncate"
+                            style="color: #1e40af !important"
+                            :title="formatCurrency(item.giaBan)"
+                        >
+                            {{ formatCurrency(item.giaBan) }}
+                        </div>
                     </td>
                     <td class="data-cell">
                         <v-chip
@@ -1133,7 +1172,14 @@ onBeforeUnmount(() => {
                 <div class="px-6 pb-6 bg-slate-50">
                     <div class="pt-6">
                         <div ref="qrCodeWrapper" class="d-flex flex-column align-center pa-6 rounded-xl bg-white border elevation-1">
-                            <QrcodeVue :value="qrDialog.value" :size="260" :margin="2" level="M" render-as="canvas" class="qr-canvas-display" />
+                            <QrcodeVue
+                                :value="qrDialog.value"
+                                :size="260"
+                                :margin="2"
+                                level="M"
+                                render-as="canvas"
+                                class="qr-canvas-display"
+                            />
 
                             <div
                                 class="mt-5 px-4 py-2 rounded-lg bg-slate-100 border text-slate-800 font-weight-bold text-body-2 tracking-wide monospace"

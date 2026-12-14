@@ -326,12 +326,14 @@ const historyHeaders = [
 ];
 
 const getStatusBadge = (status) => {
-    return GIAO_CA_STATUS_CONFIG[status] || {
-        label: status || '--',
-        color: 'grey',
-        chipClass: 'status-chip-default',
-        icon: 'mdi-help-circle-outline'
-    };
+    return (
+        GIAO_CA_STATUS_CONFIG[status] || {
+            label: status || '--',
+            color: 'grey',
+            chipClass: 'status-chip-default',
+            icon: 'mdi-help-circle-outline'
+        }
+    );
 };
 </script>
 
@@ -345,8 +347,8 @@ const getStatusBadge = (status) => {
                         <BuildingStoreIcon class="text-primary" size="28" />
                     </v-avatar>
                     <div>
-                        <h2 class="text-h5 font-weight-bold mb-1" style="color: #ffffff !important;">Màn Hình Bàn Giao Ca Làm Việc</h2>
-                        <div class="text-subtitle-2" style="color: #ffffff !important; opacity: 0.95;">
+                        <h2 class="text-h5 font-weight-bold mb-1" style="color: #ffffff !important">Màn Hình Bàn Giao Ca Làm Việc</h2>
+                        <div class="text-subtitle-2" style="color: #ffffff !important; opacity: 0.95">
                             Quản lý két tiền, doanh thu ca, kiểm kê tài chính & bàn giao ca cho nhân viên tiếp theo
                         </div>
                     </div>
@@ -404,9 +406,7 @@ const getStatusBadge = (status) => {
                         <v-avatar size="68" color="success" class="mb-3 elevation-2">
                             <v-icon size="40" color="white">mdi-check-circle-outline</v-icon>
                         </v-avatar>
-                        <h3 class="text-h6 font-weight-bold text-slate-800 mb-1">
-                            Bàn Giao Ca Thành Công!
-                        </h3>
+                        <h3 class="text-h6 font-weight-bold text-slate-800 mb-1">Bàn Giao Ca Thành Công!</h3>
                         <div class="text-caption text-slate-500">
                             Mã ca #{{ lastClosedShift.id }} đã được chốt và gửi đến nhân viên nhận ca.
                         </div>
@@ -429,7 +429,13 @@ const getStatusBadge = (status) => {
                         </div>
                         <div class="d-flex justify-space-between align-center">
                             <span class="text-slate-600 text-body-2">Chênh lệch két:</span>
-                            <span :class="(lastClosedShift.tienChenhLech || 0) >= 0 ? 'text-success font-weight-bold' : 'text-error font-weight-bold'">
+                            <span
+                                :class="
+                                    (lastClosedShift.tienChenhLech || 0) >= 0
+                                        ? 'text-success font-weight-bold'
+                                        : 'text-error font-weight-bold'
+                                "
+                            >
                                 {{ formatCurrency(lastClosedShift.tienChenhLech || 0) }}
                             </span>
                         </div>
@@ -501,7 +507,9 @@ const getStatusBadge = (status) => {
                         </div>
 
                         <div class="mb-4">
-                            <label for="bgc-ghi-chu-mo-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block">Ghi Chú Mở Ca (Nếu Có)</label>
+                            <label for="bgc-ghi-chu-mo-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block"
+                                >Ghi Chú Mở Ca (Nếu Có)</label
+                            >
                             <v-textarea
                                 id="bgc-ghi-chu-mo-ca"
                                 v-model="openShiftForm.ghiChuMoCa"
@@ -659,7 +667,9 @@ const getStatusBadge = (status) => {
                         </div>
 
                         <div class="mb-4">
-                            <label for="bgc-ghi-chu-chot-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block">Ghi Chú Chốt Ca / Lý Do Chênh Lệch</label>
+                            <label for="bgc-ghi-chu-chot-ca" class="font-weight-bold text-subtitle-2 mb-1 d-block"
+                                >Ghi Chú Chốt Ca / Lý Do Chênh Lệch</label
+                            >
                             <v-textarea
                                 id="bgc-ghi-chu-chot-ca"
                                 v-model="closeShiftForm.ghiChuChotCa"
@@ -804,11 +814,7 @@ const getStatusBadge = (status) => {
                     </td>
                     <td class="data-cell font-weight-medium">{{ item.nhanVienNhanCaTen || 'Chưa bàn giao' }}</td>
                     <td class="data-cell text-center">
-                        <v-chip
-                            size="small"
-                            variant="flat"
-                            :class="['status-chip', getStatusBadge(item.trangThai).chipClass]"
-                        >
+                        <v-chip size="small" variant="flat" :class="['status-chip', getStatusBadge(item.trangThai).chipClass]">
                             <v-icon v-if="getStatusBadge(item.trangThai).icon" start size="13">
                                 {{ getStatusBadge(item.trangThai).icon }}
                             </v-icon>

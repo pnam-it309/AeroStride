@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import java.util.Optional;
 import org.springframework.data.jpa.domain.Specification;
+import org.mockito.ArgumentMatchers;
 import static org.mockito.ArgumentMatchers.any;
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -22,7 +23,7 @@ class AdminThuongHieuServiceImplTest {
         entity.setId("1");
         entity.setMa("TH1");
         entity.setTen("Brand 1");
-        when(repository.findOne(any(Specification.class))).thenReturn(Optional.of(entity));
+        when(repository.findOne(ArgumentMatchers.<Specification<ThuongHieu>>any())).thenReturn(Optional.of(entity));
         assertNotNull(service.getById("1"));
     }
 }

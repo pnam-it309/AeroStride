@@ -6,11 +6,14 @@ import com.example.be.core.payment.PaymentOrderFinalizer;
 import com.example.be.core.payment.dto.PaymentRequest;
 import com.example.be.core.payment.dto.PaymentResponse;
 import com.example.be.infrastructure.constants.RoutesConstant;
+import com.example.be.infrastructure.constants.VaiTro;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 @RestController
@@ -24,6 +27,9 @@ public class PaymentController {
 
     @PostMapping("/create")
     public ResponseEntity<ApiResponse<PaymentResponse>> createPayment(@RequestBody PaymentRequest request) {
+        if (request != null) {
+            paymentOrderFinalizer.verifyOrderAmountIfPresent(request.getOrderId(), request.getAmount());
+        }
         String paymentUrl = paymentService.createPaymentUrl(request);
         PaymentResponse response = PaymentResponse.builder()
                 .paymentUrl(paymentUrl)
@@ -48,7 +54,10 @@ public class PaymentController {
         String vnp_ResponseCode = params.get("vnp_ResponseCode");
         if (vnp_ResponseCode == null || !vnp_ResponseCode.equals("00")) {
             log.warn("VNPay payment failed with response code: {}", vnp_ResponseCode);
-            return ResponseEntity.ok(ApiResponse.error(400, "Payment Failed with code: " + vnp_ResponseCode));
+            String safeCode = (vnp_ResponseCode != null && vnp_ResponseCode.matches("^[A-Za-z0-9]{1,10}$"))
+                    ? vnp_ResponseCode
+                    : "UNKNOWN";
+            return ResponseEntity.ok(ApiResponse.error(400, "Payment Failed with code: " + safeCode));
         }
 
         // SECURITY FIX: Verify payment details match order
@@ -56,19 +65,16 @@ public class PaymentController {
             validateCallbackDetails(params);
         } catch (IllegalArgumentException e) {
             log.warn("VNPay callback validation failed: {}", e.getMessage());
-            return ResponseEntity.ok(ApiResponse.error(400, "Payment validation failed: " + e.getMessage()));
+            return ResponseEntity.ok(ApiResponse.error(400, "Payment validation failed"));
         }
 
         // Payment successful - persist payment status into DB
-        try {
-            paymentOrderFinalizer.markPaid(params.get("vnp_TxnRef"), params);
-        } catch (Exception e) {
-            log.error("Failed to persist VNPay payment for order {}: {}", params.get("vnp_TxnRef"), e.getMessage());
-        }
+        paymentOrderFinalizer.markPaid(params.get("vnp_TxnRef"), params);
         return ResponseEntity.ok(ApiResponse.success("Payment Successful"));
     }
 
     @PostMapping("/confirm-order/{orderId}")
+    @PreAuthorize(VaiTro.PRE_AUTH_ADMIN_STAFF)
     public ResponseEntity<ApiResponse<String>> confirmOrderPayment(@PathVariable String orderId) {
         log.info("Manual/QR confirmation for online VNPay order: {}", orderId);
         Map<String, String> dummyParams = new java.util.HashMap<>();
@@ -97,8 +103,9 @@ public class PaymentController {
         if (vnp_Amount == null || vnp_Amount.isEmpty()) {
             throw new IllegalArgumentException("Amount is missing from callback");
         }
+        long amount;
         try {
-            long amount = Long.parseLong(vnp_Amount);
+            amount = Long.parseLong(vnp_Amount);
             if (amount <= 0) {
                 throw new IllegalArgumentException("Amount must be greater than 0");
             }
@@ -111,6 +118,10 @@ public class PaymentController {
         if (vnp_TxnRef == null || vnp_TxnRef.isEmpty()) {
             throw new IllegalArgumentException("Transaction reference (Order ID) is missing");
         }
+
+        // Verify paid amount (vnp_Amount / 100) matches order total in DB
+        BigDecimal paidVnd = BigDecimal.valueOf(amount).divide(BigDecimal.valueOf(100));
+        paymentOrderFinalizer.verifyCallbackAmount(vnp_TxnRef, paidVnd);
 
         // Verify order info format
         String vnp_OrderInfo = params.get("vnp_OrderInfo");

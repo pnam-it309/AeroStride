@@ -27,7 +27,7 @@ onMounted(() => {
     if (phone) {
         trackingForm.value.soDienThoai = String(phone).trim();
     }
-    if (code || phone) {
+    if (code && phone) {
         void handleTrackOrder();
     }
 });
@@ -36,10 +36,10 @@ const handleTrackOrder = async () => {
     const code = trackingForm.value.maHoaDon ? trackingForm.value.maHoaDon.trim() : '';
     const phone = trackingForm.value.soDienThoai ? trackingForm.value.soDienThoai.trim() : '';
 
-    if (!code && !phone) {
+    if (!code || !phone) {
         addNotification({
             title: 'Cảnh báo',
-            subtitle: 'Vui lòng nhập Mã đơn hàng hoặc Số điện thoại để tra cứu',
+            subtitle: 'Vui lòng nhập đầy đủ Mã đơn hàng và Số điện thoại để tra cứu',
             color: 'warning'
         });
         return;
@@ -81,14 +81,18 @@ const handleTrackOrder = async () => {
         <StorePageHeader
             kicker="01 // TRA CỨU VẬN ĐƠN"
             title="Tra Cứu Đơn Hàng"
-            subtitle="Theo dõi hành trình đơn hàng chính xác theo mã hóa đơn hoặc số điện thoại nhận hàng."
+            subtitle="Theo dõi hành trình đơn hàng chính xác bằng mã hóa đơn và số điện thoại nhận hàng."
             :breadcrumbs="[{ label: 'Tra cứu đơn hàng' }]"
         />
 
         <!-- Tracking Form Box -->
         <v-container style="max-width: 720px" class="py-10 flex-grow-1 position-relative z-index-1">
             <v-card class="pa-8 bg-white tracking-form-card">
-                <div v-if="authStore.isLoggedIn" class="d-flex align-center justify-space-between flex-wrap ga-3 pa-4 mb-6 border" style="background: #f1ede5; border-color: #e6e1d8 !important; border-radius: 2px">
+                <div
+                    v-if="authStore.isLoggedIn"
+                    class="d-flex align-center justify-space-between flex-wrap ga-3 pa-4 mb-6 border"
+                    style="background: #f1ede5; border-color: #e6e1d8 !important; border-radius: 2px"
+                >
                     <div class="d-flex align-center ga-3">
                         <v-icon color="#4a7c59" size="24">mdi-account-check-outline</v-icon>
                         <div>
@@ -96,14 +100,20 @@ const handleTrackOrder = async () => {
                             <div class="text-caption text-slate-600">Xem toàn bộ lịch sử đơn hàng đã mua tại Đơn hàng của tôi.</div>
                         </div>
                     </div>
-                    <v-btn :to="PATH.ORDERS" variant="flat" style="background: #4a7c59; color: #ffffff !important" class="text-none font-weight-bold">
+                    <v-btn
+                        :to="PATH.ORDERS"
+                        variant="flat"
+                        style="background: #4a7c59; color: #ffffff !important"
+                        class="text-none font-weight-bold"
+                    >
                         Đến Đơn hàng của tôi
                     </v-btn>
                 </div>
 
                 <div class="text-center mb-6">
                     <p class="text-body-2 text-slate-600">
-                        Nhập <strong>Mã đơn hàng</strong> (VD: <span class="sw-mono-num">HD12345</span>) hoặc <strong>Số điện thoại</strong> đã dùng khi đặt hàng.
+                        Nhập <strong>Mã đơn hàng</strong> (VD: <span class="sw-mono-num">HD12345</span>) và
+                        <strong>Số điện thoại</strong> đã dùng khi đặt hàng.
                     </p>
                 </div>
 
@@ -141,13 +151,7 @@ const handleTrackOrder = async () => {
                         />
                     </div>
 
-                    <v-btn
-                        type="submit"
-                        size="x-large"
-                        block
-                        class="font-weight-bold tracking-submit-btn"
-                        :loading="trackingLoading"
-                    >
+                    <v-btn type="submit" size="x-large" block class="font-weight-bold tracking-submit-btn" :loading="trackingLoading">
                         <v-icon size="20" class="mr-2">mdi-magnify</v-icon>
                         TRA CỨU ĐƠN HÀNG NGAY
                     </v-btn>

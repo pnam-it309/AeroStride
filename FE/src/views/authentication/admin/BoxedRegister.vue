@@ -41,6 +41,6 @@ import { PATH } from '@/router/routePaths';
     </div>
 </template>
 
-<style scoped>
-@import '@/scss/pages/_auth-layout.scss';
+<style scoped lang="scss">
+@use '@/scss/pages/_auth-layout.scss' as *;
 </style>

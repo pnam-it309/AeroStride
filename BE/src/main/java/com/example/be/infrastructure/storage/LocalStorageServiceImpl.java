@@ -17,6 +17,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.nio.file.StandardCopyOption;
+import java.util.Locale;
+import java.util.Set;
 import java.util.UUID;
 
 /**
@@ -30,6 +32,9 @@ import java.util.UUID;
 @Slf4j
 public class LocalStorageServiceImpl implements StorageService {
 
+    private static final long MAX_FILE_SIZE_BYTES = 10L * 1024 * 1024;
+    private static final Set<String> ALLOWED_EXTENSIONS = Set.of(".jpg", ".jpeg", ".png", ".webp", ".gif", ".pdf");
+
     @Value("${app.base_url}")
     private String appBaseUrl;
 
@@ -41,9 +46,28 @@ public class LocalStorageServiceImpl implements StorageService {
         if (file == null || file.isEmpty()) {
             throw new StorageProcessingException("Uploaded file is empty");
         }
+        if (file.getSize() > MAX_FILE_SIZE_BYTES) {
+            throw new StorageProcessingException("Uploaded file exceeds maximum allowed size of 10MB");
+        }
 
         String sanitizedFolder = sanitizeFolder(folderName);
-        String extension = extractExtension(file.getOriginalFilename());
+        String extension = extractExtension(file.getOriginalFilename()).toLowerCase(Locale.ROOT);
+        if (!ALLOWED_EXTENSIONS.contains(extension)) {
+            throw new StorageProcessingException(
+                    "Unsupported file extension '" + extension + "'. Allowed extensions: " + ALLOWED_EXTENSIONS);
+        }
+
+        String contentType = file.getContentType();
+        if (StringUtils.hasText(contentType)) {
+            String lowerCt = contentType.toLowerCase(Locale.ROOT);
+            boolean validContentType = ".pdf".equals(extension)
+                    ? "application/pdf".equals(lowerCt)
+                    : lowerCt.startsWith("image/");
+            if (!validContentType) {
+                throw new StorageProcessingException("Content type '" + contentType + "' does not match extension '" + extension + "'");
+            }
+        }
+
         String generatedFileName = UUID.randomUUID() + extension;
         Path rootPath = Paths.get(localUploadDir).toAbsolutePath().normalize();
         Path targetDirectory = rootPath.resolve(sanitizedFolder).normalize();
@@ -75,6 +99,9 @@ public class LocalStorageServiceImpl implements StorageService {
     public void deleteFile(String publicId) {
         if (!StringUtils.hasText(publicId)) {
             return;
+        }
+        if (publicId.contains("..") || publicId.startsWith("/") || publicId.startsWith("\\")) {
+            throw new StorageProcessingException("Invalid file path");
         }
 
         Path rootPath = Paths.get(localUploadDir).toAbsolutePath().normalize();

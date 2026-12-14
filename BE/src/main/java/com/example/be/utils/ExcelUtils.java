@@ -68,7 +68,6 @@ public class ExcelUtils {
             }
 
             workbook.write(out);
-            workbook.dispose(); // clean up temporary files
             return out.toByteArray();
         }
     }
@@ -111,7 +110,6 @@ public class ExcelUtils {
             }
 
             workbook.write(out);
-            workbook.dispose();
             return out.toByteArray();
         }
     }

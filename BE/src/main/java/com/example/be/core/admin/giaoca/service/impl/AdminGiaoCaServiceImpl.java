@@ -1,5 +1,7 @@
 package com.example.be.core.admin.giaoca.service.impl;
 
+
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.core.admin.giaoca.model.request.AdminChotCaRequest;
 import com.example.be.core.admin.giaoca.model.request.AdminMoCaRequest;
 import com.example.be.core.admin.giaoca.model.response.AdminGiaoCaResponse;
@@ -46,7 +48,7 @@ public class AdminGiaoCaServiceImpl implements AdminGiaoCaService {
 
         // Kiểm tra xem đã có ca nào mở chưa
         giaoCaRepository.findGiaoCaHienTai(nhanVien.getId()).ifPresent(gc -> {
-            throw new RuntimeException("Nhân viên này đang có một ca chưa chốt.");
+            throw new BusinessException("Nhân viên này đang có một ca chưa chốt.");
         });
 
         GiaoCa giaoCa = GiaoCa.builder()
@@ -127,7 +129,7 @@ public class AdminGiaoCaServiceImpl implements AdminGiaoCaService {
         NhanVien nhanVien = resolveNhanVien(username);
 
         GiaoCa giaoCa = giaoCaRepository.findGiaoCaHienTai(nhanVien.getId())
-                .orElseThrow(() -> new RuntimeException("Bạn không có ca nào đang mở để chốt."));
+                .orElseThrow(() -> new BusinessException("Bạn không có ca nào đang mở để chốt."));
 
         // Tính doanh thu: Tổng tiền của tất cả hóa đơn đã hoàn thành/thanh toán trong ca này
         BigDecimal tongDoanhThu = hoaDonRepository.calculateDoanhThuByGiaoCaId(giaoCa.getId());

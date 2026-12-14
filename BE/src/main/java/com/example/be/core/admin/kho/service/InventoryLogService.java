@@ -1,10 +1,14 @@
 package com.example.be.core.admin.kho.service;
 
+import com.example.be.core.customer.backinstock.service.BackInStockService;
 import com.example.be.entity.ChiTietSanPham;
 import com.example.be.entity.LichSuTonKho;
+import com.example.be.infrastructure.constants.VaiTro;
+import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.repository.ChiTietSanPhamRepository;
 import com.example.be.repository.LichSuTonKhoRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -18,6 +22,42 @@ public class InventoryLogService {
 
     private final LichSuTonKhoRepository lichSuTonKhoRepository;
     private final ChiTietSanPhamRepository chiTietSanPhamRepository;
+    private final BackInStockService backInStockService;
+
+    @Transactional
+    public Map<String, Object> adjustStock(Map<String, Object> body, String actor) {
+        String idChiTietSanPham = body != null && body.get("idChiTietSanPham") != null
+                ? String.valueOf(body.get("idChiTietSanPham")) : null;
+        if (idChiTietSanPham == null || idChiTietSanPham.isBlank()) {
+            throw new BusinessException("Thiếu mã biến thể sản phẩm.");
+        }
+        int delta = body.get("soLuongThayDoi") != null ? Integer.parseInt(String.valueOf(body.get("soLuongThayDoi"))) : 0;
+        if (delta == 0) {
+            throw new BusinessException("Số lượng thay đổi phải khác 0.");
+        }
+        String loai = body.get("loaiBienDong") != null
+                ? String.valueOf(body.get("loaiBienDong"))
+                : (delta > 0 ? "NHAP_KHO" : "DIEU_CHINH");
+        String ghiChu = body.get("ghiChu") != null ? String.valueOf(body.get("ghiChu")) : "Điều chỉnh tồn kho thủ công";
+
+        ChiTietSanPham ctsp = chiTietSanPhamRepository.findById(idChiTietSanPham)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy biến thể sản phẩm.", HttpStatus.NOT_FOUND));
+        int before = ctsp.getSoLuong() != null ? ctsp.getSoLuong() : 0;
+        int after = Math.max(0, before + delta);
+        ctsp.setSoLuong(after);
+        chiTietSanPhamRepository.save(ctsp);
+
+        String effectiveActor = (actor != null && !actor.isBlank()) ? actor : VaiTro.ADMIN;
+        recordChange(ctsp, loai, delta, before, after, ctsp.getMaChiTietSanPham(), ghiChu, effectiveActor);
+        int notified = after > 0 ? backInStockService.notifySubscribersIfBackInStock(ctsp) : 0;
+
+        return Map.of(
+                "id", ctsp.getId(),
+                "tonTruoc", before,
+                "tonSau", after,
+                "notifiedSubscribers", notified
+        );
+    }
 
     @Transactional
     public LichSuTonKho recordChange(

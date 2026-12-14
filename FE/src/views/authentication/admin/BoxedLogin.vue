@@ -172,7 +172,10 @@ const particles = Array.from({ length: 14 }, (_, i) => ({
                                     <LoginForm />
 
                                     <div class="text-center mt-6 pt-4 border-t">
-                                        <router-link :to="PATH.HOME" class="back-store-link text-caption font-weight-bold text-decoration-none">
+                                        <router-link
+                                            :to="PATH.HOME"
+                                            class="back-store-link text-caption font-weight-bold text-decoration-none"
+                                        >
                                             <v-icon size="15" class="mr-1">mdi-arrow-left</v-icon>
                                             Quay về trang cửa hàng AeroStride
                                         </router-link>
@@ -192,6 +195,6 @@ const particles = Array.from({ length: 14 }, (_, i) => ({
     </div>
 </template>
 
-<style scoped>
-@import '@/scss/pages/_auth-layout.scss';
+<style scoped lang="scss">
+@use '@/scss/pages/_auth-layout.scss' as *;
 </style>

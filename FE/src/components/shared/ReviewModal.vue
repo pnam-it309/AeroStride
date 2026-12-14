@@ -133,7 +133,10 @@ const submitReview = async () => {
 <template>
     <v-dialog v-model="showModal" max-width="600" persistent>
         <v-card class="overflow-hidden" style="border-radius: 2px !important; border: 1px solid #e6e1d8">
-            <v-card-title class="d-flex align-center py-3 px-5" style="background: #f1ede5; color: #3a3835; border-bottom: 2px solid #4a7c59">
+            <v-card-title
+                class="d-flex align-center py-3 px-5"
+                style="background: #f1ede5; color: #3a3835; border-bottom: 2px solid #4a7c59"
+            >
                 <v-icon icon="mdi-star-circle-outline" color="#4a7c59" class="mr-2"></v-icon>
                 <span class="font-weight-bold">Đánh giá sản phẩm</span>
                 <v-spacer></v-spacer>
@@ -198,7 +201,10 @@ const submitReview = async () => {
                     hide-details="auto"
                     maxlength="1000"
                     counter="1000"
-                    :rules="[(v) => !!v?.trim() || 'Vui lòng nhập nhận xét', (v) => (v && v.trim().length >= 5) || 'Nhận xét tối thiểu 5 ký tự']"
+                    :rules="[
+                        (v) => !!v?.trim() || 'Vui lòng nhập nhận xét',
+                        (v) => (v && v.trim().length >= 5) || 'Nhận xét tối thiểu 5 ký tự'
+                    ]"
                 ></v-textarea>
 
                 <div class="mt-4">
@@ -206,9 +212,7 @@ const submitReview = async () => {
                         <span class="text-subtitle-2 font-weight-medium" style="color: #3a3835">
                             Thêm ảnh thực tế (tối đa {{ MAX_REVIEW_IMAGES }} ảnh)
                         </span>
-                        <span class="text-caption" style="color: #757069">
-                            {{ reviewImages.length }}/{{ MAX_REVIEW_IMAGES }}
-                        </span>
+                        <span class="text-caption" style="color: #757069"> {{ reviewImages.length }}/{{ MAX_REVIEW_IMAGES }} </span>
                     </div>
                     <label for="review-image-upload" class="d-none">Tải ảnh đánh giá sản phẩm</label>
                     <input

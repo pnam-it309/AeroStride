@@ -6,6 +6,8 @@ on:
     paths:
       - 'BE/**'
       - 'FE/**'
+      - 'mobile/**'
+      - 'mcp-server/**'
       - '.github/workflows/ci.yml'
   pull_request:
     branches: [ main ]
@@ -76,10 +78,26 @@ jobs:
           cd FE
           npm ci --ignore-scripts
 
-      - name: Run Frontend Tests & Build
+      - name: Run Frontend Lint, Tests & Build
         run: |
           cd FE
+          npx eslint . --quiet
           npm run test -- --run
+          npm run build
+
+      # Mobile Logic
+      - name: Install Mobile Dependencies & Verify
+        run: |
+          cd mobile
+          npm ci --ignore-scripts
+          npm run lint
+          npx tsc --noEmit
+
+      # MCP Server Logic
+      - name: Install MCP Server Dependencies & Build
+        run: |
+          cd mcp-server
+          npm ci --ignore-scripts
           npm run build
 
   build-and-scan:

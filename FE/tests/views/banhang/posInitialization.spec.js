@@ -36,11 +36,13 @@ describe('initializePendingOrders', () => {
     it('không tạo hóa đơn mới khi API khôi phục bị lỗi', async () => {
         const createEmptyOrder = vi.fn();
 
-        await expect(initializePendingOrders({
-            fetchPendingOrders: vi.fn().mockRejectedValue(new Error('Network error')),
-            setPendingOrders: vi.fn(),
-            createEmptyOrder
-        })).rejects.toThrow('Network error');
+        await expect(
+            initializePendingOrders({
+                fetchPendingOrders: vi.fn().mockRejectedValue(new Error('Network error')),
+                setPendingOrders: vi.fn(),
+                createEmptyOrder
+            })
+        ).rejects.toThrow('Network error');
 
         expect(createEmptyOrder).not.toHaveBeenCalled();
     });

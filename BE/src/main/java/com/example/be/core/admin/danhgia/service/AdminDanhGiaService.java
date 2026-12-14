@@ -13,5 +13,6 @@ public interface AdminDanhGiaService {
     AdminDanhGiaResponse updateStatus(String id, DanhGiaSanPham.TrangThaiDanhGia trangThai);
     AdminDanhGiaConfigResponse getConfigAndStats();
     AdminDanhGiaConfigResponse setAutoApprove(boolean enabled);
+    AdminDanhGiaResponse replyToReview(String id, String replyText, String actor);
     void deleteDanhGia(String id);
 }

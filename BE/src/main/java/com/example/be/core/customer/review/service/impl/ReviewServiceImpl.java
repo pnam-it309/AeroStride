@@ -13,10 +13,12 @@ import com.example.be.repository.HoaDonRepository;
 import com.example.be.repository.KhachHangRepository;
 import com.example.be.repository.SanPhamRepository;
 import com.example.be.infrastructure.constants.OrderStatus;
+import com.example.be.infrastructure.exceptions.BusinessException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import com.example.be.utils.SecurityUtils;
@@ -66,28 +68,23 @@ public class ReviewServiceImpl implements ReviewService {
         }
 
         if (sanPham == null) {
-            throw new RuntimeException("Không tìm thấy sản phẩm cần đánh giá.");
+            throw new BusinessException("Không tìm thấy sản phẩm cần đánh giá.", HttpStatus.NOT_FOUND);
         }
 
-        KhachHang khachHang = null;
-        if (request.getIdKhachHang() != null && !request.getIdKhachHang().isBlank()) {
-            khachHang = khachHangRepository.findById(request.getIdKhachHang()).orElse(null);
+        // Luôn xác định khách hàng từ Security Context để chống giả mạo idKhachHang (IDOR)
+        String userIdentifier = SecurityUtils.getCurrentUserEmail()
+                .orElseThrow(() -> new BusinessException("Vui lòng đăng nhập để gửi đánh giá.", HttpStatus.UNAUTHORIZED));
+        KhachHang khachHang = khachHangRepository.findByTenTaiKhoanOrEmailOrSdtOrMa(
+                userIdentifier, userIdentifier, userIdentifier, userIdentifier
+        ).orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng.", HttpStatus.NOT_FOUND));
+
+        if (request.getIdKhachHang() != null && !request.getIdKhachHang().isBlank()
+                && !request.getIdKhachHang().equals(khachHang.getId())) {
+            throw new BusinessException("Bạn không có quyền gửi đánh giá thay cho khách hàng khác.", HttpStatus.FORBIDDEN);
         }
 
-        // Nếu idKhachHang chưa có trong request, lấy từ Security Context của phiên đăng nhập
-        if (khachHang == null) {
-            Optional<String> currentUser = SecurityUtils.getCurrentUserEmail();
-            if (currentUser.isPresent()) {
-                String userIdentifier = currentUser.get();
-                khachHang = khachHangRepository.findByTenTaiKhoanOrEmailOrSdtOrMa(
-                        userIdentifier, userIdentifier, userIdentifier, userIdentifier
-                ).orElse(null);
-            }
-        }
-
-        // Fallback: Lấy khách hàng từ hóa đơn nếu có
-        if (khachHang == null && hoaDon != null) {
-            khachHang = hoaDon.getKhachHang();
+        if (hoaDon != null && (hoaDon.getKhachHang() == null || !hoaDon.getKhachHang().getId().equals(khachHang.getId()))) {
+            throw new BusinessException("Bạn không có quyền đánh giá đơn hàng này.", HttpStatus.FORBIDDEN);
         }
 
         // Kiểm tra tính hợp lệ của đánh giá và trạng thái tự động duyệt
@@ -138,6 +135,22 @@ public class ReviewServiceImpl implements ReviewService {
     @Override
     @Transactional(readOnly = true)
     public boolean checkEligibility(String idHoaDon, String idSanPham, String idKhachHang) {
+        Optional<String> currentUser = SecurityUtils.getCurrentUserEmail();
+        if (currentUser.isEmpty()) {
+            return false;
+        }
+        String userIdentifier = currentUser.get();
+        KhachHang authenticatedKh = khachHangRepository.findByTenTaiKhoanOrEmailOrSdtOrMa(
+                userIdentifier, userIdentifier, userIdentifier, userIdentifier
+        ).orElse(null);
+        if (authenticatedKh == null) {
+            return false;
+        }
+        if (idKhachHang != null && !idKhachHang.isBlank() && !authenticatedKh.getId().equals(idKhachHang)) {
+            return false;
+        }
+        String effectiveKhId = authenticatedKh.getId();
+
         if (danhGiaSanPhamRepository.existsByHoaDon_IdAndSanPham_Id(idHoaDon, idSanPham)) {
             return false;
         }
@@ -147,7 +160,7 @@ public class ReviewServiceImpl implements ReviewService {
             return false;
         }
 
-        if (hoaDon.getKhachHang() == null || !hoaDon.getKhachHang().getId().equals(idKhachHang)) {
+        if (hoaDon.getKhachHang() == null || !hoaDon.getKhachHang().getId().equals(effectiveKhId)) {
             return false;
         }
 

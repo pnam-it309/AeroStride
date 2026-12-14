@@ -37,7 +37,10 @@ const ERROR_TRANSLATIONS = [
     { pattern: /Request failed with status code 400/i, message: 'Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra lại.' },
     { pattern: /Request failed with status code 409/i, message: 'Dữ liệu đã tồn tại hoặc xảy ra xung đột trong hệ thống.' },
     { pattern: /Request failed with status code 422/i, message: 'Dữ liệu không đúng định dạng. Vui lòng kiểm tra lại.' },
-    { pattern: /Request failed with status code 429/i, message: 'Hệ thống đang quá tải hoặc bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.' },
+    {
+        pattern: /Request failed with status code 429/i,
+        message: 'Hệ thống đang quá tải hoặc bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.'
+    },
     { pattern: /Request failed with status code 50\d/i, message: 'Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.' },
     { pattern: /Request failed with status code (\d+)/i, message: 'Yêu cầu xử lý thất bại (Mã lỗi $1). Vui lòng thử lại.' },
 

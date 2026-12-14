@@ -4,8 +4,10 @@ import com.example.be.core.common.dto.ApiResponse;
 import com.example.be.core.storage.StorageService;
 import com.example.be.core.storage.dto.FileUploadResult;
 import com.example.be.infrastructure.constants.RoutesConstant;
+import com.example.be.infrastructure.constants.VaiTro;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
@@ -19,6 +21,7 @@ import java.util.Collections;
 @RestController
 @RequestMapping(RoutesConstant.STORAGE)
 @RequiredArgsConstructor
+@PreAuthorize("isAuthenticated()")
 public class FileController {
 
     private final StorageService storageService;
@@ -36,6 +39,7 @@ public class FileController {
     }
 
     @DeleteMapping("/files/{publicId}")
+    @PreAuthorize(VaiTro.PRE_AUTH_ADMIN_STAFF)
     public ResponseEntity<ApiResponse<Void>> deleteFile(@PathVariable String publicId) {
         storageService.deleteFile(publicId);
         return ResponseEntity.ok(ApiResponse.success(null));

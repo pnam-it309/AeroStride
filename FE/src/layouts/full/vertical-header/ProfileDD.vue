@@ -77,7 +77,6 @@ const fetchProfile = async () => {
 
 // Tối ưu: Chỉ gọi fetchProfile khi mounted và khi nhận sự kiện profile-updated (tránh gọi lại liên tục trên mọi lần đổi route)
 
-
 onMounted(() => {
     void fetchProfile();
     window.addEventListener('profile-updated', fetchProfile);

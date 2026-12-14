@@ -67,5 +67,11 @@ class KeepAliveJobTest {
         assertEquals(HttpStatus.SERVICE_UNAVAILABLE, downResponse.getStatusCode());
         assertNotNull(downResponse.getBody());
         assertEquals("DOWN", downResponse.getBody().getData().get("dbStatus"));
+        assertFalse(downResponse.getBody().getData().containsKey("error"));
+
+        ResponseEntity<ApiResponse<Map<String, Object>>> pingDown = controller.pingGet();
+        assertNotNull(pingDown.getBody());
+        assertEquals("DOWN", pingDown.getBody().getData().get("dbStatus"));
+        assertFalse(pingDown.getBody().getData().containsKey("dbError"));
     }
 }
