@@ -6,6 +6,9 @@ import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import { dichVuFile } from '@/services/core/dichVuFile';
 import defaultAvatar from '@/assets/images/profile/default-avatar.svg';
 import { APP_ROLES } from '@/constants/appConstants';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
 
 const router = useRouter();
 const getInitialProfile = () => {
@@ -18,16 +21,16 @@ const getInitialProfile = () => {
 const profile = ref(getInitialProfile());
 const avatarError = ref(false);
 
-const roleLabels = {
-    [APP_ROLES.ADMIN]: 'Quản lý',
-    [APP_ROLES.STAFF]: 'Nhân viên',
-    [APP_ROLES.CUSTOMER]: 'Khách hàng'
-};
+const roleLabels = computed(() => ({
+    [APP_ROLES.ADMIN]: t('header.roleAdmin'),
+    [APP_ROLES.STAFF]: t('header.roleStaff'),
+    [APP_ROLES.CUSTOMER]: t('header.roleCustomer')
+}));
 
-const displayName = computed(() => profile.value?.ten || profile.value?.tenTaiKhoan || profile.value?.username || 'Người dùng');
+const displayName = computed(() => profile.value?.ten || profile.value?.tenTaiKhoan || profile.value?.username || t('header.defaultUser'));
 const chucVu = computed(() => {
     if (profile.value?.chucVu) return profile.value.chucVu;
-    return roleLabels[profile.value?.role] || '';
+    return roleLabels.value[profile.value?.role] || '';
 });
 
 const avatarUrl = computed(() => {
@@ -41,18 +44,18 @@ watch(avatarUrl, () => {
     avatarError.value = false;
 });
 
-const profileDD = [
+const profileDD = computed(() => [
     {
         avatar: 'mdi-account-outline',
-        title: 'Hồ sơ của tôi',
+        title: t('header.myProfile'),
         to: { path: PATH.HO_SO }
     },
     {
         avatar: 'mdi-lock-outline',
-        title: 'Tài khoản của tôi',
+        title: t('header.myAccount'),
         to: { path: PATH.HO_SO, query: { tab: 'account' } }
     }
-];
+]);
 
 const goTo = (item) => {
     router.push(item.to);
@@ -152,9 +155,9 @@ onUnmounted(() => {
                 </v-list-item>
             </v-list>
             <div class="pt-4 pb-4 px-5 text-center">
-                <v-btn color="primary" variant="outlined" block @click="handleLogout" class="rounded-pill font-weight-bold"
-                    >Đăng xuất</v-btn
-                >
+                <v-btn color="primary" variant="outlined" block @click="handleLogout" class="rounded-pill font-weight-bold">{{
+                    t('header.signOut')
+                }}</v-btn>
             </div>
         </v-sheet>
     </v-menu>

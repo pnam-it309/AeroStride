@@ -1,5 +1,7 @@
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 import { t, setLocale, getLocale } from '@/i18n';
+import viLocale from '@/i18n/locales/vi';
+import enLocale from '@/i18n/locales/en';
 import {
     parseApiError,
     getBackendErrorMessage,
@@ -15,13 +17,37 @@ describe('FE i18n & SOLID Error Handling', () => {
 
     it('switches locales cleanly and interpolates placeholders', () => {
         expect(getLocale()).toBe('vi');
-        expect(t('common.processing')).toBe('Đang xử lý...');
+        expect(t('common.processing')).toBe('Đang xử lý');
         expect(t('error.http.generic', { status: 418 })).toContain('418');
 
         setLocale('en');
         expect(getLocale()).toBe('en');
-        expect(t('common.processing')).toBe('Processing...');
+        expect(t('common.processing')).toBe('Processing');
         expect(t('error.ERR_UNAUTHORIZED')).toBe('Your session has expired. Please sign in again.');
+    });
+
+    it('enforces 1:1 key parity, pure language separation, and zero decorative symbols in VI and EN locales', () => {
+        const flatten = (obj, prefix = '') =>
+            Object.entries(obj).reduce((acc, [k, v]) => {
+                const path = prefix ? `${prefix}.${k}` : k;
+                if (v && typeof v === 'object') Object.assign(acc, flatten(v, path));
+                else acc[path] = String(v);
+                return acc;
+            }, {});
+
+        const viFlat = flatten(viLocale);
+        const enFlat = flatten(enLocale);
+        expect(Object.keys(viFlat).sort()).toEqual(Object.keys(enFlat).sort());
+
+        const uiKeys = Object.keys(viFlat).filter((k) => !k.startsWith('error.'));
+        const forbiddenSymbols = /[/&•—→…]|\.\.\.|[()[\]]/;
+        const mixedEnglishInVi = /\b(CMS|Banner|POS|Voucher|size|Filter|Reset|Tab|Dashboard)\b/i;
+
+        for (const key of uiKeys) {
+            expect(viFlat[key], `VI symbol check failed on ${key}`).not.toMatch(forbiddenSymbols);
+            expect(enFlat[key], `EN symbol check failed on ${key}`).not.toMatch(forbiddenSymbols);
+            expect(viFlat[key], `Mixed English in VI on ${key}`).not.toMatch(mixedEnglishInVi);
+        }
     });
 
     it('parses structured backend error with traceId, code, and fieldErrors', () => {

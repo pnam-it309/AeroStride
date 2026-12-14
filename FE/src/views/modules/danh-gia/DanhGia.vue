@@ -298,7 +298,7 @@ onMounted(async () => {
 
         <!-- Filter Component with Search & Rating Select -->
         <AdminFilter title="Bộ lọc" :loading="loading" :is-refreshing="isRefreshing" @refresh="onRefresh">
-            <v-col cols="12" sm="6" md="7" lg="8" class="filter-cell pb-1">
+            <v-col cols="12" sm="6" md="4" class="filter-cell">
                 <div class="filter-field-label">Tìm kiếm</div>
                 <v-text-field
                     v-model="filters.keyword"
@@ -313,7 +313,7 @@ onMounted(async () => {
                     @keyup.enter="handleSearch"
                 ></v-text-field>
             </v-col>
-            <v-col cols="12" sm="5" md="4" lg="3" class="filter-cell pb-1">
+            <v-col cols="12" sm="4" md="3" class="filter-cell">
                 <div class="filter-field-label">Số sao đánh giá</div>
                 <v-select
                     v-model="filters.diemDanhGia"

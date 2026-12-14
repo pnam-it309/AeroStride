@@ -1,11 +1,83 @@
 export default {
+    language: {
+        label: 'Ngôn ngữ',
+        vi: 'Tiếng Việt',
+        en: 'Tiếng Anh',
+        shortVi: 'VI',
+        shortEn: 'EN'
+    },
     common: {
-        processing: 'Đang xử lý...',
+        processing: 'Đang xử lý',
         operationFailed: 'Thao tác thất bại',
-        appUpdateReload: 'Phát hiện bản cập nhật ứng dụng mới, tự động tải lại...'
+        appUpdateReload: 'Phát hiện bản cập nhật ứng dụng mới, tự động tải lại',
+        loadingData: 'Đang tải dữ liệu',
+        noData: 'Không có dữ liệu phù hợp để hiển thị',
+        search: 'Tìm kiếm',
+        status: 'Trạng thái',
+        all: 'Tất cả',
+        addNew: 'Thêm mới',
+        exportFile: 'Xuất bảng tính',
+        importFile: 'Nhập bảng tính',
+        downloadTemplate: 'Tải tệp mẫu',
+        filter: 'Bộ lọc',
+        reset: 'Đặt lại',
+        refreshFilter: 'Làm mới bộ lọc',
+        list: 'Danh sách',
+        showingSummary: 'Đang hiển thị {start} đến {end} trong tổng số {total} kết quả',
+        show: 'Hiển thị',
+        rows: '{count} dòng',
+        goToPage: 'Chuyển đến trang',
+        enterPageHint: 'Nhập số trang và nhấn phím xác nhận'
+    },
+    header: {
+        quickSearch: 'Đi nhanh tới chức năng',
+        quickSearchPlaceholder: 'Nhập tên chức năng cần mở',
+        quickSearchEmpty: 'Không tìm thấy chức năng phù hợp',
+        quickNavigation: 'Điều hướng nhanh',
+        viewStorefront: 'Xem cửa hàng',
+        shiftHandover: 'Mở và giao ca làm việc',
+        messages: 'Quản lý tin nhắn',
+        myProfile: 'Hồ sơ của tôi',
+        myAccount: 'Tài khoản của tôi',
+        signOut: 'Đăng xuất',
+        defaultUser: 'Người dùng',
+        roleAdmin: 'Quản lý',
+        roleStaff: 'Nhân viên',
+        roleCustomer: 'Khách hàng'
+    },
+    sidebar: {
+        analytics: 'Thống kê',
+        sales: 'Bán hàng',
+        orders: 'Quản lý hóa đơn',
+        returns: 'Đổi cỡ và Trả hàng',
+        productsGroup: 'Quản lý sản phẩm',
+        products: 'Sản phẩm',
+        variants: 'Biến thể sản phẩm',
+        inventory: 'Tồn kho và Nhập xuất',
+        attributesGroup: 'Quản lý thuộc tính',
+        brands: 'Thương hiệu',
+        origins: 'Xuất xứ',
+        purposes: 'Mục đích chạy',
+        materials: 'Chất liệu',
+        soles: 'Đế giày',
+        collars: 'Cổ giày',
+        colors: 'Màu sắc',
+        sizes: 'Kích thước',
+        vouchers: 'Quản lý phiếu giảm giá',
+        promotions: 'Quản lý đợt giảm giá',
+        customers: 'Quản lý khách hàng',
+        staff: 'Quản lý nhân viên',
+        reviews: 'Quản lý đánh giá',
+        content: 'Tin tức và Biểu ngữ',
+        chat: 'Quản lý tin nhắn',
+        contacts: 'Hộp thư liên hệ',
+        scheduleGroup: 'Quản lý lịch',
+        workSchedule: 'Lịch làm việc',
+        shiftHandover: 'Bàn giao ca',
+        shifts: 'Lịch ca làm',
+        activityLog: 'Lịch sử hoạt động'
     },
     error: {
-        // Backend ErrorCode mappings
         ERR_UNAUTHORIZED: 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.',
         ERR_FORBIDDEN: 'Bạn không có quyền thực hiện thao tác này.',
         ERR_NOT_FOUND: 'Không tìm thấy dữ liệu yêu cầu.',
@@ -20,16 +92,15 @@ export default {
         ERR_JSON_PARSE: 'Dữ liệu gửi lên sai định dạng.',
         ERR_MISSING_PARAMETER: 'Thiếu tham số bắt buộc trong yêu cầu.',
         ERR_TYPE_MISMATCH: 'Kiểu dữ liệu tham số không hợp lệ.',
-        ERR_METHOD_NOT_ALLOWED: 'Phương thức HTTP không được hỗ trợ.',
+        ERR_METHOD_NOT_ALLOWED: 'Phương thức yêu cầu không được hỗ trợ.',
         ERR_BUSINESS_LOGIC: 'Yêu cầu không thể xử lý do vi phạm quy tắc nghiệp vụ.',
-        ERR_EMAIL_PROCESSING: 'Không thể gửi email lúc này. Vui lòng thử lại sau.',
-        ERR_EXCEL_PROCESSING: 'Không thể xử lý tệp Excel. Vui lòng kiểm tra định dạng tệp.',
+        ERR_EMAIL_PROCESSING: 'Không thể gửi thư điện tử lúc này. Vui lòng thử lại sau.',
+        ERR_EXCEL_PROCESSING: 'Không thể xử lý tệp bảng tính. Vui lòng kiểm tra định dạng tệp.',
         ERR_STORAGE_PROCESSING: 'Không thể lưu trữ hoặc truy xuất tệp vào lúc này.',
         ERR_SYSTEM_INTERNAL: 'Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
         ERR_INTERNAL_SERVER: 'Lỗi máy chủ nội bộ. Vui lòng thử lại sau.',
         ERR_UNKNOWN: 'Đã xảy ra lỗi không xác định. Vui lòng thử lại sau.',
 
-        // HTTP status fallbacks
         http: {
             400: 'Dữ liệu gửi lên không hợp lệ. Vui lòng kiểm tra lại.',
             401: 'Phiên đăng nhập đã hết hạn hoặc không hợp lệ. Vui lòng đăng nhập lại.',
@@ -39,17 +110,15 @@ export default {
             422: 'Dữ liệu không đúng định dạng. Vui lòng kiểm tra lại.',
             429: 'Hệ thống đang quá tải hoặc bạn đã gửi quá nhiều yêu cầu. Vui lòng thử lại sau ít phút.',
             500: 'Hệ thống máy chủ đang gặp sự cố. Vui lòng thử lại sau.',
-            generic: 'Yêu cầu xử lý thất bại (Mã lỗi {status}). Vui lòng thử lại.'
+            generic: 'Yêu cầu xử lý thất bại với mã lỗi {status}. Vui lòng thử lại.'
         },
 
-        // Network & Transport
         network: {
             offline: 'Không thể kết nối đến máy chủ. Vui lòng kiểm tra kết nối mạng của bạn.',
             timeout: 'Yêu cầu xử lý quá thời gian quy định. Vui lòng thử lại sau.',
             aborted: 'Yêu cầu đã bị ngắt kết nối. Vui lòng thử lại.'
         },
 
-        // Auth technical patterns
         auth: {
             unauthorized: 'Vui lòng đăng nhập để tiếp tục.',
             badCredentials: 'Tài khoản hoặc mật khẩu không chính xác.',

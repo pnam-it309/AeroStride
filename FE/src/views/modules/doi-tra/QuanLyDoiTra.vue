@@ -129,7 +129,7 @@ onMounted(() => {
     <v-container fluid class="admin-module-page font-body">
         <div class="filter-shell">
             <AdminFilter title="Bộ lọc" :loading="loading" :is-refreshing="isRefreshing" @refresh="handleRefresh">
-                <v-col cols="12" sm="6" md="5" class="filter-cell">
+                <v-col cols="12" sm="6" md="4" class="filter-cell">
                     <div class="filter-field-label">Tìm kiếm</div>
                     <v-text-field
                         v-model="searchKeyword"

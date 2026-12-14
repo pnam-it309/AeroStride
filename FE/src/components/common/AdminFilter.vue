@@ -1,53 +1,59 @@
 <script setup>
-defineProps({
-    title: { type: String, default: 'Bộ lọc' },
+import { computed } from 'vue';
+import { useI18n } from '@/i18n';
+
+const props = defineProps({
+    title: { type: String, default: '' },
     loading: { type: Boolean, default: false },
     isRefreshing: { type: Boolean, default: false },
-    resetText: { type: String, default: 'Đặt lại' },
+    resetText: { type: String, default: '' },
     hideReset: { type: Boolean, default: false }
 });
 
 const emit = defineEmits(['refresh', 'search']);
+const { t } = useI18n();
+
+const resolvedTitle = computed(() => {
+    if (!props.title || props.title === 'Bộ lọc') return t('common.filter');
+    return props.title;
+});
+const resolvedRefreshLabel = computed(() => t('common.refreshFilter'));
 </script>
 
 <template>
     <v-card class="filter-card elevation-0" elevation="0">
         <v-card-text class="pa-4 px-5">
-            <div v-if="title" class="filter-header d-flex align-center mb-2">
+            <div v-if="resolvedTitle" class="filter-header d-flex align-center mb-2">
                 <v-icon color="primary" class="filter-main-icon" size="18">mdi-filter-variant</v-icon>
-                <div class="filter-title">{{ title }}</div>
+                <div class="filter-title">{{ resolvedTitle }}</div>
             </div>
 
             <v-row dense align="end" class="filter-grid">
-                <!-- Các ô filter -->
                 <slot></slot>
 
-                <!-- Nút làm mới - quay lại row -->
-                <v-col v-if="!hideReset" cols="auto" class="filter-reset-col ml-auto align-self-end pb-0.5">
+                <v-col v-if="!hideReset" cols="auto" class="filter-reset-col ml-auto align-self-end">
                     <v-btn
                         variant="outlined"
                         color="primary"
                         class="reset-btn"
-                        aria-label="Làm mới bộ lọc"
+                        :aria-label="resolvedRefreshLabel"
                         :disabled="loading || isRefreshing"
                         @click="emit('refresh')"
                     >
                         <v-icon size="18">
                             {{ isRefreshing ? 'mdi-loading' : 'mdi-refresh' }}
                         </v-icon>
-                        <v-tooltip activator="parent" location="top"> Làm mới bộ lọc </v-tooltip>
+                        <v-tooltip activator="parent" location="top">{{ resolvedRefreshLabel }}</v-tooltip>
                     </v-btn>
                 </v-col>
             </v-row>
 
-            <!-- Vùng chứa nội dung phụ bên dưới (như slider) -->
             <slot name="after"></slot>
         </v-card-text>
     </v-card>
 </template>
 
 <style scoped>
-/* Scoped styles kept minimal; core styles moved to _admin-common.scss */
 :deep(.v-field) {
     border-radius: var(--admin-radius-control, 8px) !important;
 }

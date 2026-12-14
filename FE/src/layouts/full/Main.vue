@@ -20,6 +20,9 @@ import { useRouter } from 'vue-router';
 import { dichVuXacThuc } from '@/services/auth/dichVuXacThuc';
 import { isRoleAdmin, isRoleStaff, isRoleCustomer } from '@/constants/appConstants';
 import { PATH } from '@/router/routePaths';
+import { useI18n } from '@/i18n';
+
+const { locale, t, setLocale } = useI18n();
 
 const router = useRouter();
 const uiStore = useUIStore();
@@ -60,7 +63,7 @@ const flatQuickRoutes = computed(() => {
         } else if (item.to) {
             result.push({
                 title: item.title,
-                group: 'Điều hướng nhanh',
+                group: t('header.quickNavigation'),
                 to: item.to,
                 icon: item.icon
             });
@@ -162,13 +165,16 @@ const sidebarMenu = computed(() => {
     return sidebarItems
         .filter((item) => checkRoleMatch(item.roles, userRole))
         .map((item) => {
-            let filteredItem = { ...item };
+            const resolvedTitle = item.titleKey ? t(item.titleKey) : item.title;
+            let filteredItem = { ...item, title: resolvedTitle };
 
             if (filteredItem.children) {
-                filteredItem.children = filteredItem.children.filter((child) => checkRoleMatch(child.roles, userRole));
+                filteredItem.children = filteredItem.children
+                    .filter((child) => checkRoleMatch(child.roles, userRole))
+                    .map((child) => ({ ...child, title: child.titleKey ? t(child.titleKey) : child.title }));
             }
 
-            if (filteredItem.title === 'Quản lý tin nhắn' && unreadChatCount.value > 0) {
+            if (filteredItem.titleKey === 'sidebar.chat' && unreadChatCount.value > 0) {
                 return {
                     ...filteredItem,
                     chip: unreadChatCount.value.toString(),
@@ -259,20 +265,47 @@ onUnmounted(() => {
                         @click="openCommandPalette"
                     >
                         <v-icon size="16" class="mr-2">mdi-magnify</v-icon>
-                        <span class="text-caption font-weight-medium mr-4">Đi nhanh tới chức năng...</span>
+                        <span class="text-caption font-weight-medium mr-4">{{ t('header.quickSearch') }}</span>
                         <kbd class="kbd-hint">Ctrl K</kbd>
                     </v-btn>
+
+                    <!-- Language Switcher (Pure VI / Pure EN) -->
+                    <v-menu location="bottom end">
+                        <template v-slot:activator="{ props }">
+                            <v-btn
+                                variant="outlined"
+                                size="small"
+                                v-bind="props"
+                                class="lang-switch-btn text-none mr-1"
+                                color="slate-600"
+                                :aria-label="t('language.label')"
+                            >
+                                <v-icon size="16" class="mr-1">mdi-translate</v-icon>
+                                <span class="text-caption font-weight-bold">{{
+                                    locale === 'en' ? t('language.shortEn') : t('language.shortVi')
+                                }}</span>
+                            </v-btn>
+                        </template>
+                        <v-list density="compact" rounded="lg" class="border py-1" min-width="150">
+                            <v-list-item :active="locale === 'vi'" color="primary" @click="setLocale('vi')">
+                                <v-list-item-title class="text-body-2 font-weight-medium">{{ t('language.vi') }}</v-list-item-title>
+                            </v-list-item>
+                            <v-list-item :active="locale === 'en'" color="primary" @click="setLocale('en')">
+                                <v-list-item-title class="text-body-2 font-weight-medium">{{ t('language.en') }}</v-list-item-title>
+                            </v-list-item>
+                        </v-list>
+                    </v-menu>
 
                     <!-- Quick Storefront Preview -->
                     <v-btn icon variant="text" class="custom-hover-primary text-muted" href="/" target="_blank" rel="noopener noreferrer">
                         <v-icon size="20">mdi-storefront-outline</v-icon>
-                        <v-tooltip activator="parent" location="bottom">Xem cửa hàng (Tab mới)</v-tooltip>
+                        <v-tooltip activator="parent" location="bottom">{{ t('header.viewStorefront') }}</v-tooltip>
                     </v-btn>
 
                     <!-- Quick Shift Handover -->
                     <v-btn icon variant="text" class="custom-hover-primary text-muted" @click="handleGiaoCaClick">
                         <v-icon size="20">mdi-clock-check-outline</v-icon>
-                        <v-tooltip activator="parent" location="bottom">Mở / Giao ca làm việc</v-tooltip>
+                        <v-tooltip activator="parent" location="bottom">{{ t('header.shiftHandover') }}</v-tooltip>
                     </v-btn>
 
                     <!-- Unread Chat Messages -->
@@ -280,7 +313,7 @@ onUnmounted(() => {
                         <v-badge :content="unreadChatCount" :model-value="unreadChatCount > 0" color="error" offset-x="-5" offset-y="-3">
                             <MessagesIcon stroke-width="1.8" size="21" />
                         </v-badge>
-                        <v-tooltip activator="parent" location="bottom">Quản lý tin nhắn</v-tooltip>
+                        <v-tooltip activator="parent" location="bottom">{{ t('header.messages') }}</v-tooltip>
                     </v-btn>
 
                     <!-- Notifications Dropdown -->
@@ -297,14 +330,14 @@ onUnmounted(() => {
         <v-card class="rounded-xl overflow-hidden elevation-12">
             <div class="pa-3 border-b d-flex align-center">
                 <v-icon color="primary" class="mr-2 ml-1">mdi-magnify</v-icon>
-                <label for="admin-command-palette-input" class="d-none">Tìm kiếm chức năng quản trị</label>
+                <label for="admin-command-palette-input" class="d-none">{{ t('header.quickSearch') }}</label>
                 <input
                     id="admin-command-palette-input"
                     ref="commandInputRef"
                     v-model="commandQuery"
                     type="text"
                     class="command-search-input flex-grow-1"
-                    placeholder="Nhập tên chức năng (VD: Bán hàng, Hóa đơn, Sản phẩm, Thống kê...)"
+                    :placeholder="t('header.quickSearchPlaceholder')"
                 />
                 <kbd class="kbd-hint ml-2">ESC</kbd>
             </div>
@@ -330,7 +363,7 @@ onUnmounted(() => {
                     </v-list-item>
                 </template>
                 <div v-else class="pa-8 text-center text-medium-emphasis text-body-2">
-                    Không tìm thấy chức năng phù hợp với "{{ commandQuery }}"
+                    {{ t('header.quickSearchEmpty') }}
                 </div>
             </v-list>
         </v-card>

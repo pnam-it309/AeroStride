@@ -1,5 +1,8 @@
 <script setup>
 import { computed, nextTick } from 'vue';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
 
 const props = defineProps({
     modelValue: { type: Number, default: 1 },
@@ -84,14 +87,14 @@ const handleJump = (e) => {
 <template>
     <div class="pagination-shell d-flex align-center justify-space-between">
         <div class="pagination-summary text-medium-emphasis">
-            Đang hiển thị <strong>{{ startItem }}-{{ endItem }}</strong> trong tổng số <strong>{{ totalElements }}</strong> kết quả
+            {{ t('common.showingSummary', { start: startItem, end: endItem, total: totalElements }) }}
         </div>
 
         <div v-if="shouldShowPagination" class="d-flex align-center flex-wrap justify-end ga-2">
             <div class="d-flex align-center mr-2">
-                <span class="pagination-label mr-2">Hiển thị</span>
-                <select v-model.number="size" aria-label="Số dòng hiển thị mỗi trang" class="page-size-select">
-                    <option v-for="s in pageSizes" :key="s" :value="s">{{ s }} dòng</option>
+                <span class="pagination-label mr-2">{{ t('common.show') }}</span>
+                <select v-model.number="size" :aria-label="t('common.show')" class="page-size-select">
+                    <option v-for="s in pageSizes" :key="s" :value="s">{{ t('common.rows', { count: s }) }}</option>
                 </select>
             </div>
 
@@ -103,12 +106,12 @@ const handleJump = (e) => {
                         v-if="visiblePages[0] > 2"
                         type="text"
                         inputmode="numeric"
-                        aria-label="Chuyển đến trang"
+                        :aria-label="t('common.goToPage')"
                         class="pager-ellipsis pager-jump-input"
                         placeholder="..."
                         @keyup.enter="handleJump"
                         @blur="handleJump"
-                        title="Nhập trang và ấn Enter"
+                        :title="t('common.enterPageHint')"
                     />
                 </template>
                 <button
@@ -125,12 +128,12 @@ const handleJump = (e) => {
                         v-if="visiblePages[visiblePages.length - 1] < computedTotalPages - 1"
                         type="text"
                         inputmode="numeric"
-                        aria-label="Chuyển đến trang"
+                        :aria-label="t('common.goToPage')"
                         class="pager-ellipsis pager-jump-input"
                         placeholder="..."
                         @keyup.enter="handleJump"
                         @blur="handleJump"
-                        title="Nhập trang và ấn Enter"
+                        :title="t('common.enterPageHint')"
                     />
                     <button type="button" class="pager-btn" @click="goToPage(computedTotalPages)">{{ computedTotalPages }}</button>
                 </template>

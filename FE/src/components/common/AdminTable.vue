@@ -1,5 +1,7 @@
 <script setup>
+import { computed } from 'vue';
 import { LayoutGridIcon } from 'vue-tabler-icons';
+import { useI18n } from '@/i18n';
 
 const props = defineProps({
     title: { type: String, default: 'Danh sách' },
@@ -27,6 +29,16 @@ const props = defineProps({
 });
 
 const emit = defineEmits(['add', 'export', 'import', 'downloadTemplate', 'empty-action']);
+const { t } = useI18n();
+
+const resolvedTitle = computed(() => (!props.title || props.title === 'Danh sách' ? t('common.list') : props.title));
+const resolvedAddText = computed(() => (!props.addButtonText || props.addButtonText === 'Thêm mới' ? t('common.addNew') : props.addButtonText));
+const resolvedExportText = computed(() =>
+    !props.exportButtonText || props.exportButtonText === 'Xuất Excel' ? t('common.exportFile') : props.exportButtonText
+);
+const resolvedEmptyText = computed(() =>
+    !props.emptyText || props.emptyText === 'Không có dữ liệu phù hợp để hiển thị' ? t('common.noData') : props.emptyText
+);
 
 // isSkeletonMode: dùng initialLoading nếu được pass, fallback về loading & items rỗng
 const isSkeletonMode = () => props.initialLoading || (props.loading && props.items.length === 0 && !props.fetching);
@@ -41,7 +53,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
             <div v-if="!hideToolbar" class="table-toolbar d-flex align-center justify-space-between">
                 <div class="d-flex align-center">
                     <LayoutGridIcon size="18" class="text-primary mr-2" />
-                    <h3 class="table-toolbar-title">{{ title }}</h3>
+                    <h3 class="table-toolbar-title">{{ resolvedTitle }}</h3>
                     <span v-if="totalCount > 0" class="table-toolbar-count">{{ totalCount }}</span>
                 </div>
                 <div class="d-flex align-center flex-wrap justify-end admin-toolbar-actions">
@@ -52,7 +64,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
                         class="admin-btn-secondary"
                         @click="$emit('downloadTemplate')"
                     >
-                        Tải mẫu
+                        {{ t('common.downloadTemplate') }}
                     </v-btn>
                     <v-btn
                         v-if="showImportButton"
@@ -61,7 +73,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
                         class="admin-btn-secondary"
                         @click="$emit('import')"
                     >
-                        Nhập Excel
+                        {{ t('common.importFile') }}
                     </v-btn>
                     <v-btn
                         v-if="showExportButton"
@@ -70,7 +82,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
                         class="admin-btn-export"
                         @click="$emit('export')"
                     >
-                        {{ exportButtonText }}
+                        {{ resolvedExportText }}
                     </v-btn>
                     <slot name="extra-actions"></slot>
                     <v-btn
@@ -81,7 +93,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
                         class="add-btn-primary"
                         @click="$emit('add', $event)"
                     >
-                        {{ addButtonText }}
+                        {{ resolvedAddText }}
                     </v-btn>
                 </div>
             </div>
@@ -147,7 +159,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
                 >
                     <div v-if="loading" class="d-flex flex-column align-center justify-center w-100 py-6">
                         <v-progress-circular indeterminate color="primary" size="42" width="4" class="mb-3" />
-                        <span class="text-subtitle-2 font-weight-medium text-slate-500">Đang tải dữ liệu...</span>
+                        <span class="text-subtitle-2 font-weight-medium text-slate-500">{{ t('common.loadingData') }}</span>
                     </div>
                     <div v-else class="d-flex flex-column align-center justify-center py-6 px-4 w-100 animate-fade-in">
                         <div
@@ -160,7 +172,7 @@ const isFetchingMode = () => props.fetching || (props.loading && props.items.len
                             class="text-slate-600 text-center font-weight-medium"
                             style="font-size: 14px !important; line-height: 1.5; max-width: 420px"
                         >
-                            {{ emptyText }}
+                            {{ resolvedEmptyText }}
                         </span>
                         <span v-if="emptySubtext" class="text-slate-400 text-center text-caption mt-1">
                             {{ emptySubtext }}
