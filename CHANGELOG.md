@@ -1,3 +1,10 @@
+## [1.53.2](https://github.com/pnam-it309/AeroStride/compare/v1.53.1...v1.53.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* resolve POS QR import, nginx camera policy, test compose, and repo hygiene ([ea32c45](https://github.com/pnam-it309/AeroStride/commit/ea32c4563a812c4b77a7436291f2a73de826b59e))
+
 ## [1.53.1](https://github.com/pnam-it309/AeroStride/compare/v1.53.0...v1.53.1) (2026-12-14)
 
 
