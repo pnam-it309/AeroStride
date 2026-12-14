@@ -1,11 +1,14 @@
 package com.example.be.infrastructure.exceptions;
 
-public class StorageProcessingException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class StorageProcessingException extends BaseApplicationException {
+
     public StorageProcessingException(String message) {
-        super(message);
+        super(ErrorCode.STORAGE_PROCESSING, message, HttpStatus.INTERNAL_SERVER_ERROR, null, null, null, null, null);
     }
 
     public StorageProcessingException(String message, Throwable cause) {
-        super(message, cause);
+        super(ErrorCode.STORAGE_PROCESSING, message, HttpStatus.INTERNAL_SERVER_ERROR, null, null, null, null, cause);
     }
 }

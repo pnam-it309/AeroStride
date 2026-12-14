@@ -1,11 +1,14 @@
 package com.example.be.infrastructure.exceptions;
 
-public class EmailProcessingException extends RuntimeException {
+import org.springframework.http.HttpStatus;
+
+public class EmailProcessingException extends BaseApplicationException {
+
     public EmailProcessingException(String message) {
-        super(message);
+        super(ErrorCode.EMAIL_PROCESSING, message, HttpStatus.INTERNAL_SERVER_ERROR, null, null, null, null, null);
     }
 
     public EmailProcessingException(String message, Throwable cause) {
-        super(message, cause);
+        super(ErrorCode.EMAIL_PROCESSING, message, HttpStatus.INTERNAL_SERVER_ERROR, null, null, null, null, cause);
     }
 }

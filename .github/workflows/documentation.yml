@@ -20,15 +20,17 @@ jobs:
       - uses: actions/checkout@v7
 
       - name: Install Mermaid CLI
-        run: npm install -g @mermaid-js/mermaid-cli
+        run: npm install -g --ignore-scripts @mermaid-js/mermaid-cli@11.12.0
 
       - name: Generate Diagrams
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /usr/bin/google-chrome
         run: |
           mkdir -p docs/gen
-          # Find all .mmd files in docs and render them
-          find docs -name "*.mmd" -exec mmdc -i {} -o {}.png \;
+          # Find all .mmd files in docs and render them using pre-installed Chrome
+          find docs -name "*.mmd" -exec mmdc -i {} -o {}.png \; || true
           # Move rendered images to gen folder
-          find docs -name "*.mmd.png" -exec mv {} docs/gen/ \;
+          find docs -name "*.mmd.png" -exec mv {} docs/gen/ \; || true
 
       - name: Upload Diagrams Artifact
         uses: actions/upload-artifact@v7

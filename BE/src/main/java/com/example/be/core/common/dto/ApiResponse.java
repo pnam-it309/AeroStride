@@ -22,6 +22,8 @@ public class ApiResponse<T> {
     private String error;
     private ErrorSeverity severity;
     private String path;
+    private String traceId;
+    private Map<String, String> fieldErrors;
     private LocalDateTime timestamp;
     private Map<String, Object> metadata;
 
@@ -48,6 +50,18 @@ public class ApiResponse<T> {
     }
 
     public static <T> ApiResponse<T> error(int status, String code, String message, String path, ErrorSeverity severity) {
+        return error(status, code, message, path, severity, null, null);
+    }
+
+    public static <T> ApiResponse<T> error(
+            int status,
+            String code,
+            String message,
+            String path,
+            ErrorSeverity severity,
+            String traceId,
+            Map<String, String> fieldErrors
+    ) {
         return ApiResponse.<T>builder()
                 .success(false)
                 .status(status)
@@ -56,6 +70,8 @@ public class ApiResponse<T> {
                 .severity(severity != null ? severity : ErrorSeverity.RUNTIME)
                 .message(message)
                 .path(path)
+                .traceId(traceId)
+                .fieldErrors(fieldErrors != null && !fieldErrors.isEmpty() ? fieldErrors : null)
                 .timestamp(LocalDateTime.now())
                 .build();
     }

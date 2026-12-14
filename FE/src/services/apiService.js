@@ -1,7 +1,15 @@
 import axios from 'axios';
 import { useUIStore } from '@/stores/ui';
 import { API_DEFAULTS } from '@/constants/apiPaths';
-import { logDevError, getBackendErrorMessage } from '@/utils/errorUtils';
+import { getLocale, t } from '@/i18n';
+import { logStructuredError, parseApiError } from '@/utils/errorUtils';
+
+const generateRequestId = () => {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+    }
+    return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+};
 
 let API_BASE_URL = import.meta.env.VITE_API_URL || API_DEFAULTS.PREFIX;
 
@@ -56,7 +64,7 @@ api.interceptors.request.use(
             if (config.silent || isSilentUrl || isTableOrQueryGet) {
                 // Không kích hoạt progress bar toàn cục
             } else if (config.bigOp) {
-                uiStore.showLoading(config.loadingMessage || 'Đang xử lý...');
+                uiStore.showLoading(config.loadingMessage || t('common.processing'));
             } else {
                 uiStore.startProgress();
             }
@@ -69,6 +77,10 @@ api.interceptors.request.use(
         const token = sessionStorage.getItem('accessToken');
         if (token) {
             config.headers.Authorization = `Bearer ${token}`;
+        }
+        config.headers['Accept-Language'] = getLocale();
+        if (!config.headers['X-Request-Id']) {
+            config.headers['X-Request-Id'] = generateRequestId();
         }
         return config;
     },
@@ -105,11 +117,18 @@ api.interceptors.response.use(
             }
         } catch (e) {}
 
-        // Ghi log chi tiết cho Developer kiểm tra
-        logDevError('API Service', error);
+        // Ghi log có cấu trúc 1 lần duy nhất (kèm traceId, code, status, redaction dữ liệu nhạy cảm)
+        logStructuredError('API Service', error);
+        if (error && typeof error === 'object') {
+            error._loggedByInterceptor = true;
+        }
 
-        // Gắn thông điệp tiếng Việt thân thiện với người dùng vào object error
-        error.userMessage = getBackendErrorMessage(error);
+        // Gắn thông tin lỗi chuẩn hóa & đã i18n vào object error
+        const parsedError = parseApiError(error);
+        error.userMessage = parsedError.message;
+        error.errorCode = parsedError.code;
+        error.traceId = parsedError.traceId;
+        error.fieldErrors = parsedError.fieldErrors;
 
         if (error.response) {
             const status = error.response.status;

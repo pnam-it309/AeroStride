@@ -29,6 +29,9 @@ COPY mobile/ .
 
 FROM build AS development
 
+RUN chown -R node:node /app
+USER node
+
 ARG MOBILE_PORT
 EXPOSE ${MOBILE_PORT}
 

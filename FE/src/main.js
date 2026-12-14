@@ -4,6 +4,7 @@ import { createPinia } from 'pinia';
 import App from './App.vue';
 import { router } from './router';
 import vuetify from './plugins/vuetify';
+import i18nPlugin, { t } from '@/i18n';
 import '@/scss/style.scss';
 import { PerfectScrollbarPlugin } from 'vue3-perfect-scrollbar';
 import 'vue3-perfect-scrollbar/style.css';
@@ -15,6 +16,7 @@ const head = createHead();
 
 app.use(head);
 app.use(router);
+app.use(i18nPlugin);
 app.use(PerfectScrollbarPlugin);
 app.use(createPinia());
 app.directive('maska', vMaska);
@@ -40,7 +42,7 @@ window.addEventListener('unhandledrejection', (event) => {
         reason.includes('dynamically imported module')
     ) {
         event.preventDefault();
-        console.warn('Phát hiện bản cập nhật ứng dụng mới, tự động tải lại...', event.reason);
+        console.warn(t('common.appUpdateReload'), event.reason);
         window.location.reload();
     }
 });

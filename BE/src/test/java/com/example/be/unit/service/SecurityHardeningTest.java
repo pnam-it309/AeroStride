@@ -19,7 +19,12 @@ import com.example.be.infrastructure.config.ratelimit.RateLimiterAspect;
 import com.example.be.infrastructure.constants.OrderStatus;
 import com.example.be.infrastructure.constants.OrderType;
 import com.example.be.infrastructure.exceptions.BusinessException;
+import com.example.be.infrastructure.config.I18nConfig;
 import com.example.be.infrastructure.exceptions.GlobalExceptionHandler;
+import com.example.be.infrastructure.exceptions.support.DefaultErrorResponseFactory;
+import com.example.be.infrastructure.exceptions.support.I18nErrorMessageResolver;
+import com.example.be.infrastructure.exceptions.support.MdcTraceIdProvider;
+import com.example.be.infrastructure.exceptions.support.StructuredErrorLogger;
 import com.example.be.infrastructure.exceptions.RateLimitException;
 import com.example.be.infrastructure.payment.VnPayServiceImpl;
 import com.example.be.infrastructure.security.service.PasswordResetService;
@@ -197,7 +202,12 @@ class SecurityHardeningTest {
 
     @Test
     void globalExceptionHandler_andPaymentController_doNotLeakInternalDetails() {
-        GlobalExceptionHandler handler = new GlobalExceptionHandler();
+        GlobalExceptionHandler handler = new GlobalExceptionHandler(
+                new I18nErrorMessageResolver(new I18nConfig().messageSource()),
+                new StructuredErrorLogger(),
+                new DefaultErrorResponseFactory(),
+                new MdcTraceIdProvider()
+        );
         MockHttpServletRequest req = new MockHttpServletRequest("POST", "/api/v1/test");
 
         var jsonResp = handler.handleHttpMessageNotReadableException(

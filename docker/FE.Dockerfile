@@ -8,7 +8,7 @@ COPY FE/package*.json ./
 # Use BuildKit cache mount for npm cache to speed up installations
 # This avoids re-downloading packages even when package.json changes slightly
 RUN --mount=type=cache,target=/root/.npm \
-    npm install --legacy-peer-deps --ignore-scripts
+    npm ci --ignore-scripts
 
 # Copy source code
 COPY FE/ .
@@ -40,20 +40,23 @@ ENV VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID:-165274553322-qnrdfe6veno65rhs
 ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm run build
 
-# Stage 3: Runtime stage (Production)
-FROM nginx:alpine AS production
+# Stage 3: Runtime stage (Production, non-root)
+FROM nginxinc/nginx-unprivileged:alpine AS production
 WORKDIR /usr/share/nginx/html
 
 # Copy the built assets from the builder stage
-COPY --from=builder /app/dist .
+COPY --from=builder --chown=nginx:nginx /app/dist .
 
 # Copy custom nginx configuration for SPA routing
-COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
+COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/templates/default.conf.template
 ENV NGINX_ROOT=/usr/share/nginx/html
 
-# Port from env (no default)
-ARG NGINX_PORT
+# Unprivileged port (default 8080; override via NGINX_PORT >= 1024)
+ARG NGINX_PORT=8080
+ENV NGINX_PORT=${NGINX_PORT}
 EXPOSE ${NGINX_PORT}
+
+USER nginx
 
 # Healthcheck for Nginx (uses NGINX_PORT env var)
 HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \

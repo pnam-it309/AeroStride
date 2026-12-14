@@ -1,28 +1,23 @@
 package com.example.be.infrastructure.exceptions;
 
-import lombok.Getter;
 import org.springframework.http.HttpStatus;
+
+import java.util.Map;
 
 /**
  * Thrown for validation failures and user input errors.
  */
-@Getter
-public class ValidationException extends RuntimeException {
-    private final String errorCode;
-    private final HttpStatus status;
+public class ValidationException extends BaseApplicationException {
 
     public ValidationException(String message) {
-        this(message, "ERR_VAL_BAD_REQUEST", HttpStatus.BAD_REQUEST);
+        this(message, ErrorCode.VALIDATION_BAD_REQUEST.getCode());
     }
 
     public ValidationException(String message, String errorCode) {
-        this(message, errorCode, HttpStatus.BAD_REQUEST);
+        super(ErrorCode.VALIDATION_BAD_REQUEST, message, HttpStatus.BAD_REQUEST, errorCode, null, null, null, null);
     }
 
-    private ValidationException(String message, String errorCode, HttpStatus status) {
-        super(message);
-        this.errorCode = errorCode;
-        this.status = status;
+    public ValidationException(String message, Map<String, String> fieldErrors) {
+        super(ErrorCode.VALIDATION_BAD_REQUEST, message, HttpStatus.BAD_REQUEST, null, null, null, fieldErrors, null);
     }
-
 }
