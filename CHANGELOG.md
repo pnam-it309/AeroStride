@@ -1,3 +1,10 @@
+# [1.53.0](https://github.com/pnam-it309/AeroStride/compare/v1.52.2...v1.53.0) (2026-12-14)
+
+
+### Features
+
+* harden security, unify Admin UI, add Playwright admin suite, and fix all dependencies ([0e38754](https://github.com/pnam-it309/AeroStride/commit/0e38754ebca1d227313605263981f5c1791dc105))
+
 ## [1.52.2](https://github.com/pnam-it309/AeroStride/compare/v1.52.1...v1.52.2) (2026-12-01)
 
 
