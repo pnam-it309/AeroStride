@@ -1,3 +1,10 @@
+# [1.55.0](https://github.com/pnam-it309/AeroStride/compare/v1.54.1...v1.55.0) (2026-12-14)
+
+
+### Features
+
+* **i18n,ui:** split pure VI/EN locales with header language switcher and unify 38px admin filter pixel alignment ([f2a527d](https://github.com/pnam-it309/AeroStride/commit/f2a527d6d649d53b98dce50a926b50ca0e7cec98))
+
 ## [1.54.1](https://github.com/pnam-it309/AeroStride/compare/v1.54.0...v1.54.1) (2026-12-14)
 
 
