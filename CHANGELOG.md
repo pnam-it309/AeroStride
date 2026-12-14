@@ -1,3 +1,10 @@
+## [1.53.1](https://github.com/pnam-it309/AeroStride/compare/v1.53.0...v1.53.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **ci:** retry Gradle downloads on 429 and enable Buildx GHA cache in CD ([dee8062](https://github.com/pnam-it309/AeroStride/commit/dee80629b94b9878e36a7403fbd1d860c85423c6))
+
 # [1.53.0](https://github.com/pnam-it309/AeroStride/compare/v1.52.2...v1.53.0) (2026-12-14)
 
 
