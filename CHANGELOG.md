@@ -1,3 +1,10 @@
+## [1.55.1](https://github.com/pnam-it309/AeroStride/compare/v1.55.0...v1.55.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **security:** harden social auth, disabled accounts, chat IDOR, logout blacklist, shipping & token refresh ([7a21df0](https://github.com/pnam-it309/AeroStride/commit/7a21df045febd124d91be69b4138972fb45ad792))
+
 # [1.55.0](https://github.com/pnam-it309/AeroStride/compare/v1.54.1...v1.55.0) (2026-12-14)
 
 
