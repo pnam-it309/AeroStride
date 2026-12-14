@@ -1,3 +1,10 @@
+# [2.1.0](https://github.com/pnam-it309/AeroStride/compare/v2.0.0...v2.1.0) (2026-12-14)
+
+
+### Features
+
+* **v2.0.1:** wire self-hosted media gallery, checkout idempotency, and mobile vi/en switcher ([8507ca2](https://github.com/pnam-it309/AeroStride/commit/8507ca27f35b49b13b10e01fd282052e7455f568))
+
 # [2.0.0](https://github.com/pnam-it309/AeroStride/compare/v1.55.3...v2.0.0) (2026-12-14)
 
 
