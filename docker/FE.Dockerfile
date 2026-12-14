@@ -44,11 +44,11 @@ RUN npm run build
 FROM nginxinc/nginx-unprivileged:alpine AS production
 WORKDIR /usr/share/nginx/html
 
-# Copy the built assets from the builder stage
-COPY --from=builder --chown=nginx:nginx /app/dist .
+# Copy the built assets from the builder stage (read-only for non-root nginx user)
+COPY --from=builder /app/dist .
 
-# Copy custom nginx configuration for SPA routing
-COPY --chown=nginx:nginx docker/nginx.conf /etc/nginx/templates/default.conf.template
+# Copy custom nginx configuration for SPA routing (read-only template)
+COPY docker/nginx.conf /etc/nginx/templates/default.conf.template
 ENV NGINX_ROOT=/usr/share/nginx/html
 
 # Unprivileged port (default 8080; override via NGINX_PORT >= 1024)

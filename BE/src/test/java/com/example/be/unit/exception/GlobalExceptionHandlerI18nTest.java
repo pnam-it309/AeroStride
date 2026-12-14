@@ -21,6 +21,7 @@ import com.example.be.infrastructure.exceptions.support.MdcTraceIdProvider;
 import com.example.be.infrastructure.exceptions.support.TraceIdProvider;
 import com.example.be.infrastructure.security.exception.CustomAccessDeniedHandler;
 import com.example.be.infrastructure.security.exception.CustomAuthenticationEntryPoint;
+import com.example.be.infrastructure.security.exception.SecurityErrorResponseWriter;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.datatype.jsr310.JavaTimeModule;
 import org.junit.jupiter.api.AfterEach;
@@ -150,8 +151,9 @@ class GlobalExceptionHandlerI18nTest {
     void securityHandlers_writeLocalizedJsonApiResponseWithTraceId() throws Exception {
         LocaleContextHolder.setLocale(Locale.ENGLISH);
 
-        CustomAuthenticationEntryPoint entryPoint = new CustomAuthenticationEntryPoint(
+        SecurityErrorResponseWriter writer = new SecurityErrorResponseWriter(
                 objectMapper, messageResolver, capturingLogger, responseFactory, traceIdProvider);
+        CustomAuthenticationEntryPoint entryPoint = new CustomAuthenticationEntryPoint(writer);
         MockHttpServletRequest authReq = new MockHttpServletRequest("GET", "/api/v1/admin/dashboard");
         authReq.addHeader(RequestCorrelationFilter.REQUEST_ID_HEADER, "trace-401");
         MockHttpServletResponse authResp = new MockHttpServletResponse();
@@ -165,8 +167,7 @@ class GlobalExceptionHandlerI18nTest {
         assertEquals("Please sign in to continue.", authBody.getMessage());
         assertEquals("trace-401", authBody.getTraceId());
 
-        CustomAccessDeniedHandler deniedHandler = new CustomAccessDeniedHandler(
-                objectMapper, messageResolver, capturingLogger, responseFactory, traceIdProvider);
+        CustomAccessDeniedHandler deniedHandler = new CustomAccessDeniedHandler(writer);
         MockHttpServletRequest deniedReq = new MockHttpServletRequest("DELETE", "/api/v1/admin/users/1");
         deniedReq.addHeader(RequestCorrelationFilter.REQUEST_ID_HEADER, "trace-403");
         MockHttpServletResponse deniedResp = new MockHttpServletResponse();

@@ -4,11 +4,14 @@ import { API_DEFAULTS } from '@/constants/apiPaths';
 import { getLocale, t } from '@/i18n';
 import { logStructuredError, parseApiError } from '@/utils/errorUtils';
 
+let requestSequence = 0;
+
 const generateRequestId = () => {
     if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
         return crypto.randomUUID();
     }
-    return `req-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    requestSequence += 1;
+    return `req-${Date.now()}-${requestSequence}`;
 };
 
 let API_BASE_URL = import.meta.env.VITE_API_URL || API_DEFAULTS.PREFIX;
