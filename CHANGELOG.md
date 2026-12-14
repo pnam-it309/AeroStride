@@ -1,3 +1,10 @@
+# [1.54.0](https://github.com/pnam-it309/AeroStride/compare/v1.53.2...v1.54.0) (2026-12-14)
+
+
+### Features
+
+* add BE/FE i18n, SOLID error handling & structured logging, and fix SonarCloud security issues ([c520542](https://github.com/pnam-it309/AeroStride/commit/c5205421d01691a778cf110a72628b11d84a20ea))
+
 ## [1.53.2](https://github.com/pnam-it309/AeroStride/compare/v1.53.1...v1.53.2) (2026-12-14)
 
 
