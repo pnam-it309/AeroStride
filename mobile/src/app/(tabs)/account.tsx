@@ -13,6 +13,7 @@ import { APP_ROLES } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { triggerAppUpdateCheck } from '@/components/UpdateModal';
 
 interface MenuItemProps {
@@ -54,13 +55,14 @@ export default function AccountScreen() {
   const router = useRouter();
   const { user, isAuthenticated, logout } = useAuth();
   const { confirm } = useFeedback();
+  const { locale, setLocale, t } = useLanguage();
 
   const handleLogout = async () => {
     const confirmed = await confirm({
-      title: 'Đăng xuất',
-      message: 'Bạn có chắc muốn đăng xuất?',
-      confirmText: 'Đăng xuất',
-      cancelText: 'Hủy',
+      title: t('auth.logout'),
+      message: t('account.logoutConfirm'),
+      confirmText: t('auth.logout'),
+      cancelText: t('common.cancel'),
       destructive: true,
     });
     if (confirmed) void logout();
@@ -91,14 +93,14 @@ export default function AccountScreen() {
             </View>
             <Text style={styles.username}>{user.username}</Text>
             <Text style={styles.role}>
-              {user.role === APP_ROLES.CUSTOMER ? 'Khách hàng' : user.role}
+              {user.role === APP_ROLES.CUSTOMER ? t('account.customerRole') : user.role}
             </Text>
             <Pressable
               style={({ pressed }) => [styles.editProfileBtn, { opacity: pressed ? 0.8 : 1 }]}
               onPress={() => router.push('/profile' as any)}
             >
               <Ionicons name="create-outline" size={14} color="#FFFFFF" />
-              <Text style={styles.editProfileText}>Chỉnh sửa hồ sơ</Text>
+              <Text style={styles.editProfileText}>{t('account.editProfile')}</Text>
             </Pressable>
           </>
         ) : (
@@ -108,12 +110,12 @@ export default function AccountScreen() {
                 <Ionicons name="person-outline" size={32} color="#94A3B8" />
               </View>
             </View>
-            <Text style={styles.username}>Chào bạn!</Text>
+            <Text style={styles.username}>{t('account.guestGreeting')}</Text>
             <Pressable
               style={({ pressed }) => [styles.loginButton, { opacity: pressed ? 0.8 : 1 }]}
               onPress={() => router.push('/login')}
             >
-              <Text style={styles.loginButtonText}>Đăng nhập</Text>
+              <Text style={styles.loginButtonText}>{t('auth.login')}</Text>
             </Pressable>
           </>
         )}
@@ -121,11 +123,11 @@ export default function AccountScreen() {
 
       {/* Menu Items */}
       <View style={styles.menuSection}>
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Đơn hàng</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('account.ordersSection')}</Text>
         <MenuItem
           icon="receipt-outline"
-          label="Đơn hàng của tôi"
-          subtitle="Xem tất cả đơn hàng"
+          label={t('order.title')}
+          subtitle={t('account.myOrdersSub')}
           onPress={() => {
             if (!isAuthenticated) {
               router.push('/login');
@@ -137,50 +139,80 @@ export default function AccountScreen() {
       </View>
 
       <View style={styles.menuSection}>
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Khuyến mãi</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('account.promotionsSection')}</Text>
         <MenuItem
           icon="pricetag-outline"
-          label="Voucher"
-          subtitle="Xem voucher khả dụng"
+          label={t('account.vouchersShort')}
+          subtitle={t('account.vouchersSub')}
           onPress={() => router.push('/vouchers' as any)}
           color={Brand.accent}
         />
       </View>
 
       <View style={styles.menuSection}>
-        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>Cài đặt</Text>
+        <Text style={[styles.sectionTitle, { color: theme.textSecondary }]}>{t('account.settingsSection')}</Text>
+        <View style={[styles.menuItem, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+          <View style={[styles.menuIcon, { backgroundColor: Brand.primary + '15' }]}>
+            <Ionicons name="language-outline" size={20} color={Brand.primary} />
+          </View>
+          <View style={styles.menuContent}>
+            <Text style={[styles.menuLabel, { color: theme.text }]}>{t('common.language')}</Text>
+            <Text style={[styles.menuSubtitle, { color: theme.textSecondary }]}>{t('account.languageSub')}</Text>
+          </View>
+          <View style={[styles.languageSwitch, { backgroundColor: theme.background, borderColor: theme.border }]}>
+            {(['vi', 'en'] as const).map((code) => {
+              const active = locale === code;
+              return (
+                <Pressable
+                  key={code}
+                  style={[
+                    styles.languageChip,
+                    active && { backgroundColor: Brand.primary },
+                  ]}
+                  onPress={() => {
+                    void setLocale(code);
+                  }}
+                >
+                  <Text style={[styles.languageChipText, { color: active ? '#FFFFFF' : theme.textSecondary }]}>
+                    {code === 'vi' ? t('common.vietnamese') : t('common.english')}
+                  </Text>
+                </Pressable>
+              );
+            })}
+          </View>
+        </View>
         <MenuItem
           icon="chatbubbles-outline"
-          label="Chat hỗ trợ"
-          subtitle="Trò chuyện với chúng tôi"
+          label={t('account.chatSupport')}
+          subtitle={t('account.chatSupportSub')}
           onPress={() => router.push('/chat' as any)}
           color={Brand.primary}
         />
         <MenuItem
           icon="notifications-outline"
-          label="Thông báo"
-          subtitle="Quản lý thông báo"
+          label={t('account.notifications')}
+          subtitle={t('account.notificationsSub')}
           onPress={() => router.push('/notifications' as any)}
           color={Brand.info}
         />
         <MenuItem
           icon="help-circle-outline"
-          label="Trợ giúp"
-          subtitle="Trung tâm hỗ trợ"
+          label={t('account.help')}
+          subtitle={t('account.help')}
           onPress={() => router.push('/help' as any)}
           color={Brand.success}
         />
         <MenuItem
           icon="sync-outline"
-          label="Kiểm tra bản cập nhật"
-          subtitle="Cập nhật tính năng & sửa lỗi"
+          label={t('account.checkUpdates')}
+          subtitle={t('account.checkUpdatesSub')}
           onPress={() => triggerAppUpdateCheck(true)}
           color={Brand.primary}
         />
         <MenuItem
           icon="information-circle-outline"
-          label="Về AeroStride"
-          subtitle="Phiên bản 1.0.0"
+          label={t('account.about')}
+          subtitle={t('account.versionLabel', { version: '2.0.0' })}
           onPress={() => router.push('/about' as any)}
           color={Brand.warning}
         />
@@ -196,7 +228,7 @@ export default function AccountScreen() {
             onPress={handleLogout}
           >
             <Ionicons name="log-out-outline" size={20} color={Brand.error} />
-            <Text style={[styles.logoutText, { color: Brand.error }]}>Đăng xuất</Text>
+            <Text style={[styles.logoutText, { color: Brand.error }]}>{t('auth.logout')}</Text>
           </Pressable>
         </View>
       )}
@@ -299,6 +331,22 @@ const styles = StyleSheet.create({
   },
   menuSubtitle: {
     fontSize: FontSizes.xs,
+  },
+  languageSwitch: {
+    flexDirection: 'row',
+    borderRadius: BorderRadius.md,
+    borderWidth: 1,
+    padding: 2,
+    gap: 2,
+  },
+  languageChip: {
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 5,
+    borderRadius: BorderRadius.sm,
+  },
+  languageChipText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
   },
   logoutButton: {
     flexDirection: 'row',

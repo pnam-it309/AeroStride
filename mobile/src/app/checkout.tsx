@@ -24,7 +24,8 @@ import { useTheme } from '@/hooks/use-theme';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
-import { orderService, type CheckoutRequest, type Voucher } from '@/services/orderService';
+import { useLanguage } from '@/context/LanguageContext';
+import { createCheckoutIdempotencyKey, orderService, type CheckoutRequest, type Voucher } from '@/services/orderService';
 import { profileService } from '@/services/profileService';
 import { getApiErrorMessage } from '@/services/apiClient';
 import { FormField } from '@/components/ui/FormField';
@@ -45,6 +46,8 @@ export default function CheckoutScreen() {
   const { items, cartTotal, clearCart } = useCart();
   const { isAuthenticated, isLoading: authLoading } = useAuth();
   const { showToast, confirm } = useFeedback();
+  const { t } = useLanguage();
+  const checkoutAttemptRef = useRef<{ signature: string; key: string }>({ signature: '', key: '' });
 
   const [tenNguoiNhan, setTenNguoiNhan] = useState('');
   const [soDienThoai, setSoDienThoai] = useState('');
@@ -76,16 +79,16 @@ export default function CheckoutScreen() {
     if (!authLoading && !isAuthenticated && !authPromptShown.current) {
       authPromptShown.current = true;
       void confirm({
-        title: 'Cần đăng nhập',
-        message: 'Vui lòng đăng nhập để đặt hàng',
-        confirmText: 'Đăng nhập',
-        cancelText: 'Để sau',
+        title: t('order.loginRequiredTitle'),
+        message: t('order.loginRequiredCheckout'),
+        confirmText: t('auth.login'),
+        cancelText: t('common.later'),
       }).then((confirmed) => {
         if (confirmed) router.replace('/login');
         else router.back();
       });
     }
-  }, [authLoading, isAuthenticated, router, confirm]);
+  }, [authLoading, isAuthenticated, router, confirm, t]);
 
   // Prefill delivery info from profile
   useEffect(() => {
@@ -129,27 +132,27 @@ export default function CheckoutScreen() {
 
   const handleCheckout = async () => {
     if (!tenNguoiNhan.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập tên người nhận' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errRecipient') });
       return;
     }
     if (!soDienThoai.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập số điện thoại' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errPhone') });
       return;
     }
     if (!addressData.tinhThanh) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng chọn Tỉnh / Thành phố' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errProvince') });
       return;
     }
     if (!addressData.quanHuyen) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng chọn Quận / Huyện' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errDistrict') });
       return;
     }
     if (!addressData.phuongXa) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng chọn Phường / Xã' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errWard') });
       return;
     }
     if (!addressData.diaChiChiTiet.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập địa chỉ chi tiết (số nhà, tên đường...)' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errStreet') });
       return;
     }
 
@@ -169,7 +172,16 @@ export default function CheckoutScreen() {
         ghiChu: ghiChu.trim() || undefined,
       };
 
-      const order = await orderService.checkout(request);
+      const signature = JSON.stringify(request);
+      if (checkoutAttemptRef.current.signature !== signature || !checkoutAttemptRef.current.key) {
+        checkoutAttemptRef.current = {
+          signature,
+          key: createCheckoutIdempotencyKey(),
+        };
+      }
+
+      const order = await orderService.checkout(request, checkoutAttemptRef.current.key);
+      checkoutAttemptRef.current = { signature: '', key: '' };
       clearCart();
 
       if (paymentMethod === 'VNPAY') {
@@ -178,8 +190,8 @@ export default function CheckoutScreen() {
         await showSuccess();
       }
     } catch (error: any) {
-      const message = getApiErrorMessage(error, 'Không thể đặt hàng. Vui lòng thử lại.');
-      showToast({ type: 'error', title: 'Lỗi', message });
+      const message = getApiErrorMessage(error, t('order.checkoutFailed'));
+      showToast({ type: 'error', title: t('common.errorTitle'), message });
     } finally {
       setLoading(false);
     }
@@ -193,9 +205,8 @@ export default function CheckoutScreen() {
     } catch {
       showToast({
         type: 'warning',
-        title: 'Thanh toán',
-        message:
-          'Đơn hàng đã được tạo nhưng chưa hoàn tất thanh toán VNPay. Bạn có thể thanh toán lại trong chi tiết đơn hàng.',
+        title: t('order.paymentTitle'),
+        message: t('order.vnpayDeferredMessage'),
         duration: 4000,
       });
     } finally {
@@ -206,10 +217,10 @@ export default function CheckoutScreen() {
 
   const showSuccess = async () => {
     const viewOrders = await confirm({
-      title: '🎉 Đặt hàng thành công',
-      message: 'Đơn hàng của bạn đã được ghi nhận!',
-      confirmText: 'Xem đơn hàng',
-      cancelText: 'Tiếp tục mua sắm',
+      title: t('order.orderSuccessTitle'),
+      message: t('order.orderSuccessMessage'),
+      confirmText: t('order.viewOrdersBtn'),
+      cancelText: t('order.continueShoppingBtn'),
     });
     router.dismissAll();
     if (viewOrders) router.push('/orders');
@@ -231,7 +242,7 @@ export default function CheckoutScreen() {
             <Pressable onPress={() => router.back()} hitSlop={12}>
               <Ionicons name="close" size={24} color={theme.text} />
             </Pressable>
-            <Text style={[styles.title, { color: theme.text }]}>Đặt hàng</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{t('order.checkoutTitle')}</Text>
             <View style={{ width: 24 }} />
           </View>
 
@@ -240,20 +251,20 @@ export default function CheckoutScreen() {
             <View style={styles.sectionHeader}>
               <Ionicons name="location-outline" size={20} color={Brand.primary} />
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                Thông tin giao hàng
+                {t('order.deliveryInfo')}
               </Text>
             </View>
 
             <FormField
-              label="Tên người nhận *"
+              label={t('order.recipientName')}
               value={tenNguoiNhan}
               onChangeText={setTenNguoiNhan}
-              placeholder="Nguyễn Văn A"
+              placeholder={t('order.recipientPlaceholder')}
               icon="person-outline"
             />
 
             <FormField
-              label="Số điện thoại *"
+              label={t('order.phoneLabel')}
               value={soDienThoai}
               onChangeText={setSoDienThoai}
               placeholder="0901234567"
@@ -271,10 +282,10 @@ export default function CheckoutScreen() {
             />
 
             <FormField
-              label="Ghi chú"
+              label={t('order.noteLabel')}
               value={ghiChu}
               onChangeText={setGhiChu}
-              placeholder="Ghi chú cho đơn hàng (tùy chọn)"
+              placeholder={t('order.notePlaceholder')}
               multiline
               numberOfLines={2}
               icon="create-outline"
@@ -288,14 +299,14 @@ export default function CheckoutScreen() {
           >
             <Ionicons name="pricetag-outline" size={20} color={Brand.accent} />
             <View style={{ flex: 1 }}>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>Mã giảm giá</Text>
+              <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('order.voucherCode')}</Text>
               {selectedVoucher ? (
                 <Text style={[styles.voucherSelected, { color: Brand.success }]} numberOfLines={1}>
                   {selectedVoucher.ma} · {formatVoucherValue(selectedVoucher)}
                 </Text>
               ) : (
                 <Text style={[styles.voucherHint, { color: theme.textTertiary }]}>
-                  {vouchers.length > 0 ? `${vouchers.length} mã khả dụng` : 'Không có mã khả dụng'}
+                  {vouchers.length > 0 ? t('order.voucherAvailableCount', { count: vouchers.length }) : t('order.voucherUnavailable')}
                 </Text>
               )}
             </View>
@@ -307,13 +318,13 @@ export default function CheckoutScreen() {
             <View style={styles.sectionHeader}>
               <Ionicons name="card-outline" size={20} color={Brand.primary} />
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                Phương thức thanh toán
+                {t('order.paymentMethodTitle')}
               </Text>
             </View>
 
             {[
-              { key: 'COD', label: 'Thanh toán khi nhận hàng', icon: 'cash-outline' as const },
-              { key: 'VNPAY', label: 'VNPay', icon: 'card-outline' as const },
+              { key: 'COD', label: t('order.paymentCod'), icon: 'cash-outline' as const },
+              { key: 'VNPAY', label: t('order.paymentVnpay'), icon: 'card-outline' as const },
             ].map((method) => {
               const isActive = paymentMethod === method.key;
               return (
@@ -361,34 +372,34 @@ export default function CheckoutScreen() {
             <View style={styles.sectionHeader}>
               <Ionicons name="receipt-outline" size={20} color={Brand.primary} />
               <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                Tổng quan đơn hàng ({items.length} sản phẩm)
+                {t('order.orderSummaryTitle', { count: items.length })}
               </Text>
             </View>
 
             <View style={styles.summaryRow}>
-              <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>Tạm tính</Text>
+              <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>{t('cart.subtotal')}</Text>
               <Text style={[styles.summaryValue, { color: theme.text }]}>
                 {formatCurrency(cartTotal)}
               </Text>
             </View>
             <View style={styles.summaryRow}>
               <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>
-                Phí vận chuyển
+                {t('cart.shippingFee')}
               </Text>
               <Text style={[styles.summaryValue, { color: shippingFee === 0 ? Brand.success : theme.text }]}>
-                {shippingFee === 0 ? 'Miễn phí' : formatCurrency(shippingFee)}
+                {shippingFee === 0 ? t('cart.freeShipping') : formatCurrency(shippingFee)}
               </Text>
             </View>
             {discount > 0 && (
               <View style={styles.summaryRow}>
-                <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>Giảm giá</Text>
+                <Text style={[styles.summaryLabel, { color: theme.textSecondary }]}>{t('cart.discount')}</Text>
                 <Text style={[styles.summaryValue, { color: Brand.success }]}>
                   -{formatCurrency(discount)}
                 </Text>
               </View>
             )}
             <View style={[styles.totalRow, { borderTopColor: theme.border }]}>
-              <Text style={[styles.totalLabel, { color: theme.text }]}>Tổng cộng</Text>
+              <Text style={[styles.totalLabel, { color: theme.text }]}>{t('cart.total')}</Text>
               <Text style={[styles.totalValue, { color: Brand.primary }]}>
                 {formatCurrency(total)}
               </Text>
@@ -411,7 +422,7 @@ export default function CheckoutScreen() {
         ]}
       >
         <View style={styles.bottomInfo}>
-          <Text style={[styles.bottomLabel, { color: theme.textSecondary }]}>Tổng thanh toán</Text>
+          <Text style={[styles.bottomLabel, { color: theme.textSecondary }]}>{t('order.totalPayment')}</Text>
           <Text style={[styles.bottomTotal, { color: Brand.primary }]}>{formatCurrency(total)}</Text>
         </View>
         <Pressable
@@ -423,7 +434,7 @@ export default function CheckoutScreen() {
           disabled={loading}
         >
           <Text style={styles.submitText}>
-            {loading ? 'Đang xử lý...' : 'Xác nhận đặt hàng'}
+            {loading ? t('common.processing') : t('order.confirmOrderBtn')}
           </Text>
         </Pressable>
       </View>
@@ -441,7 +452,7 @@ export default function CheckoutScreen() {
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Chọn mã giảm giá</Text>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{t('order.selectVoucher')}</Text>
               <Pressable onPress={() => setVoucherModal(false)} hitSlop={12}>
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
               </Pressable>
@@ -461,7 +472,7 @@ export default function CheckoutScreen() {
                     size={20}
                     color={selectedVoucher ? theme.textTertiary : Brand.primary}
                   />
-                  <Text style={[styles.voucherItemText, { color: theme.text }]}>Không dùng mã</Text>
+                  <Text style={[styles.voucherItemText, { color: theme.text }]}>{t('order.noVoucher')}</Text>
                 </Pressable>
               }
               renderItem={({ item }) => {
@@ -482,7 +493,7 @@ export default function CheckoutScreen() {
                       </Text>
                       {item.donHangToiThieu ? (
                         <Text style={[styles.voucherItemCond, { color: theme.textTertiary }]}>
-                          Đơn tối thiểu {formatCurrency(item.donHangToiThieu)}
+                          {t('order.minOrderLabel', { amount: formatCurrency(item.donHangToiThieu) })}
                         </Text>
                       ) : null}
                     </View>
@@ -491,7 +502,7 @@ export default function CheckoutScreen() {
               }}
               ListEmptyComponent={
                 <Text style={[styles.voucherEmpty, { color: theme.textSecondary }]}>
-                  Không có mã giảm giá khả dụng cho đơn này
+                  {t('order.noVoucherForOrder')}
                 </Text>
               }
             />

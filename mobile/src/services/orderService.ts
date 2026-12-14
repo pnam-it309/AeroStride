@@ -112,11 +112,17 @@ export interface Voucher {
   trangThai: string;
 }
 
+export function createCheckoutIdempotencyKey(): string {
+  const randomPart = Math.random().toString(36).slice(2, 10);
+  return `chk-${Date.now()}-${randomPart}`;
+}
+
 export const orderService = {
-  async checkout(data: CheckoutRequest): Promise<Order> {
+  async checkout(data: CheckoutRequest, idempotencyKey?: string): Promise<Order> {
     const response = await apiClient.post<ApiResponse<Order>>(
       API_PATHS.ORDER.CHECKOUT,
-      data
+      data,
+      idempotencyKey ? { headers: { 'Idempotency-Key': idempotencyKey } } : undefined
     );
     return response.data.data;
   },

@@ -123,4 +123,32 @@ class SecurityFilterChainIntegrationTest {
         mockMvc.perform(delete(RoutesConstant.STORAGE + "/files/test-id"))
                 .andExpect(status().isForbidden());
     }
+
+    @Test
+    void mediaListAndDelete_requireAdminOrStaff_whileSingleAssetGetIsPublic() throws Exception {
+        mockMvc.perform(get(RoutesConstant.MEDIA))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(delete(RoutesConstant.MEDIA + "/non-existent-id"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get(RoutesConstant.MEDIA + "/non-existent-id"))
+                .andExpect(status().isNotFound());
+    }
+
+    @Test
+    @WithMockUser(username = "cust1", roles = VaiTro.CUSTOMER)
+    void mediaListAndDelete_forbidCustomerRole() throws Exception {
+        mockMvc.perform(get(RoutesConstant.MEDIA))
+                .andExpect(status().isForbidden());
+        mockMvc.perform(delete(RoutesConstant.MEDIA + "/non-existent-id"))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    @WithMockUser(username = "staff1", roles = VaiTro.STAFF)
+    void mediaListAndDelete_allowStaffRole() throws Exception {
+        mockMvc.perform(get(RoutesConstant.MEDIA))
+                .andExpect(status().isOk());
+        mockMvc.perform(delete(RoutesConstant.MEDIA + "/non-existent-id"))
+                .andExpect(status().isOk());
+    }
 }

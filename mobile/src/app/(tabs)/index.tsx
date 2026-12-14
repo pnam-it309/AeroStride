@@ -22,6 +22,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useCart } from '@/context/CartContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { productService, type LandingProduct, type Product } from '@/services/productService';
 import { fileService } from '@/services/fileService';
 import { formatPriceRange } from '@/utils/format';
@@ -35,6 +36,7 @@ export default function HomeScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { cartCount } = useCart();
+  const { t } = useLanguage();
   const [featured, setFeatured] = useState<LandingProduct[]>([]);
   const [trending, setTrending] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -91,8 +93,8 @@ export default function HomeScreen() {
         {/* Header bar */}
         <View style={styles.headerBar}>
           <View>
-            <Text style={[styles.heroBrand, { color: theme.text }]}>AeroStride</Text>
-            <Text style={[styles.heroGreeting, { color: theme.textSecondary }]}>Khám phá phong cách của bạn</Text>
+            <Text style={[styles.heroBrand, { color: theme.text }]}>{t('common.appName')}</Text>
+            <Text style={[styles.heroGreeting, { color: theme.textSecondary }]}>{t('home.greeting')}</Text>
           </View>
           <Pressable
             onPress={() => router.push('/cart' as any)}
@@ -113,7 +115,7 @@ export default function HomeScreen() {
           onPress={() => router.push('/shop' as any)}
         >
           <Ionicons name="search-outline" size={20} color={theme.textTertiary} />
-          <Text style={[styles.searchPlaceholder, { color: theme.textSecondary }]}>Tìm kiếm giày mơ ước...</Text>
+          <Text style={[styles.searchPlaceholder, { color: theme.textSecondary }]}>{t('home.searchPlaceholder')}</Text>
           <View style={styles.searchFilterBtn}>
             <Ionicons name="options-outline" size={16} color="#FFFFFF" />
           </View>
@@ -129,14 +131,14 @@ export default function HomeScreen() {
           >
             <View style={styles.heroBannerContent}>
               <View style={styles.heroBannerBadgeContainer}>
-                <Text style={styles.heroBannerBadge}>MỚI RA MẮT</Text>
+                <Text style={styles.heroBannerBadge}>{t('home.newRelease')}</Text>
               </View>
-              <Text style={[styles.heroTitle, { color: '#FFFFFF' }]}>Bộ Sưu Tập{'\n'}Thể Thao 2026</Text>
+              <Text style={[styles.heroTitle, { color: '#FFFFFF' }]}>{t('home.heroTitleLine1')}{'\n'}{t('home.heroTitleLine2')}</Text>
               <Pressable
                 style={({ pressed }) => [styles.heroButton, { opacity: pressed ? 0.8 : 1 }]}
                 onPress={() => router.push('/shop' as any)}
               >
-                <Text style={styles.heroButtonText}>Khám phá ngay</Text>
+                <Text style={styles.heroButtonText}>{t('home.exploreNow')}</Text>
                 <Ionicons name="arrow-forward" size={16} color="#1E293B" />
               </Pressable>
             </View>
@@ -154,11 +156,11 @@ export default function HomeScreen() {
             contentContainerStyle={styles.categoriesContainer}
           >
             {[
-              { icon: 'footsteps-outline', label: 'Giày chạy', key: 'chay' },
-              { icon: 'business-outline', label: 'Giày da', key: 'da' },
-              { icon: 'basketball-outline', label: 'Thể thao', key: 'thethao' },
-              { icon: 'color-palette-outline', label: 'Thời trang', key: 'thoitrang' },
-              { icon: 'snow-outline', label: 'Boots', key: 'boots' },
+              { icon: 'footsteps-outline', label: t('home.catRunning'), key: 'chay' },
+              { icon: 'business-outline', label: t('home.catLeather'), key: 'da' },
+              { icon: 'basketball-outline', label: t('home.catSport'), key: 'thethao' },
+              { icon: 'color-palette-outline', label: t('home.catFashion'), key: 'thoitrang' },
+              { icon: 'snow-outline', label: t('home.catBoots'), key: 'boots' },
             ].map((cat) => (
               <Pressable
                 key={cat.key}
@@ -181,9 +183,9 @@ export default function HomeScreen() {
         {featured.length > 0 && (
           <Animated.View entering={FadeInDown.delay(400).duration(500)} style={styles.section}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>Sản phẩm nổi bật</Text>
+              <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('home.featuredProducts')}</Text>
               <Pressable onPress={() => router.push('/shop' as any)}>
-                <Text style={[styles.seeAll, { color: Brand.primary }]}>Xem thêm</Text>
+                <Text style={[styles.seeAll, { color: Brand.primary }]}>{t('home.seeMore')}</Text>
               </Pressable>
             </View>
 
@@ -239,7 +241,7 @@ export default function HomeScreen() {
         {trending.length > 0 && (
           <Animated.View entering={FadeInDown.delay(500).duration(500)} style={[styles.section, { paddingBottom: Spacing.four }]}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>Xu hướng mới</Text>
+              <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('home.trendingNow')}</Text>
             </View>
 
             <View style={styles.trendingGrid}>

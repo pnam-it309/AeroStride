@@ -45,6 +45,7 @@ export const API_PRODUCT = {
 export const API_COMMON = {
     PAYMENT: '/payment',
     STORAGE: '/storage',
+    MEDIA: '/media',
     GHN: `${API_BASE.COMMON}/ghn`,
     CODE_GENERATE: `${API_BASE.ADMIN}/common/code/generate`
 };

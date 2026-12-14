@@ -2,11 +2,13 @@ import api from '../apiService';
 import { API_CUSTOMER } from '@/constants/apiPaths';
 
 export const dichVuDatHang = {
-    // Đặt hàng (checkout)
-    async datHang(checkoutData) {
+    // Đặt hàng (checkout) với Idempotency-Key chống gửi trùng đơn
+    async datHang(checkoutData, idempotencyKey = '') {
+        const headers = idempotencyKey ? { 'Idempotency-Key': idempotencyKey } : {};
         const response = await api.post(API_CUSTOMER.CHECKOUT, checkoutData, {
             bigOp: true,
-            loadingMessage: 'Đang xử lý đơn hàng...'
+            loadingMessage: 'Đang xử lý đơn hàng...',
+            headers
         });
         return response.data;
     },

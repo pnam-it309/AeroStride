@@ -2,6 +2,7 @@ package com.example.be.core.media;
 
 import com.example.be.core.common.dto.ApiResponse;
 import com.example.be.core.media.controller.MediaController;
+import com.example.be.core.media.dto.MediaAssetSummaryResponse;
 import com.example.be.core.media.dto.MediaUploadResponse;
 import com.example.be.core.media.repository.MediaAssetRepository;
 import com.example.be.core.media.service.DatabaseMediaStorageService;
@@ -17,6 +18,10 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -263,6 +268,51 @@ class MediaStorageAndSecurityTest {
         MediaUploadResponse response = service.store(file, "admin");
         assertTrue(response.isDeduplicated());
         assertEquals("uuid-concurrent-1", response.getId());
+    }
+
+    @Test
+    void databaseMediaStorage_listsProjectedMetadataAndDeletesById() throws Exception {
+        DatabaseMediaStorageService service = new DatabaseMediaStorageService(
+                validator, sanitizer, mediaAssetRepository);
+
+        MediaAssetRepository.MediaAssetSummaryProjection projection = mock(
+                MediaAssetRepository.MediaAssetSummaryProjection.class);
+        when(projection.getId()).thenReturn("media-list-1");
+        when(projection.getOriginalFilename()).thenReturn("shoe.png");
+        when(projection.getContentType()).thenReturn("image/png");
+        when(projection.getSizeBytes()).thenReturn(2048L);
+        when(projection.getEtag()).thenReturn("\"abc\"");
+        when(projection.getSha256()).thenReturn("deadbeef");
+        when(projection.getWidth()).thenReturn(400);
+        when(projection.getHeight()).thenReturn(400);
+        when(projection.getCreatedBy()).thenReturn("admin");
+        when(projection.getCreatedAt()).thenReturn(1700000000000L);
+
+        Page<MediaAssetRepository.MediaAssetSummaryProjection> page = new PageImpl<>(
+                java.util.List.of(projection), PageRequest.of(0, 20), 1);
+        when(mediaAssetRepository.findAllSummaries(any(Pageable.class))).thenReturn(page);
+
+        Page<MediaAssetSummaryResponse> listed = service.list(PageRequest.of(0, 20));
+        assertEquals(1, listed.getTotalElements());
+        MediaAssetSummaryResponse item = listed.getContent().get(0);
+        assertEquals("/api/v1/media/media-list-1", item.getUrl());
+        assertEquals("shoe.png", item.getOriginalFilename());
+        assertEquals(2048L, item.getSizeBytes());
+
+        Method listMethod = MediaController.class.getMethod("list", int.class, int.class);
+        Method deleteMethod = MediaController.class.getMethod("delete", String.class);
+        assertEquals(VaiTro.PRE_AUTH_ADMIN_STAFF, listMethod.getAnnotation(PreAuthorize.class).value());
+        assertEquals(VaiTro.PRE_AUTH_ADMIN_STAFF, deleteMethod.getAnnotation(PreAuthorize.class).value());
+
+        MediaController controller = new MediaController(mediaStorageService);
+        when(mediaStorageService.list(PageRequest.of(0, 100))).thenReturn(listed);
+        ResponseEntity<ApiResponse<Page<MediaAssetSummaryResponse>>> listResp = controller.list(-3, 500);
+        assertEquals(HttpStatus.OK, listResp.getStatusCode());
+        assertEquals(1, listResp.getBody().getData().getTotalElements());
+
+        ResponseEntity<ApiResponse<Void>> deleteResp = controller.delete("media-list-1");
+        assertEquals(HttpStatus.OK, deleteResp.getStatusCode());
+        verify(mediaStorageService).deleteById("media-list-1");
     }
 
     private byte[] createPngBytes(int width, int height) throws Exception {

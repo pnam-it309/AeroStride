@@ -1,6 +1,7 @@
 package com.example.be.core.media.controller;
 
 import com.example.be.core.common.dto.ApiResponse;
+import com.example.be.core.media.dto.MediaAssetSummaryResponse;
 import com.example.be.core.media.dto.MediaUploadResponse;
 import com.example.be.core.media.service.MediaStorageService;
 import com.example.be.entity.MediaAsset;
@@ -8,6 +9,8 @@ import com.example.be.infrastructure.config.ratelimit.RateLimit;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.CacheControl;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
@@ -15,6 +18,7 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
+import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -40,6 +44,18 @@ public class MediaController {
 
     private final MediaStorageService mediaStorageService;
 
+    @GetMapping
+    @PreAuthorize(VaiTro.PRE_AUTH_ADMIN_STAFF)
+    public ResponseEntity<ApiResponse<Page<MediaAssetSummaryResponse>>> list(
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "20") int size
+    ) {
+        int safePage = Math.max(0, page);
+        int safeSize = Math.min(Math.max(1, size), 100);
+        Page<MediaAssetSummaryResponse> result = mediaStorageService.list(PageRequest.of(safePage, safeSize));
+        return ResponseEntity.ok(ApiResponse.success(result, "Media assets retrieved successfully"));
+    }
+
     @PostMapping(value = "/upload", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     @PreAuthorize(VaiTro.PRE_AUTH_ADMIN_STAFF)
     @RateLimit(limit = 30, windowSeconds = 60)
@@ -53,6 +69,13 @@ public class MediaController {
         MediaUploadResponse response = mediaStorageService.store(file, actor);
         return ResponseEntity.status(HttpStatus.CREATED)
                 .body(ApiResponse.success(response, "Media uploaded successfully"));
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize(VaiTro.PRE_AUTH_ADMIN_STAFF)
+    public ResponseEntity<ApiResponse<Void>> delete(@PathVariable String id) {
+        mediaStorageService.deleteById(id);
+        return ResponseEntity.ok(ApiResponse.success(null, "Media deleted successfully"));
     }
 
     @GetMapping("/{id}")

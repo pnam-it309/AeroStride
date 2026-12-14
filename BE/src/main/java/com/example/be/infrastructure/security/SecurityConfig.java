@@ -137,9 +137,11 @@ public class SecurityConfig {
                 // Allow public GET for product reviews
                 .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.CUSTOMER_REVIEW + "/product/**").permitAll()
 
-                // Allow public GET for self-hosted media assets; upload requires ADMIN/STAFF
-                .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.MEDIA + "/**").permitAll()
+                // Restrict media listing, upload, and delete to ADMIN/STAFF while serving individual assets publicly
+                .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.MEDIA, RoutesConstant.MEDIA + "/").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
+                .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.MEDIA + "/*").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, RoutesConstant.MEDIA + "/upload").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
+                .requestMatchers(org.springframework.http.HttpMethod.DELETE, RoutesConstant.MEDIA + "/*").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
 
                 // Allow public VNPay callback, server-to-server IPN & guest payment URL creation (confirm-order requires ADMIN/STAFF)
                 .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.PAYMENT + "/vnpay-callback").permitAll()

@@ -4,6 +4,7 @@ import { dichVuFile } from '@/services/core/dichVuFile';
 import AdminBreadcrumbs from '@/components/common/AdminBreadcrumbs.vue';
 
 const loading = ref(false);
+const dragging = ref(false);
 const files = ref([]);
 const selectedFile = ref(null);
 const uploadDialog = ref(false);
@@ -54,9 +55,17 @@ const deleteFile = async (fileId) => {
     try {
         await dichVuFile.xoaFile(fileId);
         files.value = files.value.filter((file) => file.id !== fileId);
+        pagination.value.total = Math.max(0, pagination.value.total - 1);
     } catch (error) {
         console.error('Error deleting file:', error);
     }
+};
+
+const isImageFile = (file) => {
+    if (!file) return false;
+    if (file.contentType && file.contentType.startsWith('image/')) return true;
+    const ext = String(file.fileName || '').split('.').pop().toLowerCase();
+    return ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext);
 };
 
 const previewFile = (file) => {
@@ -73,7 +82,8 @@ const formatFileSize = (bytes) => {
 };
 
 const getFileIcon = (fileName) => {
-    const extension = fileName.split('.').pop().toLowerCase();
+    if (!fileName) return 'mdi-file';
+    const extension = String(fileName).split('.').pop().toLowerCase();
     const iconMap = {
         pdf: 'mdi-file-pdf',
         doc: 'mdi-file-word',
@@ -201,8 +211,14 @@ onMounted(() => {
                 <v-row v-else>
                     <v-col v-for="file in files" :key="file.id" cols="12" sm="6" md="4" lg="3">
                         <v-card class="pa-5 text-center border rounded-xl hover-addr-card h-100 bg-white">
-                            <div class="icon-blob bg-slate-50 mx-auto mb-4" style="width: 64px; height: 64px">
-                                <v-icon :icon="getFileIcon(file.fileName)" size="32" color="primary"></v-icon>
+                            <div class="icon-blob bg-slate-50 mx-auto mb-4 overflow-hidden" style="width: 64px; height: 64px">
+                                <img
+                                    v-if="isImageFile(file)"
+                                    :src="dichVuFile.layUrlFile(file.filePath)"
+                                    :alt="file.fileName"
+                                    style="width: 100%; height: 100%; object-fit: cover"
+                                />
+                                <v-icon v-else :icon="getFileIcon(file.fileName)" size="32" color="primary"></v-icon>
                             </div>
                             <div class="text-subtitle-1 font-black text-dark text-truncate mb-1 px-2" :title="file.fileName">
                                 {{ file.fileName }}
@@ -251,7 +267,8 @@ onMounted(() => {
                 <v-card-title class="font-black text-dark text-h5 pa-6">Tải lên dữ liệu</v-card-title>
                 <v-card-text class="pa-6 pt-0">
                     <v-file-input
-                        label="Chọn tệp tin"
+                        label="Chọn tệp tin hình ảnh"
+                        accept="image/png,image/jpeg,image/webp,image/gif"
                         multiple
                         show-size
                         variant="outlined"
@@ -264,7 +281,7 @@ onMounted(() => {
                     <div class="bg-slate-50 pa-4 rounded-lg mt-4 border">
                         <p class="text-caption text-slate-500 font-weight-bold leading-relaxed">
                             <v-icon size="14" class="mr-1">mdi-information-outline</v-icon>
-                            Hệ thống tối ưu cho PDF, Word, Excel, Hình ảnh (JPG, PNG) và các tệp nén (ZIP, RAR).
+                            Hỗ trợ hình ảnh PNG, JPG, WebP và GIF (tự động khử siêu dữ liệu và lưu trữ an toàn).
                         </p>
                     </div>
                 </v-card-text>
@@ -283,7 +300,18 @@ onMounted(() => {
                     <v-btn icon="mdi-close" variant="text" @click="previewDialog = false"></v-btn>
                 </v-card-title>
                 <v-card-text class="pa-8 text-center pt-0">
-                    <div class="icon-blob bg-primary-light mx-auto mb-6" style="width: 120px; height: 120px">
+                    <div
+                        v-if="isImageFile(selectedFile)"
+                        class="mx-auto mb-6 rounded-xl overflow-hidden border bg-slate-50"
+                        style="max-height: 240px; width: fit-content"
+                    >
+                        <img
+                            :src="dichVuFile.layUrlFile(selectedFile.filePath)"
+                            :alt="selectedFile.fileName"
+                            style="max-height: 240px; max-width: 100%; display: block; object-fit: contain"
+                        />
+                    </div>
+                    <div v-else class="icon-blob bg-primary-light mx-auto mb-6" style="width: 120px; height: 120px">
                         <v-icon :icon="getFileIcon(selectedFile.fileName)" size="64" color="primary"></v-icon>
                     </div>
                     <p class="text-h6 font-black text-dark mb-1">{{ selectedFile.fileName }}</p>

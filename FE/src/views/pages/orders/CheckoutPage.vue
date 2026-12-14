@@ -31,6 +31,14 @@ const loading = ref(false);
 const voucherLoading = ref(false);
 const toast = useToastStore();
 
+const generateIdempotencyKey = () => {
+    if (typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function') {
+        return crypto.randomUUID();
+    }
+    return `chk-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+};
+const checkoutAttemptState = ref({ signature: '', key: '' });
+
 const shippingInfo = ref({
     tenNguoiNhan: '',
     soDienThoai: '',
@@ -593,8 +601,17 @@ const handleCheckout = async () => {
             ghiChu: ghiChu.value
         };
 
-        const response = await dichVuDatHang.datHang(checkoutData);
+        const payloadSignature = JSON.stringify(checkoutData);
+        if (checkoutAttemptState.value.signature !== payloadSignature || !checkoutAttemptState.value.key) {
+            checkoutAttemptState.value = {
+                signature: payloadSignature,
+                key: generateIdempotencyKey()
+            };
+        }
+
+        const response = await dichVuDatHang.datHang(checkoutData, checkoutAttemptState.value.key);
         if (response.success) {
+            checkoutAttemptState.value = { signature: '', key: '' };
             const createdOrder = response.data;
             const orderCode = createdOrder.maHoaDon || createdOrder.id;
             const orderPhone = shippingInfo.value.soDienThoai || createdOrder.soDienThoaiNguoiNhan || '';

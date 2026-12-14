@@ -1,5 +1,6 @@
 package com.example.be.core.media.service;
 
+import com.example.be.core.media.dto.MediaAssetSummaryResponse;
 import com.example.be.core.media.dto.MediaUploadResponse;
 import com.example.be.core.media.repository.MediaAssetRepository;
 import com.example.be.entity.MediaAsset;
@@ -8,6 +9,8 @@ import com.example.be.infrastructure.exceptions.StorageProcessingException;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
@@ -71,6 +74,13 @@ public class DatabaseMediaStorageService implements MediaStorageService {
 
     @Override
     @Transactional(readOnly = true)
+    public Page<MediaAssetSummaryResponse> list(Pageable pageable) {
+        return mediaAssetRepository.findAllSummaries(pageable)
+                .map(this::toSummaryResponse);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Optional<MediaAsset> findById(String id) {
         if (id == null || id.isBlank()) {
             return Optional.empty();
@@ -85,6 +95,22 @@ public class DatabaseMediaStorageService implements MediaStorageService {
             return;
         }
         mediaAssetRepository.deleteById(id);
+    }
+
+    private MediaAssetSummaryResponse toSummaryResponse(MediaAssetRepository.MediaAssetSummaryProjection p) {
+        return MediaAssetSummaryResponse.builder()
+                .id(p.getId())
+                .url(RoutesConstant.MEDIA + "/" + p.getId())
+                .originalFilename(p.getOriginalFilename())
+                .contentType(p.getContentType())
+                .sizeBytes(p.getSizeBytes() != null ? p.getSizeBytes() : 0L)
+                .etag(p.getEtag())
+                .sha256(p.getSha256())
+                .width(p.getWidth())
+                .height(p.getHeight())
+                .createdBy(p.getCreatedBy())
+                .createdAt(p.getCreatedAt())
+                .build();
     }
 
     private MediaUploadResponse toResponse(MediaAsset asset, boolean deduplicated) {
