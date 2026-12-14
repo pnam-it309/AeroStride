@@ -7,4 +7,5 @@ public interface CustomerGioiThieuService {
     Map<String, Object> getAboutStats();
     List<Map<String, Object>> getLeadershipTeam();
     List<Map<String, Object>> getBrandList();
+    List<Map<String, Object>> getStoreBranches();
 }

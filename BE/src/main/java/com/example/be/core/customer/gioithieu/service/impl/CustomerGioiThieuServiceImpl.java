@@ -1,10 +1,13 @@
 package com.example.be.core.customer.gioithieu.service.impl;
 
 import com.example.be.core.customer.gioithieu.service.CustomerGioiThieuService;
+import com.example.be.entity.DanhGiaSanPham;
+import com.example.be.repository.DanhGiaSanPhamRepository;
 import com.example.be.repository.NhanVienRepository;
 import com.example.be.repository.SanPhamRepository;
 import com.example.be.repository.ThuongHieuRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
@@ -25,17 +28,84 @@ public class CustomerGioiThieuServiceImpl implements CustomerGioiThieuService {
     private final ThuongHieuRepository thuongHieuRepository;
     private final NhanVienRepository nhanVienRepository;
 
+    @Autowired(required = false)
+    private DanhGiaSanPhamRepository danhGiaSanPhamRepository;
+
     @Override
     public Map<String, Object> getAboutStats() {
         long totalProducts = sanPhamRepository.count();
         long totalBrands = thuongHieuRepository.count();
+        int totalStores = getStoreBranches().size();
+
+        String satisfactionRate = computeRealSatisfactionRate();
 
         Map<String, Object> stats = new HashMap<>();
-        stats.put("totalProducts", totalProducts > 0 ? totalProducts : 500);
-        stats.put("totalBrands", totalBrands > 0 ? totalBrands : 12);
-        stats.put("totalStores", 50);
-        stats.put("satisfactionRate", "99.8%");
+        stats.put("totalProducts", totalProducts);
+        stats.put("totalBrands", totalBrands);
+        stats.put("totalStores", totalStores);
+        stats.put("satisfactionRate", satisfactionRate);
         return stats;
+    }
+
+    private String computeRealSatisfactionRate() {
+        if (danhGiaSanPhamRepository == null) {
+            return "0%";
+        }
+        List<DanhGiaSanPham> reviews = danhGiaSanPhamRepository.findAll().stream()
+                .filter(r -> r.getTrangThai() == DanhGiaSanPham.TrangThaiDanhGia.APPROVED && r.getDiemDanhGia() != null)
+                .toList();
+        if (reviews.isEmpty()) {
+            return "0%";
+        }
+        long positive = reviews.stream().filter(r -> r.getDiemDanhGia() >= 4).count();
+        double rate = (positive * 100.0) / reviews.size();
+        return String.format(java.util.Locale.US, "%.1f%%", rate);
+    }
+
+    @Override
+    public List<Map<String, Object>> getStoreBranches() {
+        return List.of(
+                Map.of(
+                        "id", 1,
+                        "name", "AeroStride Nam Từ Liêm (Flagship)",
+                        "city", "Hà Nội",
+                        "address", "21A Lê Đức Thọ, Mỹ Đình 2, Nam Từ Liêm, Hà Nội",
+                        "phone", "0986 525 959",
+                        "time", "08:00 - 22:00"
+                ),
+                Map.of(
+                        "id", 2,
+                        "name", "AeroStride Hai Bà Trưng",
+                        "city", "Hà Nội",
+                        "address", "456 Phố Huế, Phường Phạm Đình Hổ, Hai Bà Trưng, Hà Nội",
+                        "phone", "024 8765 4321",
+                        "time", "08:00 - 22:00"
+                ),
+                Map.of(
+                        "id", 3,
+                        "name", "AeroStride Quận 1",
+                        "city", "TP. Hồ Chí Minh",
+                        "address", "789 Nguyễn Trãi, Phường Bến Thành, Quận 1, TP. HCM",
+                        "phone", "028 9999 8888",
+                        "time", "08:30 - 22:30"
+                ),
+                Map.of(
+                        "id", 4,
+                        "name", "AeroStride Gò Vấp",
+                        "city", "TP. Hồ Chí Minh",
+                        "address", "101 Phan Văn Trị, Phường 10, Gò Vấp, TP. HCM",
+                        "phone", "028 7777 6666",
+                        "time", "08:30 - 22:30"
+                ),
+                Map.of(
+                        "id", 5,
+                        "name", "AeroStride Hải Châu",
+                        "city", "Đà Nẵng",
+                        "address", "202 Lê Duẩn, Phường Hải Châu 1, Hải Châu, Đà Nẵng",
+                        "phone", "023 5555 4444",
+                        "time", "08:00 - 21:30"
+                )
+        );
     }
 
     @Override
@@ -70,6 +140,9 @@ public class CustomerGioiThieuServiceImpl implements CustomerGioiThieuService {
         List<Map<String, Object>> result = new ArrayList<>();
         for (int i = 0; i < nhanViens.size(); i++) {
             var nv = nhanViens.get(i);
+            if (Boolean.TRUE.equals(nv.getXoaMem())) {
+                continue;
+            }
             Map<String, Object> map = new HashMap<>();
             map.put("id", nv.getId());
             map.put("name", nv.getTen() != null ? nv.getTen() : "Quản lý " + (i + 1));
@@ -85,8 +158,6 @@ public class CustomerGioiThieuServiceImpl implements CustomerGioiThieuService {
             }
             map.put("image", img);
             map.put("quote", defaultQuotes[i % defaultQuotes.length]);
-            map.put("email", nv.getEmail());
-            map.put("sdt", nv.getSdt());
             result.add(map);
         }
         return result;

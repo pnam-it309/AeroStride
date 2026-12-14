@@ -33,4 +33,9 @@ public class CustomerGioiThieuController {
     public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getBrandList() {
         return ResponseEntity.ok(ApiResponse.success(customerGioiThieuService.getBrandList(), "Lấy danh sách thương hiệu thành công"));
     }
+
+    @GetMapping("/stores")
+    public ResponseEntity<ApiResponse<List<Map<String, Object>>>> getStoreBranches() {
+        return ResponseEntity.ok(ApiResponse.success(customerGioiThieuService.getStoreBranches(), "Lấy danh sách cửa hàng thành công"));
+    }
 }

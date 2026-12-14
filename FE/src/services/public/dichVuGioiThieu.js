@@ -3,6 +3,7 @@ import apiService from '@/services/apiService';
 let cachedStats = null;
 let cachedTeam = null;
 let cachedBrands = null;
+let cachedStores = null;
 
 export const dichVuGioiThieu = {
     async layThongKeGioiThieu(forceRefresh = false) {
@@ -27,6 +28,14 @@ export const dichVuGioiThieu = {
         }
         const response = await apiService.get('/customer/gioi-thieu/brands');
         if (response.data) cachedBrands = response.data;
+        return response.data;
+    },
+    async layDanhSachCuaHang(forceRefresh = false) {
+        if (!forceRefresh && cachedStores) {
+            return cachedStores;
+        }
+        const response = await apiService.get('/customer/gioi-thieu/stores');
+        if (response.data) cachedStores = response.data;
         return response.data;
     }
 };

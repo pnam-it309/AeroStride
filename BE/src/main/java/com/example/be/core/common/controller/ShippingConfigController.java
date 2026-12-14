@@ -1,6 +1,7 @@
 package com.example.be.core.common.controller;
 
 import com.example.be.core.common.dto.ApiResponse;
+import com.example.be.infrastructure.constants.OrderConstants;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,16 +17,12 @@ import java.util.Map;
 @RequestMapping(RoutesConstant.CONFIG_SHIPPING)
 public class ShippingConfigController {
 
-    private static final BigDecimal FREE_SHIP_THRESHOLD = new BigDecimal("500000");
-    private static final BigDecimal EXTRA_FEE_PER_KM = new BigDecimal("5000");
-
     @GetMapping
     public ResponseEntity<ApiResponse<Map<String, Object>>> getShippingConfig() {
         Map<String, Object> config = new HashMap<>();
-        config.put("freeShipThreshold", FREE_SHIP_THRESHOLD);
-        config.put("extraFeePerKm", EXTRA_FEE_PER_KM);
-        // Cấu hình cơ bản (optional)
-        config.put("baseFee", new BigDecimal("35000"));
+        config.put("freeShipThreshold", OrderConstants.FREE_SHIP_THRESHOLD);
+        config.put("extraFeePerKm", OrderConstants.EXTRA_SHIPPING_FEE_PER_KM);
+        config.put("baseFee", OrderConstants.DEFAULT_SHIPPING_FEE);
         return ResponseEntity.ok(ApiResponse.success(config));
     }
 
@@ -37,26 +34,24 @@ public class ShippingConfigController {
         BigDecimal fee = BigDecimal.ZERO;
 
         // 1. Kiểm tra miễn phí vận chuyển theo giá trị đơn hàng
-        if (totalAmount != null && totalAmount.compareTo(FREE_SHIP_THRESHOLD) >= 0) {
+        if (totalAmount != null && totalAmount.compareTo(OrderConstants.FREE_SHIP_THRESHOLD) >= 0) {
             Map<String, Object> result = new HashMap<>();
             result.put("fee", fee);
-            result.put("message", "Miễn phí vận chuyển cho đơn hàng từ 500k");
+            result.put("message", "Miễn phí vận chuyển cho đơn hàng từ 500.000đ");
             return ResponseEntity.ok(ApiResponse.success(result));
         }
 
-        // 2. Tính phí dựa trên khoảng cách
+        // 2. Tính phí dựa trên khoảng cách (đồng bộ với OrderConstants.DEFAULT_SHIPPING_FEE)
         if (distance != null && distance > 0) {
             if (distance <= 5.0) {
-                fee = new BigDecimal("35000"); // Dưới 5km: 35k
+                fee = OrderConstants.DEFAULT_SHIPPING_FEE;
             } else {
-                // Trên 5km: 35k + 5k/km phát sinh
                 BigDecimal extraDistance = BigDecimal.valueOf(distance - 5.0);
-                BigDecimal extraFee = extraDistance.multiply(EXTRA_FEE_PER_KM);
-                fee = new BigDecimal("35000").add(extraFee);
+                BigDecimal extraFee = extraDistance.multiply(OrderConstants.EXTRA_SHIPPING_FEE_PER_KM);
+                fee = OrderConstants.DEFAULT_SHIPPING_FEE.add(extraFee).min(OrderConstants.MAX_SHIPPING_FEE);
             }
         } else {
-            // Mặc định nếu không có distance
-            fee = new BigDecimal("35000");
+            fee = OrderConstants.DEFAULT_SHIPPING_FEE;
         }
 
         Map<String, Object> result = new HashMap<>();

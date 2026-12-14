@@ -5,62 +5,26 @@ import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
 import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import LogoClient from '@/layouts/full/logo/LogoClient.vue';
+import { dichVuGioiThieu } from '@/services/public/dichVuGioiThieu';
 import { useSeoMeta } from '@/composables/useSeoMeta';
 
 const { setSeoMeta } = useSeoMeta();
 
 const selectedCity = ref('Tất cả');
-const cities = ['Tất cả', 'Hà Nội', 'TP. Hồ Chí Minh', 'Đà Nẵng'];
+const stores = ref([]);
+const loading = ref(true);
 
-const stores = [
-    {
-        id: 1,
-        name: 'AeroStride Nam Từ Liêm (Flagship Store)',
-        city: 'Hà Nội',
-        address: '21A Lê Đức Thọ, Mỹ Đình 2, Nam Từ Liêm, Hà Nội',
-        phone: '0986 525 959',
-        time: '08:00 - 22:00'
-    },
-    {
-        id: 2,
-        name: 'AeroStride Hai Bà Trưng',
-        city: 'Hà Nội',
-        address: '456 Phố Huế, Phường Phạm Đình Hổ, Hai Bà Trưng, Hà Nội',
-        phone: '024 8765 4321',
-        time: '08:00 - 22:00'
-    },
-    {
-        id: 3,
-        name: 'AeroStride Quận 1',
-        city: 'TP. Hồ Chí Minh',
-        address: '789 Nguyễn Trãi, Phường Bến Thành, Quận 1, TP. HCM',
-        phone: '028 9999 8888',
-        time: '08:30 - 22:30'
-    },
-    {
-        id: 4,
-        name: 'AeroStride Gò Vấp',
-        city: 'TP. Hồ Chí Minh',
-        address: '101 Phan Văn Trị, Phường 10, Gò Vấp, TP. HCM',
-        phone: '028 7777 6666',
-        time: '08:30 - 22:30'
-    },
-    {
-        id: 5,
-        name: 'AeroStride Hải Châu',
-        city: 'Đà Nẵng',
-        address: '202 Lê Duẩn, Phường Hải Châu 1, Hải Châu, Đà Nẵng',
-        phone: '023 5555 4444',
-        time: '08:00 - 21:30'
-    }
-];
-
-const filteredStores = computed(() => {
-    if (selectedCity.value === 'Tất cả') return stores;
-    return stores.filter((s) => s.city === selectedCity.value);
+const cities = computed(() => {
+    const unique = [...new Set(stores.value.map((s) => s.city).filter(Boolean))];
+    return ['Tất cả', ...unique];
 });
 
-const selectedStore = ref(stores[0]);
+const filteredStores = computed(() => {
+    if (selectedCity.value === 'Tất cả') return stores.value;
+    return stores.value.filter((s) => s.city === selectedCity.value);
+});
+
+const selectedStore = ref(null);
 
 watch(filteredStores, (list) => {
     if (list.length > 0 && !list.some((s) => s.id === selectedStore.value?.id)) {
@@ -79,12 +43,24 @@ const openDirections = (store) => {
     window.open(url, '_blank', 'noopener,noreferrer');
 };
 
-onMounted(() => {
+onMounted(async () => {
     window.scrollTo(0, 0);
     setSeoMeta({
         title: 'Hệ Thống Cửa Hàng | AeroStride',
-        description: 'Tìm kiếm cửa hàng giày thể thao AeroStride gần bạn nhất. Hệ thống 50+ cửa hàng trên toàn quốc.'
+        description: 'Tìm kiếm cửa hàng giày thể thao AeroStride gần bạn nhất trên toàn quốc.'
     });
+    try {
+        const res = await dichVuGioiThieu.layDanhSachCuaHang();
+        const data = res?.data || res;
+        stores.value = Array.isArray(data) ? data : [];
+        if (stores.value.length > 0) {
+            selectedStore.value = stores.value[0];
+        }
+    } catch {
+        stores.value = [];
+    } finally {
+        loading.value = false;
+    }
 });
 </script>
 
@@ -95,9 +71,9 @@ onMounted(() => {
         <main class="main-content">
             <!-- Header Section -->
             <StorePageHeader
-                kicker="01 // HỆ THỐNG FLAGSHIP"
+                kicker="HỆ THỐNG CỬA HÀNG"
                 title="Hệ thống cửa hàng"
-                subtitle="Trải nghiệm trực tiếp các mẫu giày mới nhất tại 50+ chi nhánh trên toàn quốc."
+                :subtitle="`Trải nghiệm trực tiếp các mẫu giày mới nhất tại ${stores.length || 5} chi nhánh trên toàn quốc.`"
                 :breadcrumbs="[{ label: 'Hệ thống cửa hàng' }]"
             />
 

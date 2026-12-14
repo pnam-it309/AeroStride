@@ -1,13 +1,21 @@
 package com.example.be.infrastructure.constants;
 
+import java.math.BigDecimal;
+
 /**
- * Hằng số cho phân loại đơn hàng và phương thức nhận hàng.
+ * Hằng số cho phân loại đơn hàng, phương thức nhận hàng và chính sách vận chuyển.
  */
 public final class OrderConstants {
 
     private OrderConstants() {
         // Prevent instantiation
     }
+
+    // Shipping policy (Single Source of Truth across Checkout, Order recalculation, and ShippingConfig API)
+    public static final BigDecimal FREE_SHIP_THRESHOLD = new BigDecimal("500000");
+    public static final BigDecimal DEFAULT_SHIPPING_FEE = new BigDecimal("30000");
+    public static final BigDecimal EXTRA_SHIPPING_FEE_PER_KM = new BigDecimal("5000");
+    public static final BigDecimal MAX_SHIPPING_FEE = new BigDecimal("200000");
 
     // Legacy loai_don values
     public static final String LOAI_DON_TAI_QUAY = "TAI_QUAY";
