@@ -91,7 +91,11 @@ public abstract class AdminAttributeCrudSupport<E extends BaseCodeNameEntity> im
 
                     return criteriaBuilder.and(predicates.toArray(new Predicate[0]));
                 },
-                org.springframework.data.domain.PageRequest.of(page, size, Sort.by(direction, sortBy))
+                org.springframework.data.domain.PageRequest.of(
+                        Math.max(page, 0),
+                        com.example.be.utils.SearchUtils.clampPageSize(size),
+                        Sort.by(direction, com.example.be.utils.SearchUtils.sanitizeSortField(sortBy, "ngayTao"))
+                )
         );
 
         return PageResponse.from(result.map(this::toResponse));

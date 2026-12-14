@@ -58,6 +58,9 @@ export function useSeoMeta() {
                       {
                           type: 'application/ld+json',
                           innerHTML: JSON.stringify(jsonLd.value)
+                              .replace(/</g, '\\u003c')
+                              .replace(/>/g, '\\u003e')
+                              .replace(/&/g, '\\u0026')
                       }
                   ]
                 : []

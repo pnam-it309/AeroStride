@@ -8,6 +8,7 @@ import com.example.be.core.common.dto.ApiResponse;
 import com.example.be.entity.DanhGiaSanPham;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
+import com.example.be.utils.SearchUtils;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,6 +28,8 @@ public class AdminDanhGiaController {
 
     private final AdminDanhGiaService service;
 
+    private static final java.util.Set<String> ALLOWED_SORT_FIELDS = java.util.Set.of("ngayTao", "diemDanhGia", "trangThai", "id");
+
     @GetMapping
     public ResponseEntity<ApiResponse> getDanhGiaList(
             @ModelAttribute AdminDanhGiaFilterRequest request,
@@ -35,8 +38,11 @@ public class AdminDanhGiaController {
             @RequestParam(defaultValue = "ngayTao") String sortBy,
             @RequestParam(defaultValue = "DESC") String sortDir
     ) {
+        int safePage = Math.max(page, 0);
+        int safeSize = SearchUtils.clampPageSize(size);
+        String safeSortBy = SearchUtils.sanitizeSortField(sortBy, ALLOWED_SORT_FIELDS, "ngayTao");
         Sort.Direction direction = sortDir.equalsIgnoreCase("ASC") ? Sort.Direction.ASC : Sort.Direction.DESC;
-        Pageable pageable = PageRequest.of(page, size, Sort.by(direction, sortBy));
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by(direction, safeSortBy));
         Page<AdminDanhGiaResponse> responsePage = service.getPageDanhGia(request, pageable);
         return ResponseEntity.ok(ApiResponse.success(responsePage));
     }
