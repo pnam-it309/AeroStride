@@ -5,6 +5,7 @@ import { useColorScheme } from 'react-native';
 import { AuthProvider } from '@/context/AuthContext';
 import { CartProvider } from '@/context/CartContext';
 import { FeedbackProvider } from '@/context/FeedbackContext';
+import { LanguageProvider } from '@/context/LanguageContext';
 import { UpdateModal } from '@/components/UpdateModal';
 import { AppSplashScreen } from '@/components/AppSplashScreen';
 import { Colors } from '@/constants/theme';
@@ -16,9 +17,10 @@ export default function RootLayout() {
   const [splashFinished, setSplashFinished] = useState(false);
 
   return (
-    <FeedbackProvider>
-      <AuthProvider>
-        <CartProvider>
+    <LanguageProvider>
+      <FeedbackProvider>
+        <AuthProvider>
+          <CartProvider>
           <StatusBar style={isDark ? 'light' : 'dark'} />
           <UpdateModal />
           <Stack
@@ -64,8 +66,9 @@ export default function RootLayout() {
           {!splashFinished && (
             <AppSplashScreen onFinish={() => setSplashFinished(true)} />
           )}
-        </CartProvider>
-      </AuthProvider>
-    </FeedbackProvider>
+          </CartProvider>
+        </AuthProvider>
+      </FeedbackProvider>
+    </LanguageProvider>
   );
 }

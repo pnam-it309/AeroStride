@@ -25,7 +25,8 @@ Người dùng và nhà phát triển có thể tải trực tiếp file cài đ
 AeroStride/
 ├── BE/               # Backend API (Java Spring Boot, MySQL, Redis, WebSocket)
 ├── FE/               # Web Frontend (Vue 3, Vuetify, Pinia, Vite)
-├── mobile/           # Mobile App (React Native, Expo SDK 56, Expo Router)
+├── mobile/           # Mobile App (React Native, Expo SDK 57, Expo Router)
+├── mcp-server/       # AI MCP Server (Node.js, TypeScript, SSE Tools)
 ├── docker/           # Docker Compose & triển khai hệ thống
 ├── docs/             # Tài liệu kiến trúc, sequence diagram & API specs
 └── automation-tests/ # Kiểm thử tự động E2E
@@ -38,7 +39,7 @@ AeroStride/
 ### 1. Web Frontend & Backend
 ```bash
 # Khởi chạy toàn bộ hệ thống bằng Docker
-docker compose up -d --build
+docker compose -f docker/docker-compose.yml up -d --build
 ```
 
 - **Frontend:** http://localhost:5173

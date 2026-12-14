@@ -1,5 +1,6 @@
 {
   "name": "aerostride-root",
+  "version": "2.0.0",
   "private": true,
   "scripts": {
     "release": "npx --yes -p semantic-release@^25.0.9 -p @semantic-release/changelog@^7.0.0 -p @semantic-release/git@^11.0.1 semantic-release",

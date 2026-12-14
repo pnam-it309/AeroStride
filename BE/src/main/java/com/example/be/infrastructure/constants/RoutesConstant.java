@@ -65,6 +65,7 @@ public final class RoutesConstant {
     // Other API routes
     public static final String PAYMENT = API_PREFIX + "/payment";
     public static final String STORAGE = API_PREFIX + "/storage";
+    public static final String MEDIA = API_PREFIX + "/media";
     public static final String CONFIG = API_PREFIX + "/config";
     public static final String CONFIG_SHIPPING = CONFIG + "/shipping";
     public static final String COMMON = API_PREFIX + "/common";

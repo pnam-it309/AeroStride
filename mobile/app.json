@@ -2,12 +2,13 @@
   "expo": {
     "name": "AeroStride",
     "slug": "aerostride",
-    "version": "1.0.0",
+    "version": "2.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "aerostride",
     "userInterfaceStyle": "automatic",
     "ios": {
+      "bundleIdentifier": "com.pnamitsteam.aerostride",
       "icon": "./assets/expo.icon"
     },
     "android": {

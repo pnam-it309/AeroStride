@@ -1,6 +1,7 @@
 package com.example.be.core.customer.order.controller;
 
 import com.example.be.core.common.dto.ApiResponse;
+import com.example.be.core.common.service.IdempotencyService;
 import com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest;
 import com.example.be.core.customer.order.model.request.CustomerUpdateItemsRequest;
 import com.example.be.core.customer.order.model.request.CustomerUpdateShippingRequest;
@@ -33,18 +34,33 @@ import java.util.List;
 public class CustomerOrderController {
 
     private final CustomerOrderService customerOrderService;
+    private final IdempotencyService idempotencyService;
 
-    // Xử lý thanh toán và tạo đơn hàng trực tuyến cho khách hàng
+    // Xử lý thanh toán và tạo đơn hàng trực tuyến cho khách hàng (hỗ trợ Idempotency-Key chống double-submit)
     @PostMapping("/checkout")
     @RateLimit(limit = 10)
     public ResponseEntity<ApiResponse<CustomerOrderResponse>> checkout(
             @Valid @RequestBody CustomerOrderCheckoutRequest request,
+            @RequestHeader(value = IdempotencyService.HEADER_NAME, required = false) String idempotencyKey,
             Authentication authentication
     ) {
         String username = (authentication != null && authentication.isAuthenticated()
                 && !"anonymousUser".equals(authentication.getName())) ? authentication.getName() : null;
+        String checkoutScope = IdempotencyService.scopedKey(IdempotencyService.SCOPE_CHECKOUT, username);
+        if (idempotencyService != null && idempotencyKey != null && !idempotencyKey.isBlank()) {
+            java.util.Optional<CustomerOrderResponse> cached = idempotencyService.findCachedResponse(
+                    idempotencyKey, checkoutScope, CustomerOrderResponse.class);
+            if (cached.isPresent()) {
+                log.info("Customer checkout replayed from Idempotency-Key={} scope={}", idempotencyKey, checkoutScope);
+                return ResponseEntity.ok(ApiResponse.success(cached.get(), "Đặt hàng thành công"));
+            }
+        }
         log.info("Customer checkout: user={}", username);
         CustomerOrderResponse response = customerOrderService.checkout(request, username);
+        if (idempotencyService != null && idempotencyKey != null && !idempotencyKey.isBlank()) {
+            idempotencyService.saveResponse(
+                    idempotencyKey, checkoutScope, 200, response, IdempotencyService.CHECKOUT_TTL_MS);
+        }
         return ResponseEntity.ok(ApiResponse.success(response, "Đặt hàng thành công"));
     }
 

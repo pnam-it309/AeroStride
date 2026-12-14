@@ -6,7 +6,9 @@ import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { SSEServerTransport } from "@modelcontextprotocol/sdk/server/sse.js";
 import dotenv from 'dotenv';
 import { policiesTool } from './tools/policies';
-import { searchProductsTool } from './tools/products';
+import { checkVariantStockTool, searchProductsTool } from './tools/products';
+import { trackOrderTool } from './tools/orders';
+import { getActiveVouchersTool } from './tools/vouchers';
 
 dotenv.config();
 
@@ -67,7 +69,7 @@ function createMcpServer() {
     console.info("Initializing AeroStride MCP Server...");
     const server = new McpServer({
         name: "AeroStride MCP Server",
-        version: "1.0.0"
+        version: "2.0.0"
     });
 
     server.tool(
@@ -82,6 +84,27 @@ function createMcpServer() {
         searchProductsTool.description,
         searchProductsTool.parameters,
         searchProductsTool.handler
+    );
+
+    server.tool(
+        checkVariantStockTool.name,
+        checkVariantStockTool.description,
+        checkVariantStockTool.parameters,
+        checkVariantStockTool.handler
+    );
+
+    server.tool(
+        trackOrderTool.name,
+        trackOrderTool.description,
+        trackOrderTool.parameters,
+        trackOrderTool.handler
+    );
+
+    server.tool(
+        getActiveVouchersTool.name,
+        getActiveVouchersTool.description,
+        getActiveVouchersTool.parameters,
+        getActiveVouchersTool.handler
     );
 
     return server;

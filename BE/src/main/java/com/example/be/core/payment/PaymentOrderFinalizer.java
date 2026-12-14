@@ -5,6 +5,7 @@ import com.example.be.core.customer.order.repository.CustomerOrderGiaoDichThanhT
 import com.example.be.core.customer.order.repository.CustomerOrderHoaDonChiTietRepository;
 import com.example.be.core.customer.order.repository.CustomerOrderHoaDonRepository;
 import com.example.be.core.customer.order.repository.CustomerOrderLichSuTrangThaiHoaDonRepository;
+import com.example.be.core.customer.order.service.InventoryReservationService;
 import com.example.be.entity.ChiTietSanPham;
 import com.example.be.entity.GiaoDichThanhToan;
 import com.example.be.entity.HoaDon;
@@ -16,8 +17,8 @@ import com.example.be.infrastructure.constants.OrderStatus;
 import com.example.be.infrastructure.constants.OrderType;
 import com.example.be.infrastructure.constants.PaymentConstants;
 import com.example.be.infrastructure.constants.TrangThai;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -28,12 +29,19 @@ import java.util.Map;
 /**
  * Ghi nhận kết quả thanh toán thành công từ cổng (VNPay) vào DB:
  * Cập nhật trạng thái giao dịch thanh toán, ghi nhận lịch sử đơn hàng.
- * Đơn hàng trực tuyến thanh toán VNPay thành công được chuyển sang trạng thái XAC_NHAN (Đã xác nhận) và trừ kho.
+ * Đơn hàng trực tuyến thanh toán VNPay thành công được chuyển sang trạng thái XAC_NHAN (Đã xác nhận) và chốt giữ chỗ tồn kho.
  */
 @Slf4j
 @Service
-@RequiredArgsConstructor
 public class PaymentOrderFinalizer {
+
+    public enum IpnOrderCheckStatus {
+        READY,
+        CONFIRMED,
+        ORDER_NOT_FOUND,
+        INVALID_AMOUNT,
+        ALREADY_CONFIRMED
+    }
 
     private final CustomerOrderHoaDonRepository hoaDonRepository;
     private final CustomerOrderHoaDonChiTietRepository hoaDonChiTietRepository;
@@ -41,6 +49,62 @@ public class PaymentOrderFinalizer {
     private final CustomerOrderGiaoDichThanhToanRepository giaoDichRepository;
     private final CustomerOrderLichSuTrangThaiHoaDonRepository lichSuRepository;
     private final org.springframework.context.ApplicationEventPublisher eventPublisher;
+    private final InventoryReservationService inventoryReservationService;
+
+    @Autowired
+    public PaymentOrderFinalizer(
+            CustomerOrderHoaDonRepository hoaDonRepository,
+            CustomerOrderHoaDonChiTietRepository hoaDonChiTietRepository,
+            CustomerOrderChiTietSanPhamRepository chiTietSanPhamRepository,
+            CustomerOrderGiaoDichThanhToanRepository giaoDichRepository,
+            CustomerOrderLichSuTrangThaiHoaDonRepository lichSuRepository,
+            org.springframework.context.ApplicationEventPublisher eventPublisher,
+            @Autowired(required = false) InventoryReservationService inventoryReservationService
+    ) {
+        this.hoaDonRepository = hoaDonRepository;
+        this.hoaDonChiTietRepository = hoaDonChiTietRepository;
+        this.chiTietSanPhamRepository = chiTietSanPhamRepository;
+        this.giaoDichRepository = giaoDichRepository;
+        this.lichSuRepository = lichSuRepository;
+        this.eventPublisher = eventPublisher;
+        this.inventoryReservationService = inventoryReservationService;
+    }
+
+    public PaymentOrderFinalizer(
+            CustomerOrderHoaDonRepository hoaDonRepository,
+            CustomerOrderHoaDonChiTietRepository hoaDonChiTietRepository,
+            CustomerOrderChiTietSanPhamRepository chiTietSanPhamRepository,
+            CustomerOrderGiaoDichThanhToanRepository giaoDichRepository,
+            CustomerOrderLichSuTrangThaiHoaDonRepository lichSuRepository,
+            org.springframework.context.ApplicationEventPublisher eventPublisher
+    ) {
+        this(hoaDonRepository, hoaDonChiTietRepository, chiTietSanPhamRepository,
+                giaoDichRepository, lichSuRepository, eventPublisher, null);
+    }
+
+    @Transactional(readOnly = true)
+    public IpnOrderCheckStatus checkOrderForIpn(String txnRef, BigDecimal paidVnd) {
+        if (txnRef == null || txnRef.isBlank() || paidVnd == null) {
+            return IpnOrderCheckStatus.ORDER_NOT_FOUND;
+        }
+        HoaDon hoaDon = hoaDonRepository.findById(txnRef).orElse(null);
+        if (hoaDon == null) {
+            return IpnOrderCheckStatus.ORDER_NOT_FOUND;
+        }
+        BigDecimal expected = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : hoaDon.getTongTien();
+        if (expected == null) {
+            return IpnOrderCheckStatus.INVALID_AMOUNT;
+        }
+        BigDecimal expectedRounded = expected.setScale(0, RoundingMode.HALF_UP);
+        BigDecimal paidRounded = paidVnd.setScale(0, RoundingMode.HALF_UP);
+        if (expectedRounded.compareTo(paidRounded) != 0) {
+            return IpnOrderCheckStatus.INVALID_AMOUNT;
+        }
+        if (hoaDon.getTrangThai() != null && hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
+            return IpnOrderCheckStatus.ALREADY_CONFIRMED;
+        }
+        return IpnOrderCheckStatus.READY;
+    }
 
     public void verifyCallbackAmount(String txnRef, BigDecimal paidVnd) {
         if (txnRef == null || txnRef.isBlank() || paidVnd == null) {
@@ -88,11 +152,45 @@ public class PaymentOrderFinalizer {
         return false;
     }
 
+    /**
+     * Atomically validates and finalizes a VNPay IPN request under a single PESSIMISTIC_WRITE row lock
+     * on HoaDon, eliminating TOCTOU races between concurrent VNPay IPN and browser callback requests.
+     */
+    @Transactional
+    public IpnOrderCheckStatus processIpn(String txnRef, BigDecimal paidVnd, boolean paid, Map<String, String> params) {
+        if (txnRef == null || txnRef.isBlank() || paidVnd == null) {
+            return IpnOrderCheckStatus.ORDER_NOT_FOUND;
+        }
+        HoaDon hoaDon = hoaDonRepository.findByIdWithLock(txnRef)
+                .orElseGet(() -> hoaDonRepository.findById(txnRef).orElse(null));
+        if (hoaDon == null) {
+            return IpnOrderCheckStatus.ORDER_NOT_FOUND;
+        }
+        BigDecimal expected = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : hoaDon.getTongTien();
+        if (expected == null) {
+            return IpnOrderCheckStatus.INVALID_AMOUNT;
+        }
+        BigDecimal expectedRounded = expected.setScale(0, RoundingMode.HALF_UP);
+        BigDecimal paidRounded = paidVnd.setScale(0, RoundingMode.HALF_UP);
+        if (expectedRounded.compareTo(paidRounded) != 0) {
+            return IpnOrderCheckStatus.INVALID_AMOUNT;
+        }
+        if (hoaDon.getTrangThai() != null && hoaDon.getTrangThai() != OrderStatus.CHO_XAC_NHAN) {
+            return IpnOrderCheckStatus.ALREADY_CONFIRMED;
+        }
+        if (paid) {
+            applyMarkPaid(hoaDon, txnRef, params);
+        }
+        return IpnOrderCheckStatus.CONFIRMED;
+    }
+
     @Transactional
     public void markPaid(String orderId, Map<String, String> params) {
         if (orderId == null || orderId.isBlank()) return;
 
-        HoaDon hoaDon = hoaDonRepository.findById(orderId).orElse(null);
+        // Acquire PESSIMISTIC_WRITE row lock on HoaDon to serialize concurrent VNPay callback + IPN
+        HoaDon hoaDon = hoaDonRepository.findByIdWithLock(orderId)
+                .orElseGet(() -> hoaDonRepository.findById(orderId).orElse(null));
         if (hoaDon == null) {
             log.warn("VNPay callback: không tìm thấy hóa đơn id={}", orderId);
             return;
@@ -103,6 +201,11 @@ public class PaymentOrderFinalizer {
             log.info("VNPay callback: hóa đơn {} đã ở trạng thái {}, bỏ qua replay.", orderId, hoaDon.getTrangThai());
             return;
         }
+
+        applyMarkPaid(hoaDon, orderId, params);
+    }
+
+    private void applyMarkPaid(HoaDon hoaDon, String orderId, Map<String, String> params) {
 
         String vnpTxnNo = params != null ? params.get("vnp_TransactionNo") : null;
         String vnpTxnRef = params != null ? params.get("vnp_TxnRef") : null;
@@ -144,17 +247,21 @@ public class PaymentOrderFinalizer {
             OrderStatus targetStatus = isShipping ? OrderStatus.XAC_NHAN : OrderStatus.HOAN_THANH;
             hoaDon.setTrangThai(targetStatus);
 
-            // Đơn online trừ kho atomic tại đây (đơn POS đã được trừ kho khi thêm vào giỏ hàng tại quầy)
+            // Đơn online: chốt giữ chỗ tồn kho đã trừ lúc checkout (hoặc trừ kho atomic nếu là đơn cũ chưa có reservation)
             if (isOnlineOrder(hoaDon)) {
-                java.util.List<HoaDonChiTiet> details = hoaDonChiTietRepository.findAllByHoaDon(hoaDon);
-                if (details != null) {
-                    for (HoaDonChiTiet detail : details) {
-                        ChiTietSanPham ct = detail.getChiTietSanPham();
-                        if (ct != null && detail.getSoLuong() != null && detail.getSoLuong() > 0) {
-                            int deducted = chiTietSanPhamRepository.deductStock(ct.getId(), detail.getSoLuong());
-                            if (deducted == 0) {
-                                log.warn("VNPay callback: tồn kho không đủ cho ctsp={} khi chốt đơn={}, cần xử lý thủ công",
-                                        ct.getId(), orderId);
+                boolean committedReservation = inventoryReservationService != null
+                        && inventoryReservationService.commitForOrder(hoaDon.getId());
+                if (!committedReservation) {
+                    java.util.List<HoaDonChiTiet> details = hoaDonChiTietRepository.findAllByHoaDon(hoaDon);
+                    if (details != null) {
+                        for (HoaDonChiTiet detail : details) {
+                            ChiTietSanPham ct = detail.getChiTietSanPham();
+                            if (ct != null && detail.getSoLuong() != null && detail.getSoLuong() > 0) {
+                                int deducted = chiTietSanPhamRepository.deductStock(ct.getId(), detail.getSoLuong());
+                                if (deducted == 0) {
+                                    log.warn("VNPay callback: tồn kho không đủ cho ctsp={} khi chốt đơn={}, cần xử lý thủ công",
+                                            ct.getId(), orderId);
+                                }
                             }
                         }
                     }

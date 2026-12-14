@@ -11,6 +11,8 @@ const sse_js_1 = require("@modelcontextprotocol/sdk/server/sse.js");
 const dotenv_1 = __importDefault(require("dotenv"));
 const policies_1 = require("./tools/policies");
 const products_1 = require("./tools/products");
+const orders_1 = require("./tools/orders");
+const vouchers_1 = require("./tools/vouchers");
 dotenv_1.default.config();
 const app = (0, express_1.default)();
 app.disable('x-powered-by');
@@ -59,10 +61,13 @@ function createMcpServer() {
     console.info("Initializing AeroStride MCP Server...");
     const server = new mcp_js_1.McpServer({
         name: "AeroStride MCP Server",
-        version: "1.0.0"
+        version: "2.0.0"
     });
     server.tool(policies_1.policiesTool.name, policies_1.policiesTool.description, policies_1.policiesTool.parameters, policies_1.policiesTool.handler);
     server.tool(products_1.searchProductsTool.name, products_1.searchProductsTool.description, products_1.searchProductsTool.parameters, products_1.searchProductsTool.handler);
+    server.tool(products_1.checkVariantStockTool.name, products_1.checkVariantStockTool.description, products_1.checkVariantStockTool.parameters, products_1.checkVariantStockTool.handler);
+    server.tool(orders_1.trackOrderTool.name, orders_1.trackOrderTool.description, orders_1.trackOrderTool.parameters, orders_1.trackOrderTool.handler);
+    server.tool(vouchers_1.getActiveVouchersTool.name, vouchers_1.getActiveVouchersTool.description, vouchers_1.getActiveVouchersTool.parameters, vouchers_1.getActiveVouchersTool.handler);
     return server;
 }
 const sessions = new Map();

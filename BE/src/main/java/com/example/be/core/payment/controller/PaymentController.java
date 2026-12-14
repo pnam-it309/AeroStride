@@ -1,6 +1,7 @@
 package com.example.be.core.payment.controller;
 
 import com.example.be.core.common.dto.ApiResponse;
+import com.example.be.core.common.service.IdempotencyService;
 import com.example.be.core.payment.PaymentService;
 import com.example.be.core.payment.PaymentOrderFinalizer;
 import com.example.be.core.payment.dto.PaymentRequest;
@@ -8,27 +9,57 @@ import com.example.be.core.payment.dto.PaymentResponse;
 import com.example.be.infrastructure.config.ratelimit.RateLimit;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Optional;
 
 @RestController
 @RequestMapping(RoutesConstant.PAYMENT)
-@RequiredArgsConstructor
 @Slf4j
 public class PaymentController {
 
     private final PaymentService paymentService;
     private final PaymentOrderFinalizer paymentOrderFinalizer;
+    private final IdempotencyService idempotencyService;
+
+    @Autowired
+    public PaymentController(
+            PaymentService paymentService,
+            PaymentOrderFinalizer paymentOrderFinalizer,
+            @Autowired(required = false) IdempotencyService idempotencyService
+    ) {
+        this.paymentService = paymentService;
+        this.paymentOrderFinalizer = paymentOrderFinalizer;
+        this.idempotencyService = idempotencyService;
+    }
+
+    public PaymentController(PaymentService paymentService, PaymentOrderFinalizer paymentOrderFinalizer) {
+        this(paymentService, paymentOrderFinalizer, null);
+    }
+
+    public ResponseEntity<ApiResponse<PaymentResponse>> createPayment(PaymentRequest request) {
+        return createPayment(request, null);
+    }
 
     @PostMapping("/create")
     @RateLimit(limit = 10, windowSeconds = 60)
-    public ResponseEntity<ApiResponse<PaymentResponse>> createPayment(@RequestBody PaymentRequest request) {
+    public ResponseEntity<ApiResponse<PaymentResponse>> createPayment(
+            @RequestBody PaymentRequest request,
+            @RequestHeader(value = IdempotencyService.HEADER_NAME, required = false) String idempotencyKey
+    ) {
+        if (idempotencyService != null && idempotencyKey != null && !idempotencyKey.isBlank()) {
+            Optional<PaymentResponse> cached = idempotencyService.findCachedResponse(
+                    idempotencyKey, IdempotencyService.SCOPE_PAYMENT_CREATE, PaymentResponse.class);
+            if (cached.isPresent()) {
+                return ResponseEntity.ok(ApiResponse.success(cached.get()));
+            }
+        }
         if (request != null) {
             paymentOrderFinalizer.verifyOrderAmountIfPresent(request.getOrderId(), request.getAmount());
         }
@@ -37,6 +68,10 @@ public class PaymentController {
                 .paymentUrl(paymentUrl)
                 .status("PENDING")
                 .build();
+        if (idempotencyService != null && idempotencyKey != null && !idempotencyKey.isBlank()) {
+            idempotencyService.saveResponse(
+                    idempotencyKey, IdempotencyService.SCOPE_PAYMENT_CREATE, 200, response, IdempotencyService.PAYMENT_TTL_MS);
+        }
         return ResponseEntity.ok(ApiResponse.success(response));
     }
 
@@ -73,6 +108,64 @@ public class PaymentController {
         // Payment successful - persist payment status into DB
         paymentOrderFinalizer.markPaid(params.get("vnp_TxnRef"), params);
         return ResponseEntity.ok(ApiResponse.success("Payment Successful"));
+    }
+
+    /**
+     * Server-to-Server VNPay Instant Payment Notification (IPN) endpoint.
+     * Returns official VNPay JSON contract: {"RspCode": "00|01|02|04|97|99", "Message": "..."}.
+     */
+    @GetMapping("/vnpay-ipn")
+    public ResponseEntity<Map<String, String>> vnpayIpn(@RequestParam Map<String, String> params) {
+        log.info("VNPay IPN received for txnRef={}", params != null ? params.get("vnp_TxnRef") : null);
+        try {
+            if (params == null || !paymentService.verifyPayment(params)) {
+                log.warn("VNPay IPN rejected: invalid checksum");
+                return ResponseEntity.ok(Map.of("RspCode", "97", "Message", "Invalid Checksum"));
+            }
+
+            String txnRef = params.get("vnp_TxnRef");
+            String rawAmount = params.get("vnp_Amount");
+            if (txnRef == null || txnRef.isBlank() || rawAmount == null || rawAmount.isBlank()) {
+                return ResponseEntity.ok(Map.of("RspCode", "04", "Message", "Invalid Amount"));
+            }
+
+            long amountMinor;
+            try {
+                amountMinor = Long.parseLong(rawAmount);
+                if (amountMinor <= 0) {
+                    return ResponseEntity.ok(Map.of("RspCode", "04", "Message", "Invalid Amount"));
+                }
+            } catch (NumberFormatException e) {
+                return ResponseEntity.ok(Map.of("RspCode", "04", "Message", "Invalid Amount"));
+            }
+
+            BigDecimal paidVnd = BigDecimal.valueOf(amountMinor).divide(BigDecimal.valueOf(100));
+            String responseCode = params.get("vnp_ResponseCode");
+            String txnStatus = params.get("vnp_TransactionStatus");
+            boolean paid = "00".equals(responseCode) && (txnStatus == null || "00".equals(txnStatus));
+
+            PaymentOrderFinalizer.IpnOrderCheckStatus checkStatus =
+                    paymentOrderFinalizer.processIpn(txnRef, paidVnd, paid, params);
+
+            if (checkStatus == PaymentOrderFinalizer.IpnOrderCheckStatus.ORDER_NOT_FOUND) {
+                return ResponseEntity.ok(Map.of("RspCode", "01", "Message", "Order not Found"));
+            }
+            if (checkStatus == PaymentOrderFinalizer.IpnOrderCheckStatus.INVALID_AMOUNT) {
+                return ResponseEntity.ok(Map.of("RspCode", "04", "Message", "Invalid Amount"));
+            }
+            if (checkStatus == PaymentOrderFinalizer.IpnOrderCheckStatus.ALREADY_CONFIRMED) {
+                return ResponseEntity.ok(Map.of("RspCode", "02", "Message", "Order already confirmed"));
+            }
+
+            if (!paid) {
+                log.info("VNPay IPN acknowledged non-success status for txnRef={}, responseCode={}, txnStatus={}",
+                        txnRef, responseCode, txnStatus);
+            }
+            return ResponseEntity.ok(Map.of("RspCode", "00", "Message", "Confirm Success"));
+        } catch (Exception e) {
+            log.error("VNPay IPN unexpected error: {}", e.getMessage(), e);
+            return ResponseEntity.ok(Map.of("RspCode", "99", "Message", "Unknown error"));
+        }
     }
 
     @PostMapping("/confirm-order/{orderId}")

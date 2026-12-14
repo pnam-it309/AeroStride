@@ -46,6 +46,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     private final org.springframework.context.ApplicationEventPublisher eventPublisher;
     private final com.example.be.repository.DiaChiRepository diaChiRepository;
     private final org.springframework.security.crypto.password.PasswordEncoder passwordEncoder;
+    private final com.example.be.core.customer.order.service.InventoryReservationService inventoryReservationService;
 
     private static final BigDecimal PHI_VAN_CHUYEN = new BigDecimal("30000");
     private static final BigDecimal FREE_SHIP_THRESHOLD = new BigDecimal("500000");
@@ -261,7 +262,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
         hoaDon = hoaDonRepository.save(hoaDon);
 
-        // 7. Tạo chi tiết hóa đơn (trừ kho khi Admin duyệt COD hoặc khi VNPay thanh toán thành công)
+        // 7. Tạo chi tiết hóa đơn & giữ chỗ tồn kho cho đơn thanh toán online (VNPay) chống overselling
         for (ChiTietSanPham ctsp : variants) {
             int soLuong = quantityMap.get(ctsp.getId());
             if (ctsp.getSoLuong() == null || ctsp.getSoLuong() < soLuong) {
@@ -276,6 +277,14 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                     .donGia(giaMap.get(ctsp.getId()))
                     .build();
             hoaDonChiTietRepository.save(hdct);
+        }
+
+        if (isVnPay && inventoryReservationService != null) {
+            inventoryReservationService.reserveForOrder(
+                    hoaDon.getId(),
+                    quantityMap,
+                    com.example.be.core.customer.order.service.InventoryReservationService.DEFAULT_RESERVATION_TTL_MS
+            );
         }
 
         // 8. Tạo lịch sử trạng thái
@@ -404,7 +413,10 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             throw new BusinessException("Chỉ có thể hủy đơn hàng ở trạng thái 'Chờ xác nhận'");
         }
 
-        // Hoàn tồn kho — không cần hoàn vì ở trạng thái 'Chờ xác nhận' kho CHƯA bị trừ (chỉ trừ khi Admin xác nhận).
+        // Giải phóng giữ chỗ tồn kho (nếu đơn online đã đặt giữ chỗ lúc checkout VNPay)
+        if (inventoryReservationService != null) {
+            inventoryReservationService.releaseForOrder(hoaDon.getId(), "Khách hàng hủy đơn hàng");
+        }
 
         // Hoàn voucher
         if (hoaDon.getPhieuGiamGia() != null) {
@@ -538,6 +550,11 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             }
         }
 
+        Map<String, Integer> activeReservedByVariant = inventoryReservationService != null
+                ? inventoryReservationService.getActiveQuantitiesByVariant(hoaDon.getId())
+                : Map.of();
+        Map<String, Integer> updatedQuantities = new HashMap<>();
+
         StringBuilder doiGiaNote = new StringBuilder();
         for (CustomerUpdateItemsRequest.Item item : request.getItems()) {
             HoaDonChiTiet hdct = hdctByVariant.get(item.getIdChiTietSanPham());
@@ -549,9 +566,11 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             }
 
             ChiTietSanPham ctsp = hdct.getChiTietSanPham();
-            if (ctsp.getSoLuong() < item.getSoLuong()) {
+            int reservedForOrder = activeReservedByVariant.getOrDefault(ctsp.getId(), 0);
+            int availableStock = (ctsp.getSoLuong() != null ? ctsp.getSoLuong() : 0) + reservedForOrder;
+            if (availableStock < item.getSoLuong()) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
-                throw new BusinessException("Sản phẩm '" + tenSP + "' chỉ còn " + ctsp.getSoLuong() + " sản phẩm");
+                throw new BusinessException("Sản phẩm '" + tenSP + "' chỉ còn " + availableStock + " sản phẩm");
             }
 
             // Phát hiện & áp dụng đổi giá (giống bán hàng tại quầy)
@@ -566,6 +585,11 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
             hdct.setSoLuong(item.getSoLuong());
             hoaDonChiTietRepository.save(hdct);
+            updatedQuantities.put(ctsp.getId(), item.getSoLuong());
+        }
+
+        if (!activeReservedByVariant.isEmpty() && inventoryReservationService != null) {
+            inventoryReservationService.adjustForOrder(hoaDon.getId(), updatedQuantities);
         }
 
         recalculateTotals(hoaDon);

@@ -54,6 +54,7 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
     private final com.example.be.core.payment.PaymentService paymentService;
     private final com.example.be.repository.PhieuGiamGiaRepository phieuGiamGiaRepository;
     private final com.example.be.core.customer.loyalty.service.LoyaltyService loyaltyService;
+    private final com.example.be.core.customer.order.service.InventoryReservationService inventoryReservationService;
 
     @org.springframework.beans.factory.annotation.Value("${app.frontend_url}")
     private String frontendUrl;
@@ -193,9 +194,11 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
             );
         }
 
-        // Với đơn ONLINE: Trừ kho khi Admin xác nhận hóa đơn (từ Chờ xác nhận -> Đã xác nhận)
+        // Với đơn ONLINE: Chốt giữ chỗ tồn kho nếu đã giữ chỗ lúc checkout, hoặc trừ kho khi Admin xác nhận đơn COD
         if (oldStatus == OrderStatus.CHO_XAC_NHAN && newStatus == OrderStatus.XAC_NHAN && isOnlineOrder(hd)) {
-            if (hd.getListsHoaDonChiTiet() != null) {
+            boolean committedReservation = inventoryReservationService != null
+                    && inventoryReservationService.commitForOrder(hd.getId());
+            if (!committedReservation && hd.getListsHoaDonChiTiet() != null) {
                 for (HoaDonChiTiet detail : hd.getListsHoaDonChiTiet()) {
                     ChiTietSanPham ct = detail.getChiTietSanPham();
                     if (ct != null && detail.getSoLuong() != null) {
@@ -280,6 +283,9 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
             // Chỉ hoàn kho nếu kho ĐÃ TỪNG BỊ TRỪ và chưa bị hoàn kho trước đó
             boolean alreadyRestoredStock = oldStatus == OrderStatus.GIAO_THAT_BAI || oldStatus == OrderStatus.KHACH_KHONG_NHAN;
             boolean chuaTruKho = oldStatus == OrderStatus.CHO_XAC_NHAN && isOnlineOrder(hd);
+            if (chuaTruKho && inventoryReservationService != null) {
+                inventoryReservationService.releaseForOrder(hd.getId(), "Admin hủy đơn hàng");
+            }
             if (!chuaTruKho && !alreadyRestoredStock) {
                 if (hd.getListsHoaDonChiTiet() != null) {
                     hd.getListsHoaDonChiTiet().forEach(detail -> {

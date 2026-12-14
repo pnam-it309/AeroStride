@@ -30,6 +30,7 @@ public class VnPayExpirationJob {
     private final PhieuGiamGiaCaNhanRepository phieuGiamGiaCaNhanRepository;
     private final LichSuTrangThaiHoaDonRepository lichSuTrangThaiHoaDonRepository;
     private final com.example.be.core.admin.kho.service.InventoryLogService inventoryLogService;
+    private final com.example.be.core.customer.order.service.InventoryReservationService inventoryReservationService;
 
     @Scheduled(fixedDelay = 300_000L, initialDelay = 60_000L)
     @Transactional
@@ -47,18 +48,20 @@ public class VnPayExpirationJob {
                     continue;
                 }
 
-                // 1. Hoàn lại tồn kho từng biến thể
-                Set<HoaDonChiTiet> details = order.getListsHoaDonChiTiet();
-                if (details != null) {
-                    for (HoaDonChiTiet detail : details) {
+                // 1. Giải phóng giữ chỗ tồn kho (tránh cộng kho trùng cho đơn không giữ chỗ)
+                int releasedReservations = inventoryReservationService != null
+                        ? inventoryReservationService.releaseForOrder(order.getId(), "Tự động hủy đơn VNPay quá hạn 30 phút")
+                        : 0;
+                if (releasedReservations > 0 && order.getListsHoaDonChiTiet() != null) {
+                    for (HoaDonChiTiet detail : order.getListsHoaDonChiTiet()) {
                         ChiTietSanPham ctsp = detail.getChiTietSanPham();
                         if (ctsp != null && detail.getSoLuong() != null && detail.getSoLuong() > 0) {
-                            int currentStock = ctsp.getSoLuong() != null ? ctsp.getSoLuong() : 0;
-                            int nextStock = currentStock + detail.getSoLuong();
-                            ctsp.setSoLuong(nextStock);
-                            chiTietSanPhamRepository.save(ctsp);
-                            inventoryLogService.recordChange(ctsp, "HUY_DON", detail.getSoLuong(), currentStock, nextStock,
-                                    order.getMaHoaDon(), "Hoàn tồn kho do tự động hủy đơn VNPay quá hạn 30 phút", "SYSTEM_JOB");
+                            // ctsp.getSoLuong() holds pre-restore stock in the JPA persistence context
+                            int beforeStock = ctsp.getSoLuong() != null ? ctsp.getSoLuong() : 0;
+                            int afterStock = beforeStock + detail.getSoLuong();
+                            inventoryLogService.recordChange(ctsp, "HUY_DON", detail.getSoLuong(),
+                                    beforeStock, afterStock,
+                                    order.getMaHoaDon(), "Hoàn tồn kho giữ chỗ do tự động hủy đơn VNPay quá hạn 30 phút", "SYSTEM_JOB");
                         }
                     }
                 }
@@ -97,6 +100,9 @@ public class VnPayExpirationJob {
             }
         }
 
+        if (inventoryReservationService != null) {
+            inventoryReservationService.releaseExpiredReservations();
+        }
         if (cancelledCount > 0) {
             log.info("[VnPayExpirationJob] Hoàn tất quét: đã hủy {} đơn VNPay quá hạn 30 phút.", cancelledCount);
         }
