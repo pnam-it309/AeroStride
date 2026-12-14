@@ -1,3 +1,10 @@
+## [1.55.2](https://github.com/pnam-it309/AeroStride/compare/v1.55.1...v1.55.2) (2026-12-14)
+
+
+### Bug Fixes
+
+* replace hardcoded about/store data with real BE logic and unify shipping constants ([d8e5f3a](https://github.com/pnam-it309/AeroStride/commit/d8e5f3a8fafe1b86a0d406406cf853bdc7f5ce19))
+
 ## [1.55.1](https://github.com/pnam-it309/AeroStride/compare/v1.55.0...v1.55.1) (2026-12-14)
 
 
