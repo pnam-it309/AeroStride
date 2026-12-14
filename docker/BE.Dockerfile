@@ -10,8 +10,13 @@ COPY BE/gradle/ gradle/
 COPY BE/gradlew BE/build.gradle BE/settings.gradle BE/gradle.properties* ./
 RUN chmod +x gradlew
 
-# Download dependencies directly into image layer (Docker will cache this layer if build.gradle hasn't changed)
-RUN ./gradlew dependencies --no-daemon
+# Download dependencies directly into image layer (retry on transient Maven Central 429 rate limits)
+RUN set -e; \
+    for attempt in 1 2 3; do \
+      ./gradlew dependencies --no-daemon --max-workers=2 && break; \
+      if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+      sleep $((attempt * 15)); \
+    done
 
 # Development stage (for hot-reloading)
 FROM build AS development
@@ -32,8 +37,13 @@ FROM build AS builder
 # Copy source code after dependencies layer is cached
 COPY BE/src/ src/
 
-# Build JAR fast without running tests during Docker build
-RUN ./gradlew bootJar -x test --no-daemon && \
+# Build JAR fast without running tests during Docker build (retry on transient registry 429s)
+RUN set -e; \
+    for attempt in 1 2 3; do \
+      ./gradlew bootJar -x test --no-daemon --max-workers=2 && break; \
+      if [ "$attempt" -eq 3 ]; then exit 1; fi; \
+      sleep $((attempt * 15)); \
+    done && \
     cp build/libs/*.jar /app/app.jar
 
 # Stage 3: Runtime stage (Production)
@@ -57,7 +67,9 @@ COPY --from=builder --chown=spring:spring /app/app.jar /app-bin/app.jar
 ARG BE_PORT
 EXPOSE ${BE_PORT}
 
-# Configure environment variables
+# Configure default environment variables (overridden at container runtime)
+ARG SPRING_PROFILES_ACTIVE=""
+ARG JAVA_OPTS=""
 ENV SPRING_PROFILES_ACTIVE=${SPRING_PROFILES_ACTIVE}
 ENV JAVA_OPTS=${JAVA_OPTS}
 
