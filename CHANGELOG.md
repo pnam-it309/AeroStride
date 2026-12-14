@@ -1,3 +1,13 @@
+# [2.0.0](https://github.com/pnam-it309/AeroStride/compare/v1.55.3...v2.0.0) (2026-12-14)
+
+
+* feat!: release AeroStride v2.0.0 (self-hosted media storage, inventory reservation, VNPay IPN, idempotency, Mobile i18n, MCP v2) ([f17d3c3](https://github.com/pnam-it309/AeroStride/commit/f17d3c3ee1cb30f7944d378675ab5d51860003fa))
+
+
+### BREAKING CHANGES
+
+* AeroStride v2.0.0 introduces Flyway V5 schema (media_asset, inventory_reservation, idempotency_record), enforces server-side checkout shipping & inventory reservation semantics, restricts Swagger/Prometheus endpoints to ADMIN by default, and adds principal-scoped Idempotency-Key and VNPay IPN endpoints.
+
 ## [1.55.3](https://github.com/pnam-it309/AeroStride/compare/v1.55.2...v1.55.3) (2026-12-14)
 
 
