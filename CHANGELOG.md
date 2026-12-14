@@ -1,3 +1,10 @@
+## [1.54.1](https://github.com/pnam-it309/AeroStride/compare/v1.54.0...v1.54.1) (2026-12-14)
+
+
+### Bug Fixes
+
+* **sonar:** eliminate remaining security findings (S2245, S6504) and deduplicate security error writer ([ce7201d](https://github.com/pnam-it309/AeroStride/commit/ce7201d1c1e194a97667548f1da1d846a7884836))
+
 # [1.54.0](https://github.com/pnam-it309/AeroStride/compare/v1.53.2...v1.54.0) (2026-12-14)
 
 
