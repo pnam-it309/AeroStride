@@ -90,6 +90,20 @@ class CustomerDoiTraServiceImplTest {
 
     @Test
     void createRequest_validatesCompletedOrderAndSaves() {
+        com.example.be.entity.KichThuoc kt41 = new com.example.be.entity.KichThuoc();
+        kt41.setId("kt-41");
+        kt41.setTen("41");
+        com.example.be.entity.ChiTietSanPham ctsp = com.example.be.entity.ChiTietSanPham.builder()
+                .kichThuoc(kt41)
+                .soLuong(5)
+                .build();
+        ctsp.setId("ctsp-1");
+        com.example.be.entity.HoaDonChiTiet hdct = com.example.be.entity.HoaDonChiTiet.builder()
+                .chiTietSanPham(ctsp)
+                .soLuong(1)
+                .build();
+        orderOfKh1.setListsHoaDonChiTiet(java.util.Set.of(hdct));
+
         when(khachHangRepository.findByTenTaiKhoan("kh1")).thenReturn(Optional.of(kh1));
         when(hoaDonRepository.findById("hd-1")).thenReturn(Optional.of(orderOfKh1));
         when(yeuCauDoiTraRepository.save(any(YeuCauDoiTra.class))).thenAnswer(inv -> {
@@ -100,10 +114,52 @@ class CustomerDoiTraServiceImplTest {
 
         Map<String, Object> res = service.createRequest(Map.of(
                 "idHoaDon", "hd-1",
+                "idChiTietSanPham", "ctsp-1",
                 "loaiYeuCau", "DOI_SIZE",
+                "sizeMongMuon", "42",
                 "lyDo", "Cần đổi sang size 42"
         ), "kh1");
         assertEquals("dt-new", res.get("id"));
         assertEquals("CHO_DUYET", res.get("trangThaiXuLy"));
+    }
+
+    @Test
+    void createRequest_doiSizeRequiresVariantAndDesiredSize() {
+        when(khachHangRepository.findByTenTaiKhoan("kh1")).thenReturn(Optional.of(kh1));
+        when(hoaDonRepository.findById("hd-1")).thenReturn(Optional.of(orderOfKh1));
+
+        BusinessException missingVariant = assertThrows(BusinessException.class, () -> service.createRequest(Map.of(
+                "idHoaDon", "hd-1",
+                "loaiYeuCau", "DOI_SIZE",
+                "sizeMongMuon", "42",
+                "lyDo", "Cần đổi sang size 42"
+        ), "kh1"));
+        assertTrue(missingVariant.getMessage().contains("sản phẩm"));
+
+        BusinessException missingSize = assertThrows(BusinessException.class, () -> service.createRequest(Map.of(
+                "idHoaDon", "hd-1",
+                "idChiTietSanPham", "ctsp-1",
+                "loaiYeuCau", "DOI_SIZE",
+                "lyDo", "Cần đổi sang size 42"
+        ), "kh1"));
+        assertTrue(missingSize.getMessage().contains("kích thước"));
+    }
+
+    @Test
+    void createRequest_traHangAllowsWholeOrderWithoutVariant() {
+        when(khachHangRepository.findByTenTaiKhoan("kh1")).thenReturn(Optional.of(kh1));
+        when(hoaDonRepository.findById("hd-1")).thenReturn(Optional.of(orderOfKh1));
+        when(yeuCauDoiTraRepository.save(any(YeuCauDoiTra.class))).thenAnswer(inv -> {
+            YeuCauDoiTra saved = inv.getArgument(0);
+            saved.setId("dt-return");
+            return saved;
+        });
+
+        Map<String, Object> res = service.createRequest(Map.of(
+                "idHoaDon", "hd-1",
+                "loaiYeuCau", "TRA_HANG",
+                "lyDo", "Không vừa chân muốn hoàn trả"
+        ), "kh1");
+        assertEquals("dt-return", res.get("id"));
     }
 }

@@ -14,6 +14,9 @@ import MainHeader from '@/components/shared/MainHeader.vue';
 import StorePageHeader from '@/components/shared/StorePageHeader.vue';
 import MainFooter from '@/components/shared/MainFooter.vue';
 import CustomerChat from '@/components/shared/CustomerChat.vue';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
 
 const FALLBACK_SHOES = [shoe3Img, shoe1Img, shoe2Img, shoe4Img, shoe5Img, shoe6Img];
 const DEFAULT_SHOE_IMAGE = shoe3Img;
@@ -143,7 +146,7 @@ const removeFavorite = async (id, event) => {
     if (authStore.isLoggedIn) {
         await dichVuYeuThich.xoa(id).catch(() => {});
     }
-    toastStore.showToast('Đã xoá khỏi danh sách yêu thích', 'info');
+    toastStore.showToast(t('storeFavorites.removedToast'), 'info');
     void fetchFavorites(true);
 };
 </script>
@@ -155,10 +158,10 @@ const removeFavorite = async (id, event) => {
 
         <!-- Unified Swiss Editorial Page Header -->
         <StorePageHeader
-            kicker="01 // BỘ SƯU TẬP CÁ NHÂN"
-            title="Danh Sách Yêu Thích"
-            :subtitle="`Lưu giữ các mẫu giày bạn quan tâm để so sánh và đặt hàng nhanh (${favoriteProducts.length} sản phẩm).`"
-            :breadcrumbs="[{ label: 'Yêu thích' }]"
+            :kicker="t('storeFavorites.kicker')"
+            :title="t('storeFavorites.title')"
+            :subtitle="t('storeFavorites.subtitle', { count: favoriteProducts.length })"
+            :breadcrumbs="[{ label: t('storeFavorites.breadcrumb') }]"
         >
             <template #right>
                 <button
@@ -167,7 +170,7 @@ const removeFavorite = async (id, event) => {
                     class="sw-btn sw-btn--outline sw-btn--sm"
                     @click="router.push('/shoes')"
                 >
-                    Xem thêm mẫu khác →
+                    {{ t('storeFavorites.browseMore') }}
                 </button>
             </template>
         </StorePageHeader>
@@ -188,8 +191,8 @@ const removeFavorite = async (id, event) => {
                         <button
                             type="button"
                             class="fav-remove-btn"
-                            title="Bỏ yêu thích"
-                            aria-label="Bỏ yêu thích"
+                            :title="t('storeFavorites.removeTitle')"
+                            :aria-label="t('storeFavorites.removeTitle')"
                             @click="(e) => removeFavorite(p.id, e)"
                         >
                             <v-icon color="#dc2626" size="18">mdi-heart</v-icon>
@@ -231,7 +234,7 @@ const removeFavorite = async (id, event) => {
                                     class="px-3 text-caption font-weight-bold text-white"
                                     @click.stop="goToDetail(p.id)"
                                 >
-                                    Xem ngay
+                                    {{ t('storeFavorites.viewNow') }}
                                 </v-btn>
                             </div>
                         </div>
@@ -242,12 +245,11 @@ const removeFavorite = async (id, event) => {
             <!-- Empty State -->
             <div v-else class="fav-empty-state text-center py-16 px-6 mt-2">
                 <v-icon size="56" color="grey-lighten-1" class="mb-4">mdi-heart-broken-outline</v-icon>
-                <h2 class="text-h5 font-weight-black mb-2" style="color: var(--sw-title, #3a3835)">Chưa có sản phẩm yêu thích nào</h2>
+                <h2 class="text-h5 font-weight-black mb-2" style="color: var(--sw-title, #3a3835)">{{ t('storeFavorites.emptyTitle') }}</h2>
                 <p class="text-body-2 text-slate-600 mb-6 max-w-500 mx-auto">
-                    Bạn chưa thả tim mẫu giày nào. Hãy khám phá ngay bộ sưu tập giày thể thao AeroStride để chọn cho mình đôi giày ưng ý
-                    nhất.
+                    {{ t('storeFavorites.emptyDesc') }}
                 </p>
-                <button type="button" class="sw-btn sw-btn--primary" @click="router.push('/shoes')">Khám phá sản phẩm ngay →</button>
+                <button type="button" class="sw-btn sw-btn--primary" @click="router.push('/shoes')">{{ t('storeFavorites.exploreNow') }}</button>
             </div>
         </v-container>
 

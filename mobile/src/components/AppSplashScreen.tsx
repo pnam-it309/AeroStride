@@ -17,6 +17,7 @@ import {
 import * as SplashScreen from 'expo-splash-screen';
 import { LinearGradient } from 'expo-linear-gradient';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
+import { useLanguage } from '@/context/LanguageContext';
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 
@@ -24,6 +25,7 @@ const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window');
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
+  const { t } = useLanguage();
   const [percent, setPercent] = useState(0);
 
   const [containerOpacity] = useState(() => new Animated.Value(1));
@@ -192,7 +194,7 @@ export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
               ]}
             />
             <Text style={styles.statusText}>
-              {percent >= 100 ? 'HỆ THỐNG SẴN SÀNG' : 'ĐANG TẢI DỮ LIỆU...'}
+              {percent >= 100 ? t('splash.ready') : t('splash.loading')}
             </Text>
           </View>
           <Text style={styles.percentText}>{percent}%</Text>
@@ -209,7 +211,7 @@ export function AppSplashScreen({ onFinish }: { onFinish?: () => void }) {
           </Animated.View>
         </View>
 
-        <Text style={styles.footerVersion}>AEROSTRIDE MOBILE v1.0.0</Text>
+        <Text style={styles.footerVersion}>AEROSTRIDE MOBILE v2.0.0</Text>
       </View>
     </Animated.View>
   );

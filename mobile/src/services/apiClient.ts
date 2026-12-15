@@ -5,6 +5,7 @@
 
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios';
 import { API_CONFIG, API_PATHS } from '@/config/api';
+import { getActiveLocale, translate } from '@/i18n';
 import { storage } from '@/utils/storage';
 
 const apiClient = axios.create({
@@ -68,6 +69,9 @@ apiClient.interceptors.response.use(
         url.includes('/auth/login') ||
         url.includes('/auth/social-login') ||
         url.includes('/auth/register') ||
+        url.includes('/auth/forgot-password') ||
+        url.includes('/auth/verify-otp') ||
+        url.includes('/auth/reset-password') ||
         url.includes('/auth/refresh');
       if (isAuthRequest) {
         return Promise.reject(error);
@@ -110,14 +114,16 @@ export interface PageResponse<T> {
   currentPage?: number;
 }
 
-export function getApiErrorMessage(error: any, fallback = 'Đã có lỗi xảy ra. Vui lòng thử lại.'): string {
-  if (!error) return fallback;
+export function getApiErrorMessage(error: any, fallback?: string): string {
+  const locale = getActiveLocale();
+  const resolvedFallback = fallback || translate(locale, 'api.genericError');
+  if (!error) return resolvedFallback;
   if (typeof error === 'string') return error;
   if (error.response?.data?.message) return error.response.data.message;
   if (error.response?.data?.error) return error.response.data.error;
-  if (error.message === 'Network Error') return 'Lỗi kết nối mạng. Vui lòng kiểm tra internet.';
-  if (error.code === 'ECONNABORTED') return 'Quá thời gian kết nối server.';
-  return error.message || fallback;
+  if (error.message === 'Network Error') return translate(locale, 'api.networkError');
+  if (error.code === 'ECONNABORTED') return translate(locale, 'api.timeoutError');
+  return error.message || resolvedFallback;
 }
 
 export default apiClient;

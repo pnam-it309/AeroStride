@@ -45,6 +45,13 @@ export default function RootLayout() {
                 animation: 'slide_from_bottom',
               }}
             />
+            <Stack.Screen
+              name="forgot-password"
+              options={{
+                presentation: 'modal',
+                animation: 'slide_from_bottom',
+              }}
+            />
             <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
             <Stack.Screen name="orders/index" options={{ headerShown: false }} />
             <Stack.Screen name="orders/track" options={{ headerShown: false }} />

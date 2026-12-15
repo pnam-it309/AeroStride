@@ -10,4 +10,5 @@ import java.util.List;
 public interface HoaDonRepository extends JpaRepository<HoaDon, String> {
     long countByTrangThai(com.example.be.infrastructure.constants.OrderStatus trangThai);
     List<HoaDon> findByTrangThai(com.example.be.infrastructure.constants.OrderStatus trangThai);
+    List<HoaDon> findByKhachHangIdOrderByNgayTaoDesc(String khachHangId);
 }

@@ -162,7 +162,6 @@ class BusinessReliabilityFixesTest {
 
         when(phuongThucRepository.findAll()).thenReturn(List.of(pt));
         when(giaoDichRepository.searchTransactions(isNull(), any(Pageable.class))).thenReturn(new PageImpl<>(List.of(gd)));
-        when(giaoDichRepository.findAllByOrderByNgayTaoDesc()).thenReturn(List.of(gd));
 
         assertEquals(1, controller.getPaymentMethods().getBody().getData().size());
         assertEquals(1L, controller.getTransactions(0, 10, null).getBody().getData().get("totalElements"));

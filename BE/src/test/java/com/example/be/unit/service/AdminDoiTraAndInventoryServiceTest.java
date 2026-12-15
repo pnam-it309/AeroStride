@@ -105,4 +105,33 @@ class AdminDoiTraAndInventoryServiceTest {
         when(yeuCauDoiTraRepository.findByTrangThaiXuLyOrderByNgayTaoDesc("TU_CHOI")).thenReturn(List.of(req));
         assertEquals(1, doiTraSvc.list("TU_CHOI").size());
     }
+
+    @Test
+    void adminDoiTra_approveDoiSizeRejectsMissingVariantOrDesiredSize() {
+        InventoryLogService logSvc = mock(InventoryLogService.class);
+        AdminDoiTraServiceImpl doiTraSvc = new AdminDoiTraServiceImpl(
+                yeuCauDoiTraRepository, chiTietSanPhamRepository, logSvc);
+
+        YeuCauDoiTra missingVariant = YeuCauDoiTra.builder()
+                .loaiYeuCau("DOI_SIZE")
+                .sizeMongMuon("42")
+                .soLuong(1)
+                .trangThaiXuLy("CHO_DUYET")
+                .build();
+        missingVariant.setId("dt-missing-var");
+        when(yeuCauDoiTraRepository.findById("dt-missing-var")).thenReturn(Optional.of(missingVariant));
+        assertThrows(BusinessException.class, () -> doiTraSvc.approve("dt-missing-var", Map.of(), "admin1"));
+
+        ChiTietSanPham ctsp = ChiTietSanPham.builder().soLuong(4).build();
+        ctsp.setId("ctsp-1");
+        YeuCauDoiTra missingSize = YeuCauDoiTra.builder()
+                .chiTietSanPham(ctsp)
+                .loaiYeuCau("DOI_SIZE")
+                .soLuong(1)
+                .trangThaiXuLy("CHO_DUYET")
+                .build();
+        missingSize.setId("dt-missing-size");
+        when(yeuCauDoiTraRepository.findById("dt-missing-size")).thenReturn(Optional.of(missingSize));
+        assertThrows(BusinessException.class, () -> doiTraSvc.approve("dt-missing-size", Map.of(), "admin1"));
+    }
 }

@@ -112,4 +112,28 @@ export const authService = {
     const token = await storage.getAccessToken();
     return !!token;
   },
+
+  async forgotPassword(email: string): Promise<void> {
+    await apiClient.post(API_PATHS.AUTH.FORGOT_PASSWORD, {
+      email: email.trim(),
+      accountType: 'CUSTOMER',
+    });
+  },
+
+  async verifyOtp(email: string, otpCode: string): Promise<void> {
+    await apiClient.post(API_PATHS.AUTH.VERIFY_OTP, {
+      email: email.trim(),
+      accountType: 'CUSTOMER',
+      otpCode: otpCode.trim(),
+    });
+  },
+
+  async resetPassword(email: string, otpCode: string, newPassword: string): Promise<void> {
+    await apiClient.post(API_PATHS.AUTH.RESET_PASSWORD, {
+      email: email.trim(),
+      accountType: 'CUSTOMER',
+      otpCode: otpCode.trim(),
+      newPassword,
+    });
+  },
 };

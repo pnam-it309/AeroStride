@@ -58,9 +58,11 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     public CustomerOrderResponse checkout(CustomerOrderCheckoutRequest request, String username) {
         // 1. Tìm hoặc Tự động tạo/lưu Khách Hàng dựa trên thông tin giao hàng (Tránh để "Khách vãng lai")
         KhachHang khachHang = null;
-        if (username != null && !username.isBlank() && !"anonymousUser".equals(username)) {
+        boolean isAuthenticatedCustomer = false;
+        if (username != null && !username.isBlank() && !"anonymousUser".equalsIgnoreCase(username)) {
             khachHang = khachHangRepository.findByTenTaiKhoan(username)
                     .orElse(null);
+            isAuthenticatedCustomer = khachHang != null;
         }
 
         String sdtInput = request.getSoDienThoai() != null ? request.getSoDienThoai().trim() : null;
@@ -202,9 +204,9 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 throw new BusinessException("Đơn hàng chưa đạt giá trị tối thiểu để áp dụng voucher");
             }
 
-            // Kiểm tra quyền sở hữu và đánh dấu đã dùng nếu là phiếu cá nhân
+            // Kiểm tra quyền sở hữu và đánh dấu đã dùng nếu là phiếu cá nhân (chặn guest checkout dùng SĐT/email người khác)
             if (HinhThucPhieuGiamGia.isCaNhan(voucher.getHinhThuc())) {
-                if (khachHang == null) {
+                if (!isAuthenticatedCustomer || khachHang == null) {
                     throw new BusinessException("Vui lòng đăng nhập để sử dụng phiếu giảm giá cá nhân");
                 }
                 final String voucherId = voucher.getId();
@@ -333,8 +335,10 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         PhuongThucThanhToan pttt = null;
         List<PhuongThucThanhToan> allPttt = phuongThucRepository.findAll();
         String payMethod = request.getPhuongThucThanhToan();
+        boolean isCashMethod = PaymentConstants.isCashOrCod(payMethod);
         for (PhuongThucThanhToan pt : allPttt) {
-            if (pt.getTen() != null && pt.getTen().toUpperCase().contains(payMethod.toUpperCase())) {
+            if (pt.getTen() != null && (pt.getTen().toUpperCase().contains(payMethod.toUpperCase())
+                    || (isCashMethod && PaymentConstants.isCashOrCod(pt.getTen())))) {
                 pttt = pt;
                 break;
             }
@@ -344,7 +348,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .hoaDon(hoaDon)
                 .phuongThucThanhToan(pttt)
                 .soTien(tongTienSauGiam)
-                .loaiGiaoDich(PaymentConstants.METHOD_COD.equalsIgnoreCase(payMethod) ? PaymentConstants.METHOD_COD : PaymentConstants.METHOD_ONLINE)
+                .loaiGiaoDich(isCashMethod ? PaymentConstants.METHOD_COD : PaymentConstants.METHOD_ONLINE)
                 .maGiaoDichNgoai(isZeroAmountVnPay ? "FREE_0_VND" : null)
                 .ghiChu(isZeroAmountVnPay
                         ? "Đơn hàng 0đ được tự động xác nhận (không qua cổng VNPay)"
@@ -695,6 +699,10 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
     public String createVnPayUrl(String id, String returnUrl, String username) {
         HoaDon hoaDon = findOwnedOrder(id, username);
 
+        if (isCashOrder(hoaDon)) {
+            throw new BusinessException("Đơn hàng thanh toán khi nhận hàng (COD) không hỗ trợ thanh toán qua VNPay");
+        }
+
         boolean daThanhToan = hoaDon.getListsGiaoDichThanhToan() != null && hoaDon.getListsGiaoDichThanhToan().stream()
                 .anyMatch(gd -> gd.getTrangThai() == TrangThai.NGUNG_HOAT_DONG
                         && gd.getMaGiaoDichNgoai() != null && !gd.getMaGiaoDichNgoai().isBlank());
@@ -747,7 +755,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .forEach(v -> result.put(v.getId(), v));
 
         // 2. Phiếu cá nhân đã phát cho khách hàng đang đăng nhập (chưa dùng, chưa xóa mềm)
-        if (username != null && !username.isBlank()) {
+        if (username != null && !username.isBlank() && !"anonymousUser".equalsIgnoreCase(username)) {
             khachHangRepository.findByTenTaiKhoan(username).ifPresent(kh ->
                     phieuGiamGiaCaNhanRepository.findByKhachHangId(kh.getId()).stream()
                             .filter(pgn -> !Boolean.TRUE.equals(pgn.getXoaMem()))
@@ -766,7 +774,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
     // Tìm đơn hàng và xác thực quyền sở hữu của khách hàng đang đăng nhập
     private HoaDon findOwnedOrder(String id, String username) {
-        if (username == null || username.isBlank() || "anonymousUser".equals(username)) {
+        if (username == null || username.isBlank() || "anonymousUser".equalsIgnoreCase(username)) {
             throw new BusinessException("Vui lòng đăng nhập để thao tác đơn hàng này", HttpStatus.UNAUTHORIZED);
         }
         HoaDon hoaDon = hoaDonRepository.findById(id)
@@ -934,7 +942,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
         // Phân quyền thao tác theo trạng thái + phương thức thanh toán
         boolean choXacNhan = hoaDon.getTrangThai() == OrderStatus.CHO_XAC_NHAN;
-        boolean laTienMat = isCashOrder(hoaDon);
+        boolean laTienMat = isCashOrder(hoaDon) || PaymentConstants.isCashOrCod(payMethod);
         boolean daThanhToan = hoaDon.getListsGiaoDichThanhToan() != null && hoaDon.getListsGiaoDichThanhToan().stream()
                 .anyMatch(gd -> gd.getTrangThai() == TrangThai.NGUNG_HOAT_DONG
                         && gd.getMaGiaoDichNgoai() != null && !gd.getMaGiaoDichNgoai().isBlank());
@@ -942,8 +950,8 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         boolean daSuaThongTin = hasUpdatedShippingInfo(hoaDon);
         boolean choPhepSuaThongTin = choXacNhan && !daSuaThongTin;
         boolean choPhepHuy = choXacNhan && !daThanhToan;
-        // Đơn còn chờ xác nhận và CHƯA thanh toán thành công -> cho thanh toán lại
-        boolean choPhepThanhToanLai = choXacNhan && !daThanhToan;
+        // Đơn còn chờ xác nhận, CHƯA thanh toán thành công và KHÔNG phải COD -> cho thanh toán lại
+        boolean choPhepThanhToanLai = choXacNhan && !daThanhToan && !laTienMat;
 
         BigDecimal tienHoanTraTruoc = Boolean.FALSE.equals(hoaDon.getDaHoanPhi()) && hoaDon.getPhiHoanHang() != null && hoaDon.getPhiHoanHang().compareTo(BigDecimal.ZERO) > 0
                 ? hoaDon.getPhiHoanHang()

@@ -9,6 +9,9 @@ import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { PATH } from '@/router/routePaths';
 import { useNotifications } from '@/services/notificationService';
 import { useAuthStore } from '@/stores/authStore';
+import { useI18n } from '@/i18n';
+
+const { t } = useI18n();
 
 const router = useRouter();
 const route = useRoute();
@@ -38,8 +41,8 @@ const handleTrackOrder = async () => {
 
     if (!code || !phone) {
         addNotification({
-            title: 'Cảnh báo',
-            subtitle: 'Vui lòng nhập đầy đủ Mã đơn hàng và Số điện thoại để tra cứu',
+            title: t('storeTracking.warnTitle'),
+            subtitle: t('storeTracking.warnMissingFields'),
             color: 'warning'
         });
         return;
@@ -55,15 +58,15 @@ const handleTrackOrder = async () => {
             router.push({ path: `/my-orders/${res.id}`, query });
         } else {
             addNotification({
-                title: 'Thông báo',
-                subtitle: 'Không tìm thấy thông tin đơn hàng phù hợp',
+                title: t('storeTracking.noticeTitle'),
+                subtitle: t('storeTracking.notFoundMsg'),
                 color: 'error'
             });
         }
     } catch (error) {
         addNotification({
-            title: 'Lỗi',
-            subtitle: error.response?.data?.message || 'Không tìm thấy đơn hàng hợp lệ',
+            title: t('storeTracking.errorTitle'),
+            subtitle: error.response?.data?.message || t('storeTracking.invalidOrderMsg'),
             color: 'error'
         });
     } finally {
@@ -79,10 +82,10 @@ const handleTrackOrder = async () => {
 
         <!-- Unified Swiss Editorial Page Header -->
         <StorePageHeader
-            kicker="01 // TRA CỨU VẬN ĐƠN"
-            title="Tra Cứu Đơn Hàng"
-            subtitle="Theo dõi hành trình đơn hàng chính xác bằng mã hóa đơn và số điện thoại nhận hàng."
-            :breadcrumbs="[{ label: 'Tra cứu đơn hàng' }]"
+            :kicker="t('storeTracking.kicker')"
+            :title="t('storeTracking.title')"
+            :subtitle="t('storeTracking.subtitle')"
+            :breadcrumbs="[{ label: t('storeTracking.breadcrumb') }]"
         />
 
         <!-- Tracking Form Box -->
@@ -96,8 +99,8 @@ const handleTrackOrder = async () => {
                     <div class="d-flex align-center ga-3">
                         <v-icon color="#4a7c59" size="24">mdi-account-check-outline</v-icon>
                         <div>
-                            <div class="text-subtitle-2 font-weight-bold" style="color: #3a3835">Bạn đang đăng nhập tài khoản</div>
-                            <div class="text-caption text-slate-600">Xem toàn bộ lịch sử đơn hàng đã mua tại Đơn hàng của tôi.</div>
+                            <div class="text-subtitle-2 font-weight-bold" style="color: #3a3835">{{ t('storeTracking.loggedInBannerTitle') }}</div>
+                            <div class="text-caption text-slate-600">{{ t('storeTracking.loggedInBannerDesc') }}</div>
                         </div>
                     </div>
                     <v-btn
@@ -106,24 +109,25 @@ const handleTrackOrder = async () => {
                         style="background: #4a7c59; color: #ffffff !important"
                         class="text-none font-weight-bold"
                     >
-                        Đến Đơn hàng của tôi
+                        {{ t('storeTracking.goToMyOrders') }}
                     </v-btn>
                 </div>
 
                 <div class="text-center mb-6">
                     <p class="text-body-2 text-slate-600">
-                        Nhập <strong>Mã đơn hàng</strong> (VD: <span class="sw-mono-num">HD12345</span>) và
-                        <strong>Số điện thoại</strong> đã dùng khi đặt hàng.
+                        {{ t('storeTracking.instructionPrefix') }} <strong>{{ t('storeTracking.instructionOrderCode') }}</strong>
+                        ({{ t('storeTracking.instructionMiddle') }})
+                        <strong>{{ t('storeTracking.instructionPhone') }}</strong> {{ t('storeTracking.instructionSuffix') }}
                     </p>
                 </div>
 
                 <v-form @submit.prevent="handleTrackOrder" class="mx-auto" style="max-width: 520px">
                     <div class="mb-4">
-                        <label for="tracking-order-code" class="tracking-field-label">MÃ ĐƠN HÀNG</label>
+                        <label for="tracking-order-code" class="tracking-field-label">{{ t('storeTracking.orderCodeLabel') }}</label>
                         <v-text-field
                             id="tracking-order-code"
                             v-model="trackingForm.maHoaDon"
-                            placeholder="Nhập mã đơn hàng (VD: HD...)"
+                            :placeholder="t('storeTracking.orderCodePlaceholder')"
                             variant="outlined"
                             density="comfortable"
                             hide-details="auto"
@@ -135,11 +139,11 @@ const handleTrackOrder = async () => {
                     </div>
 
                     <div class="mb-6">
-                        <label for="tracking-phone" class="tracking-field-label">SỐ ĐIỆN THOẠI NHẬN HÀNG</label>
+                        <label for="tracking-phone" class="tracking-field-label">{{ t('storeTracking.phoneLabel') }}</label>
                         <v-text-field
                             id="tracking-phone"
                             v-model="trackingForm.soDienThoai"
-                            placeholder="Nhập số điện thoại (10 chữ số)"
+                            :placeholder="t('storeTracking.phonePlaceholder')"
                             variant="outlined"
                             density="comfortable"
                             hide-details="auto"
@@ -147,22 +151,22 @@ const handleTrackOrder = async () => {
                             maxlength="10"
                             color="primary"
                             bg-color="white"
-                            :rules="[(v) => !v || /^0[35789][0-9]{8}$/.test(v.trim()) || 'SĐT 10 số không hợp lệ (VD: 0912345678)']"
+                            :rules="[(v) => !v || /^0[35789][0-9]{8}$/.test(v.trim()) || t('storeTracking.invalidPhoneRule')]"
                         />
                     </div>
 
                     <v-btn type="submit" size="x-large" block class="font-weight-bold tracking-submit-btn" :loading="trackingLoading">
                         <v-icon size="20" class="mr-2">mdi-magnify</v-icon>
-                        TRA CỨU ĐƠN HÀNG NGAY
+                        {{ t('storeTracking.submitBtn') }}
                     </v-btn>
                 </v-form>
 
                 <div class="text-center mt-8 pt-6 border-t">
                     <p class="text-body-2 text-slate-600 mb-0">
-                        Đã có tài khoản?
-                        <a :href="PATH.LOGIN" class="font-weight-bold" style="color: #4a7c59">Đăng nhập</a>
-                        để xem toàn bộ lịch sử
-                        <a :href="PATH.ORDERS" class="font-weight-bold" style="color: #3a3835">Đơn mua của tôi</a>.
+                        {{ t('storeTracking.haveAccountPrefix') }}
+                        <a :href="PATH.LOGIN" class="font-weight-bold" style="color: #4a7c59">{{ t('storeTracking.loginLink') }}</a>
+                        {{ t('storeTracking.haveAccountMiddle') }}
+                        <a :href="PATH.ORDERS" class="font-weight-bold" style="color: #3a3835">{{ t('storeTracking.myOrdersLink') }}</a>.
                     </p>
                 </div>
             </v-card>

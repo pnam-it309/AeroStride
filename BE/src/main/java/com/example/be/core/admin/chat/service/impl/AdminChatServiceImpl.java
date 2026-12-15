@@ -10,12 +10,19 @@ import com.example.be.core.admin.chat.service.AdminChatService;
 import com.example.be.infrastructure.constants.ChatConstants;
 import com.example.be.infrastructure.constants.VaiTro;
 import com.example.be.entity.CuocHoiThoai;
+import com.example.be.entity.DiaChi;
+import com.example.be.entity.HoaDon;
+import com.example.be.entity.KhachHang;
 import com.example.be.entity.TinNhan;
 import com.example.be.entity.NhanVien;
+import com.example.be.infrastructure.constants.OrderStatus;
+import com.example.be.repository.HoaDonRepository;
 import com.example.be.repository.NhanVienRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.http.HttpStatus;
 import org.springframework.dao.DataAccessException;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.messaging.simp.SimpMessagingTemplate;
@@ -49,6 +56,9 @@ public class AdminChatServiceImpl implements AdminChatService {
     private final RedisTemplate<String, Object> redisTemplate;
     private final com.example.be.core.admin.chat.service.AiChatService aiChatService;
     private final com.example.be.infrastructure.security.service.UserPresenceService userPresenceService;
+
+    @Autowired(required = false)
+    private HoaDonRepository hoaDonRepository;
 
     @Value("${app.local-upload-dir}")
     private String localUploadDir;
@@ -292,6 +302,25 @@ public class AdminChatServiceImpl implements AdminChatService {
                     boolean isPartnerOnline = partnerUsername != null && userPresenceService.isOnline(partnerUsername);
                     String internalStatus = isPartnerOnline ? CuocHoiThoai.TrangThaiHoiThoai.ACTIVE.name() : CuocHoiThoai.TrangThaiHoiThoai.CLOSED.name();
 
+                    String customerId = c.getKhachHang() != null ? c.getKhachHang().getId() : null;
+                    String contactEmail = c.getKhachHang() != null ? c.getKhachHang().getEmail() : null;
+                    String contactPhone = c.getKhachHang() != null ? c.getKhachHang().getSdt() : null;
+                    Long contactJoinedAt = c.getKhachHang() != null ? c.getKhachHang().getNgayTao() : c.getNgayTao();
+
+                    if (c.getLoaiHoiThoai() == CuocHoiThoai.LoaiHoiThoai.INTERNAL) {
+                        NhanVien partner = null;
+                        if (c.getNhanVienNhan() != null && !c.getNhanVienNhan().getTenTaiKhoan().equals(currentUsername)) {
+                            partner = c.getNhanVienNhan();
+                        } else if (c.getNhanVien() != null) {
+                            partner = c.getNhanVien();
+                        }
+                        if (partner != null) {
+                            contactEmail = partner.getEmail();
+                            contactPhone = partner.getSdt();
+                            contactJoinedAt = partner.getNgayTao();
+                        }
+                    }
+
                     return AdminChatResponse.builder()
                             .id(c.getId())
                             .ten(getConversationName(c, currentUsername))
@@ -309,6 +338,10 @@ public class AdminChatServiceImpl implements AdminChatService {
                             .idNhanVienDoiTac(partnerStaffId)
                             .tenTaiKhoanDoiTac(partnerUsername)
                             .vaiTro(role)
+                            .customerId(customerId)
+                            .email(contactEmail)
+                            .phone(contactPhone)
+                            .ngayTao(contactJoinedAt)
                             .timestamp(lastMsgTimestamp)
                             .build();
                 })
@@ -729,6 +762,101 @@ public class AdminChatServiceImpl implements AdminChatService {
             return "Không tìm thấy cuộc hội thoại.";
         }
         return aiChatService.summarizeChat(conversation);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> getCustomerInsights(String conversationId) {
+        Map<String, Object> result = new java.util.LinkedHashMap<>();
+        if (conversationId == null || conversationId.startsWith("NEW_INTERNAL_")) {
+            result.put("linkedCustomer", false);
+            return result;
+        }
+        CuocHoiThoai conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy cuộc hội thoại.", HttpStatus.NOT_FOUND));
+
+        KhachHang kh = conversation.getKhachHang();
+        if (kh == null) {
+            result.put("linkedCustomer", false);
+            result.put("joinedAt", conversation.getNgayTao());
+            return result;
+        }
+
+        result.put("linkedCustomer", true);
+        result.put("customerId", kh.getId());
+        result.put("email", kh.getEmail());
+        result.put("phone", kh.getSdt());
+        result.put("joinedAt", kh.getNgayTao());
+        result.put("note", kh.getGhiChu());
+        result.put("noteUpdatedAt", kh.getNgayCapNhat());
+        result.put("noteUpdatedBy", kh.getNguoiCapNhat());
+
+        String addressText = null;
+        DiaChi dc = kh.getDiaChi();
+        if (dc != null) {
+            addressText = java.util.stream.Stream.of(dc.getDiaChiChiTiet(), dc.getPhuongXa(), dc.getThanhPho(), dc.getTinh())
+                    .filter(s -> s != null && !s.isBlank())
+                    .map(String::trim)
+                    .collect(Collectors.joining(", "));
+        }
+        result.put("address", (addressText != null && !addressText.isBlank()) ? addressText : null);
+
+        List<HoaDon> orders = hoaDonRepository != null
+                ? hoaDonRepository.findByKhachHangIdOrderByNgayTaoDesc(kh.getId())
+                : List.of();
+        List<HoaDon> validOrders = orders.stream()
+                .filter(o -> o.getTrangThai() != OrderStatus.DA_HUY)
+                .toList();
+
+        java.math.BigDecimal totalSpend = validOrders.stream()
+                .map(o -> o.getTongTienSauGiam() != null ? o.getTongTienSauGiam()
+                        : (o.getTongTien() != null ? o.getTongTien() : java.math.BigDecimal.ZERO))
+                .reduce(java.math.BigDecimal.ZERO, java.math.BigDecimal::add);
+
+        HoaDon latestOrder = orders.isEmpty() ? null : orders.get(0);
+        Map<String, Object> overview = new java.util.LinkedHashMap<>();
+        overview.put("totalOrders", orders.size());
+        overview.put("totalSpend", totalSpend);
+        overview.put("lastOrderCode", latestOrder != null ? latestOrder.getMaHoaDon() : null);
+        overview.put("lastOrderTime", latestOrder != null ? latestOrder.getNgayTao() : null);
+        result.put("purchaseOverview", overview);
+
+        if (latestOrder != null) {
+            Map<String, Object> recentOrder = new java.util.LinkedHashMap<>();
+            recentOrder.put("id", latestOrder.getId());
+            recentOrder.put("code", latestOrder.getMaHoaDon());
+            recentOrder.put("status", latestOrder.getTrangThai() != null ? latestOrder.getTrangThai().name() : null);
+            recentOrder.put("total", latestOrder.getTongTienSauGiam() != null ? latestOrder.getTongTienSauGiam() : latestOrder.getTongTien());
+            recentOrder.put("time", latestOrder.getNgayTao());
+            result.put("recentOrder", recentOrder);
+        } else {
+            result.put("recentOrder", null);
+        }
+
+        return result;
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> updateCustomerNote(String conversationId, String note) {
+        CuocHoiThoai conversation = conversationRepository.findById(conversationId)
+                .orElseThrow(() -> new BusinessException("Không tìm thấy cuộc hội thoại.", HttpStatus.NOT_FOUND));
+        KhachHang kh = conversation.getKhachHang();
+        if (kh == null) {
+            throw new BusinessException("Chỉ có thể lưu ghi chú cho khách hàng đã có tài khoản.", HttpStatus.BAD_REQUEST);
+        }
+        String actor = getCurrentUsername();
+        long now = System.currentTimeMillis();
+        kh.setGhiChu(note != null ? note.trim() : "");
+        kh.setNgayCapNhat(now);
+        kh.setNguoiCapNhat(actor);
+        khachHangRepository.save(kh);
+
+        Map<String, Object> res = new java.util.LinkedHashMap<>();
+        res.put("note", kh.getGhiChu());
+        res.put("noteUpdatedAt", now);
+        res.put("noteUpdatedBy", actor);
+        return res;
     }
 }
 

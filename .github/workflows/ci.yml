@@ -106,11 +106,11 @@ jobs:
           npm test
 
       # MCP Server Logic
-      - name: Install MCP Server Dependencies & Build
+      - name: Install MCP Server Dependencies, Build & Test
         run: |
           cd mcp-server
           npm ci --ignore-scripts
-          npm run build
+          npm test
 
   build-and-scan:
     needs: quality

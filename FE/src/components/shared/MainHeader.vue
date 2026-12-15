@@ -228,8 +228,8 @@ onUnmounted(() => {
                     <v-icon size="18" class="search-icon-custom">mdi-magnify</v-icon>
                     <input
                         type="text"
-                        aria-label="Tìm kiếm sản phẩm"
-                        placeholder="Tìm kiếm sản phẩm..."
+                        :aria-label="t('nav.searchPlaceholder')"
+                        :placeholder="t('nav.searchPlaceholder')"
                         class="search-input-custom"
                         v-model="searchQuery"
                         @keyup.enter="handleSearchSubmit"
@@ -243,7 +243,7 @@ onUnmounted(() => {
                     <div v-if="isSearchOpen && (searchResults.length > 0 || isSearchLoading)" class="search-dropdown-custom">
                         <div v-if="isSearchLoading" class="search-loading">
                             <v-progress-circular size="16" width="2" indeterminate color="#4a7c59"></v-progress-circular>
-                            <span>Đang tìm...</span>
+                            <span>{{ t('nav.searching') }}</span>
                         </div>
                         <div
                             v-for="item in searchResults"
@@ -266,14 +266,14 @@ onUnmounted(() => {
                             </div>
                         </div>
                         <div class="search-footer" v-if="searchResults.length > 0" @mousedown.prevent="handleSearchSubmit">
-                            Xem tất cả kết quả
+                            {{ t('nav.viewAllResults') }}
                             <v-icon size="12">mdi-arrow-right</v-icon>
                         </div>
                     </div>
                 </div>
 
                 <!-- Heart Icon (Favorites) -->
-                <button type="button" class="action-icon-btn cursor-pointer" aria-label="Sản phẩm yêu thích" @click="handleFavoriteClick">
+                <button type="button" class="action-icon-btn cursor-pointer" :aria-label="t('nav.favorites')" @click="handleFavoriteClick">
                     <v-badge :content="favoriteCount" color="primary" v-if="favoriteCount > 0" offset-x="2" offset-y="2">
                         <v-icon size="24" class="action-icon">mdi-heart-outline</v-icon>
                     </v-badge>
@@ -283,23 +283,23 @@ onUnmounted(() => {
                 <!-- Account Icon -->
                 <v-menu v-if="authStore.isLoggedIn" location="bottom end" offset="4" transition="slide-y-transition">
                     <template v-slot:activator="{ props: menuProps }">
-                        <button type="button" v-bind="menuProps" class="action-icon-btn cursor-pointer" aria-label="Tài khoản của tôi">
+                        <button type="button" v-bind="menuProps" class="action-icon-btn cursor-pointer" :aria-label="t('nav.account')">
                             <v-icon size="24" class="action-icon">mdi-account-outline</v-icon>
                         </button>
                     </template>
                     <v-list density="compact" width="180" class="rounded-lg mt-2 border elevation-1">
-                        <v-list-item prepend-icon="mdi-account-outline" title="Tài khoản" :to="PATH.PROFILE"></v-list-item>
-                        <v-list-item prepend-icon="mdi-package-variant-closed" title="Đơn hàng của tôi" :to="PATH.ORDERS"></v-list-item>
+                        <v-list-item prepend-icon="mdi-account-outline" :title="t('nav.account')" :to="PATH.PROFILE"></v-list-item>
+                        <v-list-item prepend-icon="mdi-package-variant-closed" :title="t('nav.myOrders')" :to="PATH.ORDERS"></v-list-item>
                         <v-divider class="my-1"></v-divider>
-                        <v-list-item prepend-icon="mdi-logout" title="Đăng xuất" @click="handleLogout" color="error"></v-list-item>
+                        <v-list-item prepend-icon="mdi-logout" :title="t('nav.signOut')" @click="handleLogout" color="error"></v-list-item>
                     </v-list>
                 </v-menu>
-                <button v-else type="button" class="action-icon-btn cursor-pointer" aria-label="Đăng nhập" @click="router.push(PATH.LOGIN)">
+                <button v-else type="button" class="action-icon-btn cursor-pointer" :aria-label="t('nav.signIn')" @click="router.push(PATH.LOGIN)">
                     <v-icon size="24" class="action-icon">mdi-account-outline</v-icon>
                 </button>
 
                 <!-- Cart Icon -->
-                <button type="button" class="action-icon-btn cursor-pointer" aria-label="Giỏ hàng" @click="cartStore.openDrawer()">
+                <button type="button" class="action-icon-btn cursor-pointer" :aria-label="t('nav.cart')" @click="cartStore.openDrawer()">
                     <v-badge :content="cartStore.cartCount" color="primary" v-if="cartStore.cartCount > 0" offset-x="2" offset-y="2">
                         <v-icon size="24" class="action-icon">mdi-shopping-outline</v-icon>
                     </v-badge>
@@ -330,8 +330,8 @@ onUnmounted(() => {
                     <v-icon size="18" color="#637085">mdi-magnify</v-icon>
                     <input
                         type="text"
-                        aria-label="Tìm kiếm sản phẩm"
-                        placeholder="Tìm kiếm sản phẩm..."
+                        :aria-label="t('nav.searchPlaceholder')"
+                        :placeholder="t('nav.searchPlaceholder')"
                         class="mobile-search-input"
                         v-model="searchQuery"
                         @keyup.enter="
@@ -349,7 +349,7 @@ onUnmounted(() => {
                 <div v-if="isSearchOpen && (searchResults.length > 0 || isSearchLoading)" class="mobile-search-dropdown">
                     <div v-if="isSearchLoading" class="search-loading">
                         <v-progress-circular size="16" width="2" indeterminate color="#4a7c59"></v-progress-circular>
-                        <span>Đang tìm...</span>
+                        <span>{{ t('nav.searching') }}</span>
                     </div>
                     <div
                         v-for="item in searchResults"
@@ -380,7 +380,7 @@ onUnmounted(() => {
                             isMobileSearchOpen = false;
                         "
                     >
-                        Xem tất cả kết quả
+                        {{ t('nav.viewAllResults') }}
                         <v-icon size="12">mdi-arrow-right</v-icon>
                     </div>
                 </div>
@@ -418,7 +418,7 @@ onUnmounted(() => {
                     <div class="mobile-drawer-footer">
                         <button class="mobile-footer-btn" @click="handleMobileNavClick(PATH.FAVORITES)">
                             <v-icon size="20">mdi-heart-outline</v-icon>
-                            <span>Yêu thích</span>
+                            <span>{{ t('nav.favorites') }}</span>
                             <v-badge v-if="favoriteCount > 0" :content="favoriteCount" color="primary" inline></v-badge>
                         </button>
                         <button
@@ -426,7 +426,7 @@ onUnmounted(() => {
                             @click="authStore.isLoggedIn ? handleMobileNavClick(PATH.PROFILE) : handleMobileNavClick(PATH.LOGIN)"
                         >
                             <v-icon size="20">mdi-account-outline</v-icon>
-                            <span>{{ authStore.isLoggedIn ? 'Tài khoản' : 'Đăng nhập' }}</span>
+                            <span>{{ authStore.isLoggedIn ? t('nav.account') : t('nav.signIn') }}</span>
                         </button>
                         <button
                             class="mobile-footer-btn"
@@ -436,7 +436,7 @@ onUnmounted(() => {
                             "
                         >
                             <v-icon size="20">mdi-shopping-outline</v-icon>
-                            <span>Giỏ hàng</span>
+                            <span>{{ t('nav.cart') }}</span>
                             <v-badge v-if="cartStore.cartCount > 0" :content="cartStore.cartCount" color="primary" inline></v-badge>
                         </button>
                     </div>

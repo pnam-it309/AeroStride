@@ -40,7 +40,7 @@ export default function ProductDetailScreen() {
   const { isAuthenticated } = useAuth();
   const { addToCart, cartCount } = useCart();
   const { showToast } = useFeedback();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
   const [isFavorite, setIsFavorite] = useState(false);
@@ -66,7 +66,7 @@ export default function ProductDetailScreen() {
       })
       .catch((err) => {
         console.warn('Failed to load product:', err);
-        showToast({ type: 'error', message: 'Không thể tải sản phẩm' });
+        showToast({ type: 'error', message: t('product.loadError') });
       })
       .finally(() => setLoading(false));
 
@@ -96,7 +96,7 @@ export default function ProductDetailScreen() {
         })
         .catch(() => {});
     }
-  }, [id, isAuthenticated, showToast]);
+  }, [id, isAuthenticated, showToast, t]);
 
   const handleToggleFavorite = async () => {
     if (!id) return;
@@ -186,7 +186,7 @@ export default function ProductDetailScreen() {
 
   const handleAddToCart = () => {
     if (!selectedVariant || !product) {
-      showToast({ type: 'warning', title: 'Thông báo', message: 'Vui lòng chọn màu sắc và kích thước' });
+      showToast({ type: 'warning', title: t('common.warningTitle'), message: t('product.selectVariantErr') });
       return;
     }
 
@@ -205,9 +205,9 @@ export default function ProductDetailScreen() {
     });
 
     if (result.success) {
-      showToast({ type: 'success', title: 'Thành công', message: result.message });
+      showToast({ type: 'success', title: t('common.successTitle'), message: result.message });
     } else {
-      showToast({ type: 'warning', title: 'Lưu ý', message: result.message });
+      showToast({ type: 'warning', title: t('product.noticeTitle'), message: result.message });
     }
   };
 
@@ -223,12 +223,12 @@ export default function ProductDetailScreen() {
     }
 
     if (!variantToBuy) {
-      showToast({ type: 'warning', title: 'Thông báo', message: 'Vui lòng chọn màu sắc và kích thước' });
+      showToast({ type: 'warning', title: t('common.warningTitle'), message: t('product.selectVariantErr') });
       return;
     }
 
     if (variantToBuy.soLuong <= 0) {
-      showToast({ type: 'warning', title: 'Hết hàng', message: 'Sản phẩm này tạm thời hết hàng' });
+      showToast({ type: 'warning', title: t('product.outOfStockTitle'), message: t('product.outOfStockMsg') });
       return;
     }
 
@@ -249,7 +249,7 @@ export default function ProductDetailScreen() {
     if (result.success) {
       router.push('/checkout');
     } else {
-      showToast({ type: 'warning', title: 'Lưu ý', message: result.message });
+      showToast({ type: 'warning', title: t('product.noticeTitle'), message: result.message });
     }
   };
 
@@ -265,7 +265,7 @@ export default function ProductDetailScreen() {
     return (
       <View style={[styles.loadingContainer, { backgroundColor: theme.background }]}>
         <Text style={{ color: theme.textSecondary, fontSize: FontSizes.base }}>
-          Không tìm thấy sản phẩm
+          {t('product.notFoundTitle')}
         </Text>
       </View>
     );
@@ -423,7 +423,7 @@ export default function ProductDetailScreen() {
           {availableColors.length > 0 && (
             <View style={styles.optionSection}>
               <Text style={[styles.optionLabel, { color: theme.text }]}>
-                Màu sắc: <Text style={{ color: theme.textSecondary }}>
+                {t('product.color')}: <Text style={{ color: theme.textSecondary }}>
                   {availableColors.find((c) => c.id === selectedColor)?.name || ''}
                 </Text>
               </Text>
@@ -454,7 +454,7 @@ export default function ProductDetailScreen() {
           {/* Size Selection */}
           {availableSizes.length > 0 && (
             <View style={styles.optionSection}>
-              <Text style={[styles.optionLabel, { color: theme.text }]}>Kích thước</Text>
+              <Text style={[styles.optionLabel, { color: theme.text }]}>{t('product.size')}</Text>
               <View style={styles.sizeOptions}>
                 {availableSizes.map((size) => {
                   const isActive = selectedSize === size.id;
@@ -487,7 +487,7 @@ export default function ProductDetailScreen() {
 
           {/* Quantity */}
           <View style={styles.optionSection}>
-            <Text style={[styles.optionLabel, { color: theme.text }]}>Số lượng</Text>
+            <Text style={[styles.optionLabel, { color: theme.text }]}>{t('product.quantity')}</Text>
             <View style={[styles.quantityRow, { borderColor: theme.border }]}>
               <Pressable
                 style={styles.qtyBtn}
@@ -507,27 +507,27 @@ export default function ProductDetailScreen() {
             </View>
             {selectedVariant && (
               <Text style={[styles.stockInfo, { color: theme.textTertiary }]}>
-                Còn {selectedVariant.soLuong} sản phẩm
+                {t('product.stockRemaining', { count: selectedVariant.soLuong })}
               </Text>
             )}
           </View>
 
           {/* Description */}
           <View style={styles.optionSection}>
-            <Text style={[styles.optionLabel, { color: theme.text }]}>Mô tả sản phẩm</Text>
+            <Text style={[styles.optionLabel, { color: theme.text }]}>{t('product.description')}</Text>
             <Text style={[styles.description, { color: theme.textSecondary }]}>
-              {product.moTaChiTiet || product.moTa || product.moTaNgan || 'Chưa có mô tả chi tiết cho sản phẩm này.'}
+              {product.moTaChiTiet || product.moTa || product.moTaNgan || t('product.noDescription')}
             </Text>
           </View>
 
           {/* Product details */}
           <View style={[styles.detailsCard, { backgroundColor: theme.surfaceElevated, borderColor: theme.border }]}>
             {[
-              { label: 'Danh mục', value: product.tenDanhMuc },
-              { label: 'Chất liệu', value: product.tenChatLieu },
-              { label: 'Đế giày', value: product.tenDeGiay },
-              { label: 'Cổ giày', value: product.tenCoGiay },
-              { label: 'Xuất xứ', value: product.tenXuatXu },
+              { label: t('product.categoryLabel'), value: product.tenDanhMuc },
+              { label: t('product.materialLabel'), value: product.tenChatLieu },
+              { label: t('product.soleLabel'), value: product.tenDeGiay },
+              { label: t('product.collarLabel'), value: product.tenCoGiay },
+              { label: t('product.originLabel'), value: product.tenXuatXu },
             ]
               .filter((d) => d.value)
               .map((detail, idx) => (
@@ -552,7 +552,7 @@ export default function ProductDetailScreen() {
         {/* Reviews Section */}
         <Animated.View entering={FadeInDown.duration(400).delay(100)} style={styles.reviewsSection}>
           <Text style={[styles.sectionLabel, { color: theme.text }]}>
-            Đánh giá sản phẩm ({totalReviews})
+            {t('product.reviewsCountTitle', { count: totalReviews })}
           </Text>
           
           {totalReviews > 0 && (
@@ -570,7 +570,7 @@ export default function ProductDetailScreen() {
                   ))}
                 </View>
                 <Text style={{ fontSize: FontSizes.xs, color: theme.textSecondary }}>
-                  Điểm đánh giá trung bình
+                  {t('product.avgRatingLabel')}
                 </Text>
               </View>
             </View>
@@ -584,7 +584,7 @@ export default function ProductDetailScreen() {
                 <View key={review.id} style={[styles.reviewItem, { borderColor: theme.border, backgroundColor: theme.surfaceElevated }]}>
                   <View style={styles.reviewHeader}>
                     <Text style={[styles.reviewAuthor, { color: theme.text }]}>
-                      {review.tenKhachHang || 'Khách hàng AeroStride'}
+                      {review.tenKhachHang || t('product.defaultReviewer')}
                     </Text>
                     <View style={styles.starsRow}>
                       {Array.from({ length: 5 }).map((_, i) => (
@@ -598,7 +598,7 @@ export default function ProductDetailScreen() {
                     </View>
                   </View>
                   <Text style={[styles.reviewDate, { color: theme.textTertiary }]}>
-                    {new Date(review.ngayTao).toLocaleDateString('vi-VN')}
+                    {new Date(review.ngayTao).toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN')}
                   </Text>
                   <Text style={[styles.reviewText, { color: theme.textSecondary }]}>
                     {review.noiDung}
@@ -608,7 +608,7 @@ export default function ProductDetailScreen() {
             </View>
           ) : (
             <Text style={[styles.emptyReviewsText, { color: theme.textTertiary }]}>
-              Chưa có đánh giá nào cho sản phẩm này.
+              {t('product.noReviewsYet')}
             </Text>
           )}
         </Animated.View>
@@ -628,7 +628,7 @@ export default function ProductDetailScreen() {
         ]}
       >
         <View style={styles.bottomPrice}>
-          <Text style={[styles.bottomPriceLabel, { color: theme.textSecondary }]}>Tổng cộng</Text>
+          <Text style={[styles.bottomPriceLabel, { color: theme.textSecondary }]}>{t('product.totalPriceLabel')}</Text>
           <Text style={[styles.bottomPriceValue, { color: Brand.primary }]}>
             {formatCurrency(currentPrice * quantity)}
           </Text>
@@ -646,7 +646,7 @@ export default function ProductDetailScreen() {
             onPress={handleAddToCart}
           >
             <Ionicons name="cart-outline" size={18} color={Brand.primary} />
-            <Text style={[styles.addToCartText, { color: Brand.primary }]}>Thêm vào giỏ</Text>
+            <Text style={[styles.addToCartText, { color: Brand.primary }]}>{t('product.addToCart')}</Text>
           </Pressable>
           <Pressable
             style={({ pressed }) => [
@@ -659,7 +659,7 @@ export default function ProductDetailScreen() {
             onPress={handleBuyNow}
           >
             <Ionicons name="flash-outline" size={18} color="#FFFFFF" />
-            <Text style={styles.buyNowText}>Mua ngay</Text>
+            <Text style={styles.buyNowText}>{t('product.buyNow')}</Text>
           </Pressable>
         </View>
       </View>

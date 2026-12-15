@@ -143,6 +143,14 @@ export default function LoginScreen() {
             </View>
 
             <Pressable
+              style={styles.forgotLinkWrap}
+              onPress={() => router.push('/forgot-password' as any)}
+              hitSlop={8}
+            >
+              <Text style={styles.forgotLinkText}>{t('auth.forgotPassword')}</Text>
+            </Pressable>
+
+            <Pressable
               style={({ pressed }) => [
                 styles.loginBtn,
                 { opacity: loading || pressed ? 0.8 : 1 },
@@ -275,6 +283,15 @@ const styles = StyleSheet.create({
     fontSize: FontSizes.sm,
     fontWeight: FontWeights.medium,
     paddingLeft: Spacing.one,
+  },
+  forgotLinkWrap: {
+    alignSelf: 'flex-end',
+    marginTop: -Spacing.one,
+  },
+  forgotLinkText: {
+    color: '#60A5FA',
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
   },
   inputContainer: {
     flexDirection: 'row',

@@ -1,5 +1,6 @@
 package com.example.be.infrastructure.listener;
 
+import com.example.be.core.common.base.AuditEntity;
 import com.example.be.core.common.base.PrimaryEntity;
 import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.utils.HelperUtils;
@@ -26,6 +27,8 @@ public class PrimaryEntityListener {
             }
             // Set Ma if empty (via reflection if field exists)
             setMaIfEmpty(entity);
+        } else if (entity instanceof AuditEntity auditEntity && auditEntity.getNgayTao() == null) {
+            auditEntity.setNgayTao(System.currentTimeMillis());
         }
     }
 

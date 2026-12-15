@@ -11,12 +11,14 @@ import { ORDER_STATUS, ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_STATUS_IC
 import defaultShoeImg from '@/assets/images/products/cat_running.jpg';
 import SafeProductImage from '@/views/modules/san-pham/components/SafeProductImage.vue';
 import { useToastStore } from '@/stores/toastStore';
+import { useI18n } from '@/i18n';
 
 const DEFAULT_SHOE_IMAGE = defaultShoeImg || new URL('/src/assets/images/products/cat_running.jpg', import.meta.url).href;
 
 const route = useRoute();
 const router = useRouter();
 const toastStore = useToastStore();
+const { t, locale } = useI18n();
 const order = ref(null);
 const loading = ref(true);
 const cancelLoading = ref(false);
@@ -48,8 +50,18 @@ const openRmaDialog = () => {
 };
 
 const submitRmaRequest = async () => {
+    if (rmaForm.value.loaiYeuCau === 'DOI_SIZE') {
+        if (!rmaForm.value.idChiTietSanPham) {
+            toastStore.warning(t('storeOrders.rmaErrSelectProduct'));
+            return;
+        }
+        if (!rmaForm.value.sizeMongMuon || !rmaForm.value.sizeMongMuon.trim()) {
+            toastStore.warning(t('storeOrders.rmaErrDesiredSize'));
+            return;
+        }
+    }
     if (!rmaForm.value.lyDo || rmaForm.value.lyDo.trim().length < 5) {
-        toastStore.warning('Vui lòng nhập lý do đổi/trả (tối thiểu 5 ký tự).');
+        toastStore.warning(t('storeOrders.rmaErrReasonMin'));
         return;
     }
     rmaSubmitting.value = true;
@@ -58,10 +70,10 @@ const submitRmaRequest = async () => {
             idHoaDon: order.value.id,
             ...rmaForm.value
         });
-        toastStore.success(res.data?.message || 'Đã gửi yêu cầu đổi size / trả hàng thành công!');
+        toastStore.success(res.data?.message || t('storeOrders.rmaSubmitSuccess'));
         showRmaDialog.value = false;
     } catch (error) {
-        toastStore.error(error?.response?.data?.message || 'Không thể gửi yêu cầu đổi/trả.');
+        toastStore.error(error?.response?.data?.message || t('storeOrders.rmaSubmitFailed'));
     } finally {
         rmaSubmitting.value = false;
     }
@@ -90,7 +102,11 @@ const editQuantities = ref({});
 
 const statusColor = (status) => ORDER_STATUS_COLORS[status] || '#757575';
 const statusIcon = (status) => ORDER_STATUS_ICONS[status] || 'mdi-help-circle-outline';
-const statusLabel = (status) => ORDER_STATUS_LABELS[status] || status;
+const statusLabel = (status) => {
+    const key = `storeOrders.statusLabels.${status}`;
+    const translated = t(key);
+    return translated && translated !== key ? translated : ORDER_STATUS_LABELS[status] || status;
+};
 
 const formatPrice = (price) => {
     if (!price) return '0 ₫';
@@ -99,7 +115,7 @@ const formatPrice = (price) => {
 
 const formatDate = (timestamp) => {
     if (!timestamp) return '';
-    return new Intl.DateTimeFormat('vi-VN', {
+    return new Intl.DateTimeFormat(locale.value === 'en' ? 'en-US' : 'vi-VN', {
         day: '2-digit',
         month: '2-digit',
         year: 'numeric',
@@ -110,7 +126,7 @@ const formatDate = (timestamp) => {
 
 const formatDateFull = (timestamp) => {
     if (!timestamp) return '';
-    return new Intl.DateTimeFormat('vi-VN', {
+    return new Intl.DateTimeFormat(locale.value === 'en' ? 'en-US' : 'vi-VN', {
         weekday: 'long',
         day: 'numeric',
         month: 'long',
@@ -121,18 +137,18 @@ const formatDateFull = (timestamp) => {
 };
 
 const formatPaymentMethod = (method) => {
-    if (!method) return 'Trực tuyến';
+    if (!method) return t('storeOrders.methodOnline');
     const m = String(method).toUpperCase().trim();
-    if (m === 'COD' || m === 'TIEN_MAT' || m === 'TIỀN MẶT') {
-        return 'Thanh toán khi nhận hàng';
+    if (m.includes('COD') || m.includes('TIEN_MAT') || m.includes('TIỀN MẶT')) {
+        return t('storeOrders.methodCod');
     }
     if (m === 'ONLINE' || m === 'TRỰC TUYẾN' || m === 'TRUC_TUYEN') {
-        return 'Trực tuyến';
+        return t('storeOrders.methodOnline');
     }
     if (m === 'VNPAY') {
-        return 'VNPay (Trực tuyến)';
+        return t('storeOrders.methodVnpay');
     }
-    return String(method).replace(/online/gi, 'Trực tuyến');
+    return locale.value === 'en' ? String(method) : String(method).replace(/online/gi, 'Trực tuyến');
 };
 
 const formatStatusNote = (note) => {
@@ -171,11 +187,19 @@ const uniqueOrderStatusHistories = computed(() => {
 });
 
 const canRepayOrder = computed(() => {
-    if (!order.value) return false;
-    if (order.value.choPhepThanhToanLai) return true;
+    if (!order.value || order.value.laTienMat) return false;
+    const payMethod = String(order.value.phuongThucThanhToan || '')
+        .toUpperCase()
+        .trim();
+    if (payMethod.includes('COD') || payMethod.includes('TIEN_MAT') || payMethod.includes('TIỀN MẶT')) {
+        return false;
+    }
+    if (typeof order.value.choPhepThanhToanLai === 'boolean') {
+        return order.value.choPhepThanhToanLai;
+    }
     const isUnpaid = !order.value.daThanhToan;
     const isChoXacNhan = order.value.trangThai === 'CHO_XAC_NHAN' || order.value.trangThai === 0 || order.value.trangThai === '0';
-    return isUnpaid && isChoXacNhan;
+    return !order.value.laTienMat && isUnpaid && isChoXacNhan;
 });
 
 const isPriceChanged = (item) => item.giaHienTai != null && Number(item.giaHienTai) !== Number(item.donGia);
@@ -382,12 +406,12 @@ onMounted(async () => {
         <div class="sw-header-spacer"></div>
 
         <StorePageHeader
-            kicker="02 // CHI TIẾT ĐƠN HÀNG"
-            :title="order?.maHoaDon ? `Đơn hàng ${order.maHoaDon}` : 'Chi tiết đơn hàng'"
+            :kicker="t('storeOrders.detailKicker')"
+            :title="order?.maHoaDon ? t('storeOrders.detailOrderTitle', { code: order.maHoaDon }) : t('storeOrders.detailTitle')"
             :subtitle="
-                order?.ngayTao ? `Đặt lúc ${formatDateFull(order.ngayTao)}` : 'Theo dõi trạng thái xử lý, giao vận và thông tin thanh toán.'
+                order?.ngayTao ? t('storeOrders.placedAt', { time: formatDateFull(order.ngayTao) }) : t('storeOrders.detailDefaultSubtitle')
             "
-            :breadcrumbs="[{ label: 'Đơn hàng của tôi', to: '/my-orders' }, { label: order?.maHoaDon || 'Chi tiết' }]"
+            :breadcrumbs="[{ label: t('storeOrders.title'), to: '/my-orders' }, { label: order?.maHoaDon || t('storeOrders.detailTitle') }]"
         >
             <template #right>
                 <div class="d-flex align-center flex-wrap ga-2">
@@ -397,7 +421,7 @@ onMounted(async () => {
                     </v-chip>
                     <v-btn variant="outlined" rounded="0" class="sw-btn sw-btn--outline text-none" @click="router.push('/my-orders')">
                         <v-icon class="mr-1" size="18">mdi-arrow-left</v-icon>
-                        Danh sách đơn
+                        {{ t('storeOrders.backToOrders') }}
                     </v-btn>
                 </div>
             </template>
@@ -406,7 +430,7 @@ onMounted(async () => {
         <v-container class="py-8" style="max-width: 1400px">
             <div v-if="loading" class="text-center py-16">
                 <v-progress-circular indeterminate color="#4a7c59" size="48" width="4"></v-progress-circular>
-                <p class="text-body-2 mt-4" style="color: var(--sw-muted)">Đang tải thông tin đơn hàng...</p>
+                <p class="text-body-2 mt-4" style="color: var(--sw-muted)">{{ t('storeOrders.loadingOrderDetail') }}</p>
             </div>
 
             <div v-else-if="order">
@@ -418,12 +442,12 @@ onMounted(async () => {
                     <div class="d-flex align-center flex-wrap ga-6">
                         <div class="d-flex align-center">
                             <v-icon size="16" class="mr-2" color="#4a7c59">mdi-calendar-clock</v-icon>
-                            <span class="text-body-2" style="color: var(--sw-ink-2)">Đặt lúc {{ formatDateFull(order.ngayTao) }}</span>
+                            <span class="text-body-2" style="color: var(--sw-ink-2)">{{ t('storeOrders.placedAt', { time: formatDateFull(order.ngayTao) }) }}</span>
                         </div>
                         <div v-if="order.ngayDuKienNhan" class="d-flex align-center">
                             <v-icon size="16" class="mr-2" color="#4a7c59">mdi-truck-fast-outline</v-icon>
                             <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)"
-                                >Dự kiến nhận: {{ formatDate(order.ngayDuKienNhan) }}</span
+                                >{{ t('storeOrders.estimatedDelivery', { date: formatDate(order.ngayDuKienNhan) }) }}</span
                             >
                         </div>
                     </div>
@@ -437,7 +461,7 @@ onMounted(async () => {
                             @click="openReviewModal"
                         >
                             <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>
-                            Đánh giá sản phẩm
+                            {{ t('storeOrders.reviewProductBtn') }}
                         </v-btn>
                         <v-btn
                             color="#3a3835"
@@ -448,7 +472,7 @@ onMounted(async () => {
                             @click="openRmaDialog"
                         >
                             <v-icon size="16" class="mr-1">mdi-swap-horizontal</v-icon>
-                            Yêu cầu đổi size / trả hàng
+                            {{ t('storeOrders.requestRmaBtn') }}
                         </v-btn>
                     </div>
                 </div>
@@ -478,7 +502,7 @@ onMounted(async () => {
                 >
                     <div class="d-flex align-center">
                         <v-icon size="22" class="mr-3" color="#991b1b">{{ statusIcon(order.trangThai) }}</v-icon>
-                        <span>Đơn hàng đã {{ statusLabel(order.trangThai).toLowerCase() }}</span>
+                        <span>{{ t('storeOrders.orderStatusPrefix', { status: statusLabel(order.trangThai).toLowerCase() }) }}</span>
                     </div>
                     <v-btn
                         v-if="order.trangThai === ORDER_STATUS.DA_HUY"
@@ -491,7 +515,7 @@ onMounted(async () => {
                         @click="handleClientReorder"
                     >
                         <v-icon size="16" class="mr-1">mdi-refresh</v-icon>
-                        Đặt lại đơn hàng
+                        {{ t('storeOrders.reorderBtn') }}
                     </v-btn>
                 </div>
                 <!-- Trạng thái giao thất bại / khách không nhận -->
@@ -502,10 +526,10 @@ onMounted(async () => {
                 >
                     <div class="d-flex align-center">
                         <v-icon size="22" class="mr-3" color="#d97706">{{ statusIcon(order.trangThai) }}</v-icon>
-                        <span style="color: #b45309; font-weight: 600">Đơn hàng: {{ statusLabel(order.trangThai) }}</span>
+                        <span style="color: #b45309; font-weight: 600">{{ t('storeOrders.orderStatusColon', { status: statusLabel(order.trangThai) }) }}</span>
                     </div>
                     <span class="text-caption text-amber-800 font-weight-medium"
-                        >Đơn vị vận chuyển sẽ liên hệ lại hoặc hỗ trợ giao lại cho bạn</span
+                        >{{ t('storeOrders.carrierRetryHint') }}</span
                     >
                 </div>
 
@@ -521,10 +545,10 @@ onMounted(async () => {
                                     </div>
                                     <div>
                                         <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">
-                                            Sản phẩm đã đặt
+                                            {{ t('storeOrders.orderedProductsTitle') }}
                                         </h3>
                                         <p class="text-caption mb-0" style="color: var(--sw-muted)">
-                                            {{ order.items?.length || 0 }} sản phẩm
+                                            {{ t('storeOrders.productsCountLabel', { count: order.items?.length || 0 }) }}
                                         </p>
                                     </div>
                                 </div>
@@ -538,7 +562,7 @@ onMounted(async () => {
                                         style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                         @click="startEditItems"
                                     >
-                                        <v-icon size="16" class="mr-1">mdi-pencil</v-icon>Sửa số lượng
+                                        <v-icon size="16" class="mr-1">mdi-pencil</v-icon>{{ t('storeOrders.editQtyBtn') }}
                                     </v-btn>
                                     <template v-else>
                                         <v-btn
@@ -549,7 +573,7 @@ onMounted(async () => {
                                             :disabled="itemsLoading"
                                             style="color: var(--sw-ink-2)"
                                             @click="cancelEditItems"
-                                            >Hủy</v-btn
+                                            >{{ t('storeOrders.cancelBtn') }}</v-btn
                                         >
                                         <v-btn
                                             variant="flat"
@@ -561,7 +585,7 @@ onMounted(async () => {
                                             @click="handleSaveItems"
                                         >
                                             <v-icon size="16" class="mr-1" color="white">mdi-content-save</v-icon>
-                                            <span class="text-white">Lưu</span>
+                                            <span class="text-white">{{ t('storeOrders.saveBtn') }}</span>
                                         </v-btn>
                                     </template>
                                 </div>
@@ -655,7 +679,7 @@ onMounted(async () => {
                                     </div>
                                     <div class="d-flex align-center ga-2 mt-1">
                                         <p class="text-caption mb-0" style="color: var(--sw-muted)">
-                                            {{ formatPrice(item.donGia) }} / sản phẩm
+                                            {{ formatPrice(item.donGia) }} / {{ t('storeOrders.perUnitLabel') }}
                                         </p>
                                         <v-chip
                                             v-if="item.phanTramGiam && item.phanTramGiam > 0"
@@ -675,7 +699,7 @@ onMounted(async () => {
                                     >
                                         <v-icon size="14" color="#4a7c59">mdi-alert-outline</v-icon>
                                         <span class="text-caption" style="color: var(--sw-accent)">
-                                            Giá đã đổi: <s>{{ formatPrice(item.donGia) }}</s> → <b>{{ formatPrice(item.giaHienTai) }}</b>
+                                            {{ t('storeOrders.priceChangedLabel') }} <s>{{ formatPrice(item.donGia) }}</s> → <b>{{ formatPrice(item.giaHienTai) }}</b>
                                         </span>
                                     </div>
                                 </div>
@@ -694,10 +718,10 @@ onMounted(async () => {
                                     </div>
                                     <div>
                                         <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">
-                                            Lịch sử đơn hàng
+                                            {{ t('storeOrders.historyTitle') }}
                                         </h3>
                                         <p class="text-caption mb-0" style="color: var(--sw-muted)">
-                                            Các cập nhật trạng thái đơn hàng ({{ uniqueOrderStatusHistories.length }})
+                                            {{ t('storeOrders.historyCountDesc', { count: uniqueOrderStatusHistories.length }) }}
                                         </p>
                                     </div>
                                 </div>
@@ -750,7 +774,7 @@ onMounted(async () => {
                                         <v-icon color="#4a7c59" size="22">mdi-truck-outline</v-icon>
                                     </div>
                                     <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">
-                                        Thông tin giao hàng
+                                        {{ t('storeOrders.shippingInfoTitle') }}
                                     </h3>
                                 </div>
                                 <v-btn
@@ -762,7 +786,7 @@ onMounted(async () => {
                                     style="color: var(--sw-accent); background: var(--sw-accent-soft)"
                                     @click="openEditDialog"
                                 >
-                                    <v-icon size="16" class="mr-1">mdi-pencil</v-icon>Sửa
+                                    <v-icon size="16" class="mr-1">mdi-pencil</v-icon>{{ t('storeOrders.editBtn') }}
                                 </v-btn>
                                 <v-chip
                                     v-else-if="order.daSuaThongTin"
@@ -772,19 +796,19 @@ onMounted(async () => {
                                     rounded="0"
                                     class="font-weight-bold"
                                 >
-                                    Đã sửa thông tin (1/1 lần)
+                                    {{ t('storeOrders.editedOnceBadge') }}
                                 </v-chip>
                             </div>
                             <div class="shipping-details">
                                 <div class="shipping-row">
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
-                                        <v-icon size="14" class="mr-1">mdi-account-outline</v-icon>Người nhận
+                                        <v-icon size="14" class="mr-1">mdi-account-outline</v-icon>{{ t('storeOrders.recipientLabel') }}
                                     </div>
                                     <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">{{ order.tenNguoiNhan }}</p>
                                 </div>
                                 <div class="shipping-row">
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
-                                        <v-icon size="14" class="mr-1">mdi-phone-outline</v-icon>Điện thoại
+                                        <v-icon size="14" class="mr-1">mdi-phone-outline</v-icon>{{ t('storeOrders.phoneLabel') }}
                                     </div>
                                     <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-title)">
                                         {{ order.soDienThoaiNguoiNhan }}
@@ -792,7 +816,7 @@ onMounted(async () => {
                                 </div>
                                 <div class="shipping-row">
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
-                                        <v-icon size="14" class="mr-1">mdi-map-marker-outline</v-icon>Địa chỉ
+                                        <v-icon size="14" class="mr-1">mdi-map-marker-outline</v-icon>{{ t('storeOrders.addressLabel') }}
                                     </div>
                                     <p class="text-body-2 font-weight-medium mb-0" style="color: var(--sw-ink-2)">
                                         {{ order.diaChiNguoiNhan }}
@@ -800,7 +824,7 @@ onMounted(async () => {
                                 </div>
                                 <div v-if="order.ngayDuKienNhan" class="shipping-row">
                                     <div class="shipping-label text-caption mb-1" style="color: var(--sw-muted)">
-                                        <v-icon size="14" class="mr-1">mdi-calendar-check-outline</v-icon>Dự kiến nhận
+                                        <v-icon size="14" class="mr-1">mdi-calendar-check-outline</v-icon>{{ t('storeOrders.estimatedArrivalLabel') }}
                                     </div>
                                     <p class="text-body-2 font-weight-bold mb-0" style="color: var(--sw-accent)">
                                         {{ formatDateFull(order.ngayDuKienNhan) }}
@@ -815,17 +839,17 @@ onMounted(async () => {
                                 <div class="card-icon mr-4 sw-icon-box">
                                     <v-icon color="#4a7c59" size="22">mdi-receipt-text-outline</v-icon>
                                 </div>
-                                <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">Chi tiết thanh toán</h3>
+                                <h3 class="text-subtitle-1 font-weight-bold mb-0" style="color: var(--sw-title)">{{ t('storeOrders.paymentSummaryTitle') }}</h3>
                             </div>
                             <div class="payment-details pa-4" style="background: var(--sw-surface); border: 1px solid var(--sw-border)">
                                 <div class="d-flex justify-space-between mb-3">
-                                    <span class="text-body-2" style="color: var(--sw-ink-2)">Tạm tính</span>
+                                    <span class="text-body-2" style="color: var(--sw-ink-2)">{{ t('storeOrders.subtotalLabel') }}</span>
                                     <span class="text-body-2 font-weight-medium" style="color: var(--sw-title)">{{
                                         formatPrice(order.tongTien)
                                     }}</span>
                                 </div>
                                 <div class="d-flex justify-space-between mb-3">
-                                    <span class="text-body-2" style="color: var(--sw-ink-2)">Phí vận chuyển</span>
+                                    <span class="text-body-2" style="color: var(--sw-ink-2)">{{ t('storeOrders.shippingFeeLabel') }}</span>
                                     <span
                                         class="text-body-2 font-weight-medium"
                                         :style="
@@ -837,12 +861,12 @@ onMounted(async () => {
                                         <v-icon v-if="!order.phiVanChuyen || order.phiVanChuyen == 0" size="14" color="#4a7c59" class="mr-1"
                                             >mdi-check-circle</v-icon
                                         >
-                                        {{ !order.phiVanChuyen || order.phiVanChuyen == 0 ? 'Miễn phí' : formatPrice(order.phiVanChuyen) }}
+                                        {{ !order.phiVanChuyen || order.phiVanChuyen == 0 ? t('storeOrders.freeLabel') : formatPrice(order.phiVanChuyen) }}
                                     </span>
                                 </div>
                                 <div v-if="order.tienGiam > 0" class="d-flex justify-space-between mb-3">
                                     <span class="text-body-2" style="color: var(--sw-accent)">
-                                        <v-icon size="14" class="mr-1" color="#4a7c59">mdi-ticket-percent</v-icon>Giảm giá
+                                        <v-icon size="14" class="mr-1" color="#4a7c59">mdi-ticket-percent</v-icon>{{ t('storeOrders.discountLabel') }}
                                     </span>
                                     <span class="text-body-2 font-weight-medium" style="color: var(--sw-accent)"
                                         >-{{ formatPrice(order.tienGiam) }}</span
@@ -850,7 +874,7 @@ onMounted(async () => {
                                 </div>
                                 <hr style="border: none; border-top: 1px solid var(--sw-border); margin: 12px 0" />
                                 <div class="d-flex justify-space-between align-center mb-2">
-                                    <span class="text-body-1 font-weight-bold" style="color: var(--sw-title)">Tổng cộng</span>
+                                    <span class="text-body-1 font-weight-bold" style="color: var(--sw-title)">{{ t('storeOrders.grandTotalLabel') }}</span>
                                     <span class="text-h6 font-weight-bold" style="color: var(--sw-accent)">{{
                                         formatPrice(order.tongTienSauGiam)
                                     }}</span>
@@ -885,10 +909,10 @@ onMounted(async () => {
                                 >
                                     <div class="d-flex align-center text-success font-weight-bold text-caption">
                                         <v-icon size="16" class="mr-1" color="success">mdi-cash-refund</v-icon>
-                                        Đơn hàng có khoản hoàn tiền thừa: {{ formatPrice(order.tienHoanTraTruoc) }}
+                                        {{ t('storeOrders.refundSurplusTitle', { amount: formatPrice(order.tienHoanTraTruoc) }) }}
                                     </div>
                                     <p class="text-caption text-slate-600 mb-0 mt-1">
-                                        Cửa hàng sẽ liên hệ hoàn tiền chênh lệch này cho quý khách.
+                                        {{ t('storeOrders.refundSurplusDesc') }}
                                     </p>
                                 </div>
                             </div>
@@ -899,9 +923,9 @@ onMounted(async () => {
                             <div class="repay-icon-wrapper mx-auto mb-4">
                                 <v-icon size="32" color="#4a7c59">mdi-credit-card-sync-outline</v-icon>
                             </div>
-                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">Hoàn tất thanh toán</h4>
+                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">{{ t('storeOrders.repayCardTitle') }}</h4>
                             <p class="text-caption mb-4" style="color: var(--sw-ink-2)">
-                                Đơn hàng chuyển khoản chưa được thanh toán. Bạn có thể thanh toán lại qua VNPay.
+                                {{ t('storeOrders.repayCardDesc') }}
                             </p>
                             <v-btn
                                 color="#4a7c59"
@@ -913,7 +937,7 @@ onMounted(async () => {
                                 @click="handleRepay"
                             >
                                 <v-icon class="mr-2" size="18">mdi-qrcode-scan</v-icon>
-                                Thanh toán lại bằng VNPay
+                                {{ t('storeOrders.repayVnPayBtn') }}
                             </v-btn>
                         </div>
 
@@ -922,9 +946,9 @@ onMounted(async () => {
                             <div class="cancel-icon-wrapper mx-auto mb-4">
                                 <v-icon size="32" color="#4a7c59">mdi-alert-circle-outline</v-icon>
                             </div>
-                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">Cần hủy đơn hàng?</h4>
+                            <h4 class="text-body-1 font-weight-bold mb-2" style="color: var(--sw-title)">{{ t('storeOrders.cancelCardTitle') }}</h4>
                             <p class="text-caption mb-4" style="color: var(--sw-ink-2)">
-                                Đơn hàng của bạn đang chờ xác nhận, bạn có thể hủy nếu cần.
+                                {{ t('storeOrders.cancelCardDesc') }}
                             </p>
                             <v-btn
                                 style="color: var(--sw-accent); border-color: var(--sw-accent)"
@@ -935,7 +959,7 @@ onMounted(async () => {
                                 @click="showCancelDialog = true"
                             >
                                 <v-icon class="mr-2" size="18">mdi-close-circle-outline</v-icon>
-                                Hủy đơn hàng
+                                {{ t('storeOrders.cancelOrderBtn') }}
                             </v-btn>
                         </div>
                     </v-col>
@@ -955,14 +979,14 @@ onMounted(async () => {
                         <div class="card-icon mr-3 sw-icon-box">
                             <v-icon color="#4a7c59" size="22">mdi-truck-outline</v-icon>
                         </div>
-                        <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">Sửa thông tin nhận hàng</h3>
+                        <h3 class="text-h6 font-weight-bold mb-0" style="color: var(--sw-title)">{{ t('storeOrders.editShippingTitle') }}</h3>
                     </div>
                     <v-btn icon="mdi-close" variant="text" size="small" density="comfortable" @click="showEditDialog = false"></v-btn>
                 </div>
 
                 <v-text-field
                     v-model="editForm.tenNguoiNhan"
-                    label="Tên người nhận *"
+                    :label="t('storeOrders.recipientNameRequired')"
                     variant="outlined"
                     density="comfortable"
                     bg-color="#f1ede5"
@@ -979,7 +1003,7 @@ onMounted(async () => {
                 />
                 <v-text-field
                     v-model="editForm.soDienThoaiNguoiNhan"
-                    label="Số điện thoại người nhận *"
+                    :label="t('storeOrders.recipientPhoneRequired')"
                     variant="outlined"
                     density="comfortable"
                     bg-color="#f1ede5"
@@ -996,7 +1020,7 @@ onMounted(async () => {
                 />
                 <v-textarea
                     v-model="editForm.diaChiNguoiNhan"
-                    label="Địa chỉ nhận hàng *"
+                    :label="t('storeOrders.shippingAddressRequired')"
                     variant="outlined"
                     density="comfortable"
                     bg-color="#f1ede5"
@@ -1015,7 +1039,7 @@ onMounted(async () => {
                 />
                 <v-textarea
                     v-model="editForm.ghiChu"
-                    label="Ghi chú (tùy chọn)"
+                    :label="t('storeOrders.shippingNoteOptional')"
                     variant="outlined"
                     density="comfortable"
                     bg-color="#f1ede5"
@@ -1037,7 +1061,7 @@ onMounted(async () => {
                     class="mb-4 text-caption"
                     icon="mdi-information-outline"
                 >
-                    Đổi địa chỉ không làm thay đổi phí vận chuyển đã chốt của đơn.
+                    {{ t('storeOrders.shippingFeeUnchangedNote') }}
                 </v-alert>
 
                 <div class="d-flex ga-3 mt-2">
@@ -1049,7 +1073,7 @@ onMounted(async () => {
                         :disabled="editLoading"
                         @click="showEditDialog = false"
                     >
-                        Hủy
+                        {{ t('storeOrders.cancelBtn') }}
                     </v-btn>
                     <v-btn
                         rounded="0"
@@ -1059,7 +1083,7 @@ onMounted(async () => {
                         :loading="editLoading"
                         @click="handleSaveShipping"
                     >
-                        <span class="text-white font-weight-bold">Lưu thay đổi</span>
+                        <span class="text-white font-weight-bold">{{ t('storeOrders.saveChangesBtn') }}</span>
                     </v-btn>
                 </div>
             </v-card>
@@ -1076,10 +1100,9 @@ onMounted(async () => {
                     <div class="cancel-dialog-icon mx-auto mb-4">
                         <v-icon size="40" color="#4a7c59">mdi-alert-circle-outline</v-icon>
                     </div>
-                    <h3 class="text-h6 font-weight-bold mb-2" style="color: var(--sw-title)">Xác nhận hủy đơn hàng</h3>
+                    <h3 class="text-h6 font-weight-bold mb-2" style="color: var(--sw-title)">{{ t('storeOrders.cancelDialogTitle') }}</h3>
                     <p class="text-body-2" style="color: var(--sw-ink-2)">
-                        Bạn có chắc chắn muốn hủy đơn hàng
-                        <strong style="color: var(--sw-title)">{{ order?.maHoaDon }}</strong>? <br />Thao tác này không thể hoàn tác.
+                        {{ t('storeOrders.cancelDialogConfirmText', { code: order?.maHoaDon || '' }) }}
                     </p>
                 </div>
                 <div class="d-flex ga-3">
@@ -1090,7 +1113,7 @@ onMounted(async () => {
                         style="color: var(--sw-ink-2); border-color: var(--sw-border-strong)"
                         @click="showCancelDialog = false"
                     >
-                        Giữ lại đơn hàng
+                        {{ t('storeOrders.keepOrderBtn') }}
                     </v-btn>
                     <v-btn
                         rounded="0"
@@ -1100,7 +1123,7 @@ onMounted(async () => {
                         :loading="cancelLoading"
                         @click="handleCancel"
                     >
-                        <span class="text-white font-weight-bold">Xác nhận hủy</span>
+                        <span class="text-white font-weight-bold">{{ t('storeOrders.confirmCancelBtn') }}</span>
                     </v-btn>
                 </div>
             </v-card>
@@ -1117,17 +1140,32 @@ onMounted(async () => {
         <v-dialog v-model="showRmaDialog" max-width="520">
             <v-card class="pa-6" style="border-radius: 2px; border: 1px solid var(--sw-border)">
                 <div class="d-flex justify-space-between align-center mb-4">
-                    <h3 class="text-h6 font-weight-bold">Yêu cầu Đổi size / Trả hàng (30 ngày)</h3>
+                    <h3 class="text-h6 font-weight-bold">{{ t('storeOrders.rmaModalTitle') }}</h3>
                     <v-btn icon="mdi-close" variant="text" size="small" @click="showRmaDialog = false" />
                 </div>
                 <v-radio-group v-model="rmaForm.loaiYeuCau" inline color="#4a7c59" class="mb-2">
-                    <v-radio label="Đổi size miễn phí" value="DOI_SIZE" />
-                    <v-radio label="Trả hàng / Hoàn tiền" value="TRA_HANG" />
+                    <v-radio :label="t('storeOrders.rmaTypeExchange')" value="DOI_SIZE" />
+                    <v-radio :label="t('storeOrders.rmaTypeReturn')" value="TRA_HANG" />
                 </v-radio-group>
+                <v-select
+                    v-if="rmaForm.loaiYeuCau === 'DOI_SIZE' && (order?.items?.length || 0) > 0"
+                    v-model="rmaForm.idChiTietSanPham"
+                    :items="
+                        (order?.items || []).map((it) => ({
+                            title: `${it.tenSanPham} (${it.tenMauSac || ''} · ${it.tenKichThuoc || ''})`,
+                            value: it.idChiTietSanPham
+                        }))
+                    "
+                    :label="t('storeOrders.rmaSelectProduct')"
+                    variant="outlined"
+                    density="comfortable"
+                    color="#4a7c59"
+                    class="mb-3"
+                />
                 <v-text-field
                     v-if="rmaForm.loaiYeuCau === 'DOI_SIZE'"
                     v-model="rmaForm.sizeMongMuon"
-                    label="Size mong muốn đổi sang (VD: 42)"
+                    :label="t('storeOrders.rmaDesiredSize')"
                     variant="outlined"
                     density="comfortable"
                     color="#4a7c59"
@@ -1137,7 +1175,7 @@ onMounted(async () => {
                     v-model.number="rmaForm.soLuong"
                     type="number"
                     min="1"
-                    label="Số lượng sản phẩm đổi/trả"
+                    :label="t('storeOrders.rmaQtyLabel')"
                     variant="outlined"
                     density="comfortable"
                     color="#4a7c59"
@@ -1145,14 +1183,14 @@ onMounted(async () => {
                 />
                 <v-textarea
                     v-model="rmaForm.lyDo"
-                    label="Lý do đổi size / trả hàng *"
-                    placeholder="VD: Mang hơi chật ở mũi chân, muốn đổi lên 1 size..."
+                    :label="t('storeOrders.rmaReasonLabel')"
+                    :placeholder="t('storeOrders.rmaReasonPlaceholder')"
                     variant="outlined"
                     rows="3"
                     color="#4a7c59"
                 />
                 <div class="d-flex justify-end ga-2 mt-4">
-                    <v-btn variant="text" class="text-none" @click="showRmaDialog = false">Hủy</v-btn>
+                    <v-btn variant="text" class="text-none" @click="showRmaDialog = false">{{ t('storeOrders.cancelBtn') }}</v-btn>
                     <v-btn
                         color="#4a7c59"
                         variant="flat"
@@ -1161,7 +1199,7 @@ onMounted(async () => {
                         :loading="rmaSubmitting"
                         @click="submitRmaRequest"
                     >
-                        Gửi yêu cầu
+                        {{ t('storeOrders.rmaSubmitBtn') }}
                     </v-btn>
                 </div>
             </v-card>

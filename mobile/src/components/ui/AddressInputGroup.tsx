@@ -19,6 +19,7 @@ import {
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 import {
   locationService,
   normalizeSearchText,
@@ -58,6 +59,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
   required = true,
 }) => {
   const theme = useTheme();
+  const { t } = useLanguage();
 
   const [tinhThanh, setTinhThanh] = useState<LocationItem | null>(null);
   const [quanHuyen, setQuanHuyen] = useState<LocationItem | null>(null);
@@ -201,11 +203,11 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
   }, [activeModal, provinces, districts, wards, searchQuery]);
 
   const modalTitle = useMemo(() => {
-    if (activeModal === 'PROVINCE') return 'Chọn Tỉnh / Thành phố';
-    if (activeModal === 'DISTRICT') return 'Chọn Quận / Huyện';
-    if (activeModal === 'WARD') return 'Chọn Phường / Xã';
+    if (activeModal === 'PROVINCE') return t('address.selectProvince');
+    if (activeModal === 'DISTRICT') return t('address.selectDistrict');
+    if (activeModal === 'WARD') return t('address.selectWard');
     return '';
-  }, [activeModal]);
+  }, [activeModal, t]);
 
   const selectedItemCode = useMemo(() => {
     if (activeModal === 'PROVINCE') return tinhThanh?.code;
@@ -240,7 +242,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
       {/* Tỉnh / Thành phố */}
       <View style={styles.fieldGroup}>
         <Text style={[styles.label, { color: theme.textSecondary }]}>
-          Tỉnh / Thành phố {required && <Text style={{ color: Brand.error }}>*</Text>}
+          {t('address.provinceLabel')} {required && <Text style={{ color: Brand.error }}>*</Text>}
         </Text>
         <Pressable
           style={[
@@ -260,7 +262,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
             ]}
             numberOfLines={1}
           >
-            {tinhThanh ? tinhThanh.name : 'Chọn Tỉnh / Thành phố'}
+            {tinhThanh ? tinhThanh.name : t('address.selectProvince')}
           </Text>
           <Ionicons name="chevron-down" size={16} color={theme.textTertiary} />
         </Pressable>
@@ -269,7 +271,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
       {/* Quận / Huyện */}
       <View style={styles.fieldGroup}>
         <Text style={[styles.label, { color: theme.textSecondary }]}>
-          Quận / Huyện {required && <Text style={{ color: Brand.error }}>*</Text>}
+          {t('address.districtLabel')} {required && <Text style={{ color: Brand.error }}>*</Text>}
         </Text>
         <Pressable
           style={[
@@ -291,7 +293,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
             ]}
             numberOfLines={1}
           >
-            {quanHuyen ? quanHuyen.name : tinhThanh ? 'Chọn Quận / Huyện' : 'Vui lòng chọn Tỉnh / Thành phố trước'}
+            {quanHuyen ? quanHuyen.name : tinhThanh ? t('address.selectDistrict') : t('address.selectProvinceFirst')}
           </Text>
           <Ionicons name="chevron-down" size={16} color={theme.textTertiary} />
         </Pressable>
@@ -300,7 +302,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
       {/* Phường / Xã */}
       <View style={styles.fieldGroup}>
         <Text style={[styles.label, { color: theme.textSecondary }]}>
-          Phường / Xã {required && <Text style={{ color: Brand.error }}>*</Text>}
+          {t('address.wardLabel')} {required && <Text style={{ color: Brand.error }}>*</Text>}
         </Text>
         <Pressable
           style={[
@@ -322,7 +324,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
             ]}
             numberOfLines={1}
           >
-            {phuongXa ? phuongXa.name : quanHuyen ? 'Chọn Phường / Xã' : 'Vui lòng chọn Quận / Huyện trước'}
+            {phuongXa ? phuongXa.name : quanHuyen ? t('address.selectWard') : t('address.selectDistrictFirst')}
           </Text>
           <Ionicons name="chevron-down" size={16} color={theme.textTertiary} />
         </Pressable>
@@ -331,7 +333,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
       {/* Địa chỉ chi tiết */}
       <View style={styles.fieldGroup}>
         <Text style={[styles.label, { color: theme.textSecondary }]}>
-          Địa chỉ chi tiết (Số nhà, tên đường...) {required && <Text style={{ color: Brand.error }}>*</Text>}
+          {t('address.streetLabel')} {required && <Text style={{ color: Brand.error }}>*</Text>}
         </Text>
         <View
           style={[
@@ -347,7 +349,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
             style={[styles.input, { color: theme.text }]}
             value={diaChiChiTiet}
             onChangeText={setDiaChiChiTiet}
-            placeholder="Ví dụ: Số 123 đường Cầu Giấy"
+            placeholder={t('address.streetPlaceholder')}
             placeholderTextColor={theme.textTertiary}
             multiline
             numberOfLines={2}
@@ -381,7 +383,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
               <Ionicons name="search-outline" size={18} color={theme.textSecondary} />
               <TextInput
                 style={[styles.searchInput, { color: theme.text }]}
-                placeholder={`Tìm kiếm ${modalTitle.toLowerCase()}...`}
+                placeholder={t('address.searchPlaceholder', { label: modalTitle.toLowerCase() })}
                 placeholderTextColor={theme.textTertiary}
                 value={searchQuery}
                 onChangeText={setSearchQuery}
@@ -400,13 +402,13 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
           {loadingList ? (
             <View style={styles.loadingBox}>
               <ActivityIndicator size="large" color={Brand.primary} />
-              <Text style={[styles.loadingText, { color: theme.textSecondary }]}>Đang tải danh sách...</Text>
+              <Text style={[styles.loadingText, { color: theme.textSecondary }]}>{t('address.loadingList')}</Text>
             </View>
           ) : currentItems.length === 0 ? (
             <View style={styles.emptyBox}>
               <Ionicons name="search" size={44} color={theme.textTertiary} />
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                Không tìm thấy kết quả phù hợp
+                {t('address.noResults')}
               </Text>
               {searchQuery.trim().length > 0 && (
                 <Pressable
@@ -420,7 +422,7 @@ export const AddressInputGroup: React.FC<AddressInputGroupProps> = ({
                 >
                   <Ionicons name="add-circle-outline" size={18} color="#FFFFFF" />
                   <Text style={styles.customSelectText}>
-                    Sử dụng: &quot;{searchQuery.trim()}&quot;
+                    {t('address.useCustom', { value: searchQuery.trim() })}
                   </Text>
                 </Pressable>
               )}

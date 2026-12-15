@@ -38,6 +38,14 @@
       "destination": "https://aerostride.onrender.com/uploads/$1"
     },
     {
+      "source": "/ws/(.*)",
+      "destination": "https://aerostride.onrender.com/ws/$1"
+    },
+    {
+      "source": "/ws-chat/(.*)",
+      "destination": "https://aerostride.onrender.com/ws-chat/$1"
+    },
+    {
       "source": "/(.*)",
       "destination": "/"
     }

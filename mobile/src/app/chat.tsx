@@ -29,12 +29,12 @@ import { ChatSocket } from '@/services/chatSocket';
 const SENDER_BOT = 'bot';
 const POLL_DELAYS = [1200, 2600, 4200, 6000];
 
-function createOptimisticMessage(content: string): ChatMessage {
+function createOptimisticMessage(content: string, locale: 'vi' | 'en'): ChatMessage {
   return {
     id: `local-${Date.now()}`,
     sender: SENDER_CUSTOMER,
     text: content,
-    time: new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }),
+    time: new Date().toLocaleTimeString(locale === 'en' ? 'en-US' : 'vi-VN', { hour: '2-digit', minute: '2-digit' }),
   };
 }
 
@@ -42,7 +42,7 @@ export default function ChatScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const pollTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const socketRef = useRef<ChatSocket | null>(null);
@@ -162,7 +162,7 @@ export default function ChatScreen() {
     if (!textToSend) setInput('');
     setSending(true);
 
-    const optimistic = createOptimisticMessage(content);
+    const optimistic = createOptimisticMessage(content, locale);
     setMessages((prev) => [...prev, optimistic]);
 
     try {
@@ -213,7 +213,7 @@ export default function ChatScreen() {
           {!isMine && (
             <View style={styles.senderHeader}>
               <Text style={[styles.senderName, { color: isBot ? Brand.primary : Brand.accent }]}>
-                {isBot ? 'AeroStride AI' : 'Chăm sóc khách hàng'}
+                {isBot ? 'AeroStride AI' : t('chatScreen.staffRole')}
               </Text>
               {isBot && (
                 <View style={styles.aiTag}>

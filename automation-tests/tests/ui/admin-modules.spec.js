@@ -17,6 +17,8 @@ const STANDARD_MODULES = [
   { name: 'Quản lý khách hàng', path: '/admin/khach-hang', hasSearch: true },
   { name: 'Quản lý nhân viên', path: '/admin/nhan-vien', hasSearch: true },
   { name: 'Quản lý đánh giá', path: '/admin/danh-gia', hasSearch: true },
+  { name: 'Quản lý thanh toán', path: '/admin/thanh-toan', hasSearch: true },
+  { name: 'Quản lý file', path: '/admin/quan-ly-file', hasSearch: false },
   { name: 'CMS Tin tức & Banner', path: '/admin/cms-noi-dung', hasSearch: false },
   { name: 'Hộp thư liên hệ', path: '/admin/lien-he', hasSearch: true },
   { name: 'Lịch làm việc', path: '/admin/lich-lam-viec', hasSearch: true },

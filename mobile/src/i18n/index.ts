@@ -7,6 +7,16 @@ export const DEFAULT_LOCALE: Locale = 'vi';
 
 const dictionaries = { vi, en } as const;
 
+let activeLocale: Locale = DEFAULT_LOCALE;
+
+export function getActiveLocale(): Locale {
+  return activeLocale;
+}
+
+export function setActiveLocale(next: Locale): void {
+  activeLocale = isSupportedLocale(next) ? next : DEFAULT_LOCALE;
+}
+
 type NestedKeyOf<T> = {
   [K in keyof T & string]: T[K] extends Record<string, string>
     ? `${K}.${keyof T[K] & string}`

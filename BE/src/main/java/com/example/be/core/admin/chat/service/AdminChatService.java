@@ -29,4 +29,8 @@ public interface AdminChatService {
     List<String> getDynamicWelcomeSuggestions(String sessionId);
 
     boolean markAsRead(String id);
+
+    Map<String, Object> getCustomerInsights(String conversationId);
+
+    Map<String, Object> updateCustomerNote(String conversationId, String note);
 }

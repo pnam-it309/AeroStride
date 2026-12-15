@@ -5,6 +5,7 @@
 
 import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { storage } from '@/utils/storage';
+import { useLanguage } from '@/context/LanguageContext';
 
 export interface CartItem {
   idChiTietSanPham: string;
@@ -35,6 +36,7 @@ interface CartContextType {
 const CartContext = createContext<CartContextType | undefined>(undefined);
 
 export function CartProvider({ children }: { children: React.ReactNode }) {
+  const { t } = useLanguage();
   const [items, setItems] = useState<CartItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
@@ -72,7 +74,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         if (newQty > (product.soLuongTonKho || 99)) {
           return {
             success: false,
-            message: `Chỉ còn ${product.soLuongTonKho} sản phẩm trong kho`,
+            message: t('cart.stockLimit', { count: product.soLuongTonKho }),
           };
         }
         setItems((prev) =>
@@ -98,9 +100,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
         ]);
       }
 
-      return { success: true, message: 'Đã thêm vào giỏ hàng' };
+      return { success: true, message: t('product.addedToCart') };
     },
-    [items]
+    [items, t]
   );
 
   const removeFromCart = useCallback((idChiTietSanPham: string) => {
@@ -116,7 +118,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       const item = items.find((i) => i.idChiTietSanPham === idChiTietSanPham);
       if (item && soLuong > item.soLuongTonKho) {
-        return { success: false, message: `Chỉ còn ${item.soLuongTonKho} sản phẩm` };
+        return { success: false, message: t('cart.stockLimit', { count: item.soLuongTonKho }) };
       }
 
       setItems((prev) =>
@@ -126,7 +128,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       );
       return { success: true };
     },
-    [items, removeFromCart]
+    [items, removeFromCart, t]
   );
 
   const clearCart = useCallback(() => {

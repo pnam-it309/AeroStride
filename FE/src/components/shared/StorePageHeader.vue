@@ -1,8 +1,10 @@
 <script setup>
 import { useRouter } from 'vue-router';
 import { PATH } from '@/router/routePaths';
+import { useI18n } from '@/i18n';
 
 const router = useRouter();
+const { t } = useI18n();
 
 defineProps({
     kicker: {
@@ -33,7 +35,7 @@ const navigateCrumb = (to) => {
     <section class="sw-page-header">
         <div class="sw-container">
             <nav v-if="breadcrumbs.length > 0" class="sw-breadcrumbs" aria-label="Breadcrumb">
-                <span class="sw-crumb-link" @click="navigateCrumb(PATH.LANDING)">Trang chủ</span>
+                <span class="sw-crumb-link" @click="navigateCrumb(PATH.LANDING)">{{ t('nav.breadcrumbHome') }}</span>
                 <template v-for="(crumb, idx) in breadcrumbs" :key="idx">
                     <span class="sw-crumb-sep">/</span>
                     <span v-if="crumb.to && idx < breadcrumbs.length - 1" class="sw-crumb-link" @click="navigateCrumb(crumb.to)">

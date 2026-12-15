@@ -10,9 +10,11 @@ import { dichVuDatHang } from '@/services/public/dichVuDatHang';
 import { ORDER_STATUS_LABELS, ORDER_STATUS_COLORS, ORDER_STATUS_ICONS } from '@/constants/hoaDonConstants';
 import SafeProductImage from '@/views/modules/san-pham/components/SafeProductImage.vue';
 import { useToastStore } from '@/stores/toastStore';
+import { useI18n } from '@/i18n';
 
 const router = useRouter();
 const toastStore = useToastStore();
+const { t, locale } = useI18n();
 const loading = ref(true);
 const orders = ref([]);
 const activeTab = ref('');
@@ -20,14 +22,14 @@ const searchKeyword = ref('');
 const isLoggedIn = ref(false);
 import { PATH } from '@/router/routePaths';
 
-const tabs = [
-    { label: 'Tất cả', value: '', icon: 'mdi-format-list-bulleted' },
-    { label: 'Chờ xác nhận', value: 'CHO_XAC_NHAN', icon: 'mdi-progress-clock' },
-    { label: 'Đã xác nhận', value: 'XAC_NHAN', icon: 'mdi-check-circle-outline' },
-    { label: 'Đang giao', value: 'DANG_GIAO', icon: 'mdi-truck-fast-outline' },
-    { label: 'Hoàn thành', value: 'HOAN_THANH', icon: 'mdi-checkbox-marked-circle-outline' },
-    { label: 'Đã hủy', value: 'DA_HUY', icon: 'mdi-close-circle-outline' }
-];
+const tabs = computed(() => [
+    { label: t('storeOrders.tabAll'), value: '', icon: 'mdi-format-list-bulleted' },
+    { label: t('storeOrders.tabPending'), value: 'CHO_XAC_NHAN', icon: 'mdi-progress-clock' },
+    { label: t('storeOrders.tabConfirmed'), value: 'XAC_NHAN', icon: 'mdi-check-circle-outline' },
+    { label: t('storeOrders.tabDelivering'), value: 'DANG_GIAO', icon: 'mdi-truck-fast-outline' },
+    { label: t('storeOrders.tabCompleted'), value: 'HOAN_THANH', icon: 'mdi-checkbox-marked-circle-outline' },
+    { label: t('storeOrders.tabCancelled'), value: 'DA_HUY', icon: 'mdi-close-circle-outline' }
+]);
 
 const formatPrice = (price) => {
     if (!price) return '0 ₫';
@@ -54,16 +56,20 @@ const formatDateShort = (timestamp) => {
     const days = Math.floor(diff / (1000 * 60 * 60 * 24));
     if (days === 0) {
         const hours = Math.floor(diff / (1000 * 60 * 60));
-        if (hours === 0) return 'Vài phút trước';
-        return `${hours} giờ trước`;
+        if (hours === 0) return t('storeOrders.justNow');
+        return t('storeOrders.hoursAgo', { hours });
     }
-    if (days === 1) return 'Hôm qua';
-    return d.toLocaleDateString('vi-VN', { day: '2-digit', month: '2-digit' });
+    if (days === 1) return t('storeOrders.yesterday');
+    return d.toLocaleDateString(locale.value === 'en' ? 'en-US' : 'vi-VN', { day: '2-digit', month: '2-digit' });
 };
 
 const statusIcon = (status) => ORDER_STATUS_ICONS[status] || 'mdi-help-circle-outline';
 const statusColor = (status) => ORDER_STATUS_COLORS[status] || '#757575';
-const statusLabel = (status) => ORDER_STATUS_LABELS[status] || status;
+const statusLabel = (status) => {
+    const key = `storeOrders.statusLabels.${status}`;
+    const translated = t(key);
+    return translated && translated !== key ? translated : ORDER_STATUS_LABELS[status] || status;
+};
 
 const stats = ref({ total: 0, completed: 0, cancelled: 0, delivering: 0 });
 
@@ -101,11 +107,19 @@ const orderToReview = ref(null);
 const repayLoadingId = ref(null);
 
 const canRepayOrder = (order) => {
-    if (!order) return false;
-    if (order.choPhepThanhToanLai) return true;
+    if (!order || order.laTienMat) return false;
+    const payMethod = String(order.phuongThucThanhToan || '')
+        .toUpperCase()
+        .trim();
+    if (payMethod.includes('COD') || payMethod.includes('TIEN_MAT') || payMethod.includes('TIỀN MẶT')) {
+        return false;
+    }
+    if (typeof order.choPhepThanhToanLai === 'boolean') {
+        return order.choPhepThanhToanLai;
+    }
     const isUnpaid = !order.daThanhToan;
     const isChoXacNhan = order.trangThai === 'CHO_XAC_NHAN' || order.trangThai === 0 || order.trangThai === '0';
-    return isUnpaid && isChoXacNhan;
+    return !order.laTienMat && isUnpaid && isChoXacNhan;
 };
 
 const handleRepay = async (order) => {
@@ -116,11 +130,11 @@ const handleRepay = async (order) => {
         if (url) {
             window.location.href = url;
         } else {
-            toastStore.error('Không lấy được URL thanh toán. Vui lòng thử lại.');
+            toastStore.error(t('storeOrders.repayMissingUrl'));
         }
     } catch (error) {
         console.error('Error creating VNPay URL:', error);
-        toastStore.error(error.response?.data?.message || 'Tạo thanh toán thất bại');
+        toastStore.error(error.response?.data?.message || t('storeOrders.repayCreateFailed'));
     } finally {
         repayLoadingId.value = null;
     }
@@ -157,15 +171,15 @@ const goToDetail = (id) => {
 
         <!-- Unified Swiss Header -->
         <StorePageHeader
-            kicker="01 // ĐƠN HÀNG CÁ NHÂN"
-            title="Đơn hàng của tôi"
-            subtitle="Theo dõi và quản lý tất cả đơn hàng đã đặt tại AeroStride."
-            :breadcrumbs="[{ label: 'Đơn hàng của tôi' }]"
+            :kicker="t('storeOrders.kicker')"
+            :title="t('storeOrders.title')"
+            :subtitle="t('storeOrders.subtitle')"
+            :breadcrumbs="[{ label: t('storeOrders.title') }]"
         >
             <template #right>
                 <v-btn variant="flat" rounded="0" class="sw-btn sw-btn--primary text-none" @click="router.push('/shoes')">
                     <v-icon class="mr-2" size="18">mdi-shopping-outline</v-icon>
-                    Mua sắm ngay
+                    {{ t('storeOrders.shopNow') }}
                 </v-btn>
             </template>
         </StorePageHeader>
@@ -176,25 +190,25 @@ const goToDetail = (id) => {
                 <v-col cols="6" sm="3" class="pa-2">
                     <div class="stats-block text-center pa-4">
                         <p class="text-h5 font-weight-bold mb-0 sw-stat-val">{{ stats.total }}</p>
-                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Tổng đơn</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">{{ t('storeOrders.totalOrders') }}</p>
                     </div>
                 </v-col>
                 <v-col cols="6" sm="3" class="pa-2">
                     <div class="stats-block text-center pa-4">
                         <p class="text-h5 font-weight-bold mb-0 sw-stat-val--accent">{{ stats.completed }}</p>
-                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Hoàn thành</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">{{ t('storeOrders.completedOrders') }}</p>
                     </div>
                 </v-col>
                 <v-col cols="6" sm="3" class="pa-2">
                     <div class="stats-block text-center pa-4">
                         <p class="text-h5 font-weight-bold mb-0 sw-stat-val">{{ stats.delivering }}</p>
-                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Đang giao</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">{{ t('storeOrders.deliveringOrders') }}</p>
                     </div>
                 </v-col>
                 <v-col cols="6" sm="3" class="pa-2">
                     <div class="stats-block text-center pa-4">
                         <p class="text-h5 font-weight-bold mb-0 sw-stat-val--muted">{{ stats.cancelled }}</p>
-                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">Đã hủy</p>
+                        <p class="text-caption text-slate-500 mb-0 font-weight-medium">{{ t('storeOrders.cancelledOrders') }}</p>
                     </div>
                 </v-col>
             </v-row>
@@ -206,13 +220,13 @@ const goToDetail = (id) => {
                 <div class="sw-cta-icon mx-auto mb-4">
                     <v-icon size="32" color="#4a7c59">mdi-account-lock-outline</v-icon>
                 </div>
-                <h2 class="text-h5 font-weight-bold mb-2" style="color: var(--sw-title)">Vui lòng đăng nhập</h2>
+                <h2 class="text-h5 font-weight-bold mb-2" style="color: var(--sw-title)">{{ t('storeOrders.loginRequiredTitle') }}</h2>
                 <p class="text-body-2 mb-6" style="color: var(--sw-ink-2)">
-                    Đăng nhập tài khoản để theo dõi, quản lý toàn bộ danh sách đơn mua và đánh giá sản phẩm.
+                    {{ t('storeOrders.loginRequiredDesc') }}
                 </p>
                 <div class="d-flex ga-3 justify-center flex-wrap">
                     <v-btn :href="PATH.LOGIN" size="large" rounded="0" class="sw-btn sw-btn--primary px-8 text-none">
-                        Đăng nhập tài khoản
+                        {{ t('storeOrders.loginBtn') }}
                     </v-btn>
                     <v-btn
                         :href="PATH.TRACK_ORDER"
@@ -221,7 +235,7 @@ const goToDetail = (id) => {
                         rounded="0"
                         class="sw-btn sw-btn--outline px-6 text-none"
                     >
-                        Tra cứu đơn khách
+                        {{ t('storeOrders.trackGuestBtn') }}
                     </v-btn>
                 </div>
             </v-card>
@@ -251,7 +265,7 @@ const goToDetail = (id) => {
                     <div style="width: 320px; min-width: 250px">
                         <v-text-field
                             v-model="searchKeyword"
-                            label="Mã đơn hàng, mã/tên sản phẩm"
+                            :label="t('storeOrders.searchPlaceholder')"
                             variant="outlined"
                             density="compact"
                             hide-details="auto"
@@ -268,7 +282,7 @@ const goToDetail = (id) => {
             <!-- Loading -->
             <div v-if="loading" class="text-center py-16">
                 <v-progress-circular indeterminate color="#4a7c59" size="48" width="4"></v-progress-circular>
-                <p class="text-body-2 mt-4" style="color: var(--sw-muted)">Đang tải đơn hàng...</p>
+                <p class="text-body-2 mt-4" style="color: var(--sw-muted)">{{ t('storeOrders.loadingOrders') }}</p>
             </div>
 
             <!-- Orders List -->
@@ -281,7 +295,7 @@ const goToDetail = (id) => {
                             <div>
                                 <div class="d-flex align-center ga-2 mb-1">
                                     <span class="text-body-2 font-weight-bold" style="color: var(--sw-title)">{{
-                                        order.maHoaDon || 'Đang tạo...'
+                                        order.maHoaDon || t('storeOrders.creatingCode')
                                     }}</span>
                                     <v-chip
                                         :color="statusColor(order.trangThai)"
@@ -299,7 +313,7 @@ const goToDetail = (id) => {
                                     {{ formatDateShort(order.ngayTao) }}
                                     <span class="mx-1">•</span>
                                     <v-icon size="12" class="mr-1">mdi-shopping-outline</v-icon>
-                                    {{ order.items?.length || 0 }} sản phẩm
+                                    {{ t('storeOrders.itemsCount', { count: order.items?.length || 0 }) }}
                                 </div>
                             </div>
                         </div>
@@ -333,7 +347,7 @@ const goToDetail = (id) => {
                     <div class="d-flex align-center justify-space-between mt-3">
                         <div class="d-flex align-center">
                             <v-icon size="14" color="#64748b" class="mr-1">mdi-currency-usd</v-icon>
-                            <span class="text-body-2" style="color: var(--sw-ink-2)">Tổng:</span>
+                            <span class="text-body-2" style="color: var(--sw-ink-2)">{{ t('storeOrders.totalLabel') }}</span>
                         </div>
                         <span class="text-body-1 font-weight-bold" style="color: var(--sw-accent)">{{
                             formatPrice(order.tongTienSauGiam)
@@ -352,7 +366,7 @@ const goToDetail = (id) => {
                             :loading="repayLoadingId === order.id"
                             @click.stop="handleRepay(order)"
                         >
-                            <v-icon size="16" class="mr-1">mdi-credit-card-sync-outline</v-icon>Thanh toán lại
+                            <v-icon size="16" class="mr-1">mdi-credit-card-sync-outline</v-icon>{{ t('storeOrders.repayBtn') }}
                         </v-btn>
                         <v-btn
                             v-if="order.trangThai === 'HOAN_THANH'"
@@ -363,18 +377,18 @@ const goToDetail = (id) => {
                             class="text-none font-weight-bold px-4"
                             @click.stop="openReviewModal(order)"
                         >
-                            <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>Đánh giá
+                            <v-icon size="16" class="mr-1">mdi-star-outline</v-icon>{{ t('storeOrders.reviewBtn') }}
                         </v-btn>
                         <v-btn
-                            :color="order.choPhepThanhToanLai ? '#3a3835' : '#4a7c59'"
-                            :variant="order.choPhepThanhToanLai ? 'outlined' : 'flat'"
+                            :color="canRepayOrder(order) ? '#3a3835' : '#4a7c59'"
+                            :variant="canRepayOrder(order) ? 'outlined' : 'flat'"
                             size="small"
                             rounded="0"
                             class="text-none font-weight-bold px-4"
-                            :class="{ 'text-white': !order.choPhepThanhToanLai }"
+                            :class="{ 'text-white': !canRepayOrder(order) }"
                             @click.stop="goToDetail(order.id)"
                         >
-                            Xem chi tiết
+                            {{ t('storeOrders.viewDetailBtn') }}
                         </v-btn>
                     </div>
                 </div>
@@ -387,14 +401,14 @@ const goToDetail = (id) => {
                         <v-icon size="52" color="#4a7c59">mdi-package-variant-closed</v-icon>
                     </div>
                     <h3 class="text-h6 font-weight-bold mb-2" style="color: var(--sw-title)">
-                        {{ activeTab ? 'Không có đơn hàng nào' : 'Chưa có đơn hàng nào' }}
+                        {{ activeTab ? t('storeOrders.emptyTabTitle') : t('storeOrders.emptyAllTitle') }}
                     </h3>
                     <p class="text-body-2 mb-6" style="color: var(--sw-muted)">
-                        {{ activeTab ? 'Không tìm thấy đơn hàng nào ở trạng thái này.' : 'Hãy bắt đầu mua sắm để tạo đơn hàng đầu tiên!' }}
+                        {{ activeTab ? t('storeOrders.emptyTabDesc') : t('storeOrders.emptyAllDesc') }}
                     </p>
                     <v-btn rounded="0" size="large" class="sw-btn sw-btn--primary px-8 text-none" @click="router.push('/shoes')">
                         <v-icon class="mr-2">mdi-cart-outline</v-icon>
-                        Khám phá sản phẩm
+                        {{ t('storeOrders.exploreBtn') }}
                     </v-btn>
                 </div>
             </div>

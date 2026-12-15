@@ -136,4 +136,133 @@ class CustomerOrderSecurityAndServiceTest {
         verify(paymentService).createPaymentUrl(captor.capture());
         assertEquals(new BigDecimal("530000"), captor.getValue().getAmount());
     }
+
+    @Test
+    void checkout_blocksAnonymousGuestFromUsingPersonalVoucherEvenIfPhoneMatchesCustomer() {
+        com.example.be.entity.ChiTietSanPham ctsp = com.example.be.entity.ChiTietSanPham.builder()
+                .giaBan(new BigDecimal("400000"))
+                .soLuong(5)
+                .xoaMem(false)
+                .build();
+        ctsp.setId("ctsp-1");
+        ctsp.setTrangThai(com.example.be.infrastructure.constants.TrangThai.DANG_HOAT_DONG);
+
+        com.example.be.entity.PhieuGiamGia personalVoucher = new com.example.be.entity.PhieuGiamGia();
+        personalVoucher.setId("pgg-personal");
+        personalVoucher.setMa("VIP100K");
+        personalVoucher.setHinhThuc(com.example.be.infrastructure.constants.HinhThucPhieuGiamGia.CA_NHAN.name());
+        personalVoucher.setLoaiPhieu("TIEN_MAT");
+        personalVoucher.setSoTienGiam(new BigDecimal("100000"));
+        personalVoucher.setTrangThai(com.example.be.infrastructure.constants.TrangThai.DANG_HOAT_DONG);
+        personalVoucher.setSoLuong(1);
+
+        owner.setSdt("0912345678");
+        when(khachHangRepository.findFirstBySdt("0912345678")).thenReturn(Optional.of(owner));
+        when(chiTietSanPhamRepository.findById("ctsp-1")).thenReturn(Optional.of(ctsp));
+        when(chiTietDotGiamGiaRepository.findAllByChiTietSanPhamIdIn(anyList())).thenReturn(List.of());
+        when(phieuGiamGiaRepository.findById("pgg-personal")).thenReturn(Optional.of(personalVoucher));
+
+        com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest req =
+                new com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest();
+        com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest.CartItem item =
+                new com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest.CartItem();
+        item.setIdChiTietSanPham("ctsp-1");
+        item.setSoLuong(1);
+        item.setGiaDuKien(new BigDecimal("400000"));
+        req.setItems(List.of(item));
+        req.setTenNguoiNhan("Attacker");
+        req.setSoDienThoai("0912345678");
+        req.setEmail("owner@aerostride.me");
+        req.setDiaChi("123 Test");
+        req.setTinhThanh("Ha Noi");
+        req.setQuanHuyen("Nam Tu Liem");
+        req.setPhuongXa("My Dinh 2");
+        req.setIdPhieuGiamGia("pgg-personal");
+        req.setPhuongThucThanhToan("COD");
+
+        for (String guestUser : new String[]{null, "", "anonymousUser"}) {
+            BusinessException ex = assertThrows(BusinessException.class, () -> service.checkout(req, guestUser));
+            assertTrue(ex.getMessage().contains("đăng nhập"));
+        }
+        verify(phieuGiamGiaCaNhanRepository, never()).markUsedIfUnused(anyString(), anyLong());
+    }
+
+    @Test
+    void codOrder_disallowsRepayFlagAndBlocksCreateVnPayUrl() {
+        com.example.be.entity.GiaoDichThanhToan codTx = com.example.be.entity.GiaoDichThanhToan.builder()
+                .hoaDon(order)
+                .loaiGiaoDich(com.example.be.infrastructure.constants.PaymentConstants.METHOD_COD)
+                .build();
+        order.getListsGiaoDichThanhToan().add(codTx);
+
+        when(hoaDonRepository.findById("hd-1001")).thenReturn(Optional.of(order));
+        when(khachHangRepository.findByTenTaiKhoan("owner1")).thenReturn(Optional.of(owner));
+        when(hoaDonChiTietRepository.findAllByHoaDon(order)).thenReturn(List.of());
+        when(lichSuRepository.findAllByHoaDonOrderByNgayTaoDesc(order)).thenReturn(List.of());
+
+        CustomerOrderResponse detail = service.getOrderDetail("hd-1001", "owner1");
+        assertTrue(detail.isLaTienMat());
+        assertFalse(detail.isChoPhepThanhToanLai());
+
+        BusinessException ex = assertThrows(BusinessException.class,
+                () -> service.createVnPayUrl("hd-1001", "http://localhost/return", "owner1"));
+        assertTrue(ex.getMessage().contains("COD"));
+        verify(paymentService, never()).createPaymentUrl(any());
+    }
+
+    @Test
+    void checkout_withTienMatMethodRecordsCodTransactionAndDisallowsRepay() {
+        com.example.be.entity.ChiTietSanPham ctsp = com.example.be.entity.ChiTietSanPham.builder()
+                .giaBan(new BigDecimal("600000"))
+                .soLuong(5)
+                .xoaMem(false)
+                .build();
+        ctsp.setId("ctsp-1");
+        ctsp.setTrangThai(com.example.be.infrastructure.constants.TrangThai.DANG_HOAT_DONG);
+
+        com.example.be.entity.PhuongThucThanhToan ptCash = new com.example.be.entity.PhuongThucThanhToan();
+        ptCash.setId("pt1");
+        ptCash.setTen("Tiền mặt");
+
+        when(khachHangRepository.findByTenTaiKhoan("owner1")).thenReturn(Optional.of(owner));
+        when(chiTietSanPhamRepository.findById("ctsp-1")).thenReturn(Optional.of(ctsp));
+        when(chiTietDotGiamGiaRepository.findAllByChiTietSanPhamIdIn(anyList())).thenReturn(List.of());
+        when(hoaDonRepository.save(any(HoaDon.class))).thenAnswer(inv -> {
+            HoaDon saved = inv.getArgument(0);
+            saved.setId("hd-tienmat");
+            return saved;
+        });
+        when(phuongThucRepository.findAll()).thenReturn(List.of(ptCash));
+        when(giaoDichRepository.save(any(com.example.be.entity.GiaoDichThanhToan.class)))
+                .thenAnswer(inv -> inv.getArgument(0));
+        when(hoaDonChiTietRepository.findAllByHoaDon(any(HoaDon.class))).thenReturn(List.of());
+        when(lichSuRepository.findAllByHoaDonOrderByNgayTaoDesc(any(HoaDon.class))).thenReturn(List.of());
+
+        com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest req =
+                new com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest();
+        com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest.CartItem item =
+                new com.example.be.core.customer.order.model.request.CustomerOrderCheckoutRequest.CartItem();
+        item.setIdChiTietSanPham("ctsp-1");
+        item.setSoLuong(1);
+        item.setGiaDuKien(new BigDecimal("600000"));
+        req.setItems(List.of(item));
+        req.setTenNguoiNhan("Owner");
+        req.setSoDienThoai("0912345678");
+        req.setDiaChi("123 Test");
+        req.setTinhThanh("Ha Noi");
+        req.setQuanHuyen("Nam Tu Liem");
+        req.setPhuongXa("My Dinh 2");
+        req.setPhuongThucThanhToan("TIEN_MAT");
+
+        CustomerOrderResponse res = service.checkout(req, "owner1");
+        assertTrue(res.isLaTienMat());
+        assertFalse(res.isChoPhepThanhToanLai());
+
+        ArgumentCaptor<com.example.be.entity.GiaoDichThanhToan> gdCaptor =
+                ArgumentCaptor.forClass(com.example.be.entity.GiaoDichThanhToan.class);
+        verify(giaoDichRepository).save(gdCaptor.capture());
+        assertEquals(com.example.be.infrastructure.constants.PaymentConstants.METHOD_COD,
+                gdCaptor.getValue().getLoaiGiaoDich());
+        assertEquals(ptCash, gdCaptor.getValue().getPhuongThucThanhToan());
+    }
 }

@@ -7,6 +7,7 @@ import { useNotificationStore } from '@/stores/notificationStore';
 import { useAuthStore } from '@/stores/authStore';
 import { useToastStore } from '@/stores/toastStore';
 import { CHAT_TYPES, CHAT_SENDER_TYPE, CHAT_STATUS, CHAT_TOPICS, isRoleAdmin } from '@/constants/appConstants';
+import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from '@/constants/hoaDonConstants';
 import { useConfirmDialog } from '@/composables/useConfirmDialog';
 import { useRefreshHandler } from '@/composables/useRefreshHandler';
 import { AdminConfirm, AdminBreadcrumbs } from '@/components/common';
@@ -61,21 +62,46 @@ const toggleDetailPanel = () => {
     showDetailPanel.value = !showDetailPanel.value;
 };
 
-// Ghi chú của nhân viên
+// Ghi chú của nhân viên và thông tin thật từ BE
 const isEditingNote = ref(false);
-const customerNotes = ref({});
+const isSavingNote = ref(false);
+const customerInsights = ref(null);
+const insightsLoading = ref(false);
+const noteDraft = ref('');
 
-const activeNote = computed({
-    get: () => {
-        if (!activeChat.value) return '';
-        return customerNotes.value[activeChat.value.id] || '';
-    },
-    set: (val) => {
-        if (!activeChat.value) return;
-        customerNotes.value[activeChat.value.id] = val;
-        localStorage.setItem('chat_customer_notes', JSON.stringify(customerNotes.value));
-    }
+const activeNote = computed(() => {
+    if (!activeChat.value) return '';
+    return customerInsights.value?.note || '';
 });
+
+const toggleEditOrSaveNote = async () => {
+    if (!activeChat.value || !customerInsights.value?.linkedCustomer) return;
+    if (!isEditingNote.value) {
+        noteDraft.value = customerInsights.value?.note || '';
+        isEditingNote.value = true;
+        return;
+    }
+    isSavingNote.value = true;
+    try {
+        const res = await api.put(API_CHAT.CUSTOMER_NOTE(activeChat.value.id), {
+            note: noteDraft.value
+        });
+        const data = res.data?.data || {};
+        customerInsights.value = {
+            ...customerInsights.value,
+            note: data.note ?? noteDraft.value,
+            noteUpdatedAt: data.noteUpdatedAt ?? Date.now(),
+            noteUpdatedBy: data.noteUpdatedBy || authStore.user?.fullName || authStore.user?.username || '—'
+        };
+        isEditingNote.value = false;
+        toastStore.success('Đã lưu ghi chú khách hàng');
+    } catch (error) {
+        console.error('Lỗi khi lưu ghi chú khách hàng:', error);
+        toastStore.error(error?.response?.data?.message || 'Không thể lưu ghi chú khách hàng.');
+    } finally {
+        isSavingNote.value = false;
+    }
+};
 
 const removeVietnameseTones = (str) => {
     if (!str) return '';
@@ -191,43 +217,27 @@ const sortedCustomers = computed(() => {
     });
 });
 
-// Email và SĐT dựa trên dữ liệu khách hàng
+// Thông tin liên hệ & đơn hàng thật từ Backend (không dùng dữ liệu giả)
 const customerEmail = computed(() => {
-    if (!activeChat.value) return '';
-    if (activeChat.value.email) return activeChat.value.email;
-    const cleanName = (activeChat.value.name || 'khachhang')
-        .toLowerCase()
-        .normalize('NFD')
-        .replace(/[\u0300-\u036f]/g, '')
-        .replace(/\s+/g, '.');
-    return `${cleanName}@gmail.com`;
+    if (!activeChat.value) return '—';
+    return customerInsights.value?.email || activeChat.value.email || 'Chưa có';
 });
 
 const customerPhone = computed(() => {
-    if (!activeChat.value) return '';
-    if (activeChat.value.phone || activeChat.value.sdt) return activeChat.value.phone || activeChat.value.sdt;
-    const idHash = (activeChat.value.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    return `098${(idHash % 9000000) + 1000000}`;
+    if (!activeChat.value) return '—';
+    return customerInsights.value?.phone || activeChat.value.phone || activeChat.value.sdt || 'Chưa có';
 });
 
 const customerAddress = computed(() => {
-    if (!activeChat.value) return '';
-    if (activeChat.value.diaChi) return activeChat.value.diaChi;
-    const hash = (activeChat.value.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const cities = ['Hà Nội, Việt Nam', 'TP. Hồ Chí Minh, Việt Nam', 'Đà Nẵng, Việt Nam', 'Hải Phòng, Việt Nam'];
-    return cities[hash % cities.length];
+    if (!activeChat.value) return '—';
+    return customerInsights.value?.address || activeChat.value.diaChi || 'Chưa có';
 });
 
 const customerJoined = computed(() => {
-    if (!activeChat.value) return '';
-    if (activeChat.value.ngayTao) {
-        return new Date(activeChat.value.ngayTao).toLocaleDateString('vi-VN');
-    }
-    const hash = (activeChat.value.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const years = [2022, 2023, 2024, 2025];
-    const month = String((hash % 12) + 1).padStart(2, '0');
-    const day = String((hash % 28) + 1).padStart(2, '0');
-    return `${day}/${month}/${years[hash % years.length]}`;
+    if (!activeChat.value) return '—';
+    const ts = customerInsights.value?.joinedAt || activeChat.value.ngayTao;
+    if (!ts) return 'Chưa có';
+    return new Date(ts).toLocaleDateString('vi-VN');
 });
 
 const activeChatRoleLabel = computed(() => {
@@ -264,47 +274,38 @@ const activeChatRoleColor = computed(() => {
 
 const customerOrder = computed(() => {
     if (!activeChat.value || activeChat.value.type !== CHAT_TYPES.CUSTOMER) return null;
-    const hash = (activeChat.value.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const orderNum = (hash % 90000) + 10000;
-    const day = String((hash % 28) + 1).padStart(2, '0');
-    const month = String((hash % 12) + 1).padStart(2, '0');
-    const year = 2024;
-    const prices = [1290000, 2490000, 3150000, 890000];
-    const selectedPrice = prices[hash % prices.length];
+    const recent = customerInsights.value?.recentOrder;
+    if (!recent) return null;
+    const statusKey = recent.status || '';
     return {
-        code: `#SHO${orderNum}`,
-        status: hash % 2 === 0 ? 'Chờ xác nhận' : 'Đang giao',
-        statusColor: hash % 2 === 0 ? 'amber-darken-2' : 'info',
-        total: selectedPrice.toLocaleString('vi-VN') + 'đ',
-        time: `10:27 - ${day}/${month}/${year}`
+        code: recent.code || '—',
+        status: ORDER_STATUS_LABELS[statusKey] || statusKey || '—',
+        statusColor: ORDER_STATUS_COLORS[statusKey] || 'primary',
+        total: Number(recent.total || 0).toLocaleString('vi-VN') + 'đ',
+        time: recent.time ? new Date(recent.time).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit', year: 'numeric' }) : '—'
     };
 });
 
 const purchaseOverview = computed(() => {
     if (!activeChat.value || activeChat.value.type !== CHAT_TYPES.CUSTOMER) return null;
-    const hash = (activeChat.value.id || '').split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
-    const totalOrders = (hash % 15) + 3;
-    const totalSpend = (totalOrders * 1250000 + (hash % 500) * 1000).toLocaleString('vi-VN') + 'đ';
-    const day = String((hash % 28) + 1).padStart(2, '0');
-    const month = String((hash % 12) + 1).padStart(2, '0');
-    const orderNum = (hash % 90000) + 10000;
+    const overview = customerInsights.value?.purchaseOverview;
+    if (!overview) return null;
+    const lastDate = overview.lastOrderTime ? new Date(overview.lastOrderTime).toLocaleDateString('vi-VN') : '';
     return {
-        totalOrders,
-        totalSpend,
-        lastOrder: `#SHO${orderNum} - ${day}/${month}/2024`
+        totalOrders: overview.totalOrders ?? 0,
+        totalSpend: Number(overview.totalSpend || 0).toLocaleString('vi-VN') + 'đ',
+        lastOrder: overview.lastOrderCode ? (lastDate ? `${overview.lastOrderCode} - ${lastDate}` : overview.lastOrderCode) : 'Chưa có'
     };
 });
 
 const noteUpdatedTime = computed(() => {
-    const today = new Date();
-    const dd = String(today.getDate()).padStart(2, '0');
-    const mm = String(today.getMonth() + 1).padStart(2, '0');
-    const yyyy = today.getFullYear();
-    return `${dd}/${mm}/${yyyy}`;
+    const ts = customerInsights.value?.noteUpdatedAt;
+    if (!ts) return '—';
+    return new Date(ts).toLocaleDateString('vi-VN');
 });
 
 const noteUpdatedBy = computed(() => {
-    return authStore.user?.fullName || authStore.user?.username || 'Bùi Thị Yến';
+    return customerInsights.value?.noteUpdatedBy || authStore.user?.fullName || authStore.user?.username || '—';
 });
 
 // Filter out system messages for admin view
@@ -658,15 +659,37 @@ const sendMessage = async () => {
     }
 };
 
+const fetchCustomerInsights = async (conversationId) => {
+    if (!conversationId || conversationId.startsWith('NEW_INTERNAL_')) {
+        customerInsights.value = null;
+        return;
+    }
+    insightsLoading.value = true;
+    try {
+        const res = await api.get(API_CHAT.CUSTOMER_INSIGHTS(conversationId));
+        customerInsights.value = res.data?.data || null;
+    } catch (error) {
+        console.error('Lỗi khi tải thông tin khách hàng:', error);
+        customerInsights.value = null;
+    } finally {
+        insightsLoading.value = false;
+    }
+};
+
 const selectChat = async (customer) => {
     activeChat.value = customer;
     isAccepted.value = customer.isAccepted || false;
     showDetailPanel.value = false;
+    isEditingNote.value = false;
+    customerInsights.value = null;
     closeMessageSearch();
     if (customer.id.startsWith('NEW_INTERNAL_')) {
         chatMessages.value = [];
     } else {
-        await fetchMessages(customer.id);
+        await Promise.all([
+            fetchMessages(customer.id),
+            customer.type !== CHAT_TYPES.INTERNAL ? fetchCustomerInsights(customer.id) : Promise.resolve()
+        ]);
     }
     notificationStore.markChatRead(customer.id);
     scrollToBottom(false);
@@ -762,16 +785,6 @@ const confirmDeleteChat = () => {
 };
 
 onMounted(() => {
-    // Tải ghi chú từ Local Storage
-    const savedNotes = localStorage.getItem('chat_customer_notes');
-    if (savedNotes) {
-        try {
-            customerNotes.value = JSON.parse(savedNotes);
-        } catch (e) {
-            console.error('Lỗi khi tải ghi chú khách hàng:', e);
-        }
-    }
-
     void fetchConversations();
 
     const handleSocketReconnected = () => {
@@ -1710,20 +1723,22 @@ const handleRefresh = async () => {
                                     Ghi chú nội bộ
                                 </div>
                                 <v-btn
+                                    v-if="customerInsights?.linkedCustomer"
                                     size="x-small"
                                     variant="text"
                                     :color="isEditingNote ? 'success' : 'primary'"
                                     class="font-weight-bold text-none px-2"
-                                    @click="isEditingNote = !isEditingNote"
+                                    :loading="isSavingNote"
+                                    @click="toggleEditOrSaveNote"
                                 >
                                     {{ isEditingNote ? 'Lưu' : 'Chỉnh sửa' }}
                                 </v-btn>
                             </div>
 
                             <v-textarea
-                                v-if="isEditingNote"
-                                v-model="activeNote"
-                                placeholder="Nhập ghi chú nhanh về khách hàng này (tự động lưu)..."
+                                v-if="isEditingNote && customerInsights?.linkedCustomer"
+                                v-model="noteDraft"
+                                placeholder="Nhập ghi chú nhanh về khách hàng này..."
                                 rows="4"
                                 variant="outlined"
                                 density="compact"
@@ -1734,7 +1749,11 @@ const handleRefresh = async () => {
 
                             <div v-else class="note-display-box pa-3 rounded-lg border bg-grey-lighten-5">
                                 <p class="text-caption text-grey-darken-3 mb-0" style="white-space: pre-wrap; line-height: 1.45">
-                                    {{ activeNote || 'Chưa có ghi chú nào.' }}
+                                    {{
+                                        customerInsights?.linkedCustomer
+                                            ? activeNote || 'Chưa có ghi chú nào.'
+                                            : 'Chỉ hỗ trợ lưu ghi chú nội bộ cho khách hàng đã đăng nhập.'
+                                    }}
                                 </p>
                             </div>
 

@@ -27,7 +27,7 @@ exports.searchProductsTool = {
             // Fetch slightly more rows when applying post-query brand filter so limit is still honored
             params.set('size', String(brand ? Math.min(50, requestedLimit * 3) : requestedLimit));
             const json = await (0, backendClient_1.fetchBackendJson)(`/customer/san-pham/hien-thi?${params.toString()}`);
-            let products = json.data?.items || [];
+            let products = json.data?.content || json.data?.items || [];
             if (brand?.trim()) {
                 const lowerBrand = brand.trim().toLowerCase();
                 products = products.filter((p) => (p.tenThuongHieu || '').toLowerCase().includes(lowerBrand));
@@ -43,10 +43,14 @@ exports.searchProductsTool = {
                 const brandTag = product.tenThuongHieu ? `[${product.tenThuongHieu}] ` : '';
                 const discount = product.giaTriGiamGia ? ` (Giảm ${product.giaTriGiamGia}%)` : '';
                 const lowestPrice = product.giaBanThapNhat ?? product.giaBanNhoNhat;
+                const highestPrice = product.giaBanCaoNhat;
+                const priceText = (lowestPrice !== undefined && highestPrice !== undefined && highestPrice > lowestPrice)
+                    ? `${(0, backendClient_1.formatVnd)(lowestPrice)} - ${(0, backendClient_1.formatVnd)(highestPrice)}`
+                    : (0, backendClient_1.formatVnd)(lowestPrice);
                 const stockInfo = product.tongSoLuongTon !== undefined
                     ? ` - Tồn kho: ${product.tongSoLuongTon}`
                     : ` - Đã bán: ${product.soLuongDaBan || 0}`;
-                return `- (ID: ${product.id || 'N/A'}) ${brandTag}${product.tenSanPham} - Giá từ: ${(0, backendClient_1.formatVnd)(lowestPrice)}${discount}${stockInfo}`;
+                return `- (ID: ${product.id || 'N/A'}) ${brandTag}${product.tenSanPham} - Giá: ${priceText}${discount}${stockInfo}`;
             });
             return {
                 content: [{ type: "text", text: `KẾT QUẢ TÌM KIẾM (${products.length} sản phẩm):\n${lines.join('\n')}` }]

@@ -18,6 +18,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Brand, BorderRadius, FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 
 export type FeedbackType = 'success' | 'error' | 'warning' | 'info';
 
@@ -63,6 +64,7 @@ const TOAST_COLORS: Record<FeedbackType, string> = {
 export function FeedbackProvider({ children }: { children: React.ReactNode }) {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
+  const { t } = useLanguage();
 
   // ---------- Toast ----------
   interface ToastState {
@@ -258,7 +260,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                 onPress={() => settle(false)}
               >
                 <Text style={[styles.dialogBtnCancelText, { color: theme.textSecondary }]}>
-                  {dialog?.cancelText || 'Hủy'}
+                  {dialog?.cancelText || t('common.cancel')}
                 </Text>
               </Pressable>
               <Pressable
@@ -271,7 +273,7 @@ export function FeedbackProvider({ children }: { children: React.ReactNode }) {
                 ]}
                 onPress={() => settle(true)}
               >
-                <Text style={styles.dialogBtnConfirmText}>{dialog?.confirmText || 'Xác nhận'}</Text>
+                <Text style={styles.dialogBtnConfirmText}>{dialog?.confirmText || t('common.confirm')}</Text>
               </Pressable>
             </View>
           </Animated.View>

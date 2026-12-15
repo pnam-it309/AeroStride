@@ -14,27 +14,28 @@ export function requireAuth(to, from, next) {
             next('/'); // Chuyển hướng về trang chủ của khách hàng
         } else if (!to.path.startsWith('/admin') && (isAdmin || isStaff)) {
             // Nếu là admin hoặc nhân viên mà cố tình truy cập các trang cá nhân/đơn hàng riêng biệt của khách hàng
-            const customerOnlyPaths = ['/my-orders', '/profile', '/thanh-toan'];
-            if (customerOnlyPaths.some((p) => to.path.startsWith(p))) {
-                next(PATH.DASHBOARD); // Chuyển hướng về trang dashboard quản trị
+            const customerOnlyPaths = [PATH.ORDERS, PATH.PROFILE, PATH.CHECKOUT, PATH.FAVORITES, '/thanh-toan'];
+            if (customerOnlyPaths.some((p) => to.path === p || to.path.startsWith(p + '/'))) {
+                next(isStaff ? PATH.BAN_HANG : PATH.DASHBOARD); // Chuyển hướng về trang quản trị phù hợp vai trò
             } else {
                 next();
             }
         } else if (to.path.startsWith('/admin') && isStaff) {
             // Chặn nhân viên truy cập các trang chỉ dành cho admin
             const adminOnlyPaths = [
-                '/admin/thong-ke',
-                '/admin/nhan-vien',
-                '/admin/phieu-giam-gia',
-                '/admin/dot-giam-gia',
-                '/admin/thuoc-tinh',
-                '/admin/san-pham',
-                '/admin/lich-su-kho',
-                '/admin/thanh-toan',
-                '/admin/quan-ly-file',
-                '/admin/giao-ca',
-                '/admin/lich-ca-lam',
-                '/admin/lich-su-hoat-dong',
+                PATH.THONG_KE,
+                PATH.NHAN_VIEN,
+                PATH.PHIEU_GIAM_GIA,
+                PATH.DOT_GIAM_GIA,
+                PATH.THUOC_TINH,
+                PATH.SAN_PHAM,
+                PATH.LICH_SU_KHO,
+                PATH.THANH_TOAN,
+                PATH.QUAN_LY_FILE,
+                PATH.BAN_GIAO_CA,
+                PATH.LICH_SU_GIAO_CA,
+                PATH.LICH_CA_LAM,
+                PATH.LICH_SU_HOAT_DONG,
                 '/admin/cham-cong'
             ];
             if (adminOnlyPaths.some((p) => to.path === p || to.path.startsWith(p + '/'))) {
@@ -53,6 +54,13 @@ export function requireAuth(to, from, next) {
                 next();
             } else {
                 next(PATH.ADMIN_LOGIN);
+            }
+        } else if (to.meta?.requiresCustomerAuth) {
+            const allowGuestTracking = Boolean(to.meta?.allowGuestOrderTracking && to.query?.code && to.query?.phone);
+            if (allowGuestTracking) {
+                next();
+            } else {
+                next(PATH.LOGIN);
             }
         } else {
             // Các trang công khai (Landing, Shoes, Detail...) luôn cho phép vào mà không cần login

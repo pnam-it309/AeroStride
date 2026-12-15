@@ -160,11 +160,11 @@ export default function ProfileScreen() {
 
   const handleSave = async () => {
     if (!ten.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập họ và tên' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('profile.enterFullName') });
       return;
     }
     if (!sdt.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập số điện thoại' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('profile.enterPhone') });
       return;
     }
     setSaving(true);
@@ -172,9 +172,9 @@ export default function ProfileScreen() {
       await profileService.updateProfile({ ten: ten.trim(), sdt: sdt.trim() });
       setProfile((prev) => (prev ? { ...prev, ten: ten.trim(), sdt: sdt.trim() } : prev));
       setEditing(false);
-      showToast({ type: 'success', title: 'Thành công', message: 'Đã cập nhật hồ sơ' });
+      showToast({ type: 'success', title: t('common.successTitle'), message: t('profile.profileUpdated') });
     } catch (err: any) {
-      showToast({ type: 'error', title: 'Lỗi', message: getApiErrorMessage(err, 'Không thể cập nhật hồ sơ') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('profile.profileUpdateFailed')) });
     } finally {
       setSaving(false);
     }
@@ -242,11 +242,11 @@ export default function ProfileScreen() {
           {/* Personal info */}
           <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <View style={styles.sectionHeader}>
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>Thông tin cá nhân</Text>
+              <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('profile.personalInfoSection')}</Text>
               {!editing && (
                 <Pressable onPress={() => setEditing(true)} hitSlop={8} style={styles.editLink}>
                   <Ionicons name="create-outline" size={16} color={Brand.primary} />
-                  <Text style={[styles.editLinkText, { color: Brand.primary }]}>Chỉnh sửa</Text>
+                  <Text style={[styles.editLinkText, { color: Brand.primary }]}>{t('common.edit')}</Text>
                 </Pressable>
               )}
             </View>
@@ -254,14 +254,14 @@ export default function ProfileScreen() {
             {editing ? (
               <>
                 <FormField
-                  label="Họ và tên *"
+                  label={t('profile.fullNameRequired')}
                   icon="person-outline"
                   value={ten}
                   onChangeText={setTen}
-                  placeholder="Nguyễn Văn A"
+                  placeholder={t('profile.fullNamePlaceholder')}
                 />
                 <FormField
-                  label="Số điện thoại *"
+                  label={t('profile.phoneRequired')}
                   icon="call-outline"
                   value={sdt}
                   onChangeText={setSdt}
@@ -274,10 +274,10 @@ export default function ProfileScreen() {
                     onPress={handleCancelEdit}
                     disabled={saving}
                   >
-                    <Text style={[styles.btnSecondaryText, { color: theme.textSecondary }]}>Hủy</Text>
+                    <Text style={[styles.btnSecondaryText, { color: theme.textSecondary }]}>{t('common.cancel')}</Text>
                   </Pressable>
                   <PrimaryButton
-                    label="Lưu"
+                    label={t('common.save')}
                     onPress={handleSave}
                     loading={saving}
                     style={styles.btnPrimary}
@@ -286,13 +286,13 @@ export default function ProfileScreen() {
               </>
             ) : (
               <>
-                <InfoRow icon="person-outline" label="Họ và tên" value={profile.ten} theme={theme} />
-                <InfoRow icon="at-outline" label="Email" value={profile.email} theme={theme} />
-                <InfoRow icon="call-outline" label="Số điện thoại" value={profile.sdt} theme={theme} />
+                <InfoRow icon="person-outline" label={t('auth.fullName')} value={profile.ten} theme={theme} />
+                <InfoRow icon="at-outline" label={t('auth.email')} value={profile.email} theme={theme} />
+                <InfoRow icon="call-outline" label={t('auth.phone')} value={profile.sdt} theme={theme} />
                 <InfoRow
                   icon="location-outline"
-                  label="Địa chỉ mặc định"
-                  value={fullAddress || 'Chưa cập nhật'}
+                  label={t('profile.defaultAddressLabel')}
+                  value={fullAddress || t('profile.notUpdatedYet')}
                   theme={theme}
                   last
                 />
@@ -395,6 +395,7 @@ export default function ProfileScreen() {
             </View>
             <ScrollView style={{ maxHeight: 420 }} keyboardShouldPersistTaps="handled">
               <AddressInputGroup
+                key={editingAddress?.id || 'new'}
                 initialTinhThanh={editingAddress?.tinhThanh}
                 initialQuanHuyen={editingAddress?.quanHuyen}
                 initialPhuongXa={editingAddress?.phuongXa}

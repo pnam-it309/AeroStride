@@ -65,10 +65,10 @@ export const searchProductsTool = {
             // Fetch slightly more rows when applying post-query brand filter so limit is still honored
             params.set('size', String(brand ? Math.min(50, requestedLimit * 3) : requestedLimit));
 
-            const json = await fetchBackendJson<{ data?: { items?: ProductSummary[] } }>(
+            const json = await fetchBackendJson<{ data?: { content?: ProductSummary[]; items?: ProductSummary[] } }>(
                 `/customer/san-pham/hien-thi?${params.toString()}`
             );
-            let products = json.data?.items || [];
+            let products = json.data?.content || json.data?.items || [];
 
             if (brand?.trim()) {
                 const lowerBrand = brand.trim().toLowerCase();
@@ -89,10 +89,14 @@ export const searchProductsTool = {
                 const brandTag = product.tenThuongHieu ? `[${product.tenThuongHieu}] ` : '';
                 const discount = product.giaTriGiamGia ? ` (Giảm ${product.giaTriGiamGia}%)` : '';
                 const lowestPrice = product.giaBanThapNhat ?? product.giaBanNhoNhat;
+                const highestPrice = product.giaBanCaoNhat;
+                const priceText = (lowestPrice !== undefined && highestPrice !== undefined && highestPrice > lowestPrice)
+                    ? `${formatVnd(lowestPrice)} - ${formatVnd(highestPrice)}`
+                    : formatVnd(lowestPrice);
                 const stockInfo = product.tongSoLuongTon !== undefined
                     ? ` - Tồn kho: ${product.tongSoLuongTon}`
                     : ` - Đã bán: ${product.soLuongDaBan || 0}`;
-                return `- (ID: ${product.id || 'N/A'}) ${brandTag}${product.tenSanPham} - Giá từ: ${formatVnd(lowestPrice)}${discount}${stockInfo}`;
+                return `- (ID: ${product.id || 'N/A'}) ${brandTag}${product.tenSanPham} - Giá: ${priceText}${discount}${stockInfo}`;
             });
 
             return {

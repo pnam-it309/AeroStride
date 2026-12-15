@@ -79,4 +79,27 @@ class TokenBlacklistServiceTest {
 
         assertTrue(result);
     }
+
+    @Test
+    void fallback_purgesExpiredEntriesAndEnforcesMaxSizeBound() {
+        doThrow(new RuntimeException("Redis down")).when(valueOperations).set(any(), any(), any());
+        when(redisTemplate.hasKey(anyString())).thenThrow(new RuntimeException("Redis down"));
+
+        tokenBlacklistService.setMaxFallbackSize(3);
+        tokenBlacklistService.blacklistToken("t1", 50);
+        tokenBlacklistService.blacklistToken("t2", 5000);
+        tokenBlacklistService.blacklistToken("t3", 5000);
+        assertEquals(3, tokenBlacklistService.getLocalFallbackSize());
+
+        // Adding a 4th token evicts the earliest-expiring entry (t1)
+        tokenBlacklistService.blacklistToken("t4", 5000);
+        assertEquals(3, tokenBlacklistService.getLocalFallbackSize());
+        assertFalse(tokenBlacklistService.isBlacklisted("t1"));
+        assertTrue(tokenBlacklistService.isBlacklisted("t4"));
+
+        // Non-positive TTL or blank token is ignored cleanly
+        tokenBlacklistService.blacklistToken("ignored", 0);
+        tokenBlacklistService.blacklistToken(" ", 1000);
+        assertEquals(3, tokenBlacklistService.getLocalFallbackSize());
+    }
 }

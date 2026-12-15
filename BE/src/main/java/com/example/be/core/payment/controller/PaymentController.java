@@ -11,6 +11,7 @@ import com.example.be.entity.HoaDon;
 import com.example.be.entity.PhuongThucThanhToan;
 import com.example.be.infrastructure.config.ratelimit.RateLimit;
 import com.example.be.infrastructure.constants.OrderStatus;
+import com.example.be.infrastructure.constants.PaymentConstants;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.infrastructure.constants.VaiTro;
@@ -305,11 +306,22 @@ public class PaymentController {
                     "refundAmount", BigDecimal.ZERO
             )));
         }
-        List<GiaoDichThanhToan> all = giaoDichRepository.findAllByOrderByNgayTaoDesc();
         long startOfTodayMs = LocalDate.now(ZoneId.systemDefault())
                 .atStartOfDay(ZoneId.systemDefault())
                 .toInstant()
                 .toEpochMilli();
+
+        List<Object[]> summaryRows = giaoDichRepository.aggregatePaymentStatistics(startOfTodayMs);
+        if (summaryRows != null && !summaryRows.isEmpty() && summaryRows.get(0) != null && summaryRows.get(0).length >= 5) {
+            Object[] row = summaryRows.get(0);
+            Map<String, Object> stats = new LinkedHashMap<>();
+            stats.put("totalRevenue", toBigDecimal(row[0]));
+            stats.put("todayRevenue", toBigDecimal(row[1]));
+            stats.put("successfulPayments", toLong(row[2]));
+            stats.put("failedPayments", toLong(row[3]));
+            stats.put("refundAmount", toBigDecimal(row[4]));
+            return ResponseEntity.ok(ApiResponse.success(stats));
+        }
 
         BigDecimal totalRevenue = BigDecimal.ZERO;
         BigDecimal todayRevenue = BigDecimal.ZERO;
@@ -317,23 +329,32 @@ public class PaymentController {
         long successful = 0L;
         long failed = 0L;
 
-        for (GiaoDichThanhToan gd : all) {
-            String status = resolveTransactionStatus(gd);
-            BigDecimal amount = gd.getSoTien() != null ? gd.getSoTien() : BigDecimal.ZERO;
-            if ("success".equals(status)) {
-                successful++;
-                totalRevenue = totalRevenue.add(amount);
-                if (gd.getNgayTao() != null && gd.getNgayTao() >= startOfTodayMs) {
-                    todayRevenue = todayRevenue.add(amount);
-                }
-            } else if ("failed".equals(status)) {
-                failed++;
-            } else if ("refunded".equals(status)) {
-                HoaDon hd = gd.getHoaDon();
-                BigDecimal refunded = (hd != null && hd.getPhiHoanHang() != null) ? hd.getPhiHoanHang() : amount;
-                refundAmount = refundAmount.add(refunded);
+        int pageIdx = 0;
+        Page<GiaoDichThanhToan> batch;
+        do {
+            batch = giaoDichRepository.searchTransactions(null, PageRequest.of(pageIdx, 200));
+            if (batch == null) {
+                break;
             }
-        }
+            for (GiaoDichThanhToan gd : batch.getContent()) {
+                String status = resolveTransactionStatus(gd);
+                BigDecimal amount = gd.getSoTien() != null ? gd.getSoTien() : BigDecimal.ZERO;
+                if ("success".equals(status)) {
+                    successful++;
+                    totalRevenue = totalRevenue.add(amount);
+                    if (gd.getNgayTao() != null && gd.getNgayTao() >= startOfTodayMs) {
+                        todayRevenue = todayRevenue.add(amount);
+                    }
+                } else if ("failed".equals(status)) {
+                    failed++;
+                } else if ("refunded".equals(status)) {
+                    HoaDon hd = gd.getHoaDon();
+                    BigDecimal refunded = (hd != null && hd.getPhiHoanHang() != null) ? hd.getPhiHoanHang() : amount;
+                    refundAmount = refundAmount.add(refunded);
+                }
+            }
+            pageIdx++;
+        } while (batch.hasNext());
 
         Map<String, Object> stats = new LinkedHashMap<>();
         stats.put("totalRevenue", totalRevenue);
@@ -342,6 +363,19 @@ public class PaymentController {
         stats.put("failedPayments", failed);
         stats.put("refundAmount", refundAmount);
         return ResponseEntity.ok(ApiResponse.success(stats));
+    }
+
+    private BigDecimal toBigDecimal(Object value) {
+        if (value == null) return BigDecimal.ZERO;
+        if (value instanceof BigDecimal bd) return bd;
+        if (value instanceof Number num) return new BigDecimal(num.toString());
+        return new BigDecimal(value.toString());
+    }
+
+    private long toLong(Object value) {
+        if (value == null) return 0L;
+        if (value instanceof Number num) return num.longValue();
+        return Long.parseLong(value.toString());
     }
 
     private Map<String, Object> toTransactionDto(GiaoDichThanhToan gd) {
@@ -392,8 +426,14 @@ public class PaymentController {
         if (gd.getTrangThai() == TrangThai.NGUNG_HOAT_DONG || hasExternalTxn) {
             return "success";
         }
-        if (hd != null && (hd.getTrangThai() == OrderStatus.HOAN_THANH || hd.getTrangThai() == OrderStatus.XAC_NHAN)) {
-            return "success";
+        boolean isCash = PaymentConstants.isCashOrCod(gd);
+        if (hd != null) {
+            if (hd.getTrangThai() == OrderStatus.HOAN_THANH) {
+                return "success";
+            }
+            if (!isCash && hd.getTrangThai() == OrderStatus.XAC_NHAN) {
+                return "success";
+            }
         }
         return "pending";
     }

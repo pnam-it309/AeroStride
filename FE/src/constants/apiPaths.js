@@ -64,6 +64,8 @@ export const API_THUOC_TINH = {
 export const API_CHAT = {
     CONVERSATIONS: `${API_BASE.ADMIN}/chat/conversations`,
     MESSAGES: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/messages`,
+    CUSTOMER_INSIGHTS: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/customer-insights`,
+    CUSTOMER_NOTE: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/customer-note`,
     ACCEPT: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/accept`,
     CLOSE: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/close`,
     READ: (id) => `${API_BASE.ADMIN}/chat/conversations/${id}/read`,

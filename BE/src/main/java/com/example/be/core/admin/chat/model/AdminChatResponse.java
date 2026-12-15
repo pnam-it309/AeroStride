@@ -50,6 +50,18 @@ public class AdminChatResponse {
     @JsonProperty("role")
     private String vaiTro;
 
+    @JsonProperty("customerId")
+    private String customerId;
+
+    @JsonProperty("email")
+    private String email;
+
+    @JsonProperty("phone")
+    private String phone;
+
+    @JsonProperty("ngayTao")
+    private Long ngayTao;
+
     @JsonProperty("timestamp")
     private Long timestamp;
 }

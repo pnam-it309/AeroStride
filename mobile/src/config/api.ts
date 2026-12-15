@@ -32,6 +32,9 @@ export const API_PATHS = {
     SOCIAL_LOGIN: '/auth/social-login',
     LOGOUT: '/auth/logout',
     REFRESH: '/auth/refresh-token',
+    FORGOT_PASSWORD: '/auth/forgot-password',
+    VERIFY_OTP: '/auth/verify-otp',
+    RESET_PASSWORD: '/auth/reset-password',
   },
   CHAT: {
     SEND: '/customer/chat/send',

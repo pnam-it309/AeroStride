@@ -140,20 +140,18 @@ export function UpdateModal() {
           {/* Badge */}
           <View style={styles.badgeContainer}>
             <Text style={styles.badgeText}>
-              {isOta ? 'BẢN CẬP NHẬT MỚI' : `PHIÊN BẢN MỚI v${newVer}`}
+              {isOta ? t('updates.badgeOta') : t('updates.badgeApk', { version: newVer })}
             </Text>
           </View>
 
           {/* Title */}
           <Text style={styles.title}>
-            {isOta ? 'Đã có bản cập nhật mới!' : 'Đã có bản nâng cấp ứng dụng!'}
+            {isOta ? t('updates.titleOta') : t('updates.titleApk')}
           </Text>
 
           {/* Message */}
           <Text style={styles.message}>
-            {isOta
-              ? 'Hệ thống đã tải xong bản cập nhật tính năng và sửa lỗi mới nhất. Khởi động lại ứng dụng ngay để áp dụng.'
-              : `Phiên bản ${newVer} đã sẵn sàng với nhiều cải tiến hiệu năng và tính năng mới. Vui lòng tải bản cập nhật để có trải nghiệm tốt nhất.`}
+            {isOta ? t('updates.msgOta') : t('updates.msgApk', { version: newVer })}
           </Text>
 
           {/* Primary Action Button */}
@@ -178,7 +176,7 @@ export function UpdateModal() {
                     color="#FFFFFF"
                   />
                   <Text style={styles.updateButtonText}>
-                    {isOta ? 'Khởi động lại ngay' : 'Tải bản cập nhật'}
+                    {isOta ? t('updates.restartNow') : t('updates.downloadUpdate')}
                   </Text>
                 </>
               )}
@@ -187,7 +185,7 @@ export function UpdateModal() {
 
           {/* Secondary Dismiss Button */}
           <Pressable onPress={handleDismiss} style={styles.laterButton}>
-            <Text style={styles.laterText}>Để sau</Text>
+            <Text style={styles.laterText}>{t('updates.later')}</Text>
           </Pressable>
         </View>
       </View>

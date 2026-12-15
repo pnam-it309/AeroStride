@@ -92,4 +92,17 @@ public class AdminChatController {
     public ResponseEntity<ApiResponse<String>> summarizeChat(@PathVariable String id) {
         return ResponseEntity.ok(ApiResponse.success(chatService.summarizeConversation(id)));
     }
+
+    @GetMapping("/conversations/{id}/customer-insights")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> getCustomerInsights(@PathVariable String id) {
+        return ResponseEntity.ok(ApiResponse.success(chatService.getCustomerInsights(id)));
+    }
+
+    @PutMapping("/conversations/{id}/customer-note")
+    public ResponseEntity<ApiResponse<Map<String, Object>>> updateCustomerNote(
+            @PathVariable String id,
+            @RequestBody(required = false) Map<String, String> body) {
+        String note = body != null ? body.get("note") : null;
+        return ResponseEntity.ok(ApiResponse.success(chatService.updateCustomerNote(id, note)));
+    }
 }

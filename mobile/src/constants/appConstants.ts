@@ -28,6 +28,25 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   [ORDER_STATUS.KHACH_KHONG_NHAN]: 'Khách không nhận',
 };
 
+export const ORDER_STATUS_LABELS_EN: Record<string, string> = {
+  [ORDER_STATUS.CHO_XAC_NHAN]: 'Pending confirmation',
+  [ORDER_STATUS.XAC_NHAN]: 'Confirmed',
+  [ORDER_STATUS.CHO_GIAO]: 'Awaiting pickup',
+  [ORDER_STATUS.DANG_GIAO]: 'Delivering',
+  [ORDER_STATUS.HOAN_THANH]: 'Completed',
+  [ORDER_STATUS.DA_HUY]: 'Cancelled',
+  [ORDER_STATUS.HOAN_DON]: 'Returned',
+  [ORDER_STATUS.GIAO_THAT_BAI]: 'Delivery failed',
+  [ORDER_STATUS.KHACH_KHONG_NHAN]: 'Refused by recipient',
+};
+
+export function getOrderStatusLabel(status: string, locale: 'vi' | 'en' = 'vi'): string {
+  if (locale === 'en') {
+    return ORDER_STATUS_LABELS_EN[status] || status;
+  }
+  return ORDER_STATUS_LABELS[status] || status;
+}
+
 export const ORDER_STATUS_COLORS: Record<string, string> = {
   [ORDER_STATUS.CHO_XAC_NHAN]: '#F59E0B',
   [ORDER_STATUS.XAC_NHAN]: '#3B82F6',

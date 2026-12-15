@@ -27,7 +27,7 @@ import { useFeedback } from '@/context/FeedbackContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { createCheckoutIdempotencyKey, orderService, type Voucher } from '@/services/orderService';
 import { buildCheckoutPayload, shouldClearCartAfterCheckout } from '@/utils/checkoutUtils';
-import { profileService } from '@/services/profileService';
+import { profileService, type CustomerAddress } from '@/services/profileService';
 import { getApiErrorMessage } from '@/services/apiClient';
 import { FormField } from '@/components/ui/FormField';
 import { AddressInputGroup, type AddressData } from '@/components/ui/AddressInputGroup';
@@ -74,6 +74,10 @@ export default function CheckoutScreen() {
   const [selectedVoucher, setSelectedVoucher] = useState<Voucher | null>(null);
   const [voucherModal, setVoucherModal] = useState(false);
 
+  const [savedAddresses, setSavedAddresses] = useState<CustomerAddress[]>([]);
+  const [addressModal, setAddressModal] = useState(false);
+  const [addressGroupKey, setAddressGroupKey] = useState(0);
+
   // Require authentication for checkout (BE requires ROLE_KHACH_HANG)
   const authPromptShown = useRef(false);
   useEffect(() => {
@@ -91,14 +95,37 @@ export default function CheckoutScreen() {
     }
   }, [authLoading, isAuthenticated, router, confirm, t]);
 
-  // Prefill delivery info from profile
+  // Prefill delivery info from profile & saved addresses
   useEffect(() => {
     if (!isAuthenticated) return;
-    profileService
-      .getMyProfile()
-      .then((p) => {
+    Promise.all([
+      profileService.getMyProfile().catch(() => null),
+      profileService.getAddresses().catch(() => [] as CustomerAddress[]),
+    ]).then(([p, addrList]) => {
+      setSavedAddresses(addrList);
+      if (p) {
         setTenNguoiNhan((prev) => prev || p.ten || '');
         setSoDienThoai((prev) => prev || p.sdt || '');
+      }
+      const defaultAddr = addrList.find((a) => a.laMacDinh) || addrList[0];
+      if (defaultAddr) {
+        const addr = [
+          defaultAddr.diaChiChiTiet,
+          defaultAddr.phuongXa,
+          defaultAddr.quanHuyen,
+          defaultAddr.tinhThanh,
+        ]
+          .filter(Boolean)
+          .join(', ');
+        setInitialProfileAddress({
+          tinhThanh: defaultAddr.tinhThanh,
+          quanHuyen: defaultAddr.quanHuyen,
+          phuongXa: defaultAddr.phuongXa,
+          diaChiChiTiet: defaultAddr.diaChiChiTiet,
+          fullAddress: addr,
+        });
+        setAddressGroupKey((k) => k + 1);
+      } else if (p) {
         const addr = [p.diaChiChiTiet, p.phuongXa, p.quanHuyen, p.tinhThanh]
           .filter(Boolean)
           .join(', ');
@@ -109,9 +136,25 @@ export default function CheckoutScreen() {
           diaChiChiTiet: p.diaChiChiTiet,
           fullAddress: addr,
         });
-      })
-      .catch(() => {});
+        setAddressGroupKey((k) => k + 1);
+      }
+    });
   }, [isAuthenticated]);
+
+  const handleSelectSavedAddress = (addr: CustomerAddress) => {
+    const full = [addr.diaChiChiTiet, addr.phuongXa, addr.quanHuyen, addr.tinhThanh]
+      .filter(Boolean)
+      .join(', ');
+    setInitialProfileAddress({
+      tinhThanh: addr.tinhThanh,
+      quanHuyen: addr.quanHuyen,
+      phuongXa: addr.phuongXa,
+      diaChiChiTiet: addr.diaChiChiTiet,
+      fullAddress: full,
+    });
+    setAddressGroupKey((k) => k + 1);
+    setAddressModal(false);
+  };
 
   // Load available vouchers for the current cart total
   useEffect(() => {
@@ -260,11 +303,24 @@ export default function CheckoutScreen() {
 
           {/* Delivery Info */}
           <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <View style={styles.sectionHeader}>
-              <Ionicons name="location-outline" size={20} color={Brand.primary} />
-              <Text style={[styles.sectionTitle, { color: theme.text }]}>
-                {t('order.deliveryInfo')}
-              </Text>
+            <View style={[styles.sectionHeader, { justifyContent: 'space-between' }]}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: Spacing.two }}>
+                <Ionicons name="location-outline" size={20} color={Brand.primary} />
+                <Text style={[styles.sectionTitle, { color: theme.text }]}>
+                  {t('order.deliveryInfo')}
+                </Text>
+              </View>
+              {savedAddresses.length > 0 && (
+                <Pressable
+                  style={styles.savedAddrBtn}
+                  onPress={() => setAddressModal(true)}
+                >
+                  <Ionicons name="bookmarks-outline" size={14} color={Brand.primary} />
+                  <Text style={[styles.savedAddrBtnText, { color: Brand.primary }]}>
+                    {t('order.chooseFromAddressBook')}
+                  </Text>
+                </Pressable>
+              )}
             </View>
 
             <FormField
@@ -285,6 +341,7 @@ export default function CheckoutScreen() {
             />
 
             <AddressInputGroup
+              key={addressGroupKey}
               initialTinhThanh={initialProfileAddress.tinhThanh}
               initialQuanHuyen={initialProfileAddress.quanHuyen}
               initialPhuongXa={initialProfileAddress.phuongXa}
@@ -521,6 +578,64 @@ export default function CheckoutScreen() {
           </Pressable>
         </Pressable>
       </Modal>
+
+      {/* Saved Address Picker Modal */}
+      <Modal
+        visible={addressModal}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setAddressModal(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setAddressModal(false)}>
+          <Pressable
+            style={[styles.modalSheet, { backgroundColor: theme.surfaceElevated, paddingBottom: insets.bottom + Spacing.three }]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{t('address.savedModalTitle')}</Text>
+              <Pressable onPress={() => setAddressModal(false)} hitSlop={12}>
+                <Ionicons name="close" size={22} color={theme.textSecondary} />
+              </Pressable>
+            </View>
+
+            <FlatList
+              data={savedAddresses}
+              keyExtractor={(item) => item.id}
+              style={{ maxHeight: 360 }}
+              renderItem={({ item }) => {
+                const full = [item.diaChiChiTiet, item.phuongXa, item.quanHuyen, item.tinhThanh]
+                  .filter(Boolean)
+                  .join(', ');
+                return (
+                  <Pressable
+                    style={[styles.voucherItem, { borderColor: item.laMacDinh ? Brand.primary : theme.border }]}
+                    onPress={() => handleSelectSavedAddress(item)}
+                  >
+                    <Ionicons
+                      name={item.laMacDinh ? 'location' : 'location-outline'}
+                      size={20}
+                      color={item.laMacDinh ? Brand.primary : theme.textSecondary}
+                    />
+                    <View style={{ flex: 1 }}>
+                      <Text style={[styles.voucherItemText, { color: theme.text }]}>{full}</Text>
+                      {item.laMacDinh && (
+                        <Text style={[styles.voucherItemCond, { color: Brand.primary }]}>
+                          {t('address.defaultBadge')}
+                        </Text>
+                      )}
+                    </View>
+                  </Pressable>
+                );
+              }}
+              ListEmptyComponent={
+                <Text style={[styles.voucherEmpty, { color: theme.textSecondary }]}>
+                  {t('address.emptySaved')}
+                </Text>
+              }
+            />
+          </Pressable>
+        </Pressable>
+      </Modal>
     </View>
   );
 }
@@ -555,6 +670,19 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: FontSizes.base,
     fontWeight: FontWeights.bold,
+  },
+  savedAddrBtn: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: Spacing.two,
+    paddingVertical: 4,
+    borderRadius: BorderRadius.sm,
+    backgroundColor: Brand.primary + '14',
+  },
+  savedAddrBtnText: {
+    fontSize: FontSizes.xs,
+    fontWeight: FontWeights.semibold,
   },
   voucherRow: {
     flexDirection: 'row',

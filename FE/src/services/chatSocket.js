@@ -32,8 +32,15 @@ class ChatSocketService {
     getWsUrl() {
         const envWs = import.meta.env.VITE_WS_URL;
         if (envWs) {
-            let cleanUrl = envWs.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
-            return cleanUrl;
+            return envWs.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
+        }
+        const envApi = import.meta.env.VITE_API_URL;
+        if (envApi && /^https?:\/\//i.test(envApi)) {
+            try {
+                return `${new URL(envApi).origin}/ws-chat`;
+            } catch {
+                // ignore malformed VITE_API_URL
+            }
         }
         if (typeof window !== 'undefined' && window.location) {
             const proto = window.location.protocol;

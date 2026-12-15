@@ -103,8 +103,13 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
             variantId = null;
         }
 
-        if ("DOI_SIZE".equals(loaiYeuCau) && variantId != null && sizeMongMuon == null) {
-            throw new BusinessException("Vui lòng chọn kích thước mong muốn khi yêu cầu đổi size.");
+        if ("DOI_SIZE".equals(loaiYeuCau)) {
+            if (variantId == null) {
+                throw new BusinessException("Vui lòng chọn sản phẩm cụ thể khi yêu cầu đổi size.");
+            }
+            if (sizeMongMuon == null) {
+                throw new BusinessException("Vui lòng chọn kích thước mong muốn khi yêu cầu đổi size.");
+            }
         }
 
         Set<HoaDonChiTiet> orderItems = hd.getListsHoaDonChiTiet();
@@ -128,6 +133,28 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
             ctsp = matchingItems.get(0).getChiTietSanPham();
             if (ctsp == null) {
                 ctsp = chiTietSanPhamRepository.findById(targetVariantId).orElse(null);
+            }
+            if ("DOI_SIZE".equals(loaiYeuCau) && ctsp != null) {
+                if (ctsp.getKichThuoc() != null && ctsp.getKichThuoc().getTen() != null
+                        && sizeMongMuon.equalsIgnoreCase(ctsp.getKichThuoc().getTen().trim())) {
+                    throw new BusinessException("Kích thước mong muốn phải khác kích thước hiện tại của sản phẩm.");
+                }
+                if (ctsp.getSanPham() != null && ctsp.getSanPham().getId() != null) {
+                    List<ChiTietSanPham> productVariants = chiTietSanPhamRepository.findAllBySanPhamId(ctsp.getSanPham().getId());
+                    if (productVariants != null && !productVariants.isEmpty()) {
+                        String originalColorId = ctsp.getMauSac() != null ? ctsp.getMauSac().getId() : null;
+                        String desired = sizeMongMuon;
+                        boolean hasMatchingSize = productVariants.stream()
+                                .filter(v -> !Boolean.TRUE.equals(v.getXoaMem()))
+                                .filter(v -> v.getKichThuoc() != null && v.getKichThuoc().getTen() != null
+                                        && desired.equalsIgnoreCase(v.getKichThuoc().getTen().trim()))
+                                .anyMatch(v -> originalColorId == null
+                                        || (v.getMauSac() != null && originalColorId.equals(v.getMauSac().getId())));
+                        if (!hasMatchingSize) {
+                            throw new BusinessException("Kích thước mong muốn (" + desired + ") không khả dụng cho sản phẩm này.");
+                        }
+                    }
+                }
             }
         } else if (orderItems != null && !orderItems.isEmpty()) {
             purchasedQtyForScope = orderItems.stream()

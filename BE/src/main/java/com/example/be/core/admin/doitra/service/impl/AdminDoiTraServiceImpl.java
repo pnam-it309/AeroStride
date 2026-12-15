@@ -147,16 +147,19 @@ public class AdminDoiTraServiceImpl implements AdminDoiTraService {
     ) {
         ChiTietSanPham original = req.getChiTietSanPham();
         String desiredSize = req.getSizeMongMuon() != null ? req.getSizeMongMuon().trim() : null;
-        if (original == null || desiredSize == null || desiredSize.isEmpty() || original.getSanPham() == null) {
-            return;
+        if (original == null) {
+            throw new BusinessException("Yêu cầu đổi size bắt buộc phải gắn với biến thể sản phẩm cụ thể.");
+        }
+        if (desiredSize == null || desiredSize.isEmpty()) {
+            throw new BusinessException("Yêu cầu đổi size thiếu kích thước mong muốn.");
+        }
+        if (original.getSanPham() == null || original.getSanPham().getId() == null) {
+            throw new BusinessException("Không xác định được sản phẩm gốc để đổi size.");
         }
         String productId = original.getSanPham().getId();
-        if (productId == null) {
-            return;
-        }
         List<ChiTietSanPham> variants = chiTietSanPhamRepository.findAllBySanPhamId(productId);
         if (variants == null || variants.isEmpty()) {
-            return;
+            throw new BusinessException("Không tìm thấy biến thể cùng màu với size mong muốn (" + desiredSize + ") để đổi.");
         }
 
         String originalColorId = original.getMauSac() != null ? original.getMauSac().getId() : null;

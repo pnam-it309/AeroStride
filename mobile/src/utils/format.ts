@@ -2,7 +2,8 @@
  * Formatting utilities for AeroStride Mobile
  */
 
-import { ORDER_STATUS_COLORS, ORDER_STATUS_LABELS } from '@/constants/appConstants';
+import { getOrderStatusLabel, ORDER_STATUS_COLORS } from '@/constants/appConstants';
+import { getActiveLocale, translate, type Locale } from '@/i18n';
 
 /**
  * Format number as Vietnamese currency (VND)
@@ -32,8 +33,9 @@ export function formatCurrency(
 export function formatPriceRange(
   min: number | string | undefined | null,
   max: number | string | undefined | null,
+  locale: Locale = getActiveLocale(),
 ): string {
-  if (min == null && max == null) return "Liên hệ";
+  if (min == null && max == null) return translate(locale, 'format.contactPrice');
   const minValue = min == null ? null : toNumber(min, Number.NaN);
   const maxValue = max == null ? null : toNumber(max, Number.NaN);
   if (minValue === maxValue || maxValue == null)
@@ -43,13 +45,16 @@ export function formatPriceRange(
 }
 
 /**
- * Format timestamp (epoch ms) to Vietnamese date string
+ * Format timestamp (epoch ms) to localized date string
  * @example formatDate(1717680000000) => "06/06/2024"
  */
-export function formatDate(timestamp: number | undefined | null): string {
+export function formatDate(
+  timestamp: number | undefined | null,
+  locale: Locale = getActiveLocale(),
+): string {
   if (!timestamp) return "";
   const date = new Date(timestamp);
-  return date.toLocaleDateString("vi-VN", {
+  return date.toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN', {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -60,10 +65,13 @@ export function formatDate(timestamp: number | undefined | null): string {
  * Format timestamp to full date time
  * @example formatDateTime(1717680000000) => "06/06/2024 14:00"
  */
-export function formatDateTime(timestamp: number | undefined | null): string {
+export function formatDateTime(
+  timestamp: number | undefined | null,
+  locale: Locale = getActiveLocale(),
+): string {
   if (!timestamp) return "";
   const date = new Date(timestamp);
-  return date.toLocaleDateString("vi-VN", {
+  return date.toLocaleDateString(locale === 'en' ? 'en-US' : 'vi-VN', {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
@@ -83,8 +91,11 @@ export function truncateText(text: string, maxLength: number): string {
 /**
  * Map order status to display text (matches BE CustomerOrderResponse)
  */
-export function mapOrderStatus(status: string): string {
-  return ORDER_STATUS_LABELS[status] || status;
+export function mapOrderStatus(
+  status: string,
+  locale: Locale = getActiveLocale(),
+): string {
+  return getOrderStatusLabel(status, locale);
 }
 
 /**
@@ -94,19 +105,29 @@ export function getOrderStatusColor(status: string): string {
   return ORDER_STATUS_COLORS[status] || "#6B7280";
 }
 
-export function formatVoucherValue(voucher: {
-  loaiPhieu?: string | null;
-  phanTramGiamGia?: number | string | null;
-  soTienGiam?: number | string | null;
-  giamToiDa?: number | string | null;
-}): string {
+export function formatVoucherValue(
+  voucher: {
+    loaiPhieu?: string | null;
+    phanTramGiamGia?: number | string | null;
+    soTienGiam?: number | string | null;
+    giamToiDa?: number | string | null;
+  },
+  locale: Locale = getActiveLocale(),
+): string {
   if (voucher.loaiPhieu === "PHAN_TRAM" && voucher.phanTramGiamGia) {
     const cap = toNumber(voucher.giamToiDa, 0);
     return cap > 0
-      ? `Giảm ${voucher.phanTramGiamGia}% tối đa ${formatCurrency(cap)}`
-      : `Giảm ${voucher.phanTramGiamGia}%`;
+      ? translate(locale, 'format.discountPercentMax', {
+          percent: voucher.phanTramGiamGia,
+          max: formatCurrency(cap),
+        })
+      : translate(locale, 'format.discountPercent', {
+          percent: voucher.phanTramGiamGia,
+        });
   }
-  return `Giảm ${formatCurrency(voucher.soTienGiam)}`;
+  return translate(locale, 'format.discountAmount', {
+    amount: formatCurrency(voucher.soTienGiam),
+  });
 }
 
 export function calculateVoucherDiscount(

@@ -11,7 +11,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { openAuthSessionAsync } from 'expo-web-browser';
 import { createURL } from 'expo-linking';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
-import { ORDER_STATUS } from '@/constants/appConstants';
+import { getOrderStatusLabel, ORDER_STATUS } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useLanguage } from '@/context/LanguageContext';
@@ -33,7 +33,7 @@ export default function OrderDetailScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showToast, confirm } = useFeedback();
-  const { t } = useLanguage();
+  const { t, locale } = useLanguage();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
@@ -110,11 +110,11 @@ export default function OrderDetailScreen() {
       }
     } catch (err: any) {
       console.warn('Failed to load order:', err);
-      showToast({ type: 'error', title: 'Lỗi', message: getApiErrorMessage(err, 'Không thể tải đơn hàng') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('order.orderLoadError')) });
     } finally {
       setLoading(false);
     }
-  }, [id, showToast]);
+  }, [id, showToast, t]);
 
   useEffect(() => {
     loadOrder();
@@ -131,10 +131,10 @@ export default function OrderDetailScreen() {
   const handleCancel = async () => {
     if (!order) return;
     const confirmed = await confirm({
-      title: 'Hủy đơn hàng',
-      message: 'Bạn có chắc muốn hủy đơn hàng này?',
-      confirmText: 'Hủy đơn',
-      cancelText: 'Không',
+      title: t('order.cancelConfirmTitle'),
+      message: t('order.cancelConfirmMessage'),
+      confirmText: t('order.cancelConfirmYes'),
+      cancelText: t('order.cancelConfirmNo'),
       destructive: true,
     });
     if (!confirmed) return;
@@ -144,12 +144,19 @@ export default function OrderDetailScreen() {
       await orderService.cancelOrder(order.id);
       setOrder((prev) =>
         prev
-          ? { ...prev, trangThai: 'DA_HUY', trangThaiDisplay: 'Đã hủy', choPhepHuy: false, choPhepSuaThongTin: false }
+          ? {
+              ...prev,
+              trangThai: 'DA_HUY',
+              trangThaiDisplay: getOrderStatusLabel('DA_HUY', locale),
+              choPhepHuy: false,
+              choPhepSuaThongTin: false,
+              choPhepThanhToanLai: false,
+            }
           : null
       );
-      showToast({ type: 'success', title: 'Thành công', message: 'Đơn hàng đã được hủy' });
+      showToast({ type: 'success', title: t('common.successTitle'), message: t('order.cancelSuccess') });
     } catch (err: any) {
-      showToast({ type: 'error', title: 'Lỗi', message: getApiErrorMessage(err, 'Không thể hủy đơn hàng') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('order.cancelFailed')) });
     } finally {
       setCancelling(false);
     }
@@ -231,27 +238,27 @@ export default function OrderDetailScreen() {
   const handleSaveShipping = async () => {
     if (!order) return;
     if (!editTenNguoiNhan.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập tên người nhận' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errRecipient') });
       return;
     }
     if (!editSoDienThoai.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập số điện thoại' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errPhone') });
       return;
     }
     if (!editAddressData.tinhThanh) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng chọn Tỉnh / Thành phố' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errProvince') });
       return;
     }
     if (!editAddressData.quanHuyen) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng chọn Quận / Huyện' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errDistrict') });
       return;
     }
     if (!editAddressData.phuongXa) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng chọn Phường / Xã' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errWard') });
       return;
     }
     if (!editAddressData.diaChiChiTiet.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập địa chỉ chi tiết (số nhà, tên đường...)' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.errStreet') });
       return;
     }
 
@@ -265,9 +272,9 @@ export default function OrderDetailScreen() {
       });
       setOrder(updated);
       setEditShippingModalVisible(false);
-      showToast({ type: 'success', title: 'Thành công', message: 'Đã cập nhật thông tin giao nhận thành công (1/1 lần)' });
+      showToast({ type: 'success', title: t('common.successTitle'), message: t('order.editShippingSuccess') });
     } catch (err: any) {
-      showToast({ type: 'error', title: 'Lỗi', message: getApiErrorMessage(err, 'Không thể cập nhật thông tin giao nhận') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('order.editShippingFailed')) });
     } finally {
       setSavingShipping(false);
     }
@@ -283,7 +290,7 @@ export default function OrderDetailScreen() {
   const handleSubmitReview = async () => {
     if (!selectedReviewItem || !customerId || !order) return;
     if (!comment.trim()) {
-      showToast({ type: 'warning', title: 'Thông báo', message: 'Vui lòng nhập nội dung đánh giá của bạn' });
+      showToast({ type: 'warning', title: t('common.warningTitle'), message: t('order.reviewEmptyErr') });
       return;
     }
 
@@ -301,9 +308,9 @@ export default function OrderDetailScreen() {
         ...prev,
         [selectedReviewItem.idSanPham]: false,
       }));
-      showToast({ type: 'success', title: 'Cảm ơn bạn', message: 'Đánh giá của bạn đã được gửi thành công!' });
+      showToast({ type: 'success', title: t('order.reviewThanksTitle'), message: t('order.reviewSubmittedMsg') });
     } catch (err: any) {
-      showToast({ type: 'error', title: 'Lỗi', message: getApiErrorMessage(err, 'Không thể gửi đánh giá') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('order.reviewSubmitFailed')) });
     } finally {
       setSubmittingReview(false);
     }
@@ -318,6 +325,27 @@ export default function OrderDetailScreen() {
   }
 
   if (!order) return null;
+
+  const isCashPaymentMethod = (method?: string | null) => {
+    const upper = String(method || '').toUpperCase().trim();
+    return upper.includes('COD') || upper.includes('TIEN_MAT') || upper.includes('TIỀN MẶT');
+  };
+
+  const formatPaymentMethodLabel = (method?: string | null) => {
+    if (!method) return t('order.onlineLabel');
+    if (isCashPaymentMethod(method)) return t('order.codShortLabel');
+    const upper = String(method).toUpperCase().trim();
+    if (upper === 'VNPAY') return t('order.paymentVnpay');
+    if (upper === 'ONLINE' || upper === 'TRỰC TUYẾN' || upper === 'TRUC_TUYEN') return t('order.onlineLabel');
+    return method;
+  };
+
+  const formatDoiTraStatus = (status?: string | null) => {
+    if (status === 'CHO_DUYET') return t('order.doiTraPending');
+    if (status === 'DA_DUYET') return t('order.doiTraApproved');
+    if (status === 'TU_CHOI') return t('order.doiTraRejected');
+    return status || '';
+  };
 
   const canCancel = !!order.choPhepHuy;
   const statusColor = getOrderStatusColor(order.trangThai);
@@ -344,7 +372,7 @@ export default function OrderDetailScreen() {
               </Text>
             </View>
             <StatusBadge
-              label={order.trangThaiDisplay || order.trangThai}
+              label={locale === 'en' ? getOrderStatusLabel(order.trangThai, 'en') : (order.trangThaiDisplay || getOrderStatusLabel(order.trangThai, 'vi'))}
               color={statusColor}
             />
           </View>
@@ -355,17 +383,17 @@ export default function OrderDetailScreen() {
               <Ionicons name="cash-outline" size={20} color={Brand.success} />
               <View style={{ flex: 1 }}>
                 <Text style={styles.refundBannerTitle}>
-                  Khoản tiền hoàn thừa: {formatCurrency(order.tienHoanTraTruoc)}
+                  {t('order.refundSurplusTitle', { amount: formatCurrency(order.tienHoanTraTruoc) })}
                 </Text>
                 <Text style={styles.refundBannerDesc}>
-                  Cửa hàng sẽ liên hệ hoàn tiền chênh lệch này cho bạn.
+                  {t('order.refundSurplusDesc')}
                 </Text>
               </View>
             </View>
           )}
 
           {/* Repay VNPay banner button */}
-          {order.choPhepThanhToanLai && (
+          {!order.laTienMat && !isCashPaymentMethod(order.phuongThucThanhToan) && order.choPhepThanhToanLai && (
             <Pressable
               style={[styles.repayButton, { opacity: payingVnPay ? 0.7 : 1 }]}
               onPress={handleRepayVnPay}
@@ -407,7 +435,7 @@ export default function OrderDetailScreen() {
                     {dt.loaiYeuCau === 'DOI_SIZE' ? t('order.exchangeSizeType') : t('order.returnRefundType')} (x{dt.soLuong})
                   </Text>
                   <Text style={{ color: Brand.primary, fontWeight: FontWeights.bold, fontSize: FontSizes.xs }}>
-                    {dt.trangThaiXuLy}
+                    {formatDoiTraStatus(dt.trangThaiXuLy)}
                   </Text>
                 </View>
                 {dt.tenSanPham ? (
@@ -431,7 +459,7 @@ export default function OrderDetailScreen() {
         <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <View style={styles.sectionHeaderRow}>
             <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
-              Thông tin nhận hàng
+              {t('order.shippingSection')}
             </Text>
             {order.choPhepSuaThongTin ? (
               <Pressable
@@ -439,12 +467,12 @@ export default function OrderDetailScreen() {
                 onPress={handleOpenEditShippingModal}
               >
                 <Ionicons name="pencil" size={14} color={Brand.primary} />
-                <Text style={[styles.editShippingText, { color: Brand.primary }]}>Sửa</Text>
+                <Text style={[styles.editShippingText, { color: Brand.primary }]}>{t('order.editBtn')}</Text>
               </Pressable>
             ) : order.daSuaThongTin ? (
               <View style={[styles.editedChip, { backgroundColor: theme.backgroundElement }]}>
                 <Text style={[styles.editedChipText, { color: theme.textTertiary }]}>
-                  Đã sửa (1/1 lần)
+                  {t('order.editedOnce')}
                 </Text>
               </View>
             ) : null}
@@ -479,7 +507,7 @@ export default function OrderDetailScreen() {
         {/* Product Items */}
         <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.sectionTitle, { color: theme.text }]}>
-            Sản phẩm ({order.items?.length || 0})
+            {t('order.productsSection', { count: order.items?.length || 0 })}
           </Text>
           {order.items?.map((item) => (
             <View key={item.id} style={[styles.itemRow, { borderTopColor: theme.borderLight }]}>
@@ -518,12 +546,12 @@ export default function OrderDetailScreen() {
                         style={[styles.reviewBtn, { backgroundColor: Brand.primary }]}
                         onPress={() => handleOpenReviewModal(item)}
                       >
-                        <Text style={styles.reviewBtnText}>Viết đánh giá</Text>
+                        <Text style={styles.reviewBtnText}>{t('order.writeReviewBtn')}</Text>
                       </Pressable>
                     ) : (
                       eligibilityMap[item.idSanPham] === false && (
                         <Text style={[styles.reviewedText, { color: theme.textTertiary }]}>
-                          Đã đánh giá
+                          {t('order.reviewedLabel')}
                         </Text>
                       )
                     )}
@@ -536,16 +564,16 @@ export default function OrderDetailScreen() {
 
         {/* Price Summary */}
         <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Thanh toán</Text>
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('order.paymentTitle')}</Text>
           <View style={styles.priceRow}>
-            <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Tạm tính</Text>
+            <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>{t('cart.subtotal')}</Text>
             <Text style={[styles.priceValue, { color: theme.text }]}>
               {formatCurrency(order.tongTien)}
             </Text>
           </View>
           {order.phiVanChuyen > 0 && (
             <View style={styles.priceRow}>
-              <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Phí vận chuyển</Text>
+              <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>{t('cart.shippingFee')}</Text>
               <Text style={[styles.priceValue, { color: theme.text }]}>
                 {formatCurrency(order.phiVanChuyen)}
               </Text>
@@ -553,7 +581,7 @@ export default function OrderDetailScreen() {
           )}
           {order.tienGiam > 0 && (
             <View style={styles.priceRow}>
-              <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Giảm giá</Text>
+              <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>{t('cart.discount')}</Text>
               <Text style={[styles.priceValue, { color: Brand.success }]}>
                 -{formatCurrency(order.tienGiam)}
               </Text>
@@ -561,20 +589,20 @@ export default function OrderDetailScreen() {
           )}
           {order.maVoucher && (
             <View style={styles.priceRow}>
-              <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Voucher</Text>
+              <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>{t('order.voucherCode')}</Text>
               <Text style={[styles.priceValue, { color: Brand.accent }]}>{order.maVoucher}</Text>
             </View>
           )}
           <View style={[styles.totalRow, { borderTopColor: theme.border }]}>
-            <Text style={[styles.totalLabel, { color: theme.text }]}>Tổng cộng</Text>
+            <Text style={[styles.totalLabel, { color: theme.text }]}>{t('cart.total')}</Text>
             <Text style={[styles.totalValue, { color: Brand.primary }]}>
               {formatCurrency(order.tongTienSauGiam ?? order.tongTien)}
             </Text>
           </View>
           <View style={styles.priceRow}>
-            <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>Phương thức</Text>
+            <Text style={[styles.priceLabel, { color: theme.textSecondary }]}>{t('order.paymentMethodTitle')}</Text>
             <Text style={[styles.priceValue, { color: theme.text }]}>
-              {order.phuongThucThanhToan === 'COD' ? 'Tiền mặt khi nhận' : order.phuongThucThanhToan}
+              {formatPaymentMethodLabel(order.phuongThucThanhToan)}
             </Text>
           </View>
         </View>
@@ -598,7 +626,7 @@ export default function OrderDetailScreen() {
             disabled={cancelling}
           >
             <Text style={styles.cancelText}>
-              {cancelling ? 'Đang xử lý...' : 'Hủy đơn hàng'}
+              {cancelling ? t('common.processing') : t('order.cancelOrder')}
             </Text>
           </Pressable>
         </View>
@@ -623,7 +651,7 @@ export default function OrderDetailScreen() {
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Đánh giá sản phẩm</Text>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{t('order.reviewTitle')}</Text>
               <Pressable onPress={() => setReviewModalVisible(false)} hitSlop={12}>
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
               </Pressable>
@@ -650,7 +678,7 @@ export default function OrderDetailScreen() {
             )}
 
             <View style={styles.ratingSection}>
-              <Text style={[styles.ratingLabel, { color: theme.text }]}>Chất lượng sản phẩm</Text>
+              <Text style={[styles.ratingLabel, { color: theme.text }]}>{t('order.reviewQualityLabel')}</Text>
               <View style={styles.ratingStars}>
                 {Array.from({ length: 5 }).map((_, i) => {
                   const starVal = i + 1;
@@ -678,7 +706,7 @@ export default function OrderDetailScreen() {
                   backgroundColor: theme.background,
                 },
               ]}
-              placeholder="Hãy chia sẻ cảm nhận của bạn về sản phẩm này nhé (chất liệu, form dáng, màu sắc...)"
+              placeholder={t('order.reviewPlaceholder')}
               placeholderTextColor={theme.textTertiary}
               multiline
               numberOfLines={4}
@@ -698,7 +726,7 @@ export default function OrderDetailScreen() {
               disabled={submittingReview}
             >
               <Text style={styles.submitText}>
-                {submittingReview ? 'Đang gửi...' : 'Gửi đánh giá'}
+                {submittingReview ? t('order.submittingBtn') : t('order.submitReviewBtn')}
               </Text>
             </Pressable>
           </Pressable>
@@ -724,21 +752,21 @@ export default function OrderDetailScreen() {
             onPress={(e) => e.stopPropagation()}
           >
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Sửa thông tin nhận hàng</Text>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{t('order.editShippingTitle')}</Text>
               <Pressable onPress={() => setEditShippingModalVisible(false)} hitSlop={12}>
                 <Ionicons name="close" size={22} color={theme.textSecondary} />
               </Pressable>
             </View>
 
             <Text style={[styles.editWarningText, { color: Brand.warning }]}>
-              Lưu ý: Bạn chỉ được phép đổi thông tin nhận hàng tối đa 1 lần duy nhất khi đơn đang chờ xác nhận.
+              {t('order.editShippingNotice')}
             </Text>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Tên người nhận</Text>
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.recipientName')}</Text>
               <TextInput
                 style={[styles.inputField, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
-                placeholder="Nhập họ và tên"
+                placeholder={t('order.enterFullName')}
                 placeholderTextColor={theme.textTertiary}
                 value={editTenNguoiNhan}
                 onChangeText={setEditTenNguoiNhan}
@@ -746,10 +774,10 @@ export default function OrderDetailScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Số điện thoại</Text>
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.phoneLabel')}</Text>
               <TextInput
                 style={[styles.inputField, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
-                placeholder="Nhập số điện thoại"
+                placeholder="0901234567"
                 placeholderTextColor={theme.textTertiary}
                 keyboardType="phone-pad"
                 value={editSoDienThoai}
@@ -765,10 +793,10 @@ export default function OrderDetailScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>Ghi chú</Text>
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.noteLabel')}</Text>
               <TextInput
                 style={[styles.inputField, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
-                placeholder="Ghi chú thêm cho người giao hàng"
+                placeholder={t('order.notePlaceholder')}
                 placeholderTextColor={theme.textTertiary}
                 value={editGhiChu}
                 onChangeText={setEditGhiChu}

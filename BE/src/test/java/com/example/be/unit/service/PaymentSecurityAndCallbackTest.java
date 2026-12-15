@@ -7,8 +7,16 @@ import com.example.be.core.payment.PaymentService;
 import com.example.be.core.payment.controller.PaymentController;
 import com.example.be.core.payment.dto.PaymentRequest;
 import com.example.be.core.payment.dto.PaymentResponse;
+import com.example.be.entity.GiaoDichThanhToan;
 import com.example.be.entity.HoaDon;
+import com.example.be.entity.PhuongThucThanhToan;
+import com.example.be.infrastructure.constants.OrderStatus;
+import com.example.be.infrastructure.constants.TrangThai;
 import com.example.be.infrastructure.constants.VaiTro;
+import com.example.be.repository.GiaoDichThanhToanRepository;
+import com.example.be.repository.PhuongThucThanhToanRepository;
+import org.springframework.data.domain.PageImpl;
+import org.springframework.data.domain.Pageable;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
@@ -21,6 +29,7 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import java.lang.reflect.Method;
 import java.math.BigDecimal;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -168,5 +177,63 @@ class PaymentSecurityAndCallbackTest {
         assertNotNull(res.getBody());
         assertEquals("https://vnpay.test/pay?x=1", res.getBody().getData().getPaymentUrl());
         assertEquals("PENDING", res.getBody().getData().getStatus());
+    }
+
+    @Test
+    void getPaymentStatistics_usesAggregateQueryAndExcludesUncollectedCodAtXacNhan() {
+        GiaoDichThanhToanRepository repo = mock(GiaoDichThanhToanRepository.class);
+        PhuongThucThanhToanRepository ptRepo = mock(PhuongThucThanhToanRepository.class);
+        PaymentController controller = new PaymentController(
+                paymentService, paymentOrderFinalizer, null, repo, ptRepo);
+
+        // 1. Aggregate query fast path avoids loading full table
+        List<Object[]> aggRows = java.util.Collections.singletonList(new Object[]{
+                new BigDecimal("900000"), new BigDecimal("500000"), 2L, 1L, new BigDecimal("100000")
+        });
+        when(repo.aggregatePaymentStatistics(anyLong())).thenReturn(aggRows);
+
+        Map<String, Object> aggStats = controller.getPaymentStatistics().getBody().getData();
+        assertEquals(new BigDecimal("900000"), aggStats.get("totalRevenue"));
+        assertEquals(2L, aggStats.get("successfulPayments"));
+        verify(repo, never()).findAllByOrderByNgayTaoDesc();
+
+        // 2. Paginated fallback & resolveTransactionStatus: COD at XAC_NHAN is pending, not success
+        when(repo.aggregatePaymentStatistics(anyLong())).thenReturn(List.of());
+        PhuongThucThanhToan codPt = new PhuongThucThanhToan();
+        codPt.setTen("COD");
+
+        HoaDon codConfirmed = HoaDon.builder().maHoaDon("HD-COD-1").trangThai(OrderStatus.XAC_NHAN).build();
+        GiaoDichThanhToan codPendingTx = GiaoDichThanhToan.builder()
+                .hoaDon(codConfirmed)
+                .phuongThucThanhToan(codPt)
+                .loaiGiaoDich("COD")
+                .soTien(new BigDecimal("400000"))
+                .build();
+        codPendingTx.setTrangThai(TrangThai.DANG_HOAT_DONG);
+        codPendingTx.setNgayTao(System.currentTimeMillis());
+
+        HoaDon codCompleted = HoaDon.builder().maHoaDon("HD-COD-2").trangThai(OrderStatus.HOAN_THANH).build();
+        GiaoDichThanhToan codDoneTx = GiaoDichThanhToan.builder()
+                .hoaDon(codCompleted)
+                .phuongThucThanhToan(codPt)
+                .loaiGiaoDich("COD")
+                .soTien(new BigDecimal("600000"))
+                .build();
+        codDoneTx.setTrangThai(TrangThai.DANG_HOAT_DONG);
+        codDoneTx.setNgayTao(System.currentTimeMillis());
+
+        when(repo.searchTransactions(isNull(), any(Pageable.class)))
+                .thenReturn(new PageImpl<>(List.of(codPendingTx, codDoneTx)));
+
+        Map<String, Object> fallbackStats = controller.getPaymentStatistics().getBody().getData();
+        assertEquals(1L, fallbackStats.get("successfulPayments"));
+        assertEquals(new BigDecimal("600000"), fallbackStats.get("totalRevenue"));
+        verify(repo, never()).findAllByOrderByNgayTaoDesc();
+
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> txDtos = (List<Map<String, Object>>) controller.getTransactions(0, 10, null)
+                .getBody().getData().get("content");
+        assertEquals("pending", txDtos.get(0).get("status"));
+        assertEquals("success", txDtos.get(1).get("status"));
     }
 }

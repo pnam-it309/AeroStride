@@ -78,13 +78,13 @@ export const router = createRouter({
             path: `${PATH.ORDER_DETAIL}/:id`,
             name: 'OrderDetail',
             component: () => import('@/views/pages/orders/OrderDetailPage.vue'),
-            meta: { seoTitle: 'Chi Tiết Đơn Hàng' }
+            meta: { requiresCustomerAuth: true, allowGuestOrderTracking: true, seoTitle: 'Chi Tiết Đơn Hàng' }
         },
         {
             path: PATH.FAVORITES,
             name: 'FavoritesPage',
             component: () => import('@/views/pages/customer/FavoritesPage.vue'),
-            meta: { seoTitle: 'Danh Sách Yêu Thích' }
+            meta: { requiresCustomerAuth: true, seoTitle: 'Danh Sách Yêu Thích' }
         },
         {
             path: PATH.SO_SANH,
@@ -229,15 +229,7 @@ router.beforeEach((to, from, next) => {
         document.title = `${to.meta.seoTitle} | AeroStride`;
     }
 
-    if (to.meta.requiresCustomerAuth) {
-        if (!dichVuXacThuc.daDangNhap()) {
-            next(PATH.LOGIN);
-        } else {
-            next();
-        }
-    } else {
-        next();
-    }
+    requireAuth(to, from, next);
 });
 
 router.afterEach(() => {

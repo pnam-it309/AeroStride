@@ -18,7 +18,19 @@ class WebSocketService {
 
         this.connecting = true;
 
-        let rawUrl = import.meta.env.VITE_WS_URL || '/ws';
+        let rawUrl = import.meta.env.VITE_WS_URL;
+        if (!rawUrl) {
+            const envApi = import.meta.env.VITE_API_URL;
+            if (envApi && /^https?:\/\//i.test(envApi)) {
+                try {
+                    rawUrl = `${new URL(envApi).origin}/ws`;
+                } catch {
+                    rawUrl = '/ws';
+                }
+            } else {
+                rawUrl = '/ws';
+            }
+        }
         let httpUrl = rawUrl.replace(/^wss:/i, 'https:').replace(/^ws:/i, 'http:');
         if (!httpUrl.startsWith('http') && !httpUrl.startsWith('/')) {
             httpUrl = '/ws';

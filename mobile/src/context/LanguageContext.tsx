@@ -3,6 +3,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import {
   DEFAULT_LOCALE,
   isSupportedLocale,
+  setActiveLocale,
   translate,
   type Locale,
   type TranslationKey,
@@ -27,6 +28,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     AsyncStorage.getItem(LANGUAGE_STORAGE_KEY)
       .then((stored) => {
         if (mounted && isSupportedLocale(stored)) {
+          setActiveLocale(stored);
           setLocaleState(stored);
         }
       })
@@ -39,6 +41,7 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const setLocale = useCallback(async (next: Locale) => {
+    setActiveLocale(next);
     setLocaleState(next);
     try {
       await AsyncStorage.setItem(LANGUAGE_STORAGE_KEY, next);
