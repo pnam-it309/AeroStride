@@ -1,20 +1,69 @@
 <script setup>
 import { ref, onMounted } from 'vue';
 import { dichVuFile } from '@/services/core/dichVuFile';
+import { useToastStore } from '@/stores/toastStore';
+import { useI18n } from '@/i18n';
 import AdminBreadcrumbs from '@/components/common/AdminBreadcrumbs.vue';
+import AdminConfirm from '@/components/common/AdminConfirm.vue';
+
+const ALLOWED_IMAGE_TYPES = ['image/png', 'image/jpeg', 'image/webp', 'image/gif'];
+const ALLOWED_IMAGE_EXTENSIONS = ['png', 'jpg', 'jpeg', 'webp', 'gif'];
+const MAX_FILE_SIZE_BYTES = 10 * 1024 * 1024;
+
+const toastStore = useToastStore();
+const { t } = useI18n();
 
 const loading = ref(false);
+const deleting = ref(false);
 const dragging = ref(false);
 const files = ref([]);
 const selectedFile = ref(null);
 const uploadDialog = ref(false);
 const previewDialog = ref(false);
+const deleteDialog = ref(false);
+const pendingDeleteFile = ref(null);
 
 const pagination = ref({
     page: 1,
     itemsPerPage: 12,
     total: 0
 });
+
+const validateImageFile = (file) => {
+    if (!file) return false;
+    const ext = String(file.name || '').split('.').pop().toLowerCase();
+    const validType = ALLOWED_IMAGE_TYPES.includes(file.type) || ALLOWED_IMAGE_EXTENSIONS.includes(ext);
+    if (!validType) {
+        toastStore.showToast(t('files.invalidType'), 'warning');
+        return false;
+    }
+    if (file.size > MAX_FILE_SIZE_BYTES) {
+        toastStore.showToast(t('files.tooLarge'), 'warning');
+        return false;
+    }
+    return true;
+};
+
+const uploadFileList = async (fileList) => {
+    const validFiles = Array.from(fileList || []).filter(validateImageFile);
+    if (!validFiles.length) return false;
+
+    loading.value = true;
+    try {
+        for (const file of validFiles) {
+            await dichVuFile.taiLenFile(file);
+        }
+        await loadFiles();
+        toastStore.showToast(t('files.uploadSuccess'), 'success');
+        return true;
+    } catch (error) {
+        console.error('Error uploading files:', error);
+        toastStore.showToast(t('files.uploadError'), 'error');
+        return false;
+    } finally {
+        loading.value = false;
+    }
+};
 
 const loadFiles = async () => {
     loading.value = true;
@@ -28,36 +77,42 @@ const loadFiles = async () => {
         pagination.value.total = response.totalElements || response.length;
     } catch (error) {
         console.error('Error loading files:', error);
+        toastStore.showToast(t('files.loadError'), 'error');
     } finally {
         loading.value = false;
     }
 };
 
 const handleFileUpload = async (event) => {
-    const uploadedFiles = event.target.files;
-    if (!uploadedFiles.length) return;
-
-    loading.value = true;
-    try {
-        for (const file of uploadedFiles) {
-            await dichVuFile.taiLenFile(file);
-        }
-        await loadFiles();
+    const uploadedFiles = event?.target?.files;
+    if (!uploadedFiles?.length) return;
+    const ok = await uploadFileList(uploadedFiles);
+    if (ok) {
         uploadDialog.value = false;
-    } catch (error) {
-        console.error('Error uploading files:', error);
-    } finally {
-        loading.value = false;
     }
 };
 
-const deleteFile = async (fileId) => {
+const requestDeleteFile = (file) => {
+    pendingDeleteFile.value = file;
+    deleteDialog.value = true;
+};
+
+const confirmDeleteFile = async () => {
+    if (!pendingDeleteFile.value?.id) return;
+    deleting.value = true;
+    const targetId = pendingDeleteFile.value.id;
     try {
-        await dichVuFile.xoaFile(fileId);
-        files.value = files.value.filter((file) => file.id !== fileId);
+        await dichVuFile.xoaFile(targetId);
+        files.value = files.value.filter((file) => file.id !== targetId);
         pagination.value.total = Math.max(0, pagination.value.total - 1);
+        toastStore.showToast(t('files.deleteSuccess'), 'success');
     } catch (error) {
         console.error('Error deleting file:', error);
+        toastStore.showToast(t('files.deleteError'), 'error');
+    } finally {
+        deleting.value = false;
+        deleteDialog.value = false;
+        pendingDeleteFile.value = null;
     }
 };
 
@@ -65,7 +120,7 @@ const isImageFile = (file) => {
     if (!file) return false;
     if (file.contentType && file.contentType.startsWith('image/')) return true;
     const ext = String(file.fileName || '').split('.').pop().toLowerCase();
-    return ['png', 'jpg', 'jpeg', 'webp', 'gif'].includes(ext);
+    return ALLOWED_IMAGE_EXTENSIONS.includes(ext);
 };
 
 const previewFile = (file) => {
@@ -74,7 +129,7 @@ const previewFile = (file) => {
 };
 
 const formatFileSize = (bytes) => {
-    if (bytes === 0) return '0 Bytes';
+    if (!bytes) return '0 Bytes';
     const k = 1024;
     const sizes = ['Bytes', 'KB', 'MB', 'GB'];
     const i = Math.floor(Math.log(bytes) / Math.log(k));
@@ -95,13 +150,8 @@ const getFileIcon = (fileName) => {
         jpg: 'mdi-file-image',
         jpeg: 'mdi-file-image',
         png: 'mdi-file-image',
-        gif: 'mdi-file-image',
-        mp4: 'mdi-file-video',
-        avi: 'mdi-file-video',
-        mp3: 'mdi-file-music',
-        wav: 'mdi-file-music',
-        zip: 'mdi-file-zip',
-        rar: 'mdi-file-zip'
+        webp: 'mdi-file-image',
+        gif: 'mdi-file-image'
     };
     return iconMap[extension] || 'mdi-file';
 };
@@ -119,34 +169,22 @@ const handleDragLeave = (event) => {
 const handleDrop = async (event) => {
     event.preventDefault();
     dragging.value = false;
-
-    const droppedFiles = event.dataTransfer.files;
-    if (!droppedFiles.length) return;
-
-    loading.value = true;
-    try {
-        for (const file of droppedFiles) {
-            await dichVuFile.taiLenFile(file);
-        }
-        await loadFiles();
-    } catch (error) {
-        console.error('Error uploading files:', error);
-    } finally {
-        loading.value = false;
-    }
+    const droppedFiles = event.dataTransfer?.files;
+    if (!droppedFiles?.length) return;
+    await uploadFileList(droppedFiles);
 };
 
 onMounted(() => {
     void loadFiles();
 });
 </script>
+
 <template>
     <div class="pa-6 font-body">
-        <!-- Breadcrumbs -->
         <AdminBreadcrumbs
             :items="[
-                { title: 'Quản lý hệ thống', disabled: false, href: '#' },
-                { title: 'Quản lý File', disabled: true }
+                { title: t('files.breadcrumbSystem'), disabled: false, href: '#' },
+                { title: t('files.breadcrumbFiles'), disabled: true }
             ]"
         />
 
@@ -155,12 +193,12 @@ onMounted(() => {
         <!-- Header -->
         <div class="header-section mb-6">
             <div>
-                <h1 class="text-h4 font-black text-dark mb-1">Quản lý Tài nguyên</h1>
-                <p class="text-subtitle-1 text-slate-500 font-weight-bold">Lưu trữ và quản lý tệp tin hệ thống</p>
+                <h1 class="text-h4 font-black text-dark mb-1">{{ t('files.title') }}</h1>
+                <p class="text-subtitle-1 text-slate-500 font-weight-bold">{{ t('files.subtitle') }}</p>
             </div>
             <v-btn color="primary" size="large" class="font-weight-bold rounded-lg px-6" @click="uploadDialog = true">
                 <v-icon start size="20">mdi-upload</v-icon>
-                Tải lên tài liệu
+                {{ t('files.uploadBtn') }}
             </v-btn>
         </div>
 
@@ -176,11 +214,11 @@ onMounted(() => {
                 <div class="icon-blob bg-primary-light mx-auto mb-4" style="width: 80px; height: 80px">
                     <v-icon size="40" color="primary">mdi-cloud-upload</v-icon>
                 </div>
-                <h3 class="text-h5 font-black text-dark mb-2">Kéo & Thả tệp tin vào đây</h3>
-                <p class="text-body-1 text-slate-500 font-weight-bold mb-6">Hệ thống tự động phân loại và lưu trữ an toàn</p>
+                <h3 class="text-h5 font-black text-dark mb-2">{{ t('files.dropTitle') }}</h3>
+                <p class="text-body-1 text-slate-500 font-weight-bold mb-6">{{ t('files.dropSubtitle') }}</p>
                 <v-btn color="primary" variant="tonal" class="font-weight-bold px-8" height="44" @click="uploadDialog = true">
                     <v-icon start size="18">mdi-folder-open</v-icon>
-                    Duyệt từ máy tính
+                    {{ t('files.browseBtn') }}
                 </v-btn>
             </v-card-text>
         </v-card>
@@ -188,9 +226,9 @@ onMounted(() => {
         <!-- Files Grid -->
         <v-card class="premium-card">
             <div class="card-title-bar">
-                <span class="font-weight-bold text-dark text-uppercase" style="font-size: 13px; letter-spacing: 0.05em"
-                    >Danh sách tệp tin</span
-                >
+                <span class="font-weight-bold text-dark text-uppercase" style="font-size: 13px; letter-spacing: 0.05em">
+                    {{ t('files.listTitle') }}
+                </span>
                 <v-icon color="slate-400">mdi-file-multiple</v-icon>
             </div>
             <v-card-text class="pa-6">
@@ -203,8 +241,8 @@ onMounted(() => {
                 <v-row v-else-if="files.length === 0">
                     <v-col cols="12" class="text-center py-12">
                         <v-icon size="64" color="slate-200" class="mb-4">mdi-folder-open</v-icon>
-                        <h3 class="text-h5 font-black text-slate-300">Thư mục trống</h3>
-                        <p class="text-body-2 text-slate-400 font-weight-bold">Bắt đầu bằng việc tải lên tệp tin mới</p>
+                        <h3 class="text-h5 font-black text-slate-300">{{ t('files.emptyTitle') }}</h3>
+                        <p class="text-body-2 text-slate-400 font-weight-bold">{{ t('files.emptySubtitle') }}</p>
                     </v-col>
                 </v-row>
 
@@ -239,7 +277,7 @@ onMounted(() => {
                                 >
                                     <v-icon size="18">mdi-download</v-icon>
                                 </v-btn>
-                                <v-btn icon class="action-icon-btn" color="error" @click="deleteFile(file.id)">
+                                <v-btn icon class="action-icon-btn" color="error" @click="requestDeleteFile(file)">
                                     <v-icon size="18">mdi-delete</v-icon>
                                 </v-btn>
                             </div>
@@ -264,10 +302,10 @@ onMounted(() => {
         <!-- Upload Dialog -->
         <v-dialog v-model="uploadDialog" max-width="500" transition="dialog-bottom-transition">
             <v-card class="rounded-xl pa-2">
-                <v-card-title class="font-black text-dark text-h5 pa-6">Tải lên dữ liệu</v-card-title>
+                <v-card-title class="font-black text-dark text-h5 pa-6">{{ t('files.uploadDialogTitle') }}</v-card-title>
                 <v-card-text class="pa-6 pt-0">
                     <v-file-input
-                        label="Chọn tệp tin hình ảnh"
+                        :label="t('files.uploadInputLabel')"
                         accept="image/png,image/jpeg,image/webp,image/gif"
                         multiple
                         show-size
@@ -281,13 +319,13 @@ onMounted(() => {
                     <div class="bg-slate-50 pa-4 rounded-lg mt-4 border">
                         <p class="text-caption text-slate-500 font-weight-bold leading-relaxed">
                             <v-icon size="14" class="mr-1">mdi-information-outline</v-icon>
-                            Hỗ trợ hình ảnh PNG, JPG, WebP và GIF (tự động khử siêu dữ liệu và lưu trữ an toàn).
+                            {{ t('files.uploadHint') }}
                         </p>
                     </div>
                 </v-card-text>
                 <v-card-actions class="pa-6">
                     <v-spacer></v-spacer>
-                    <v-btn variant="text" class="font-weight-bold px-6" @click="uploadDialog = false">Hủy bỏ</v-btn>
+                    <v-btn variant="text" class="font-weight-bold px-6" @click="uploadDialog = false">{{ t('files.cancel') }}</v-btn>
                 </v-card-actions>
             </v-card>
         </v-dialog>
@@ -315,7 +353,9 @@ onMounted(() => {
                         <v-icon :icon="getFileIcon(selectedFile.fileName)" size="64" color="primary"></v-icon>
                     </div>
                     <p class="text-h6 font-black text-dark mb-1">{{ selectedFile.fileName }}</p>
-                    <p class="text-body-1 text-slate-400 font-weight-bold mb-8">Dung lượng: {{ formatFileSize(selectedFile.fileSize) }}</p>
+                    <p class="text-body-1 text-slate-400 font-weight-bold mb-8">
+                        {{ t('files.sizeLabel') }}: {{ formatFileSize(selectedFile.fileSize) }}
+                    </p>
                     <v-btn
                         color="primary"
                         size="large"
@@ -325,11 +365,22 @@ onMounted(() => {
                         target="_blank"
                     >
                         <v-icon start>mdi-download</v-icon>
-                        Tải về ngay
+                        {{ t('files.downloadNow') }}
                     </v-btn>
                 </v-card-text>
             </v-card>
         </v-dialog>
+
+        <AdminConfirm
+            v-model:show="deleteDialog"
+            :title="t('files.deleteConfirmTitle')"
+            :message="t('files.deleteConfirmMessage', { name: pendingDeleteFile?.fileName || '' })"
+            :confirm-text="t('files.deleteConfirmBtn')"
+            :cancel-text="t('files.cancel')"
+            color="error"
+            :loading="deleting"
+            @confirm="confirmDeleteFile"
+        />
     </div>
 </template>
 

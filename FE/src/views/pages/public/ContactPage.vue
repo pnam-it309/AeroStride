@@ -159,12 +159,12 @@ onMounted(() => {
                                 <v-icon size="32" color="amber-darken-3">mdi-email</v-icon>
                             </div>
                             <h3 class="text-h6 font-weight-bold text-slate-900 mb-2">Email Hỗ Trợ</h3>
-                            <p class="text-body-2 text-slate-600 mb-2">support@aerostride.vn<br />cskh@aerostride.vn</p>
+                            <p class="text-body-2 text-slate-600 mb-2">support@aerostride.me<br />cskh@aerostride.me</p>
                             <v-btn
                                 color="amber-darken-3"
                                 variant="text"
                                 size="small"
-                                href="mailto:support@aerostride.vn"
+                                href="mailto:support@aerostride.me"
                                 class="font-weight-bold"
                             >
                                 Gửi Email

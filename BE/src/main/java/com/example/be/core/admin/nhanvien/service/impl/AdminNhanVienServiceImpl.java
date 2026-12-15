@@ -15,6 +15,7 @@ import com.example.be.infrastructure.exceptions.DuplicateResourceException;
 import com.example.be.infrastructure.exceptions.ResourceNotFoundException;
 import com.example.be.infrastructure.exceptions.ValidationException;
 import com.example.be.repository.PhanQuyenRepository;
+import com.example.be.core.media.service.MediaStorageService;
 import com.example.be.core.storage.StorageService;
 import com.example.be.utils.AccountUtils;
 import com.example.be.utils.CodeUtils;
@@ -22,6 +23,7 @@ import com.example.be.utils.ExcelUtils;
 import com.example.be.utils.SearchUtils;
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -39,6 +41,8 @@ public class AdminNhanVienServiceImpl implements AdminNhanVienService {
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
     private final StorageService storageService;
+    @Autowired(required = false)
+    private MediaStorageService mediaStorageService;
 
     // ── HIỂN THỊ (không phân trang) ───────────────────────────────────────
     @Override
@@ -318,6 +322,12 @@ public class AdminNhanVienServiceImpl implements AdminNhanVienService {
 
     @Override
     public String uploadAvatar(MultipartFile file) {
+        if (mediaStorageService != null) {
+            String actor = org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication() != null
+                    ? org.springframework.security.core.context.SecurityContextHolder.getContext().getAuthentication().getName()
+                    : "SYSTEM";
+            return mediaStorageService.store(file, actor).getUrl();
+        }
         return storageService.uploadFile(file, "avatars").getFileUrl();
     }
 

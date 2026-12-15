@@ -10,6 +10,7 @@ import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constant
 import { StatusBadge } from '@/components/ui/Badge';
 import { formatCurrency, formatDate, getOrderStatusColor } from '@/utils/format';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 import type { Order } from '@/services/orderService';
 
 interface OrderCardProps {
@@ -19,6 +20,7 @@ interface OrderCardProps {
 export function OrderCard({ order }: OrderCardProps) {
   const router = useRouter();
   const theme = useTheme();
+  const { t } = useLanguage();
   const statusColor = getOrderStatusColor(order.trangThai);
   const itemCount = order.items?.length ?? 0;
 
@@ -40,7 +42,7 @@ export function OrderCard({ order }: OrderCardProps) {
             <Text style={[styles.orderCode, { color: theme.text }]}>{order.maHoaDon}</Text>
             {order.daSuaThongTin && (
               <View style={[styles.subBadge, { backgroundColor: theme.backgroundElement }]}>
-                <Text style={[styles.subBadgeText, { color: theme.textTertiary }]}>Đã sửa 1/1</Text>
+                <Text style={[styles.subBadgeText, { color: theme.textTertiary }]}>{t('order.editedOnce')}</Text>
               </View>
             )}
           </View>
@@ -61,14 +63,14 @@ export function OrderCard({ order }: OrderCardProps) {
           {order.choPhepThanhToanLai && (
             <View style={[styles.alertTag, { backgroundColor: Brand.primary + '15', borderColor: Brand.primary + '30' }]}>
               <Ionicons name="card-outline" size={12} color={Brand.primary} />
-              <Text style={[styles.alertTagText, { color: Brand.primary }]}>Cần thanh toán lại</Text>
+              <Text style={[styles.alertTagText, { color: Brand.primary }]}>{t('order.needRepayTag')}</Text>
             </View>
           )}
           {order.tienHoanTraTruoc != null && order.tienHoanTraTruoc > 0 && (
             <View style={[styles.alertTag, { backgroundColor: Brand.success + '15', borderColor: Brand.success + '30' }]}>
               <Ionicons name="cash-outline" size={12} color={Brand.success} />
               <Text style={[styles.alertTagText, { color: Brand.success }]}>
-                Hoàn tiền {formatCurrency(order.tienHoanTraTruoc)}
+                {t('order.refundTag', { amount: formatCurrency(order.tienHoanTraTruoc) })}
               </Text>
             </View>
           )}
@@ -81,11 +83,11 @@ export function OrderCard({ order }: OrderCardProps) {
         <View style={styles.footerLeft}>
           <Ionicons name="cube-outline" size={16} color={theme.textSecondary} />
           <Text style={[styles.itemCount, { color: theme.textSecondary }]}>
-            {itemCount} sản phẩm
+            {t('order.itemsCountLabel', { count: itemCount })}
           </Text>
         </View>
         <View style={styles.footerRight}>
-          <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>Tổng:</Text>
+          <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>{t('order.totalShort')}</Text>
           <Text style={[styles.totalPrice, { color: theme.text }]}>
             {formatCurrency(order.tongTienSauGiam ?? order.tongTien)}
           </Text>

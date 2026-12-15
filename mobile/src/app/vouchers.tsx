@@ -10,6 +10,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { voucherService } from '@/services/voucherService';
 import { type Voucher } from '@/services/orderService';
 import { formatCurrency, formatDate, formatVoucherValue } from '@/utils/format';
@@ -20,6 +21,7 @@ export default function VouchersScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showToast } = useFeedback();
+  const { t } = useLanguage();
 
   const [vouchers, setVouchers] = useState<Voucher[]>([]);
   const [loading, setLoading] = useState(true);
@@ -53,7 +55,7 @@ export default function VouchersScreen() {
         <View style={[styles.cardLeft, { backgroundColor: Brand.primary + '12' }]}>
           <Ionicons name="pricetag" size={24} color={Brand.primary} />
           <Text style={[styles.cardLeftLabel, { color: Brand.primary }]}>
-            {isPercent ? 'GIẢM %' : 'GIẢM ₫'}
+            {isPercent ? t('voucherScreen.percentTag') : t('voucherScreen.amountTag')}
           </Text>
         </View>
         <View style={styles.cardBody}>
@@ -67,7 +69,7 @@ export default function VouchersScreen() {
           ) : null}
           {item.donHangToiThieu ? (
             <Text style={[styles.voucherCond, { color: theme.textTertiary }]}>
-              Đơn tối thiểu {formatCurrency(item.donHangToiThieu)}
+              {t('order.minOrderLabel', { amount: formatCurrency(item.donHangToiThieu) })}
             </Text>
           ) : null}
           <View style={styles.voucherFooter}>
@@ -76,8 +78,8 @@ export default function VouchersScreen() {
               onPress={() => {
                 showToast({
                   type: 'info',
-                  title: 'Mã Voucher',
-                  message: `Mã "${item.ma}" đã sẵn sàng. Bạn có thể chọn voucher này khi đặt hàng!`,
+                  title: t('voucherScreen.toastTitle'),
+                  message: t('voucherScreen.toastMsg', { code: item.ma }),
                 });
               }}
             >
@@ -86,7 +88,7 @@ export default function VouchersScreen() {
             </Pressable>
             {item.ngayKetThuc ? (
               <Text style={[styles.expiry, { color: theme.textTertiary }]}>
-                HSD {formatDate(item.ngayKetThuc)}
+                {t('voucherScreen.expiryLabel', { date: formatDate(item.ngayKetThuc) })}
               </Text>
             ) : null}
           </View>
@@ -101,7 +103,7 @@ export default function VouchersScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="arrow-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={[styles.title, { color: theme.text }]}>Voucher của tôi</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('voucherScreen.title')}</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -121,7 +123,7 @@ export default function VouchersScreen() {
             <View style={styles.empty}>
               <Ionicons name="pricetags-outline" size={48} color={theme.textTertiary} />
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                Chưa có voucher khả dụng
+                {t('voucherScreen.empty')}
               </Text>
             </View>
           }

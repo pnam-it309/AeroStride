@@ -19,10 +19,13 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useAuth } from '@/context/AuthContext';
 import { useCart } from '@/context/CartContext';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { productService, type ProductDetail, type ProductVariant } from '@/services/productService';
 import { reviewService, type ReviewResponse } from '@/services/reviewService';
+import { wishlistService } from '@/services/wishlistService';
 import { fileService } from '@/services/fileService';
 import { formatCurrency } from '@/utils/format';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
@@ -34,10 +37,13 @@ export default function ProductDetailScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { isAuthenticated } = useAuth();
   const { addToCart, cartCount } = useCart();
   const { showToast } = useFeedback();
+  const { t } = useLanguage();
 
   const [product, setProduct] = useState<ProductDetail | null>(null);
+  const [isFavorite, setIsFavorite] = useState(false);
   const [loading, setLoading] = useState(true);
   const [selectedColor, setSelectedColor] = useState<string | null>(null);
   const [selectedSize, setSelectedSize] = useState<string | null>(null);
@@ -81,7 +87,37 @@ export default function ProductDetailScreen() {
         console.warn('Failed to load reviews:', err);
       })
       .finally(() => setReviewsLoading(false));
-  }, [id, showToast]);
+
+    if (isAuthenticated) {
+      wishlistService
+        .getWishlist()
+        .then((list) => {
+          setIsFavorite(list.some((item) => item.id === id));
+        })
+        .catch(() => {});
+    }
+  }, [id, isAuthenticated, showToast]);
+
+  const handleToggleFavorite = async () => {
+    if (!id) return;
+    if (!isAuthenticated) {
+      router.push('/login');
+      return;
+    }
+    try {
+      if (isFavorite) {
+        await wishlistService.remove(id);
+        setIsFavorite(false);
+        showToast({ type: 'info', message: t('product.favoriteRemoved') });
+      } else {
+        await wishlistService.add(id);
+        setIsFavorite(true);
+        showToast({ type: 'success', message: t('product.favoriteAdded') });
+      }
+    } catch {
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('common.errorGeneric') });
+    }
+  };
 
   // Unique colors from variants
   const availableColors = useMemo(() => {
@@ -272,6 +308,18 @@ export default function ProductDetailScreen() {
             onPress={() => router.back()}
           >
             <Ionicons name="arrow-back" size={22} color={theme.text} />
+          </Pressable>
+
+          {/* Favorite toggle */}
+          <Pressable
+            style={[styles.favoriteButton, { top: insets.top + Spacing.two }]}
+            onPress={() => void handleToggleFavorite()}
+          >
+            <Ionicons
+              name={isFavorite ? 'heart' : 'heart-outline'}
+              size={22}
+              color={isFavorite ? '#EF4444' : theme.text}
+            />
           </Pressable>
 
           {/* Cart shortcut */}
@@ -630,6 +678,17 @@ const styles = StyleSheet.create({
   backButton: {
     position: 'absolute',
     left: Spacing.three,
+    zIndex: 10,
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    backgroundColor: 'rgba(0,0,0,0.3)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  favoriteButton: {
+    position: 'absolute',
+    right: Spacing.three + 48,
     zIndex: 10,
     width: 40,
     height: 40,

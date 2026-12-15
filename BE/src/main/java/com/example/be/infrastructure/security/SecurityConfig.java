@@ -47,6 +47,9 @@ public class SecurityConfig {
     @Value("${app.security.expose-swagger:false}")
     private boolean exposeSwagger;
 
+    @Value("${app.security.prometheus-token:}")
+    private String prometheusScrapeToken;
+
     @Bean
     public PasswordEncoder passwordEncoder() {
         String idForEncode = "bcrypt";
@@ -143,8 +146,9 @@ public class SecurityConfig {
                 .requestMatchers(org.springframework.http.HttpMethod.POST, RoutesConstant.MEDIA + "/upload").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
                 .requestMatchers(org.springframework.http.HttpMethod.DELETE, RoutesConstant.MEDIA + "/*").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
 
-                // Allow public VNPay callback, server-to-server IPN & guest payment URL creation (confirm-order requires ADMIN/STAFF)
+                // Allow public VNPay callback, mobile bridge, server-to-server IPN & guest payment URL creation (confirm-order requires ADMIN/STAFF)
                 .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.PAYMENT + "/vnpay-callback").permitAll()
+                .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.PAYMENT + "/vnpay-mobile-callback").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.GET, RoutesConstant.PAYMENT + "/vnpay-ipn").permitAll()
                 .requestMatchers(org.springframework.http.HttpMethod.POST, RoutesConstant.PAYMENT + "/create").permitAll()
                 .requestMatchers(RoutesConstant.PAYMENT + "/confirm-order/**").hasAnyRole(VaiTro.STAFF, VaiTro.ADMIN)
@@ -157,6 +161,11 @@ public class SecurityConfig {
 
                 // Public endpoints
                 .requestMatchers(SecurityConstants.PUBLIC_URLS).permitAll()
+
+                // Allow Prometheus scrape via dedicated Bearer token or authenticated ADMIN
+                .requestMatchers("/actuator/prometheus")
+                .access((authentication, context) -> new org.springframework.security.authorization.AuthorizationDecision(
+                        isPrometheusScrapeAuthorized(authentication.get(), context.getRequest())))
 
                 // Restrict remaining actuator endpoints to ADMIN
                 .requestMatchers("/actuator/**").hasRole(VaiTro.ADMIN)
@@ -173,6 +182,27 @@ public class SecurityConfig {
                 .anyRequest().denyAll());
 
         return http.build();
+    }
+
+    private boolean isPrometheusScrapeAuthorized(
+            org.springframework.security.core.Authentication auth,
+            jakarta.servlet.http.HttpServletRequest request
+    ) {
+        if (auth != null && auth.getAuthorities().stream()
+                .anyMatch(a -> ("ROLE_" + VaiTro.ADMIN).equals(a.getAuthority()))) {
+            return true;
+        }
+        if (prometheusScrapeToken == null || prometheusScrapeToken.isBlank() || request == null) {
+            return false;
+        }
+        String header = request.getHeader(SecurityConstants.JWT_HEADER);
+        if (header == null || !header.startsWith(SecurityConstants.JWT_PREFIX)) {
+            return false;
+        }
+        String provided = header.substring(SecurityConstants.JWT_PREFIX.length()).trim();
+        return java.security.MessageDigest.isEqual(
+                prometheusScrapeToken.trim().getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                provided.getBytes(java.nio.charset.StandardCharsets.UTF_8));
     }
 
 }

@@ -12,4 +12,8 @@ public interface IdempotencyRecordRepository extends JpaRepository<IdempotencyRe
     Optional<IdempotencyRecord> findByIdempotencyKeyAndScope(String idempotencyKey, String scope);
 
     long deleteByExpiresAtBefore(Long expiresAt);
+
+    long deleteByIdempotencyKeyAndScopeAndExpiresAtBefore(String idempotencyKey, String scope, Long expiresAt);
+
+    long deleteByIdempotencyKeyAndScopeAndResponseStatus(String idempotencyKey, String scope, Integer responseStatus);
 }

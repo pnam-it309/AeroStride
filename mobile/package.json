@@ -48,7 +48,8 @@
     "android": "expo start --android",
     "ios": "expo start --ios",
     "web": "expo start --web",
-    "lint": "expo lint"
+    "lint": "expo lint",
+    "test": "rm -rf .test-dist && ./node_modules/.bin/tsc -p tsconfig.test.json && node --test tests/*.test.mjs && rm -rf .test-dist"
   },
   "overrides": {
     "cross-spawn": ">=7.1.0",

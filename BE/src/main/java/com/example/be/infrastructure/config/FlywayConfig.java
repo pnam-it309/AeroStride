@@ -3,12 +3,15 @@ package com.example.be.infrastructure.config;
 import org.springframework.boot.autoconfigure.flyway.FlywayMigrationStrategy;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Profile;
 
 /**
  * Flyway configuration to handle migration strategies.
- * This ensures that checksum mismatches are automatically repaired during local development.
+ * In dev/local environments with Hibernate ddl-auto=update, defer Flyway until Hibernate finishes.
+ * In prod/ci-mysql environments (ddl-auto=validate), standard Flyway runs BEFORE Hibernate.
  */
 @Configuration
+@Profile("!prod & !ci-mysql")
 public class FlywayConfig {
 
     // Chặn Flyway chạy mặc định trước Hibernate

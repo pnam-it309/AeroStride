@@ -9,31 +9,21 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-const FAQS = [
-  {
-    q: 'Làm sao để theo dõi đơn hàng?',
-    a: 'Vào Tài khoản → Đơn hàng của tôi để xem trạng thái và lịch sử của tất cả đơn hàng.',
-  },
-  {
-    q: 'Tôi có thể hủy đơn hàng không?',
-    a: 'Bạn có thể hủy đơn khi đơn đang ở trạng thái "Chờ xác nhận". Mở chi tiết đơn và chọn "Hủy đơn hàng".',
-  },
-  {
-    q: 'Phí vận chuyển được tính thế nào?',
-    a: 'Phí vận chuyển là 30.000₫. Đơn hàng từ 5.000.000₫ trở lên được miễn phí vận chuyển.',
-  },
-  {
-    q: 'Có những phương thức thanh toán nào?',
-    a: 'Hiện hỗ trợ thanh toán khi nhận hàng (COD) và thanh toán online qua VNPay.',
-  },
-];
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function HelpScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
   const [openIndex, setOpenIndex] = useState<number | null>(0);
+
+  const faqs = [
+    { q: t('help.faq1Q'), a: t('help.faq1A') },
+    { q: t('help.faq2Q'), a: t('help.faq2A') },
+    { q: t('help.faq3Q'), a: t('help.faq3A') },
+    { q: t('help.faq4Q'), a: t('help.faq4A') },
+  ];
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -41,7 +31,7 @@ export default function HelpScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="arrow-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={[styles.title, { color: theme.text }]}>Trợ giúp</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('help.title')}</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -49,9 +39,11 @@ export default function HelpScreen() {
         showsVerticalScrollIndicator={false}
         contentContainerStyle={{ padding: Spacing.three, paddingBottom: insets.bottom + 40 }}
       >
-        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>CÂU HỎI THƯỜNG GẶP</Text>
+        <Text style={[styles.sectionLabel, { color: theme.textSecondary }]}>
+          {t('help.faqHeading')}
+        </Text>
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          {FAQS.map((faq, i) => {
+          {faqs.map((faq, i) => {
             const open = openIndex === i;
             return (
               <Pressable
@@ -74,33 +66,35 @@ export default function HelpScreen() {
         </View>
 
         <Text style={[styles.sectionLabel, { color: theme.textSecondary, marginTop: Spacing.four }]}>
-          LIÊN HỆ HỖ TRỢ
+          {t('help.contactHeading')}
         </Text>
         <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Pressable
             style={styles.contactRow}
-            onPress={() => Linking.openURL('tel:1900000000')}
+            onPress={() => Linking.openURL('tel:19006868')}
           >
             <View style={[styles.contactIcon, { backgroundColor: Brand.success + '15' }]}>
               <Ionicons name="call-outline" size={18} color={Brand.success} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.contactLabel, { color: theme.text }]}>Hotline</Text>
-              <Text style={[styles.contactValue, { color: theme.textSecondary }]}>1900 0000</Text>
+              <Text style={[styles.contactLabel, { color: theme.text }]}>{t('help.hotlineLabel')}</Text>
+              <Text style={[styles.contactValue, { color: theme.textSecondary }]}>
+                {t('help.hotlineValue')}
+              </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />
           </Pressable>
           <Pressable
             style={[styles.contactRow, { borderTopColor: theme.borderLight, borderTopWidth: 1 }]}
-            onPress={() => Linking.openURL('mailto:support@aerostride.com')}
+            onPress={() => Linking.openURL('mailto:support@aerostride.me')}
           >
             <View style={[styles.contactIcon, { backgroundColor: Brand.info + '15' }]}>
               <Ionicons name="mail-outline" size={18} color={Brand.info} />
             </View>
             <View style={{ flex: 1 }}>
-              <Text style={[styles.contactLabel, { color: theme.text }]}>Email</Text>
+              <Text style={[styles.contactLabel, { color: theme.text }]}>{t('help.emailLabel')}</Text>
               <Text style={[styles.contactValue, { color: theme.textSecondary }]}>
-                support@aerostride.com
+                {t('help.emailValue')}
               </Text>
             </View>
             <Ionicons name="chevron-forward" size={18} color={theme.textTertiary} />

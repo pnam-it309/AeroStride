@@ -50,6 +50,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
 
     private static final BigDecimal PHI_VAN_CHUYEN = new BigDecimal("30000");
     private static final BigDecimal FREE_SHIP_THRESHOLD = new BigDecimal("500000");
+    private static final long COD_RESERVATION_TTL_MS = 365L * 24L * 60L * 60L * 1000L;
 
     // Xử lý logic đặt hàng trực tuyến (checkout), tính toán tổng tiền, áp dụng voucher, tạo hóa đơn và cập nhật tồn kho
     @Override
@@ -176,6 +177,7 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         // 5. Áp dụng voucher (nếu có)
         BigDecimal tienGiam = BigDecimal.ZERO;
         PhieuGiamGia voucher = null;
+        PhieuGiamGiaCaNhan personalVoucher = null;
         if (request.getIdPhieuGiamGia() != null && !request.getIdPhieuGiamGia().isBlank()) {
             voucher = phieuGiamGiaRepository.findById(request.getIdPhieuGiamGia())
                     .orElseThrow(() -> new BusinessException("Voucher không tồn tại"));
@@ -198,6 +200,27 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             }
             if (voucher.getDonHangToiThieu() != null && tongTien.compareTo(voucher.getDonHangToiThieu()) < 0) {
                 throw new BusinessException("Đơn hàng chưa đạt giá trị tối thiểu để áp dụng voucher");
+            }
+
+            // Kiểm tra quyền sở hữu và đánh dấu đã dùng nếu là phiếu cá nhân
+            if (HinhThucPhieuGiamGia.isCaNhan(voucher.getHinhThuc())) {
+                if (khachHang == null) {
+                    throw new BusinessException("Vui lòng đăng nhập để sử dụng phiếu giảm giá cá nhân");
+                }
+                final String voucherId = voucher.getId();
+                personalVoucher = phieuGiamGiaCaNhanRepository.findByKhachHangId(khachHang.getId()).stream()
+                        .filter(pgn -> pgn.getPhieuGiamGia() != null && voucherId.equals(pgn.getPhieuGiamGia().getId()))
+                        .filter(pgn -> !Boolean.TRUE.equals(pgn.getXoaMem()))
+                        .filter(pgn -> !Boolean.TRUE.equals(pgn.getDaSuDung()))
+                        .findFirst()
+                        .orElseThrow(() -> new BusinessException("Bạn không sở hữu phiếu giảm giá cá nhân này hoặc phiếu đã được sử dụng"));
+
+                int marked = phieuGiamGiaCaNhanRepository.markUsedIfUnused(personalVoucher.getId(), now);
+                if (marked == 0) {
+                    throw new BusinessException("Phiếu giảm giá cá nhân này đã được sử dụng");
+                }
+                personalVoucher.setDaSuDung(true);
+                personalVoucher.setNgaySuDung(now);
             }
 
             // Tính tiền giảm
@@ -227,19 +250,22 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         }
 
         // 6. Tạo hóa đơn
-        String diaChiFull = String.join(", ",
-                request.getDiaChi() != null ? request.getDiaChi() : "",
-                request.getPhuongXa() != null ? request.getPhuongXa() : "",
-                request.getQuanHuyen() != null ? request.getQuanHuyen() : "",
-                request.getTinhThanh() != null ? request.getTinhThanh() : ""
-        );
+        String diaChiFull = java.util.stream.Stream.of(
+                        request.getDiaChi(),
+                        request.getPhuongXa(),
+                        request.getQuanHuyen(),
+                        request.getTinhThanh())
+                .filter(s -> s != null && !s.isBlank())
+                .map(String::trim)
+                .collect(Collectors.joining(", "));
 
         String recipientEmail = (request.getEmail() != null && !request.getEmail().isBlank())
                 ? request.getEmail().trim()
                 : (khachHang != null && khachHang.getEmail() != null ? khachHang.getEmail().trim() : null);
 
         boolean isVnPay = PaymentConstants.METHOD_VNPAY.equalsIgnoreCase(request.getPhuongThucThanhToan());
-        OrderStatus initialStatus = OrderStatus.CHO_XAC_NHAN;
+        boolean isZeroAmountVnPay = isVnPay && tongTienSauGiam.compareTo(BigDecimal.ZERO) == 0;
+        OrderStatus initialStatus = isZeroAmountVnPay ? OrderStatus.XAC_NHAN : OrderStatus.CHO_XAC_NHAN;
 
         HoaDon hoaDon = HoaDon.builder()
                 .maHoaDon(CodeUtils.generateRandom(HoaDon.class))
@@ -257,12 +283,13 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .emailNguoiNhan(recipientEmail)
                 .ghiChu(request.getGhiChu())
                 .phieuGiamGia(voucher)
+                .phieuGiamGiaCaNhan(personalVoucher)
                 .ngayDuKienNhan(System.currentTimeMillis() + 3L * 24 * 60 * 60 * 1000) // +3 ngày
                 .build();
 
         hoaDon = hoaDonRepository.save(hoaDon);
 
-        // 7. Tạo chi tiết hóa đơn & giữ chỗ tồn kho cho đơn thanh toán online (VNPay) chống overselling
+        // 7. Tạo chi tiết hóa đơn & giữ chỗ tồn kho atomic (cho cả VNPay và COD để chống overselling)
         for (ChiTietSanPham ctsp : variants) {
             int soLuong = quantityMap.get(ctsp.getId());
             if (ctsp.getSoLuong() == null || ctsp.getSoLuong() < soLuong) {
@@ -279,20 +306,25 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             hoaDonChiTietRepository.save(hdct);
         }
 
-        if (isVnPay && inventoryReservationService != null) {
-            inventoryReservationService.reserveForOrder(
-                    hoaDon.getId(),
-                    quantityMap,
-                    com.example.be.core.customer.order.service.InventoryReservationService.DEFAULT_RESERVATION_TTL_MS
-            );
+        if (inventoryReservationService != null) {
+            long reservationTtl = isVnPay
+                    ? com.example.be.core.customer.order.service.InventoryReservationService.DEFAULT_RESERVATION_TTL_MS
+                    : COD_RESERVATION_TTL_MS;
+            inventoryReservationService.reserveForOrder(hoaDon.getId(), quantityMap, reservationTtl);
+            if (isZeroAmountVnPay) {
+                inventoryReservationService.commitForOrder(hoaDon.getId());
+            }
         }
 
         // 8. Tạo lịch sử trạng thái
+        String historyNote = isZeroAmountVnPay
+                ? "Khách hàng đặt hàng trực tuyến (0đ) - Tự động xác nhận miễn phí"
+                : "Khách hàng đặt hàng trực tuyến" + (isVnPay ? " - Chờ thanh toán VNPay" : "");
         LichSuTrangThaiHoaDon lichSu = LichSuTrangThaiHoaDon.builder()
                 .hoaDon(hoaDon)
                 .trangThaiCu(null)
                 .trangThaiMoi(initialStatus.ordinal())
-                .ghiChu("Khách hàng đặt hàng trực tuyến" + (isVnPay ? " - Chờ thanh toán VNPay" : ""))
+                .ghiChu(historyNote)
                 .nguoiThucHien(username)
                 .build();
         lichSuRepository.save(lichSu);
@@ -313,15 +345,21 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 .phuongThucThanhToan(pttt)
                 .soTien(tongTienSauGiam)
                 .loaiGiaoDich(PaymentConstants.METHOD_COD.equalsIgnoreCase(payMethod) ? PaymentConstants.METHOD_COD : PaymentConstants.METHOD_ONLINE)
-                .ghiChu("Thanh toán đơn hàng trực tuyến - " + payMethod)
+                .maGiaoDichNgoai(isZeroAmountVnPay ? "FREE_0_VND" : null)
+                .ghiChu(isZeroAmountVnPay
+                        ? "Đơn hàng 0đ được tự động xác nhận (không qua cổng VNPay)"
+                        : "Thanh toán đơn hàng trực tuyến - " + payMethod)
                 .build();
+        if (isZeroAmountVnPay) {
+            giaoDich.setTrangThai(TrangThai.NGUNG_HOAT_DONG);
+        }
         giaoDichRepository.save(giaoDich);
 
-        // Đơn COD: Gửi email xác nhận đặt hàng ngay. Đơn VNPay: Sẽ gửi sau khi thanh toán thành công qua PaymentOrderFinalizer.
-        if (!isVnPay && recipientEmail != null && !recipientEmail.isBlank()) {
+        // Đơn COD hoặc đơn 0đ: Gửi email xác nhận đặt hàng ngay. Đơn VNPay > 0đ: Sẽ gửi sau khi thanh toán thành công qua PaymentOrderFinalizer.
+        if ((!isVnPay || isZeroAmountVnPay) && recipientEmail != null && !recipientEmail.isBlank()) {
             eventPublisher.publishEvent(new com.example.be.core.common.events.OrderPlacedEvent(
                     this, hoaDon.getId(), recipientEmail, tongTienSauGiam));
-            log.info("Published OrderPlacedEvent for COD order {} to email {}", hoaDon.getId(), recipientEmail);
+            log.info("Published OrderPlacedEvent for order {} to email {}", hoaDon.getId(), recipientEmail);
         }
 
         log.info("Checkout thành công: hoaDon={}, khachHang={}, tongTien={}, trangThai={}", hoaDon.getId(), username, tongTienSauGiam, initialStatus);
@@ -418,13 +456,19 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
             inventoryReservationService.releaseForOrder(hoaDon.getId(), "Khách hàng hủy đơn hàng");
         }
 
-        // Hoàn voucher
+        // Hoàn voucher (cả chung và cá nhân)
         if (hoaDon.getPhieuGiamGia() != null) {
             PhieuGiamGia voucher = hoaDon.getPhieuGiamGia();
             if (voucher.getSoLuong() != null && voucher.getSoLuong() >= 0) {
                 voucher.setSoLuong(voucher.getSoLuong() + 1);
                 phieuGiamGiaRepository.save(voucher);
             }
+        }
+        if (hoaDon.getPhieuGiamGiaCaNhan() != null) {
+            PhieuGiamGiaCaNhan personalVoucher = hoaDon.getPhieuGiamGiaCaNhan();
+            personalVoucher.setDaSuDung(false);
+            personalVoucher.setNgaySuDung(null);
+            phieuGiamGiaCaNhanRepository.save(personalVoucher);
         }
 
         // Cập nhật trạng thái
@@ -555,6 +599,16 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 : Map.of();
         Map<String, Integer> updatedQuantities = new HashMap<>();
 
+        List<String> variantIds = request.getItems().stream()
+                .map(CustomerUpdateItemsRequest.Item::getIdChiTietSanPham)
+                .filter(Objects::nonNull)
+                .toList();
+        Map<String, List<ChiTietDotGiamGia>> discountRelationMap = (chiTietDotGiamGiaRepository != null && !variantIds.isEmpty())
+                ? chiTietDotGiamGiaRepository.findAllByChiTietSanPhamIdIn(variantIds).stream()
+                        .filter(rel -> rel.getChiTietSanPham() != null)
+                        .collect(Collectors.groupingBy(rel -> rel.getChiTietSanPham().getId()))
+                : Map.of();
+
         StringBuilder doiGiaNote = new StringBuilder();
         for (CustomerUpdateItemsRequest.Item item : request.getItems()) {
             HoaDonChiTiet hdct = hdctByVariant.get(item.getIdChiTietSanPham());
@@ -573,9 +627,11 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
                 throw new BusinessException("Sản phẩm '" + tenSP + "' chỉ còn " + availableStock + " sản phẩm");
             }
 
-            // Phát hiện & áp dụng đổi giá (giống bán hàng tại quầy)
+            // Phát hiện & áp dụng đổi giá (giữ đúng giá đợt giảm giá đang hiệu lực)
             BigDecimal giaCu = hdct.getDonGia();
-            BigDecimal giaMoi = ctsp.getGiaBan();
+            BigDecimal giaMoi = (chiTietDotGiamGiaRepository != null)
+                    ? DiscountPriceUtils.calculateDiscountedPrice(ctsp.getGiaBan(), discountRelationMap.get(ctsp.getId()))
+                    : ctsp.getGiaBan();
             if (giaCu != null && giaMoi != null && giaCu.compareTo(giaMoi) != 0) {
                 String tenSP = ctsp.getSanPham() != null ? ctsp.getSanPham().getTen() : ctsp.getMaChiTietSanPham();
                 doiGiaNote.append(String.format("Giá '%s' đổi từ %sđ thành %sđ. ",
@@ -650,6 +706,9 @@ public class CustomerOrderServiceImpl implements CustomerOrderService {
         }
 
         BigDecimal amount = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : hoaDon.getTongTien();
+        if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BusinessException("Đơn hàng 0đ không cần thanh toán qua cổng VNPay");
+        }
         com.example.be.core.payment.dto.PaymentRequest payReq = com.example.be.core.payment.dto.PaymentRequest.builder()
                 .amount(amount)
                 .orderId(hoaDon.getId())

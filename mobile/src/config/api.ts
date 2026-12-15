@@ -48,16 +48,33 @@ export const API_PATHS = {
     ME: '/customer/profile/me',
     UPDATE: '/customer/profile/update',
     CHANGE_PASSWORD: '/customer/profile/change-password',
+    ADDRESSES: '/customer/profile/addresses',
+    ADDRESS_BY_ID: (id: string) => `/customer/profile/addresses/${id}`,
+    ADDRESS_DEFAULT: (id: string) => `/customer/profile/addresses/${id}/default`,
   },
   ORDER: {
     CHECKOUT: '/customer/order/checkout',
     MY_ORDERS: '/customer/order/my-orders',
+    TRACK: '/customer/order/track',
     DETAIL: (id: string) => `/customer/order/${id}`,
     CANCEL: (id: string) => `/customer/order/${id}/cancel`,
     UPDATE_SHIPPING: (id: string) => `/customer/order/${id}/shipping`,
     UPDATE_ITEMS: (id: string) => `/customer/order/${id}/items`,
     VOUCHERS: '/customer/order/vouchers',
     VNPAY_URL: (id: string) => `/customer/order/${id}/vnpay-url`,
+  },
+  DOI_TRA: {
+    CREATE: '/customer/doi-tra',
+    BY_ORDER: (orderId: string) => `/customer/doi-tra/order/${orderId}`,
+  },
+  WISHLIST: {
+    LIST: '/customer/wishlist',
+    ITEM: (sanPhamId: string) => `/customer/wishlist/${sanPhamId}`,
+    SYNC: '/customer/wishlist/sync',
+  },
+  LOYALTY: {
+    ME: '/customer/loyalty/me',
+    REDEEM: '/customer/loyalty/redeem',
   },
   VOUCHER: {
     LIST: '/customer/phieu-giam-gia/hien-thi',

@@ -8,12 +8,15 @@ import { Image } from 'expo-image';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { openBrowserAsync } from 'expo-web-browser';
+import { openAuthSessionAsync } from 'expo-web-browser';
+import { createURL } from 'expo-linking';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { ORDER_STATUS } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { orderService, type Order, type OrderItem } from '@/services/orderService';
+import { doiTraService, type DoiTraRequestItem } from '@/services/doiTraService';
 import { reviewService } from '@/services/reviewService';
 import { profileService } from '@/services/profileService';
 import { fileService } from '@/services/fileService';
@@ -25,16 +28,25 @@ import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { AddressInputGroup, type AddressData } from '@/components/ui/AddressInputGroup';
 
 export default function OrderDetailScreen() {
-  const { id } = useLocalSearchParams<{ id: string }>();
+  const { id, vnpay } = useLocalSearchParams<{ id: string; vnpay?: string }>();
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { showToast, confirm } = useFeedback();
+  const { t } = useLanguage();
 
   const [order, setOrder] = useState<Order | null>(null);
   const [loading, setLoading] = useState(true);
   const [cancelling, setCancelling] = useState(false);
   const [payingVnPay, setPayingVnPay] = useState(false);
+  const [doiTraList, setDoiTraList] = useState<DoiTraRequestItem[]>([]);
+  const [doiTraModalVisible, setDoiTraModalVisible] = useState(false);
+  const [returnType, setReturnType] = useState<'DOI_SIZE' | 'TRA_HANG'>('DOI_SIZE');
+  const [selectedReturnItem, setSelectedReturnItem] = useState<OrderItem | null>(null);
+  const [desiredSize, setDesiredSize] = useState('');
+  const [returnQty, setReturnQty] = useState('1');
+  const [returnReason, setReturnReason] = useState('');
+  const [submittingDoiTra, setSubmittingDoiTra] = useState(false);
 
   // Review states
   const [eligibilityMap, setEligibilityMap] = useState<Record<string, boolean>>({});
@@ -64,6 +76,13 @@ export default function OrderDetailScreen() {
     try {
       const data = await orderService.getOrderDetail(id);
       setOrder(data);
+
+      if (data.trangThai === ORDER_STATUS.HOAN_THANH) {
+        doiTraService
+          .getByOrder(data.id)
+          .then(setDoiTraList)
+          .catch(() => setDoiTraList([]));
+      }
 
       if (data.trangThai === ORDER_STATUS.HOAN_THANH && data.items?.length) {
         try {
@@ -101,6 +120,14 @@ export default function OrderDetailScreen() {
     loadOrder();
   }, [loadOrder]);
 
+  useEffect(() => {
+    if (vnpay === 'success') {
+      showToast({ type: 'success', title: t('common.successTitle'), message: t('order.vnpaySuccessMessage') });
+    } else if (vnpay === 'failed') {
+      showToast({ type: 'warning', title: t('order.paymentTitle'), message: t('order.vnpayFailedMessage') });
+    }
+  }, [vnpay, showToast, t]);
+
   const handleCancel = async () => {
     if (!order) return;
     const confirmed = await confirm({
@@ -132,16 +159,64 @@ export default function OrderDetailScreen() {
     if (!order) return;
     setPayingVnPay(true);
     try {
-      const returnUrl = 'aerostride://orders/' + order.id;
+      const returnUrl = createURL(`/orders/${order.id}`);
       const paymentUrl = await orderService.createVnPayUrl(order.id, returnUrl);
       if (paymentUrl) {
-        await openBrowserAsync(paymentUrl);
+        const result = await openAuthSessionAsync(paymentUrl, returnUrl);
+        if (result.type === 'success' && result.url?.includes('vnpay=success')) {
+          showToast({ type: 'success', title: t('common.successTitle'), message: t('order.vnpaySuccessMessage') });
+        } else if (result.type === 'success' && result.url?.includes('vnpay=failed')) {
+          showToast({ type: 'warning', title: t('order.paymentTitle'), message: t('order.vnpayFailedMessage') });
+        }
         await loadOrder();
       }
     } catch (err: any) {
-      showToast({ type: 'error', title: 'Lỗi thanh toán', message: getApiErrorMessage(err, 'Không thể tạo liên kết thanh toán VNPay') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('order.vnpayDeferredMessage')) });
     } finally {
       setPayingVnPay(false);
+    }
+  };
+
+  const handleOpenDoiTraModal = () => {
+    if (!order) return;
+    setReturnType('DOI_SIZE');
+    setSelectedReturnItem(order.items?.[0] || null);
+    setDesiredSize('');
+    setReturnQty('1');
+    setReturnReason('');
+    setDoiTraModalVisible(true);
+  };
+
+  const handleSubmitDoiTra = async () => {
+    if (!order) return;
+    const reason = returnReason.trim();
+    if (reason.length < 5) {
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.returnReasonErr') });
+      return;
+    }
+    if (returnType === 'DOI_SIZE' && !desiredSize.trim()) {
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('order.returnSizeErr') });
+      return;
+    }
+    const qtyNum = Math.max(1, Number.parseInt(returnQty, 10) || 1);
+    setSubmittingDoiTra(true);
+    try {
+      await doiTraService.createRequest({
+        idHoaDon: order.id,
+        idChiTietSanPham: selectedReturnItem?.idChiTietSanPham,
+        loaiYeuCau: returnType,
+        soLuong: qtyNum,
+        sizeMongMuon: returnType === 'DOI_SIZE' ? desiredSize.trim() : undefined,
+        lyDo: reason,
+      });
+      setDoiTraModalVisible(false);
+      showToast({ type: 'success', title: t('common.successTitle'), message: t('order.returnSubmitted') });
+      const updatedList = await doiTraService.getByOrder(order.id);
+      setDoiTraList(updatedList);
+    } catch (err: any) {
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('common.errorGeneric')) });
+    } finally {
+      setSubmittingDoiTra(false);
     }
   };
 
@@ -255,7 +330,7 @@ export default function OrderDetailScreen() {
           <Pressable onPress={() => router.back()} hitSlop={12}>
             <Ionicons name="arrow-back" size={24} color={theme.text} />
           </Pressable>
-          <Text style={[styles.title, { color: theme.text }]}>Chi tiết đơn hàng</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('order.detail')}</Text>
           <View style={{ width: 24 }} />
         </View>
 
@@ -301,17 +376,53 @@ export default function OrderDetailScreen() {
               ) : (
                 <>
                   <Ionicons name="card-outline" size={18} color="#FFFFFF" style={{ marginRight: 6 }} />
-                  <Text style={styles.repayButtonText}>Thanh toán lại qua VNPay</Text>
+                  <Text style={styles.repayButtonText}>{t('order.repayVnpay')}</Text>
                 </>
               )}
             </Pressable>
           )}
         </View>
 
+        {/* Return / Size Exchange Section for Completed Orders */}
+        {order.trangThai === ORDER_STATUS.HOAN_THANH && (
+          <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
+            <View style={styles.sectionHeaderRow}>
+              <Text style={[styles.sectionTitle, { color: theme.text, marginBottom: 0 }]}>
+                {t('order.returnExchangeTitle')}
+              </Text>
+              <Pressable
+                style={[styles.editShippingBtn, { backgroundColor: Brand.primary + '15' }]}
+                onPress={handleOpenDoiTraModal}
+              >
+                <Ionicons name="repeat-outline" size={14} color={Brand.primary} />
+                <Text style={[styles.editShippingText, { color: Brand.primary }]}>
+                  {t('order.requestReturnBtn')}
+                </Text>
+              </Pressable>
+            </View>
+            {doiTraList.map((dt) => (
+              <View key={dt.id} style={[styles.doiTraCard, { borderColor: theme.borderLight }]}>
+                <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
+                  <Text style={{ color: theme.text, fontWeight: FontWeights.semibold, fontSize: FontSizes.xs }}>
+                    {dt.loaiYeuCau === 'DOI_SIZE' ? t('order.exchangeSizeType') : t('order.returnRefundType')} (x{dt.soLuong})
+                  </Text>
+                  <Text style={{ color: Brand.primary, fontWeight: FontWeights.bold, fontSize: FontSizes.xs }}>
+                    {dt.trangThaiXuLy}
+                  </Text>
+                </View>
+                {dt.tenSanPham ? (
+                  <Text style={{ color: theme.textSecondary, fontSize: FontSizes.xs }}>{dt.tenSanPham}</Text>
+                ) : null}
+                <Text style={{ color: theme.textSecondary, fontSize: FontSizes.xs }}>{dt.lyDo}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
         {/* Order Status History Timeline */}
         {order.lichSuTrangThai && order.lichSuTrangThai.length > 0 && (
           <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-            <Text style={[styles.sectionTitle, { color: theme.text }]}>Lịch sử đơn hàng</Text>
+            <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('order.historyTitle')}</Text>
             <StatusTimeline history={order.lichSuTrangThai} />
           </View>
         )}
@@ -677,7 +788,132 @@ export default function OrderDetailScreen() {
               disabled={savingShipping}
             >
               <Text style={styles.submitText}>
-                {savingShipping ? 'Đang lưu...' : 'Lưu thông tin'}
+                {savingShipping ? t('common.processing') : t('common.save')}
+              </Text>
+            </Pressable>
+          </Pressable>
+        </Pressable>
+      </Modal>
+
+      {/* Return / Exchange Request Modal */}
+      <Modal
+        visible={doiTraModalVisible}
+        transparent
+        animationType="slide"
+        onRequestClose={() => setDoiTraModalVisible(false)}
+      >
+        <Pressable style={styles.modalOverlay} onPress={() => setDoiTraModalVisible(false)}>
+          <Pressable
+            style={[
+              styles.modalSheet,
+              { backgroundColor: theme.surfaceElevated, paddingBottom: insets.bottom + Spacing.four },
+            ]}
+            onPress={(e) => e.stopPropagation()}
+          >
+            <View style={styles.modalHeader}>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>
+                {t('order.returnExchangeTitle')}
+              </Text>
+              <Pressable onPress={() => setDoiTraModalVisible(false)} hitSlop={12}>
+                <Ionicons name="close" size={22} color={theme.textSecondary} />
+              </Pressable>
+            </View>
+
+            <View style={{ flexDirection: 'row', gap: Spacing.two, marginBottom: Spacing.three }}>
+              {(['DOI_SIZE', 'TRA_HANG'] as const).map((type) => {
+                const active = returnType === type;
+                return (
+                  <Pressable
+                    key={type}
+                    style={[
+                      styles.returnTypeChip,
+                      {
+                        borderColor: active ? Brand.primary : theme.border,
+                        backgroundColor: active ? Brand.primary + '15' : 'transparent',
+                      },
+                    ]}
+                    onPress={() => setReturnType(type)}
+                  >
+                    <Text style={{ color: active ? Brand.primary : theme.text, fontWeight: FontWeights.semibold, fontSize: FontSizes.xs }}>
+                      {type === 'DOI_SIZE' ? t('order.exchangeSizeType') : t('order.returnRefundType')}
+                    </Text>
+                  </Pressable>
+                );
+              })}
+            </View>
+
+            {order.items?.length ? (
+              <View style={styles.inputGroup}>
+                <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.selectProductLabel')}</Text>
+                <ScrollView horizontal showsHorizontalScrollIndicator={false}>
+                  {order.items.map((item) => {
+                    const selected = selectedReturnItem?.idChiTietSanPham === item.idChiTietSanPham;
+                    return (
+                      <Pressable
+                        key={item.id}
+                        style={[
+                          styles.returnTypeChip,
+                          {
+                            marginRight: Spacing.two,
+                            borderColor: selected ? Brand.primary : theme.border,
+                            backgroundColor: selected ? Brand.primary + '12' : 'transparent',
+                          },
+                        ]}
+                        onPress={() => setSelectedReturnItem(item)}
+                      >
+                        <Text style={{ color: theme.text, fontSize: FontSizes.xs }} numberOfLines={1}>
+                          {item.tenSanPham} ({item.tenKichThuoc})
+                        </Text>
+                      </Pressable>
+                    );
+                  })}
+                </ScrollView>
+              </View>
+            ) : null}
+
+            <View style={{ flexDirection: 'row', gap: Spacing.two }}>
+              <View style={[styles.inputGroup, { flex: 1 }]}>
+                <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.quantityLabel')}</Text>
+                <TextInput
+                  style={[styles.inputField, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
+                  keyboardType="number-pad"
+                  value={returnQty}
+                  onChangeText={setReturnQty}
+                />
+              </View>
+              {returnType === 'DOI_SIZE' && (
+                <View style={[styles.inputGroup, { flex: 1 }]}>
+                  <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.desiredSizeLabel')}</Text>
+                  <TextInput
+                    style={[styles.inputField, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background }]}
+                    placeholder={t('order.desiredSizePlaceholder')}
+                    placeholderTextColor={theme.textTertiary}
+                    value={desiredSize}
+                    onChangeText={setDesiredSize}
+                  />
+                </View>
+              )}
+            </View>
+
+            <View style={styles.inputGroup}>
+              <Text style={[styles.inputLabel, { color: theme.textSecondary }]}>{t('order.reasonLabel')}</Text>
+              <TextInput
+                style={[styles.reviewInput, { borderColor: theme.border, color: theme.text, backgroundColor: theme.background, marginBottom: 0 }]}
+                placeholder={t('order.reasonPlaceholder')}
+                placeholderTextColor={theme.textTertiary}
+                multiline
+                value={returnReason}
+                onChangeText={setReturnReason}
+              />
+            </View>
+
+            <Pressable
+              style={[styles.submitBtn, { backgroundColor: Brand.primary, opacity: submittingDoiTra ? 0.7 : 1 }]}
+              onPress={() => void handleSubmitDoiTra()}
+              disabled={submittingDoiTra}
+            >
+              <Text style={styles.submitText}>
+                {submittingDoiTra ? t('common.processing') : t('order.submitReturnBtn')}
               </Text>
             </Pressable>
           </Pressable>
@@ -993,5 +1229,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: Spacing.three,
     paddingVertical: Spacing.two,
     fontSize: FontSizes.sm,
+  },
+  doiTraCard: {
+    borderTopWidth: 1,
+    paddingTop: Spacing.two,
+    marginTop: Spacing.two,
+    gap: 4,
+  },
+  returnTypeChip: {
+    borderWidth: 1,
+    borderRadius: BorderRadius.md,
+    paddingHorizontal: Spacing.three,
+    paddingVertical: Spacing.two,
   },
 });

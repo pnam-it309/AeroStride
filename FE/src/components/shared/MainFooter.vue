@@ -122,25 +122,25 @@
                     <!-- Cột 3: DỊCH VỤ & HỖ TRỢ -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
                         <span class="footer-col-index">03 // HỖ TRỢ</span>
-                        <h4 class="footer-col-header">DỊCH VỤ KHÁCH HÀNG</h4>
+                        <h4 class="footer-col-header">{{ t('footer.supportHeading') }}</h4>
                         <ul class="footer-nav-list list-unstyled d-flex flex-column ga-2.5">
                             <li>
-                                <router-link :to="PATH.ORDERS" class="footer-dark-link"> Đơn hàng của tôi </router-link>
+                                <router-link :to="PATH.ORDERS" class="footer-dark-link"> {{ t('footer.myOrders') }} </router-link>
                             </li>
                             <li>
-                                <router-link :to="PATH.TRACK_ORDER" class="footer-dark-link"> Tra cứu đơn hàng </router-link>
+                                <router-link :to="PATH.TRACK_ORDER" class="footer-dark-link"> {{ t('footer.trackOrder') }} </router-link>
                             </li>
                             <li>
-                                <router-link to="/about" class="footer-dark-link"> Giới thiệu về chúng tôi </router-link>
+                                <router-link to="/about" class="footer-dark-link"> {{ t('footer.aboutUs') }} </router-link>
                             </li>
                             <li>
-                                <router-link to="/help" class="footer-dark-link"> Chính sách đổi trả 30 ngày </router-link>
+                                <router-link to="/help" class="footer-dark-link"> {{ t('footer.returnPolicy') }} </router-link>
                             </li>
                             <li>
-                                <router-link to="/help" class="footer-dark-link"> Chính sách bảo mật thông tin </router-link>
+                                <router-link to="/help" class="footer-dark-link"> {{ t('footer.privacyPolicy') }} </router-link>
                             </li>
                             <li>
-                                <router-link to="/help" class="footer-dark-link"> Điều khoản dịch vụ & FAQ </router-link>
+                                <router-link to="/help" class="footer-dark-link"> {{ t('footer.termsFaq') }} </router-link>
                             </li>
                         </ul>
                     </v-col>
@@ -148,7 +148,7 @@
                     <!-- Cột 4: LIÊN HỆ -->
                     <v-col cols="12" sm="6" md="3" class="footer-col">
                         <span class="footer-col-index">04 // LIÊN HỆ</span>
-                        <h4 class="footer-col-header">FLAGSHIP STORE</h4>
+                        <h4 class="footer-col-header">{{ t('footer.contactTitle') }}</h4>
                         <div class="d-flex flex-column ga-3 footer-contact-block">
                             <div class="d-flex align-start ga-2.5">
                                 <v-icon size="16" color="#4a7c59" class="flex-shrink-0 mt-1">mdi-map-marker-outline</v-icon>
@@ -156,7 +156,7 @@
                             </div>
                             <div class="d-flex align-center ga-2.5">
                                 <v-icon size="16" color="#4a7c59" class="flex-shrink-0">mdi-email-outline</v-icon>
-                                <a href="mailto:support@aerostride.vn" class="footer-dark-link">support@aerostride.vn</a>
+                                <a href="mailto:support@aerostride.me" class="footer-dark-link">support@aerostride.me</a>
                             </div>
                             <div class="d-flex align-center ga-2.5">
                                 <v-icon size="16" color="#4a7c59" class="flex-shrink-0">mdi-phone-outline</v-icon>
@@ -164,7 +164,7 @@
                             </div>
                             <div class="d-flex align-center ga-2.5">
                                 <v-icon size="16" color="#4a7c59" class="flex-shrink-0">mdi-clock-time-four-outline</v-icon>
-                                <span>08:00 – 22:00 (Thứ 2 – Chủ Nhật)</span>
+                                <span>{{ t('footer.openingHours') }}</span>
                             </div>
                         </div>
                     </v-col>
@@ -176,7 +176,7 @@
         <div class="footer-copyright-bar">
             <div class="sw-container footer-copyright-inner">
                 <span class="copyright-text">
-                    © 2026 <router-link to="/" class="copyright-brand">AEROSTRIDE.VN</router-link> — GIÀY THỂ THAO CHÍNH HÃNG VIỆT NAM
+                    © 2026 <router-link to="/" class="copyright-brand">AEROSTRIDE.ME</router-link> — {{ t('footer.copyrightTagline') }}
                 </span>
                 <span class="copyright-meta">SWISS SPORT EDITORIAL // SS26</span>
             </div>
@@ -203,7 +203,9 @@ import { ref, onMounted, onUnmounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { PATH } from '@/router/routePaths';
 import { dichVuGioiThieu } from '@/services/public/dichVuGioiThieu';
+import { useI18n } from '@/i18n';
 
+const { t } = useI18n();
 const router = useRouter();
 const marqueeContainer = ref(null);
 const isHovered = ref(false);

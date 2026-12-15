@@ -47,10 +47,13 @@ export default function RootLayout() {
             />
             <Stack.Screen name="product/[id]" options={{ headerShown: false }} />
             <Stack.Screen name="orders/index" options={{ headerShown: false }} />
+            <Stack.Screen name="orders/track" options={{ headerShown: false }} />
             <Stack.Screen name="orders/[id]" options={{ headerShown: false }} />
             <Stack.Screen name="profile/index" options={{ headerShown: false }} />
             <Stack.Screen name="profile/change-password" options={{ headerShown: false }} />
             <Stack.Screen name="vouchers" options={{ headerShown: false }} />
+            <Stack.Screen name="favorites" options={{ headerShown: false }} />
+            <Stack.Screen name="loyalty" options={{ headerShown: false }} />
             <Stack.Screen name="about" options={{ headerShown: false }} />
             <Stack.Screen name="help" options={{ headerShown: false }} />
             <Stack.Screen name="notifications" options={{ headerShown: false }} />

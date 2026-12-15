@@ -21,23 +21,24 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { getApiErrorMessage } from '@/services/apiClient';
 
 export default function LoginScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { login, socialLogin } = useAuth();
+  const { login } = useAuth();
   const { showToast } = useFeedback();
+  const { t } = useLanguage();
 
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<'GOOGLE' | 'FACEBOOK' | null>(null);
 
   const handleLogin = async () => {
     if (!username.trim() || !password.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập tài khoản và mật khẩu' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('auth.missingCredentials') });
       return;
     }
 
@@ -50,33 +51,22 @@ export default function LoginScreen() {
       });
       router.back();
     } catch (error: any) {
-      const message = getApiErrorMessage(error, 'Tài khoản hoặc mật khẩu không đúng');
-      showToast({ type: 'error', title: 'Đăng nhập thất bại', message });
+      const message = getApiErrorMessage(error, t('auth.loginFailedDefault'));
+      showToast({ type: 'error', title: t('auth.loginFailedTitle'), message });
     } finally {
       setLoading(false);
     }
   };
 
-  const handleSocialLogin = async (provider: 'GOOGLE' | 'FACEBOOK') => {
-    setSocialLoading(provider);
-    try {
-      await socialLogin({
-        provider,
-        email: provider === 'GOOGLE' ? 'mobile.google.user@aerostride.vn' : 'mobile.fb.user@aerostride.vn',
-        name: provider === 'GOOGLE' ? 'Khách Hàng Google' : 'Khách Hàng Facebook',
-        avatarUrl: provider === 'GOOGLE' 
-          ? 'https://lh3.googleusercontent.com/a/default-user=s96-c'
-          : 'https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg',
-        providerId: (provider === 'GOOGLE' ? 'm_gg_' : 'm_fb_') + Date.now(),
-      });
-      router.back();
-    } catch (error: any) {
-      const message =
-        error?.response?.data?.message || `Đăng nhập qua ${provider} thất bại`;
-      showToast({ type: 'error', title: 'Đăng nhập thất bại', message });
-    } finally {
-      setSocialLoading(null);
-    }
+  const handleSocialLogin = (provider: 'GOOGLE' | 'FACEBOOK') => {
+    showToast({
+      type: 'warning',
+      title: t('auth.socialUnavailableTitle'),
+      message: t('auth.socialUnavailableMessage', {
+        provider: provider === 'GOOGLE' ? 'Google' : 'Facebook',
+      }),
+      duration: 4000,
+    });
   };
 
   return (
@@ -107,20 +97,20 @@ export default function LoginScreen() {
 
           {/* Brand */}
           <Animated.View entering={FadeInDown.duration(500)} style={styles.brandSection}>
-            <Text style={styles.logo}>👟</Text>
-            <Text style={styles.brandName}>AeroStride</Text>
-            <Text style={styles.brandTagline}>Đăng nhập để tiếp tục mua sắm</Text>
+            <Ionicons name="footsteps-outline" size={44} color="#3B82F6" />
+            <Text style={styles.brandName}>{t('common.appName')}</Text>
+            <Text style={styles.brandTagline}>{t('auth.loginSubtitle')}</Text>
           </Animated.View>
 
           {/* Form */}
           <Animated.View entering={FadeInDown.delay(200).duration(500)} style={styles.form}>
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Tài khoản</Text>
+              <Text style={styles.label}>{t('auth.username')}</Text>
               <View style={styles.inputContainer}>
                 <Ionicons name="person-outline" size={18} color="#64748B" />
                 <TextInput
                   style={styles.input}
-                  placeholder="Email hoặc số điện thoại"
+                  placeholder={t('auth.username')}
                   placeholderTextColor="#475569"
                   value={username}
                   onChangeText={setUsername}
@@ -131,12 +121,12 @@ export default function LoginScreen() {
             </View>
 
             <View style={styles.inputGroup}>
-              <Text style={styles.label}>Mật khẩu</Text>
+              <Text style={styles.label}>{t('auth.password')}</Text>
               <View style={styles.inputContainer}>
                 <Ionicons name="lock-closed-outline" size={18} color="#64748B" />
                 <TextInput
                   style={styles.input}
-                  placeholder="Nhập mật khẩu"
+                  placeholder={t('auth.password')}
                   placeholderTextColor="#475569"
                   value={password}
                   onChangeText={setPassword}
@@ -158,7 +148,7 @@ export default function LoginScreen() {
                 { opacity: loading || pressed ? 0.8 : 1 },
               ]}
               onPress={handleLogin}
-              disabled={loading || !!socialLoading}
+              disabled={loading}
             >
               <LinearGradient
                 colors={[Brand.primary, Brand.primaryDark]}
@@ -167,10 +157,10 @@ export default function LoginScreen() {
                 end={{ x: 1, y: 0 }}
               >
                 {loading ? (
-                  <Text style={styles.loginText}>Đang xử lý...</Text>
+                  <Text style={styles.loginText}>{t('common.processing')}</Text>
                 ) : (
                   <>
-                    <Text style={styles.loginText}>Đăng nhập</Text>
+                    <Text style={styles.loginText}>{t('auth.login')}</Text>
                     <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
                   </>
                 )}
@@ -180,7 +170,7 @@ export default function LoginScreen() {
             {/* Social Divider */}
             <View style={styles.socialDivider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>Hoặc đăng nhập với</Text>
+              <Text style={styles.dividerText}>{t('auth.orLoginWith')}</Text>
               <View style={styles.dividerLine} />
             </View>
 
@@ -190,10 +180,10 @@ export default function LoginScreen() {
                 style={({ pressed }) => [
                   styles.socialBtn,
                   styles.googleBtn,
-                  { opacity: pressed || socialLoading === 'GOOGLE' ? 0.75 : 1 },
+                  { opacity: pressed ? 0.75 : 0.6 },
                 ]}
                 onPress={() => handleSocialLogin('GOOGLE')}
-                disabled={loading || !!socialLoading}
+                disabled={loading}
               >
                 <Ionicons name="logo-google" size={20} color="#EA4335" />
                 <Text style={styles.socialBtnText}>Google</Text>
@@ -203,10 +193,10 @@ export default function LoginScreen() {
                 style={({ pressed }) => [
                   styles.socialBtn,
                   styles.facebookBtn,
-                  { opacity: pressed || socialLoading === 'FACEBOOK' ? 0.75 : 1 },
+                  { opacity: pressed ? 0.75 : 0.6 },
                 ]}
                 onPress={() => handleSocialLogin('FACEBOOK')}
-                disabled={loading || !!socialLoading}
+                disabled={loading}
               >
                 <Ionicons name="logo-facebook" size={20} color="#1877F2" />
                 <Text style={styles.socialBtnText}>Facebook</Text>
@@ -216,9 +206,9 @@ export default function LoginScreen() {
 
           {/* Register link */}
           <Animated.View entering={FadeInDown.delay(300).duration(500)} style={styles.registerRow}>
-            <Text style={styles.registerHint}>Chưa có tài khoản?</Text>
+            <Text style={styles.registerHint}>{t('auth.noAccount')}</Text>
             <Pressable onPress={() => router.push('/register' as any)} hitSlop={8}>
-              <Text style={styles.registerLink}>Đăng ký ngay</Text>
+              <Text style={styles.registerLink}>{t('auth.registerNow')}</Text>
             </Pressable>
           </Animated.View>
 
@@ -228,7 +218,7 @@ export default function LoginScreen() {
               style={({ pressed }) => [styles.skipButton, { opacity: pressed ? 0.6 : 1 }]}
               onPress={() => router.back()}
             >
-              <Text style={styles.skipText}>Bỏ qua, tiếp tục mua sắm</Text>
+              <Text style={styles.skipText}>{t('auth.skipContinue')}</Text>
             </Pressable>
           </Animated.View>
         </ScrollView>

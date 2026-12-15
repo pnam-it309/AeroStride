@@ -17,7 +17,10 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @AutoConfigureMockMvc
-@TestPropertySource(properties = {"spring.ai.openai.api-key=dummy-key"})
+@TestPropertySource(properties = {
+        "spring.ai.openai.api-key=dummy-key",
+        "app.security.prometheus-token=prom-secret-token"
+})
 class SecurityFilterChainIntegrationTest {
 
     @Autowired
@@ -108,6 +111,24 @@ class SecurityFilterChainIntegrationTest {
                 .andExpect(status().isUnauthorized());
         mockMvc.perform(get(RoutesConstant.COMMON_GHN + "/provinces"))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void actuatorPrometheus_allowsValidBearerTokenAndRejectsInvalidToken() throws Exception {
+        mockMvc.perform(get("/actuator/prometheus")
+                        .header("Authorization", "Bearer wrong-token"))
+                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/actuator/prometheus")
+                        .header("Authorization", "Bearer prom-secret-token"))
+                .andExpect(status().is(not(401)))
+                .andExpect(status().is(not(403)));
+    }
+
+    @Test
+    void vnpayMobileCallback_isPubliclyPermittedAndRedirectsToDeepLink() throws Exception {
+        mockMvc.perform(get(RoutesConstant.PAYMENT + "/vnpay-mobile-callback")
+                        .param("vnp_TxnRef", "ord-123"))
+                .andExpect(status().isFound());
     }
 
     @Test

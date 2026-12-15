@@ -53,6 +53,7 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
     private final com.example.be.core.notification.EmailService emailService;
     private final com.example.be.core.payment.PaymentService paymentService;
     private final com.example.be.repository.PhieuGiamGiaRepository phieuGiamGiaRepository;
+    private final com.example.be.repository.PhieuGiamGiaCaNhanRepository phieuGiamGiaCaNhanRepository;
     private final com.example.be.core.customer.loyalty.service.LoyaltyService loyaltyService;
     private final com.example.be.core.customer.order.service.InventoryReservationService inventoryReservationService;
 
@@ -300,11 +301,19 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
             }
 
             // Hoàn lại số lượng voucher nếu đơn hàng bị hủy
-            if (newStatus == OrderStatus.DA_HUY && hd.getPhieuGiamGia() != null) {
-                PhieuGiamGia v = hd.getPhieuGiamGia();
-                if (v.getSoLuong() != null && v.getSoLuong() >= 0) {
-                    v.setSoLuong(v.getSoLuong() + 1);
-                    phieuGiamGiaRepository.save(v);
+            if (newStatus == OrderStatus.DA_HUY) {
+                if (hd.getPhieuGiamGia() != null) {
+                    PhieuGiamGia v = hd.getPhieuGiamGia();
+                    if (v.getSoLuong() != null && v.getSoLuong() >= 0) {
+                        v.setSoLuong(v.getSoLuong() + 1);
+                        phieuGiamGiaRepository.save(v);
+                    }
+                }
+                if (hd.getPhieuGiamGiaCaNhan() != null && phieuGiamGiaCaNhanRepository != null) {
+                    PhieuGiamGiaCaNhan pgn = hd.getPhieuGiamGiaCaNhan();
+                    pgn.setDaSuDung(false);
+                    pgn.setNgaySuDung(null);
+                    phieuGiamGiaCaNhanRepository.save(pgn);
                 }
             }
         }
@@ -725,9 +734,12 @@ public class AdminHoaDonServiceImpl implements AdminHoaDonService {
             throw new BusinessException("Chỉ có thể tạo link thanh toán lại khi đơn đang ở trạng thái 'Chờ xác nhận'");
         }
 
-        BigDecimal amount = hoaDon.getTongTienSauGiam() != null ? hoaDon.getTongTienSauGiam() : hoaDon.getTongTien();
-        if (hoaDon.getPhiVanChuyen() != null) {
-            amount = amount.add(hoaDon.getPhiVanChuyen());
+        BigDecimal amount = hoaDon.getTongTienSauGiam();
+        if (amount == null) {
+            amount = hoaDon.getTongTien() != null ? hoaDon.getTongTien() : BigDecimal.ZERO;
+            if (hoaDon.getPhiVanChuyen() != null) {
+                amount = amount.add(hoaDon.getPhiVanChuyen());
+            }
         }
         if (amount == null || amount.compareTo(BigDecimal.ZERO) <= 0) {
             throw new BusinessException("Số tiền thanh toán không hợp lệ.");

@@ -9,7 +9,9 @@ import { useToastStore } from '@/stores/toastStore';
 import { useRouter } from 'vue-router';
 import { dichVuSanPhamPublic } from '@/services/public/dichVuSanPhamPublic';
 import { dichVuFile } from '@/services/core/dichVuFile';
+import { useI18n } from '@/i18n';
 
+const { t, locale, setLocale } = useI18n();
 const authStore = useAuthStore();
 const cartStore = useCartStore();
 const toastStore = useToastStore();
@@ -29,7 +31,7 @@ const handleFavoriteClick = () => {
 // ─── Auth ─────────────────────────────────────────────────────────────────────
 const handleLogout = async () => {
     await authStore.logout();
-    toastStore.showToast('Bạn đã đăng xuất tài khoản thành công.', 'info');
+    toastStore.showToast(t('nav.logoutSuccess'), 'info');
     router.push('/');
 };
 
@@ -54,13 +56,13 @@ const handleMouseEnter = () => {
 
 // ─── Nav links ────────────────────────────────────────────────────────────────
 const navLinks = computed(() => [
-    { label: 'TRANG CHỦ', path: PATH.LANDING },
-    { label: 'SẢN PHẨM', path: PATH.SHOES },
-    { label: 'GỢI Ý', path: PATH.AI_RECOMMEND },
-    { label: 'GIỚI THIỆU', path: '/gioi-thieu' },
-    { label: 'TIN TỨC', path: '/tin-tuc' },
-    { label: 'LIÊN HỆ', path: '/lien-he' },
-    authStore.isLoggedIn ? { label: 'ĐƠN HÀNG', path: PATH.ORDERS } : { label: 'TRA CỨU', path: PATH.TRACK_ORDER }
+    { label: t('nav.home'), path: PATH.LANDING },
+    { label: t('nav.products'), path: PATH.SHOES },
+    { label: t('nav.suggest'), path: PATH.AI_RECOMMEND },
+    { label: t('nav.about'), path: '/gioi-thieu' },
+    { label: t('nav.news'), path: '/tin-tuc' },
+    { label: t('nav.contact'), path: '/lien-he' },
+    authStore.isLoggedIn ? { label: t('nav.orders'), path: PATH.ORDERS } : { label: t('nav.track'), path: PATH.TRACK_ORDER }
 ]);
 
 // ─── Live search ──────────────────────────────────────────────────────────────
@@ -196,7 +198,7 @@ onUnmounted(() => {
         <!-- Top Announcement Bar -->
         <div class="top-announcement-bar">
             <span class="announcement-dot" aria-hidden="true"></span>
-            <span class="announcement-text">Hàng chính hãng 100% • Giao hàng miễn phí toàn quốc • Đổi trả trong vòng 30 ngày</span>
+            <span class="announcement-text">{{ t('nav.announcement') }}</span>
         </div>
 
         <!-- Main Nav -->

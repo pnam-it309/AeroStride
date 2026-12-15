@@ -7,6 +7,8 @@ import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import org.springframework.stereotype.Repository;
 
+import java.util.List;
+
 @Repository
 public interface ChiTietSanPhamRepository extends JpaRepository<ChiTietSanPham, String> {
 
@@ -19,4 +21,6 @@ public interface ChiTietSanPhamRepository extends JpaRepository<ChiTietSanPham, 
     int restoreStock(@Param("id") String id, @Param("qty") int qty);
 
     long countBySoLuongLessThan(int quantity);
+
+    List<ChiTietSanPham> findAllBySanPhamId(String sanPhamId);
 }

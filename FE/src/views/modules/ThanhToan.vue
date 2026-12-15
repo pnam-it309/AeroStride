@@ -2,13 +2,20 @@
 import { ref, onMounted } from 'vue';
 import { dichVuThanhToan } from '@/services/sales/dichVuThanhToan';
 import { formatCurrency, formatDate } from '@/utils/formatters';
+import { useToastStore } from '@/stores/toastStore';
+import { useI18n } from '@/i18n';
 import TableEmptyState from '@/components/common/TableEmptyState.vue';
+
+const toastStore = useToastStore();
+const { t } = useI18n();
 
 const loading = ref(false);
 const transactions = ref([]);
 const paymentMethods = ref([]);
 const selectedTab = ref('transactions');
 const searchQuery = ref('');
+const detailDialog = ref(false);
+const selectedTransaction = ref(null);
 const statistics = ref({
     totalRevenue: 0,
     todayRevenue: 0,
@@ -29,13 +36,15 @@ const loadTransactions = async () => {
         const params = {
             page: Math.max(pagination.value.page - 1, 0),
             size: pagination.value.itemsPerPage,
-            search: searchQuery.value
+            search: searchQuery.value.trim() || undefined
         };
         const response = await dichVuThanhToan.layGiaoDichThanhToan(params);
-        transactions.value = response.content || response;
-        pagination.value.total = response.totalElements || response.length;
+        const items = Array.isArray(response) ? response : response?.content || [];
+        transactions.value = items;
+        pagination.value.total = typeof response?.totalElements === 'number' ? response.totalElements : items.length;
     } catch (error) {
         console.error('Error loading transactions:', error);
+        toastStore.showToast(t('payment.loadError'), 'error');
     } finally {
         loading.value = false;
     }
@@ -44,10 +53,10 @@ const loadTransactions = async () => {
 const loadPaymentMethods = async () => {
     loading.value = true;
     try {
-        const methods = await dichVuThanhToan.layPhuongThucThanhToan();
-        paymentMethods.value = methods;
+        paymentMethods.value = await dichVuThanhToan.layPhuongThucThanhToan();
     } catch (error) {
         console.error('Error loading payment methods:', error);
+        toastStore.showToast(t('payment.methodsError'), 'error');
     } finally {
         loading.value = false;
     }
@@ -55,20 +64,16 @@ const loadPaymentMethods = async () => {
 
 const loadStatistics = async () => {
     try {
-        const stats = await dichVuThanhToan.layThongKeThanhToan();
-        statistics.value = stats;
+        statistics.value = await dichVuThanhToan.layThongKeThanhToan();
     } catch (error) {
         console.error('Error loading statistics:', error);
+        toastStore.showToast(t('payment.statsError'), 'error');
     }
 };
 
-const refundPayment = async (paymentId) => {
-    try {
-        await dichVuThanhToan.hoanTien(paymentId, { reason: 'Yêu cầu hoàn tiền' });
-        void loadTransactions(); // Reload transactions
-    } catch (error) {
-        console.error('Error refunding payment:', error);
-    }
+const openDetail = (transaction) => {
+    selectedTransaction.value = transaction;
+    detailDialog.value = true;
 };
 
 const getStatusColor = (status) => {
@@ -89,15 +94,15 @@ const getStatusColor = (status) => {
 const getStatusText = (status) => {
     switch (status) {
         case 'success':
-            return 'Thành công';
+            return t('payment.statusMap.success');
         case 'failed':
-            return 'Thất bại';
+            return t('payment.statusMap.failed');
         case 'pending':
-            return 'Đang xử lý';
+            return t('payment.statusMap.pending');
         case 'refunded':
-            return 'Đã hoàn tiền';
+            return t('payment.statusMap.refunded');
         default:
-            return 'Không xác định';
+            return t('payment.statusMap.unknown');
     }
 };
 
@@ -119,8 +124,8 @@ onMounted(() => {
         <!-- Header -->
         <div class="header-section mb-8">
             <div>
-                <h1 class="text-h4 font-weight-bold text-dark mb-1">Quản lý thanh toán</h1>
-                <p class="text-subtitle-1 text-slate-500">Quản lý giao dịch và phương thức thanh toán hệ thống</p>
+                <h1 class="text-h4 font-weight-bold text-dark mb-1">{{ t('payment.title') }}</h1>
+                <p class="text-subtitle-1 text-slate-500">{{ t('payment.subtitle') }}</p>
             </div>
         </div>
         <!-- Statistics Cards -->
@@ -133,7 +138,7 @@ onMounted(() => {
                         </div>
                     </div>
                     <div>
-                        <p class="text-caption text-slate-500 text-uppercase mb-1">Tổng doanh thu</p>
+                        <p class="text-caption text-slate-500 text-uppercase mb-1">{{ t('payment.totalRevenue') }}</p>
                         <p class="text-h5 font-weight-bold text-dark">{{ formatCurrency(statistics.totalRevenue) }}</p>
                     </div>
                 </v-card>
@@ -146,7 +151,7 @@ onMounted(() => {
                         </div>
                     </div>
                     <div>
-                        <p class="text-caption text-slate-500 text-uppercase mb-1">Doanh thu hôm nay</p>
+                        <p class="text-caption text-slate-500 text-uppercase mb-1">{{ t('payment.todayRevenue') }}</p>
                         <p class="text-h5 font-weight-bold text-dark">{{ formatCurrency(statistics.todayRevenue) }}</p>
                     </div>
                 </v-card>
@@ -159,8 +164,8 @@ onMounted(() => {
                         </div>
                     </div>
                     <div>
-                        <p class="text-caption text-slate-500 text-uppercase mb-1">Thành công</p>
-                        <p class="text-h5 font-weight-bold text-dark">{{ statistics.successfulPayments }} GD</p>
+                        <p class="text-caption text-slate-500 text-uppercase mb-1">{{ t('payment.successfulPayments') }}</p>
+                        <p class="text-h5 font-weight-bold text-dark">{{ statistics.successfulPayments }} {{ t('payment.txSuffix') }}</p>
                     </div>
                 </v-card>
             </v-col>
@@ -172,7 +177,7 @@ onMounted(() => {
                         </div>
                     </div>
                     <div>
-                        <p class="text-caption text-slate-500 text-uppercase mb-1">Số tiền hoàn</p>
+                        <p class="text-caption text-slate-500 text-uppercase mb-1">{{ t('payment.refundAmount') }}</p>
                         <p class="text-h5 font-weight-bold text-dark">{{ formatCurrency(statistics.refundAmount) }}</p>
                     </div>
                 </v-card>
@@ -187,18 +192,18 @@ onMounted(() => {
                 color="primary"
                 @update:model-value="selectedTab === 'methods' ? loadPaymentMethods() : loadTransactions()"
             >
-                <v-tab value="transactions">Giao dịch hệ thống</v-tab>
-                <v-tab value="methods">Phương thức thanh toán</v-tab>
+                <v-tab value="transactions">{{ t('payment.transactionsTab') }}</v-tab>
+                <v-tab value="methods">{{ t('payment.methodsTab') }}</v-tab>
             </v-tabs>
 
             <v-divider></v-divider>
 
             <!-- Search & Filters -->
             <div v-if="selectedTab === 'transactions'" class="pa-6 pb-0">
-                <div class="filter-field-label">Tìm kiếm giao dịch</div>
+                <div class="filter-field-label">{{ t('payment.searchLabel') }}</div>
                 <v-text-field
                     v-model="searchQuery"
-                    placeholder="Mã giao dịch, tên khách hàng..."
+                    :placeholder="t('payment.searchPlaceholder')"
                     prepend-inner-icon="mdi-magnify"
                     variant="outlined"
                     density="compact"
@@ -214,13 +219,13 @@ onMounted(() => {
                     <table class="native-admin-table">
                         <thead>
                             <tr>
-                                <th class="header-cell">Mã giao dịch</th>
-                                <th class="header-cell">Khách hàng</th>
-                                <th class="header-cell text-right">Số tiền</th>
-                                <th class="header-cell">Phương thức</th>
-                                <th class="header-cell">Trạng thái</th>
-                                <th class="header-cell">Ngày tạo</th>
-                                <th class="header-cell text-right">Thao tác</th>
+                                <th class="header-cell">{{ t('payment.code') }}</th>
+                                <th class="header-cell">{{ t('payment.customer') }}</th>
+                                <th class="header-cell text-right">{{ t('payment.amount') }}</th>
+                                <th class="header-cell">{{ t('payment.method') }}</th>
+                                <th class="header-cell">{{ t('payment.status') }}</th>
+                                <th class="header-cell">{{ t('payment.createdAt') }}</th>
+                                <th class="header-cell text-right">{{ t('payment.actions') }}</th>
                             </tr>
                         </thead>
                         <tbody>
@@ -232,7 +237,7 @@ onMounted(() => {
                             <TableEmptyState
                                 v-else-if="transactions.length === 0"
                                 :colspan="7"
-                                text="Không tìm thấy giao dịch nào"
+                                :text="t('payment.empty')"
                                 icon="mdi-receipt-outline"
                             />
                             <tr v-for="transaction in transactions" :key="transaction.id" class="data-row">
@@ -255,17 +260,8 @@ onMounted(() => {
                                 <td class="data-cell text-slate-500">{{ formatDate(transaction.createdAt) }}</td>
                                 <td class="data-cell text-right">
                                     <div class="action-controls justify-end">
-                                        <v-btn icon class="action-icon-btn" color="info">
+                                        <v-btn icon class="action-icon-btn" color="info" @click="openDetail(transaction)">
                                             <v-icon size="20">mdi-eye</v-icon>
-                                        </v-btn>
-                                        <v-btn
-                                            v-if="transaction.status === 'success'"
-                                            icon
-                                            class="action-icon-btn"
-                                            color="warning"
-                                            @click="refundPayment(transaction.id)"
-                                        >
-                                            <v-icon size="20">mdi-cash-refund</v-icon>
                                         </v-btn>
                                     </div>
                                 </td>
@@ -297,7 +293,7 @@ onMounted(() => {
                                     <v-icon :color="method.status === 'active' ? 'primary' : 'slate-500'">{{ method.icon }}</v-icon>
                                 </div>
                                 <v-chip :color="method.status === 'active' ? 'success' : 'error'" variant="tonal" size="x-small">
-                                    {{ method.status === 'active' ? 'Hoạt động' : 'Đã tắt' }}
+                                    {{ method.status === 'active' ? t('payment.active') : t('payment.inactive') }}
                                 </v-chip>
                             </div>
                             <h3 class="text-h6 font-weight-bold text-dark mb-1">{{ method.name }}</h3>
@@ -307,6 +303,68 @@ onMounted(() => {
                 </v-row>
             </v-card-text>
         </v-card>
+
+        <!-- Transaction Detail Dialog -->
+        <v-dialog v-model="detailDialog" max-width="520">
+            <v-card v-if="selectedTransaction" class="rounded-xl pa-2">
+                <v-card-title class="d-flex justify-space-between align-center pa-6">
+                    <span class="font-weight-bold text-dark">{{ t('payment.detailTitle') }}</span>
+                    <v-btn icon="mdi-close" variant="text" @click="detailDialog = false"></v-btn>
+                </v-card-title>
+                <v-card-text class="px-6 pb-4">
+                    <div class="d-flex flex-column ga-3">
+                        <div class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.code') }}</span>
+                            <span class="font-weight-bold mono-font">{{ selectedTransaction.transactionCode }}</span>
+                        </div>
+                        <div v-if="selectedTransaction.orderCode" class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.orderCode') }}</span>
+                            <span class="font-weight-bold mono-font">{{ selectedTransaction.orderCode }}</span>
+                        </div>
+                        <div v-if="selectedTransaction.externalCode" class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.externalCode') }}</span>
+                            <span class="font-weight-bold mono-font">{{ selectedTransaction.externalCode }}</span>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.customer') }}</span>
+                            <span class="font-weight-medium">{{ selectedTransaction.customerName }}</span>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.amount') }}</span>
+                            <span class="font-weight-bold text-primary">{{ formatCurrency(selectedTransaction.amount) }}</span>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.method') }}</span>
+                            <span>{{ selectedTransaction.paymentMethod }}</span>
+                        </div>
+                        <div v-if="selectedTransaction.transactionType" class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.transactionType') }}</span>
+                            <span>{{ selectedTransaction.transactionType }}</span>
+                        </div>
+                        <div class="d-flex justify-space-between align-center">
+                            <span class="text-slate-500">{{ t('payment.status') }}</span>
+                            <v-chip :color="getStatusColor(selectedTransaction.status)" variant="tonal" size="small">
+                                {{ getStatusText(selectedTransaction.status) }}
+                            </v-chip>
+                        </div>
+                        <div class="d-flex justify-space-between">
+                            <span class="text-slate-500">{{ t('payment.createdAt') }}</span>
+                            <span>{{ formatDate(selectedTransaction.createdAt) }}</span>
+                        </div>
+                        <div v-if="selectedTransaction.note" class="pt-2 border-t">
+                            <div class="text-caption text-slate-500 mb-1">{{ t('payment.note') }}</div>
+                            <div class="text-body-2">{{ selectedTransaction.note }}</div>
+                        </div>
+                    </div>
+                </v-card-text>
+                <v-card-actions class="px-6 pb-5">
+                    <v-spacer></v-spacer>
+                    <v-btn color="primary" variant="flat" class="rounded-lg px-6" @click="detailDialog = false">
+                        {{ t('payment.close') }}
+                    </v-btn>
+                </v-card-actions>
+            </v-card>
+        </v-dialog>
     </div>
 </template>
 

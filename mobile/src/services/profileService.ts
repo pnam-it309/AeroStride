@@ -33,6 +33,23 @@ export interface ChangePasswordRequest {
   xacNhanMatKhau: string;
 }
 
+export interface CustomerAddress {
+  id: string;
+  tinhThanh: string;
+  quanHuyen: string;
+  phuongXa: string;
+  diaChiChiTiet: string;
+  laMacDinh?: boolean;
+}
+
+export interface AddressRequest {
+  tinhThanh: string;
+  quanHuyen: string;
+  phuongXa: string;
+  diaChiChiTiet: string;
+  laMacDinh?: boolean;
+}
+
 export const profileService = {
   async getMyProfile(): Promise<CustomerProfile> {
     const response = await apiClient.get<ApiResponse<CustomerProfile>>(
@@ -55,5 +72,36 @@ export const profileService = {
       data
     );
     return response.data.data;
+  },
+
+  async getAddresses(): Promise<CustomerAddress[]> {
+    const response = await apiClient.get<ApiResponse<CustomerAddress[]>>(
+      API_PATHS.PROFILE.ADDRESSES
+    );
+    return response.data.data || [];
+  },
+
+  async addAddress(data: AddressRequest): Promise<CustomerAddress> {
+    const response = await apiClient.post<ApiResponse<CustomerAddress>>(
+      API_PATHS.PROFILE.ADDRESSES,
+      data
+    );
+    return response.data.data;
+  },
+
+  async updateAddress(id: string, data: AddressRequest): Promise<CustomerAddress> {
+    const response = await apiClient.put<ApiResponse<CustomerAddress>>(
+      API_PATHS.PROFILE.ADDRESS_BY_ID(id),
+      data
+    );
+    return response.data.data;
+  },
+
+  async deleteAddress(id: string): Promise<void> {
+    await apiClient.delete(API_PATHS.PROFILE.ADDRESS_BY_ID(id));
+  },
+
+  async setDefaultAddress(id: string): Promise<void> {
+    await apiClient.patch(API_PATHS.PROFILE.ADDRESS_DEFAULT(id));
   },
 };

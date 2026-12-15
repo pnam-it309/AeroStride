@@ -17,7 +17,7 @@ import {
 import { useRouter } from 'expo-router';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
-import { openBrowserAsync } from 'expo-web-browser';
+import { openAuthSessionAsync } from 'expo-web-browser';
 import { createURL } from 'expo-linking';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
@@ -25,7 +25,8 @@ import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
 import { useLanguage } from '@/context/LanguageContext';
-import { createCheckoutIdempotencyKey, orderService, type CheckoutRequest, type Voucher } from '@/services/orderService';
+import { createCheckoutIdempotencyKey, orderService, type Voucher } from '@/services/orderService';
+import { buildCheckoutPayload, shouldClearCartAfterCheckout } from '@/utils/checkoutUtils';
 import { profileService } from '@/services/profileService';
 import { getApiErrorMessage } from '@/services/apiClient';
 import { FormField } from '@/components/ui/FormField';
@@ -158,19 +159,15 @@ export default function CheckoutScreen() {
 
     setLoading(true);
     try {
-      const request: CheckoutRequest = {
-        items: items.map((item) => ({
-          idChiTietSanPham: item.idChiTietSanPham,
-          soLuong: item.soLuong,
-          giaDuKien: item.giaBan,
-        })),
-        tenNguoiNhan: tenNguoiNhan.trim(),
-        soDienThoai: soDienThoai.trim(),
-        diaChi: addressData.fullAddress.trim(),
+      const request = buildCheckoutPayload({
+        items,
+        tenNguoiNhan,
+        soDienThoai,
+        address: addressData,
         idPhieuGiamGia: selectedVoucher?.id,
         phuongThucThanhToan: paymentMethod,
-        ghiChu: ghiChu.trim() || undefined,
-      };
+        ghiChu,
+      });
 
       const signature = JSON.stringify(request);
       if (checkoutAttemptRef.current.signature !== signature || !checkoutAttemptRef.current.key) {
@@ -182,12 +179,12 @@ export default function CheckoutScreen() {
 
       const order = await orderService.checkout(request, checkoutAttemptRef.current.key);
       checkoutAttemptRef.current = { signature: '', key: '' };
-      clearCart();
 
-      if (paymentMethod === 'VNPAY') {
-        await handleVnPay(order.id);
-      } else {
+      if (shouldClearCartAfterCheckout(paymentMethod, order.trangThai)) {
+        clearCart();
         await showSuccess();
+      } else {
+        await handleVnPay(order.id);
       }
     } catch (error: any) {
       const message = getApiErrorMessage(error, t('order.checkoutFailed'));
@@ -199,9 +196,24 @@ export default function CheckoutScreen() {
 
   const handleVnPay = async (orderId: string) => {
     try {
-      const returnUrl = createURL('/orders');
+      const returnUrl = createURL(`/orders/${orderId}`);
       const payUrl = await orderService.createVnPayUrl(orderId, returnUrl);
-      await openBrowserAsync(payUrl);
+      const authResult = await openAuthSessionAsync(payUrl, returnUrl);
+      if (authResult.type === 'success' && authResult.url?.includes('vnpay=success')) {
+        clearCart();
+        showToast({
+          type: 'success',
+          title: t('common.successTitle'),
+          message: t('order.vnpaySuccessMessage'),
+        });
+      } else {
+        showToast({
+          type: 'warning',
+          title: t('order.paymentTitle'),
+          message: t('order.vnpayDeferredMessage'),
+          duration: 4000,
+        });
+      }
     } catch {
       showToast({
         type: 'warning',
@@ -211,7 +223,7 @@ export default function CheckoutScreen() {
       });
     } finally {
       router.dismissAll();
-      router.push('/orders');
+      router.replace(`/orders/${orderId}` as any);
     }
   };
 

@@ -25,6 +25,7 @@ export const PATH = {
     LIEN_HE: '/admin/lien-he',
     DOI_TRA: '/admin/doi-tra',
     LICH_SU_KHO: '/admin/lich-su-kho',
+    QUAN_LY_FILE: '/admin/quan-ly-file',
     CMS_NOI_DUNG: '/admin/cms-noi-dung',
     SO_SANH: '/so-sanh',
     LANDING: '/',

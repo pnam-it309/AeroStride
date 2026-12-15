@@ -9,11 +9,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { Ionicons } from '@expo/vector-icons';
 import { FontSizes, FontWeights, Spacing } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function NotificationsScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -21,15 +23,15 @@ export default function NotificationsScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="arrow-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={[styles.title, { color: theme.text }]}>Thông báo</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('notificationsScreen.title')}</Text>
         <View style={{ width: 24 }} />
       </View>
 
       <View style={styles.empty}>
         <Ionicons name="notifications-off-outline" size={56} color={theme.textTertiary} />
-        <Text style={[styles.emptyTitle, { color: theme.text }]}>Chưa có thông báo</Text>
+        <Text style={[styles.emptyTitle, { color: theme.text }]}>{t('notificationsScreen.emptyTitle')}</Text>
         <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-          Các cập nhật đơn hàng và ưu đãi sẽ xuất hiện ở đây.
+          {t('notificationsScreen.emptyText')}
         </Text>
       </View>
     </View>

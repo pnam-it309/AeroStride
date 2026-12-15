@@ -22,6 +22,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 import { productService, type Product, type ProductFilters, type ProductSearchParams, type FilterOption } from '@/services/productService';
 import { fileService } from '@/services/fileService';
 import { formatPriceRange } from '@/utils/format';
@@ -36,6 +37,7 @@ export default function ShopScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
 
   const [products, setProducts] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
@@ -131,10 +133,10 @@ export default function ShopScreen() {
   };
 
   const sortOptions = [
-    { label: 'Mới nhất', sortBy: 'ngayTao', sortDir: 'desc' },
-    { label: 'Giá tăng', sortBy: 'giaBanThapNhat', sortDir: 'asc' },
-    { label: 'Giá giảm', sortBy: 'giaBanThapNhat', sortDir: 'desc' },
-    { label: 'Tên A-Z', sortBy: 'ten', sortDir: 'asc' },
+    { label: t('shop.sortNewest'), sortBy: 'ngayTao', sortDir: 'desc' },
+    { label: t('shop.sortPriceAsc'), sortBy: 'giaBanThapNhat', sortDir: 'asc' },
+    { label: t('shop.sortPriceDesc'), sortBy: 'giaBanThapNhat', sortDir: 'desc' },
+    { label: t('shop.sortNameAsc'), sortBy: 'ten', sortDir: 'asc' },
   ];
 
   const renderFilterSection = (
@@ -184,7 +186,7 @@ export default function ShopScreen() {
     <View style={[styles.container, { backgroundColor: theme.background, paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 0) + Spacing.two }]}>
       {/* Header */}
       <View style={styles.header}>
-        <Text style={[styles.title, { color: theme.text }]}>Sản phẩm</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('tabs.products')}</Text>
       </View>
 
       {/* Search */}
@@ -193,7 +195,7 @@ export default function ShopScreen() {
           <Ionicons name="search" size={18} color={theme.textTertiary} />
           <TextInput
             style={[styles.searchText, { color: theme.text }]}
-            placeholder="Tìm kiếm giày..."
+            placeholder={t('shop.searchPlaceholder')}
             placeholderTextColor={theme.textTertiary}
             value={keyword}
             onChangeText={setKeyword}
@@ -285,7 +287,7 @@ export default function ShopScreen() {
             <View style={styles.emptyContainer}>
               <Ionicons name="search-outline" size={48} color={theme.textTertiary} />
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                Không tìm thấy sản phẩm
+                {t('shop.notFound')}
               </Text>
             </View>
           }
@@ -304,7 +306,7 @@ export default function ShopScreen() {
         <View style={[styles.modalOverlay]}>
           <View style={[styles.modalContent, { backgroundColor: theme.background }]}>
             <View style={styles.modalHeader}>
-              <Text style={[styles.modalTitle, { color: theme.text }]}>Bộ lọc</Text>
+              <Text style={[styles.modalTitle, { color: theme.text }]}>{t('shop.filterTitle')}</Text>
               <Pressable onPress={() => setShowFilters(false)}>
                 <Ionicons name="close" size={24} color={theme.text} />
               </Pressable>
@@ -312,7 +314,7 @@ export default function ShopScreen() {
 
             <ScrollView style={styles.modalBody}>
               {renderFilterSection(
-                'Thương hiệu',
+                t('shop.brandSection'),
                 filters?.thuongHieus,
                 selectedFilters.thuongHieuId,
                 (id, active) =>
@@ -320,7 +322,7 @@ export default function ShopScreen() {
               )}
 
               {renderFilterSection(
-                'Danh mục',
+                t('shop.categorySection'),
                 filters?.danhMucs,
                 selectedFilters.danhMucId,
                 (id, active) =>
@@ -330,7 +332,7 @@ export default function ShopScreen() {
               {!hasAnyFilter && (
                 <View style={styles.emptyFilters}>
                   <Ionicons name="funnel-outline" size={32} color={theme.textTertiary} />
-                  <Text style={[styles.emptyFiltersText, { color: theme.textSecondary }]}>Chưa có bộ lọc nào</Text>
+                  <Text style={[styles.emptyFiltersText, { color: theme.textSecondary }]}>{t('shop.noFilters')}</Text>
                 </View>
               )}
             </ScrollView>
@@ -340,7 +342,7 @@ export default function ShopScreen() {
                 style={[styles.resetButton, { borderColor: theme.border }]}
                 onPress={() => setSelectedFilters({})}
               >
-                <Text style={[styles.resetText, { color: theme.textSecondary }]}>Đặt lại</Text>
+                <Text style={[styles.resetText, { color: theme.textSecondary }]}>{t('shop.resetBtn')}</Text>
               </Pressable>
               <Pressable
                 style={styles.applyButton}
@@ -350,7 +352,7 @@ export default function ShopScreen() {
                   loadProducts(1);
                 }}
               >
-                <Text style={styles.applyText}>Áp dụng</Text>
+                <Text style={styles.applyText}>{t('shop.applyBtn')}</Text>
               </Pressable>
             </View>
           </View>

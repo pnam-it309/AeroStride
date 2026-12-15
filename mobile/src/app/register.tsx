@@ -21,11 +21,18 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useAuth } from '@/context/AuthContext';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { getApiErrorMessage } from '@/services/apiClient';
 
 interface FieldConfig {
   key: 'ten' | 'tenTaiKhoan' | 'email' | 'sdt' | 'matKhau' | 'xacNhan';
-  label: string;
+  labelKey:
+    | 'auth.fullName'
+    | 'auth.accountName'
+    | 'auth.email'
+    | 'auth.phone'
+    | 'auth.password'
+    | 'auth.confirmPassword';
   placeholder: string;
   icon: keyof typeof Ionicons.glyphMap;
   keyboardType?: 'default' | 'email-address' | 'phone-pad';
@@ -33,19 +40,20 @@ interface FieldConfig {
 }
 
 const FIELDS: FieldConfig[] = [
-  { key: 'ten', label: 'Họ và tên', placeholder: 'Nguyễn Văn A', icon: 'person-outline' },
-  { key: 'tenTaiKhoan', label: 'Tên tài khoản', placeholder: 'Tối thiểu 4 ký tự', icon: 'at-outline' },
-  { key: 'email', label: 'Email', placeholder: 'email@example.com', icon: 'mail-outline', keyboardType: 'email-address' },
-  { key: 'sdt', label: 'Số điện thoại', placeholder: '0901234567', icon: 'call-outline', keyboardType: 'phone-pad' },
-  { key: 'matKhau', label: 'Mật khẩu', placeholder: 'Tối thiểu 6 ký tự', icon: 'lock-closed-outline', secure: true },
-  { key: 'xacNhan', label: 'Xác nhận mật khẩu', placeholder: 'Nhập lại mật khẩu', icon: 'lock-closed-outline', secure: true },
+  { key: 'ten', labelKey: 'auth.fullName', placeholder: 'Nguyen Van A', icon: 'person-outline' },
+  { key: 'tenTaiKhoan', labelKey: 'auth.accountName', placeholder: '>= 4 chars', icon: 'at-outline' },
+  { key: 'email', labelKey: 'auth.email', placeholder: 'email@aerostride.me', icon: 'mail-outline', keyboardType: 'email-address' },
+  { key: 'sdt', labelKey: 'auth.phone', placeholder: '0901234567', icon: 'call-outline', keyboardType: 'phone-pad' },
+  { key: 'matKhau', labelKey: 'auth.password', placeholder: '>= 6 chars', icon: 'lock-closed-outline', secure: true },
+  { key: 'xacNhan', labelKey: 'auth.confirmPassword', placeholder: '******', icon: 'lock-closed-outline', secure: true },
 ];
 
 export default function RegisterScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
-  const { register, socialLogin } = useAuth();
+  const { register } = useAuth();
   const { showToast } = useFeedback();
+  const { t } = useLanguage();
 
   const [form, setForm] = useState({
     ten: '',
@@ -57,47 +65,36 @@ export default function RegisterScreen() {
   });
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [socialLoading, setSocialLoading] = useState<'GOOGLE' | 'FACEBOOK' | null>(null);
 
   const setField = (key: FieldConfig['key'], value: string) =>
     setForm((prev) => ({ ...prev, [key]: value }));
 
-  const handleSocialLogin = async (provider: 'GOOGLE' | 'FACEBOOK') => {
-    setSocialLoading(provider);
-    try {
-      await socialLogin({
-        provider,
-        email: provider === 'GOOGLE' ? 'mobile.google.user@aerostride.vn' : 'mobile.fb.user@aerostride.vn',
-        name: provider === 'GOOGLE' ? 'Khách Hàng Google' : 'Khách Hàng Facebook',
-        avatarUrl: provider === 'GOOGLE' 
-          ? 'https://lh3.googleusercontent.com/a/default-user=s96-c'
-          : 'https://upload.wikimedia.org/wikipedia/commons/b/b8/2021_Facebook_icon.svg',
-        providerId: (provider === 'GOOGLE' ? 'm_gg_' : 'm_fb_') + Date.now(),
-      });
-      router.replace('/(tabs)/account');
-    } catch (error: any) {
-      const message = getApiErrorMessage(error, `Đăng ký qua ${provider} thất bại`);
-      showToast({ type: 'error', title: 'Đăng ký thất bại', message });
-    } finally {
-      setSocialLoading(null);
-    }
+  const handleSocialLogin = (provider: 'GOOGLE' | 'FACEBOOK') => {
+    showToast({
+      type: 'warning',
+      title: t('auth.socialUnavailableTitle'),
+      message: t('auth.socialUnavailableMessage', {
+        provider: provider === 'GOOGLE' ? 'Google' : 'Facebook',
+      }),
+      duration: 4000,
+    });
   };
 
   const handleRegister = async () => {
     if (!form.ten.trim() || !form.tenTaiKhoan.trim() || !form.email.trim() || !form.sdt.trim()) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập đầy đủ thông tin' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('auth.missingCredentials') });
       return;
     }
     if (form.tenTaiKhoan.trim().length < 4) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Tên tài khoản phải có ít nhất 4 ký tự' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('auth.accountName') });
       return;
     }
     if (form.matKhau.length < 6) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Mật khẩu phải có ít nhất 6 ký tự' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('auth.password') });
       return;
     }
     if (form.matKhau !== form.xacNhan) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Mật khẩu xác nhận không khớp' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('auth.confirmPassword') });
       return;
     }
 
@@ -110,11 +107,10 @@ export default function RegisterScreen() {
         sdt: form.sdt.trim(),
         matKhau: form.matKhau,
       });
-      // Auto-logged-in by the BE response; close back to where we came from
       router.back();
     } catch (error: any) {
-      const message = getApiErrorMessage(error, 'Đăng ký thất bại. Vui lòng thử lại.');
-      showToast({ type: 'error', title: 'Đăng ký thất bại', message });
+      const message = getApiErrorMessage(error, t('auth.registerFailedTitle'));
+      showToast({ type: 'error', title: t('auth.registerFailedTitle'), message });
     } finally {
       setLoading(false);
     }
@@ -142,15 +138,15 @@ export default function RegisterScreen() {
           </Pressable>
 
           <Animated.View entering={FadeInDown.duration(500)} style={styles.brandSection}>
-            <Text style={styles.logo}>👟</Text>
-            <Text style={styles.brandName}>Tạo tài khoản</Text>
-            <Text style={styles.brandTagline}>Tham gia AeroStride ngay hôm nay</Text>
+            <Ionicons name="footsteps-outline" size={40} color="#3B82F6" />
+            <Text style={styles.brandName}>{t('auth.registerTitle')}</Text>
+            <Text style={styles.brandTagline}>{t('auth.registerSubtitle')}</Text>
           </Animated.View>
 
           <Animated.View entering={FadeInDown.delay(150).duration(500)} style={styles.form}>
             {FIELDS.map((field) => (
               <View key={field.key} style={styles.inputGroup}>
-                <Text style={styles.label}>{field.label}</Text>
+                <Text style={styles.label}>{t(field.labelKey)}</Text>
                 <View style={styles.inputContainer}>
                   <Ionicons name={field.icon} size={18} color="#64748B" />
                   <TextInput
@@ -158,7 +154,7 @@ export default function RegisterScreen() {
                     placeholder={field.placeholder}
                     placeholderTextColor="#475569"
                     value={form[field.key]}
-                    onChangeText={(t) => setField(field.key, t)}
+                    onChangeText={(txt) => setField(field.key, txt)}
                     autoCapitalize={field.key === 'ten' ? 'words' : 'none'}
                     autoCorrect={false}
                     keyboardType={field.keyboardType ?? 'default'}
@@ -180,7 +176,7 @@ export default function RegisterScreen() {
             <Pressable
               style={({ pressed }) => [styles.registerBtn, { opacity: loading || pressed ? 0.8 : 1 }]}
               onPress={handleRegister}
-              disabled={loading || !!socialLoading}
+              disabled={loading}
             >
               <LinearGradient
                 colors={[Brand.primary, Brand.primaryDark]}
@@ -189,33 +185,31 @@ export default function RegisterScreen() {
                 end={{ x: 1, y: 0 }}
               >
                 {loading ? (
-                  <Text style={styles.registerText}>Đang xử lý...</Text>
+                  <Text style={styles.registerText}>{t('common.processing')}</Text>
                 ) : (
                   <>
-                    <Text style={styles.registerText}>Đăng ký</Text>
+                    <Text style={styles.registerText}>{t('auth.register')}</Text>
                     <Ionicons name="arrow-forward" size={18} color="#FFFFFF" />
                   </>
                 )}
               </LinearGradient>
             </Pressable>
 
-            {/* Social Divider */}
             <View style={styles.socialDivider}>
               <View style={styles.dividerLine} />
-              <Text style={styles.dividerText}>Hoặc đăng ký nhanh với</Text>
+              <Text style={styles.dividerText}>{t('auth.orRegisterWith')}</Text>
               <View style={styles.dividerLine} />
             </View>
 
-            {/* Social Buttons with Official Colors */}
             <View style={styles.socialRow}>
               <Pressable
                 style={({ pressed }) => [
                   styles.socialBtn,
                   styles.googleBtn,
-                  { opacity: pressed || socialLoading === 'GOOGLE' ? 0.75 : 1 },
+                  { opacity: pressed ? 0.75 : 0.6 },
                 ]}
                 onPress={() => handleSocialLogin('GOOGLE')}
-                disabled={loading || !!socialLoading}
+                disabled={loading}
               >
                 <Ionicons name="logo-google" size={20} color="#EA4335" />
                 <Text style={styles.socialBtnText}>Google</Text>
@@ -225,10 +219,10 @@ export default function RegisterScreen() {
                 style={({ pressed }) => [
                   styles.socialBtn,
                   styles.facebookBtn,
-                  { opacity: pressed || socialLoading === 'FACEBOOK' ? 0.75 : 1 },
+                  { opacity: pressed ? 0.75 : 0.6 },
                 ]}
                 onPress={() => handleSocialLogin('FACEBOOK')}
-                disabled={loading || !!socialLoading}
+                disabled={loading}
               >
                 <Ionicons name="logo-facebook" size={20} color="#1877F2" />
                 <Text style={styles.socialBtnText}>Facebook</Text>
@@ -237,9 +231,9 @@ export default function RegisterScreen() {
           </Animated.View>
 
           <Animated.View entering={FadeInDown.delay(300).duration(500)} style={styles.loginRow}>
-            <Text style={styles.loginHint}>Đã có tài khoản?</Text>
+            <Text style={styles.loginHint}>{t('auth.haveAccount')}</Text>
             <Pressable onPress={() => router.back()} hitSlop={8}>
-              <Text style={styles.loginLink}>Đăng nhập</Text>
+              <Text style={styles.loginLink}>{t('auth.login')}</Text>
             </Pressable>
           </Animated.View>
         </ScrollView>
@@ -271,7 +265,6 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.four,
     gap: Spacing.one,
   },
-  logo: { fontSize: 48 },
   brandName: {
     color: '#FFFFFF',
     fontSize: FontSizes['2xl'],

@@ -533,7 +533,7 @@ onMounted(() => {
                                         <v-text-field
                                             id="hoso-email"
                                             v-model="editForm.email"
-                                            placeholder="example@aerostride.com"
+                                            placeholder="example@aerostride.me"
                                             variant="outlined"
                                             density="compact"
                                             hide-details="auto"

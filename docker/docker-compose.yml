@@ -115,18 +115,20 @@ services:
         - VITE_WS_URL=${VITE_WS_URL}
         - VITE_APP_URL=${VITE_APP_URL}
         - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+        - VITE_FACEBOOK_APP_ID=${VITE_FACEBOOK_APP_ID}
         - FE_DEV_PORT=${FE_DEV_PORT}
         - NGINX_PORT=${NGINX_PORT}
     container_name: aerostride-fe
     <<: *common
     environment:
         - BACKEND_HOST=aerostride-be
-        - BACKEND_PORT=${BACKEND_PORT}
+        - BACKEND_PORT=${BE_INTERNAL_PORT:-8080}
         - NGINX_PORT=${NGINX_PORT}
         - SERVER_NAME=${SERVER_NAME}
         - NGINX_ROOT=${NGINX_ROOT_FE}
         - FE_DEV_PORT=${FE_DEV_PORT}
         - VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID}
+        - VITE_FACEBOOK_APP_ID=${VITE_FACEBOOK_APP_ID}
         - CHOKIDAR_USEPOLLING=false
         - WATCHPACK_POLLING=false
     ports:
@@ -216,6 +218,8 @@ services:
     image: ${NGINX_IMAGE}
     container_name: aerostride-nginx
     <<: *common
+    env_file:
+      - .env
     ports:
       - "${HTTP_PORT_HOST}:${NGINX_PORT}"
     volumes:
@@ -223,7 +227,7 @@ services:
     environment:
       - NGINX_PORT=${NGINX_PORT}
       - SERVER_NAME=${SERVER_NAME}
-      - BACKEND_PORT=${BACKEND_PORT}
+      - BACKEND_PORT=${BE_INTERNAL_PORT:-8080}
       - FE_INTERNAL_PORT=${FE_INTERNAL_PORT}
       - BACKEND_HOST=${BACKEND_HOST}
       - NGINX_ROOT=${NGINX_ROOT_PROXY}
@@ -239,13 +243,11 @@ services:
     image: ${PROMETHEUS_IMAGE:-prom/prometheus:v2.54.1}
     container_name: aerostride-prometheus
     <<: *common
+    env_file:
+      - .env
+    entrypoint: ["/bin/sh", "-c"]
     command:
-      - '--config.file=/etc/prometheus/prometheus.yml'
-      - '--storage.tsdb.path=/prometheus'
-      - '--storage.tsdb.retention.time=15d'
-      - '--web.console.libraries=/usr/share/prometheus/console_libraries'
-      - '--web.console.templates=/usr/share/prometheus/consoles'
-      - '--web.enable-lifecycle'
+      - "printf '%s' \"${PROMETHEUS_SCRAPE_TOKEN:-}\" > /tmp/prom_scrape_token && exec /bin/prometheus --config.file=/etc/prometheus/prometheus.yml --storage.tsdb.path=/prometheus --storage.tsdb.retention.time=15d --web.console.libraries=/usr/share/prometheus/console_libraries --web.console.templates=/usr/share/prometheus/consoles --web.enable-lifecycle"
     ports:
       - "${PROMETHEUS_PORT_HOST:-9090}:9090"
     volumes:

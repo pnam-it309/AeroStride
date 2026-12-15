@@ -174,7 +174,7 @@ const submitQuickAdd = async () => {
         }
 
         const phoneClean = String(phone || '').replace(/\D/g, '');
-        const fallbackEmail = `khach_${phoneClean || Date.now()}@aerostride.vn`;
+        const fallbackEmail = `khach_${phoneClean || Date.now()}@aerostride.me`;
 
         let addressPayload = {};
         if (form.value.tinh && form.value.thanhPho && form.value.phuongXa && form.value.diaChiChiTiet) {

@@ -1,9 +1,11 @@
 package com.example.be.core.admin.doitra.controller;
 
+import com.example.be.core.admin.doitra.model.request.AdminDoiTraActionRequest;
 import com.example.be.core.admin.doitra.service.AdminDoiTraService;
 import com.example.be.core.common.dto.ApiResponse;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -29,18 +31,18 @@ public class AdminDoiTraController {
     @PatchMapping("/{id}/approve")
     public ResponseEntity<ApiResponse<Void>> approve(
             @PathVariable String id,
-            @RequestBody(required = false) Map<String, String> body,
+            @Valid @RequestBody(required = false) AdminDoiTraActionRequest request,
             Authentication authentication) {
-        adminDoiTraService.approve(id, body, authentication != null ? authentication.getName() : null);
-        return ResponseEntity.ok(ApiResponse.success(null, "Đã duyệt yêu cầu đổi/trả và tự động cộng lại tồn kho."));
+        adminDoiTraService.approve(id, request, authentication != null ? authentication.getName() : null);
+        return ResponseEntity.ok(ApiResponse.success(null, "Đã duyệt yêu cầu đổi/trả và tự động cập nhật tồn kho."));
     }
 
     @PatchMapping("/{id}/reject")
     public ResponseEntity<ApiResponse<Void>> reject(
             @PathVariable String id,
-            @RequestBody(required = false) Map<String, String> body,
+            @Valid @RequestBody(required = false) AdminDoiTraActionRequest request,
             Authentication authentication) {
-        adminDoiTraService.reject(id, body, authentication != null ? authentication.getName() : null);
+        adminDoiTraService.reject(id, request, authentication != null ? authentication.getName() : null);
         return ResponseEntity.ok(ApiResponse.success(null, "Đã từ chối yêu cầu đổi/trả."));
     }
 }

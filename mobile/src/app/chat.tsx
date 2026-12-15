@@ -22,6 +22,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 import { chatService, type ChatMessage, SENDER_CUSTOMER } from '@/services/chatService';
 import { ChatSocket } from '@/services/chatSocket';
 
@@ -41,6 +42,7 @@ export default function ChatScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
   const listRef = useRef<FlatList<ChatMessage>>(null);
   const pollTimers = useRef<ReturnType<typeof setTimeout>[]>([]);
   const socketRef = useRef<ChatSocket | null>(null);
@@ -261,13 +263,13 @@ export default function ChatScreen() {
 
         <View style={styles.headerCenter}>
           <View style={styles.brandTitleRow}>
-            <Text style={[styles.title, { color: theme.text }]}>Trợ lý AeroStride</Text>
+            <Text style={[styles.title, { color: theme.text }]}>{t('chatScreen.title')}</Text>
             <Ionicons name="sparkles" size={14} color="#FFB800" />
           </View>
           <View style={styles.statusRow}>
             <View style={[styles.statusDot, { backgroundColor: connected ? Brand.success : Brand.warning }]} />
             <Text style={[styles.subtitle, { color: connected ? Brand.success : theme.textTertiary }]}>
-              {connected ? 'Trực tuyến 24/7' : 'Đang kết nối...'}
+              {connected ? t('chatScreen.online') : t('chatScreen.connecting')}
             </Text>
           </View>
         </View>
@@ -308,10 +310,10 @@ export default function ChatScreen() {
               </LinearGradient>
 
               <Text style={[styles.emptyTitle, { color: theme.text }]}>
-                Xin chào! Tôi có thể giúp gì cho bạn?
+                {t('chatScreen.emptyTitle')}
               </Text>
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                Hỏi về tư vấn chọn size giày, chính sách đổi trả, ưu đãi hoặc tra cứu đơn hàng...
+                {t('chatScreen.emptyText')}
               </Text>
             </View>
           }
@@ -320,7 +322,7 @@ export default function ChatScreen() {
         {/* Suggestion Chips */}
         {messages.length === 0 && suggestions.length > 0 && (
           <View style={styles.suggestionsContainer}>
-            <Text style={[styles.suggestionsHeader, { color: theme.textTertiary }]}>Gợi ý câu hỏi:</Text>
+            <Text style={[styles.suggestionsHeader, { color: theme.textTertiary }]}>{t('chatScreen.suggestionsTitle')}</Text>
             <View style={styles.suggestionsList}>
               {suggestions.slice(0, 4).map((s) => (
                 <Pressable
@@ -361,7 +363,7 @@ export default function ChatScreen() {
           <View style={[styles.inputContainer, { backgroundColor: theme.backgroundElement, borderColor: theme.borderLight }]}>
             <TextInput
               style={[styles.textInput, { color: theme.text }]}
-              placeholder="Nhập câu hỏi cho trợ lý AI..."
+              placeholder={t('chatScreen.inputPlaceholder')}
               placeholderTextColor={theme.textTertiary}
               value={input}
               onChangeText={setInput}

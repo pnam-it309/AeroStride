@@ -60,33 +60,15 @@ export const dichVuNhanVien = {
     // Tạo nhân viên mới
     async taoNhanVien(employeeData) {
         cachedStaffOptions = null;
-        try {
-            const response = await api.post(`${API_ADMIN.NHAN_VIEN}/add`, employeeData);
-            return response.data.data;
-        } catch (error) {
-            if (error.response?.status === 404) {
-                const response = await api.post(API_ADMIN.NHAN_VIEN, employeeData);
-                return response.data.data;
-            }
-            throw error;
-        }
+        const response = await api.post(`${API_ADMIN.NHAN_VIEN}/add`, employeeData);
+        return response.data.data;
     },
 
     // Cập nhật nhân viên
     async capNhatNhanVien(id, employeeData) {
         cachedStaffOptions = null;
-        try {
-            // Thử đường dẫn hiện tại
-            const response = await api.put(`${API_ADMIN.NHAN_VIEN}/update/${id}`, employeeData);
-            return response.data.data;
-        } catch (error) {
-            if (error.response?.status === 404) {
-                // Nếu 404, thử đường dẫn chuẩn RESTful (không có /update)
-                const response = await api.put(`${API_ADMIN.NHAN_VIEN}/${id}`, employeeData);
-                return response.data.data;
-            }
-            throw error;
-        }
+        const response = await api.put(`${API_ADMIN.NHAN_VIEN}/update/${id}`, employeeData);
+        return response.data.data;
     },
 
     // Xóa nhân viên

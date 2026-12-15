@@ -8,11 +8,14 @@ import com.example.be.infrastructure.exceptions.BusinessException;
 import com.example.be.repository.KhachHangRepository;
 import com.example.be.repository.NhanVienRepository;
 import com.example.be.repository.PasswordResetOtpRepository;
-import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
@@ -20,10 +23,10 @@ import java.security.SecureRandom;
 import java.util.Optional;
 
 @Service
-@RequiredArgsConstructor
 @Slf4j
 public class PasswordResetService {
 
+    public static final int MAX_OTP_ATTEMPTS = 5;
     private static final int OTP_EXPIRE_MINUTES = 10;
     private static final SecureRandom RANDOM = new SecureRandom();
 
@@ -32,6 +35,40 @@ public class PasswordResetService {
     private final NhanVienRepository nhanVienRepository;
     private final PasswordEncoder passwordEncoder;
     private final EmailService emailService;
+    private final TransactionTemplate requiresNewTx;
+
+    @Autowired
+    public PasswordResetService(
+            PasswordResetOtpRepository otpRepository,
+            KhachHangRepository khachHangRepository,
+            NhanVienRepository nhanVienRepository,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService,
+            @Autowired(required = false) PlatformTransactionManager transactionManager
+    ) {
+        this.otpRepository = otpRepository;
+        this.khachHangRepository = khachHangRepository;
+        this.nhanVienRepository = nhanVienRepository;
+        this.passwordEncoder = passwordEncoder;
+        this.emailService = emailService;
+        if (transactionManager != null) {
+            TransactionTemplate tpl = new TransactionTemplate(transactionManager);
+            tpl.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+            this.requiresNewTx = tpl;
+        } else {
+            this.requiresNewTx = null;
+        }
+    }
+
+    public PasswordResetService(
+            PasswordResetOtpRepository otpRepository,
+            KhachHangRepository khachHangRepository,
+            NhanVienRepository nhanVienRepository,
+            PasswordEncoder passwordEncoder,
+            EmailService emailService
+    ) {
+        this(otpRepository, khachHangRepository, nhanVienRepository, passwordEncoder, emailService, null);
+    }
 
     private String normalizeAccountType(String accountType) {
         return "ADMIN".equalsIgnoreCase(accountType) ? "ADMIN" : "CUSTOMER";
@@ -79,6 +116,7 @@ public class PasswordResetService {
                 .otpCode(otpCode)
                 .expiresAt(expiresAt)
                 .used(false)
+                .attemptCount(0)
                 .build();
         otpRepository.save(otp);
 
@@ -130,12 +168,40 @@ public class PasswordResetService {
         if (entity.getExpiresAt() == null || System.currentTimeMillis() > entity.getExpiresAt()) {
             throw new BusinessException("Mã OTP đã hết hạn. Vui lòng yêu cầu mã mới.");
         }
+
+        int currentAttempts = entity.getAttemptCount() != null ? entity.getAttemptCount() : 0;
+        if (currentAttempts >= MAX_OTP_ATTEMPTS) {
+            persistFailedAttempt(entity, currentAttempts);
+            throw new BusinessException("Mã OTP đã bị vô hiệu hóa do nhập sai quá " + MAX_OTP_ATTEMPTS + " lần. Vui lòng yêu cầu mã mới.");
+        }
+
         byte[] expectedBytes = entity.getOtpCode().getBytes(StandardCharsets.UTF_8);
         byte[] providedBytes = otpCode.trim().getBytes(StandardCharsets.UTF_8);
         if (!MessageDigest.isEqual(expectedBytes, providedBytes)) {
-            throw new BusinessException("Mã OTP không chính xác.");
+            int nextAttempts = currentAttempts + 1;
+            persistFailedAttempt(entity, nextAttempts);
+            if (nextAttempts >= MAX_OTP_ATTEMPTS) {
+                throw new BusinessException("Bạn đã nhập sai mã OTP quá " + MAX_OTP_ATTEMPTS + " lần. Mã OTP đã bị vô hiệu hóa, vui lòng yêu cầu mã mới.");
+            }
+            int remaining = MAX_OTP_ATTEMPTS - nextAttempts;
+            throw new BusinessException("Mã OTP không chính xác. Bạn còn " + remaining + " lần thử.");
         }
         return entity;
+    }
+
+    private void persistFailedAttempt(PasswordResetOtp entity, int nextAttempts) {
+        entity.setAttemptCount(nextAttempts);
+        if (nextAttempts >= MAX_OTP_ATTEMPTS) {
+            entity.setUsed(true);
+        }
+        if (requiresNewTx != null) {
+            requiresNewTx.execute(status -> {
+                otpRepository.save(entity);
+                return null;
+            });
+        } else {
+            otpRepository.save(entity);
+        }
     }
 
     private String maskEmail(String email) {

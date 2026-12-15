@@ -10,18 +10,20 @@ import { LinearGradient } from 'expo-linear-gradient';
 import { Ionicons } from '@expo/vector-icons';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
-
-const FEATURES = [
-  { icon: 'cube-outline' as const, text: 'Bộ sưu tập giày chính hãng đa dạng' },
-  { icon: 'flash-outline' as const, text: 'Đặt hàng nhanh, theo dõi đơn realtime' },
-  { icon: 'shield-checkmark-outline' as const, text: 'Thanh toán an toàn COD & VNPay' },
-  { icon: 'pricetags-outline' as const, text: 'Ưu đãi, voucher hấp dẫn mỗi ngày' },
-];
+import { useLanguage } from '@/context/LanguageContext';
 
 export default function AboutScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const features = [
+    { icon: 'cube-outline' as const, text: t('about.featureCollection') },
+    { icon: 'flash-outline' as const, text: t('about.featureRealtime') },
+    { icon: 'shield-checkmark-outline' as const, text: t('about.featurePayment') },
+    { icon: 'pricetags-outline' as const, text: t('about.featureVouchers') },
+  ];
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
@@ -37,24 +39,25 @@ export default function AboutScreen() {
             <Pressable onPress={() => router.back()} hitSlop={12}>
               <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
             </Pressable>
-            <Text style={styles.headerTitle}>Về AeroStride</Text>
+            <Text style={styles.headerTitle}>{t('about.title')}</Text>
             <View style={{ width: 24 }} />
           </View>
-          <Text style={styles.logo}>👟</Text>
+          <View style={styles.logoCircle}>
+            <Ionicons name="footsteps-outline" size={38} color="#FFFFFF" />
+          </View>
           <Text style={styles.brand}>AeroStride</Text>
-          <Text style={styles.version}>Phiên bản 1.0.0</Text>
+          <Text style={styles.version}>{t('about.version')}</Text>
         </LinearGradient>
 
         <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
           <Text style={[styles.desc, { color: theme.textSecondary }]}>
-            AeroStride là cửa hàng giày trực tuyến mang đến trải nghiệm mua sắm hiện đại, nhanh
-            chóng và an toàn. Khám phá những đôi giày phù hợp với phong cách của bạn.
+            {t('about.description')}
           </Text>
         </View>
 
         <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
-          <Text style={[styles.sectionTitle, { color: theme.text }]}>Tính năng nổi bật</Text>
-          {FEATURES.map((f) => (
+          <Text style={[styles.sectionTitle, { color: theme.text }]}>{t('about.featuresTitle')}</Text>
+          {features.map((f) => (
             <View key={f.text} style={styles.featureRow}>
               <View style={[styles.featureIcon, { backgroundColor: Brand.primary + '15' }]}>
                 <Ionicons name={f.icon} size={18} color={Brand.primary} />
@@ -65,7 +68,7 @@ export default function AboutScreen() {
         </View>
 
         <Text style={[styles.copyright, { color: theme.textTertiary }]}>
-          © 2026 AeroStride. All rights reserved.
+          {t('about.copyright')}
         </Text>
       </ScrollView>
     </View>
@@ -84,7 +87,15 @@ const styles = StyleSheet.create({
     marginBottom: Spacing.three,
   },
   headerTitle: { color: '#FFFFFF', fontSize: FontSizes.lg, fontWeight: FontWeights.bold },
-  logo: { fontSize: 48 },
+  logoCircle: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    backgroundColor: 'rgba(255,255,255,0.12)',
+    justifyContent: 'center',
+    alignItems: 'center',
+    marginBottom: Spacing.one,
+  },
   brand: { color: '#FFFFFF', fontSize: FontSizes.xl, fontWeight: FontWeights.extrabold },
   version: { color: '#94A3B8', fontSize: FontSizes.sm },
   section: {

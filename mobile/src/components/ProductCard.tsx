@@ -12,6 +12,7 @@ import { PriceTag } from '@/components/ui/PriceTag';
 import { truncateText } from '@/utils/format';
 import { fileService } from '@/services/fileService';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 import type { Product } from '@/services/productService';
 
 const SCREEN_WIDTH = Dimensions.get('window').width;
@@ -26,6 +27,7 @@ interface ProductCardProps {
 export function ProductCard({ product }: ProductCardProps) {
   const router = useRouter();
   const theme = useTheme();
+  const { t } = useLanguage();
 
   const imageSource = fileService.getImageSource(product.hinhAnh);
 
@@ -59,7 +61,7 @@ export function ProductCard({ product }: ProductCardProps) {
 
         {product.tongSoLuongTon != null && product.tongSoLuongTon <= 5 && product.tongSoLuongTon > 0 && (
           <View style={styles.lowStockBadge}>
-            <Text style={styles.lowStockText}>Sắp hết</Text>
+            <Text style={styles.lowStockText}>{t('product.lowStock')}</Text>
           </View>
         )}
       </View>

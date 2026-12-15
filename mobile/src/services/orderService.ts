@@ -179,4 +179,17 @@ export const orderService = {
     );
     return response.data.data;
   },
+
+  async trackOrder(maHoaDon?: string, soDienThoai?: string): Promise<Order[]> {
+    const params: Record<string, string> = {};
+    if (maHoaDon?.trim()) params.maHoaDon = maHoaDon.trim();
+    if (soDienThoai?.trim()) params.soDienThoai = soDienThoai.trim();
+    const response = await apiClient.get<ApiResponse<Order | Order[]>>(
+      API_PATHS.ORDER.TRACK,
+      { params }
+    );
+    const data = response.data.data;
+    if (!data) return [];
+    return Array.isArray(data) ? data : [data];
+  },
 };

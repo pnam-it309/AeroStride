@@ -128,13 +128,25 @@ public class LoyaltyService {
             throw new BusinessException("Bạn cần tối thiểu " + cost + " điểm để đổi gói này (hiện có " + currentPoints + " điểm).");
         }
 
-        kh.setDiemTichLuy(currentPoints - cost);
-        kh.setHangThanhVien(calculateTier(kh.getDiemTichLuy()));
-        khachHangRepository.save(kh);
+        int updatedRows = khachHangRepository.deductLoyaltyPointsIfEnough(kh.getId(), cost);
+        if (updatedRows == 0) {
+            throw new BusinessException("Số dư điểm tích lũy không đủ để đổi gói này.");
+        }
+
+        int remainingPoints = currentPoints - cost;
+        kh.setDiemTichLuy(remainingPoints);
+        // Giữ nguyên hạng thành viên hiện tại khi đổi điểm (không tụt hạng khi dùng điểm đổi voucher)
+        if (kh.getHangThanhVien() == null || kh.getHangThanhVien().isBlank()) {
+            kh.setHangThanhVien(calculateTier(currentPoints));
+            khachHangRepository.save(kh);
+        }
 
         long now = System.currentTimeMillis();
         long expires = now + 30L * 24 * 60 * 60 * 1000L;
-        String code = "LOYALTY-" + (now % 1_000_000L);
+        String code = "LOYALTY-" + java.util.UUID.randomUUID().toString()
+                .replace("-", "")
+                .substring(0, 10)
+                .toUpperCase(java.util.Locale.ROOT);
 
         PhieuGiamGia pgg = PhieuGiamGia.builder()
                 .loaiPhieu("TIEN_MAT")

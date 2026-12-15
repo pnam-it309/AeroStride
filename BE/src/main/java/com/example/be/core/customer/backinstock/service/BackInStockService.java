@@ -23,7 +23,7 @@ public class BackInStockService {
     private final ChiTietSanPhamRepository chiTietSanPhamRepository;
     private final EmailService emailService;
 
-    @Value("${app.frontend_url:https://aerostride.vn}")
+    @Value("${app.frontend_url:https://aerostride.me}")
     private String frontendUrl;
 
     @Transactional

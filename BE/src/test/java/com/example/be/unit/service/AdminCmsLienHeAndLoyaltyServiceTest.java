@@ -80,11 +80,13 @@ class AdminCmsLienHeAndLoyaltyServiceTest {
         assertEquals("BAC", kh.getHangThanhVien());
 
         when(khachHangRepository.findByTenTaiKhoan("vip1")).thenReturn(Optional.of(kh));
+        when(khachHangRepository.deductLoyaltyPointsIfEnough("kh-1", 100)).thenReturn(1);
         when(phieuGiamGiaRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
         when(phieuGiamGiaCaNhanRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
         Map<String, Object> redeemed = loyaltyService.redeemVoucherByUsername("vip1", "VOUCHER_50K");
         assertEquals(410, redeemed.get("remainingPoints"));
         assertTrue(String.valueOf(redeemed.get("voucherCode")).startsWith("LOYALTY-"));
+        assertEquals("BAC", kh.getHangThanhVien(), "Redeeming points must not downgrade loyalty tier");
     }
 }

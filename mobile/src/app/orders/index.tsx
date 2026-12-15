@@ -18,23 +18,25 @@ import Animated, { FadeInDown } from 'react-native-reanimated';
 import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constants/theme';
 import { ORDER_STATUS } from '@/constants/appConstants';
 import { useTheme } from '@/hooks/use-theme';
+import { useLanguage } from '@/context/LanguageContext';
 import { orderService, type Order } from '@/services/orderService';
 import { OrderCard } from '@/components/OrderCard';
 import { LoadingSpinner } from '@/components/ui/LoadingSpinner';
 import { LinearProgressBar } from '@/components/ui/LinearProgressBar';
 
-const STATUS_TABS = [
-  { key: '', label: 'Tất cả' },
-  { key: ORDER_STATUS.CHO_XAC_NHAN, label: 'Chờ xác nhận' },
-  { key: ORDER_STATUS.DANG_GIAO, label: 'Đang giao' },
-  { key: ORDER_STATUS.HOAN_THANH, label: 'Hoàn thành' },
-  { key: ORDER_STATUS.DA_HUY, label: 'Đã hủy' },
-];
-
 export default function OrdersScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const { t } = useLanguage();
+
+  const statusTabs = [
+    { key: '', label: t('order.statusAll') },
+    { key: ORDER_STATUS.CHO_XAC_NHAN, label: t('order.statusPending') },
+    { key: ORDER_STATUS.DANG_GIAO, label: t('order.statusShipping') },
+    { key: ORDER_STATUS.HOAN_THANH, label: t('order.statusCompleted') },
+    { key: ORDER_STATUS.DA_HUY, label: t('order.statusCancelled') },
+  ];
 
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
@@ -74,14 +76,14 @@ export default function OrdersScreen() {
         <Pressable onPress={() => router.back()} hitSlop={12}>
           <Ionicons name="arrow-back" size={24} color={theme.text} />
         </Pressable>
-        <Text style={[styles.title, { color: theme.text }]}>Đơn hàng của tôi</Text>
+        <Text style={[styles.title, { color: theme.text }]}>{t('order.title')}</Text>
         <View style={{ width: 24 }} />
       </View>
 
       {/* Status Tabs */}
       <View style={styles.tabsWrapper}>
         <FlatList
-          data={STATUS_TABS}
+          data={statusTabs}
           horizontal
           showsHorizontalScrollIndicator={false}
           contentContainerStyle={styles.tabsContainer}
@@ -141,13 +143,13 @@ export default function OrdersScreen() {
             <View style={styles.emptyContainer}>
               <Ionicons name="cube-outline" size={48} color={theme.textTertiary} />
               <Text style={[styles.emptyText, { color: theme.textSecondary }]}>
-                Chưa có đơn hàng nào
+                {t('common.empty')}
               </Text>
               <Pressable
                 style={styles.shopBtn}
                 onPress={() => router.push('/shop' as any)}
               >
-                <Text style={styles.shopBtnText}>Mua sắm ngay</Text>
+                <Text style={styles.shopBtnText}>{t('home.exploreNow')}</Text>
               </Pressable>
             </View>
           }

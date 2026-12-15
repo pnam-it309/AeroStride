@@ -1,8 +1,10 @@
 package com.example.be.core.customer.doitra.service.impl;
 
+import com.example.be.core.customer.doitra.model.request.CustomerDoiTraRequest;
 import com.example.be.core.customer.doitra.service.CustomerDoiTraService;
 import com.example.be.entity.ChiTietSanPham;
 import com.example.be.entity.HoaDon;
+import com.example.be.entity.HoaDonChiTiet;
 import com.example.be.entity.KhachHang;
 import com.example.be.entity.YeuCauDoiTra;
 import com.example.be.infrastructure.constants.OrderStatus;
@@ -19,6 +21,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -33,13 +36,39 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
     @Override
     @Transactional
     public Map<String, Object> createRequest(Map<String, Object> body, String username) {
+        if (body == null) {
+            throw new BusinessException("Dữ liệu yêu cầu không hợp lệ.");
+        }
+        int parsedQty = 1;
+        if (body.get("soLuong") != null) {
+            try {
+                parsedQty = Integer.parseInt(String.valueOf(body.get("soLuong")));
+            } catch (NumberFormatException e) {
+                throw new BusinessException("Số lượng đổi/trả không hợp lệ.");
+            }
+        }
+        CustomerDoiTraRequest dto = CustomerDoiTraRequest.builder()
+                .idHoaDon(body.get("idHoaDon") != null ? String.valueOf(body.get("idHoaDon")) : null)
+                .idChiTietSanPham(body.get("idChiTietSanPham") != null ? String.valueOf(body.get("idChiTietSanPham")) : null)
+                .loaiYeuCau(body.get("loaiYeuCau") != null ? String.valueOf(body.get("loaiYeuCau")) : "DOI_SIZE")
+                .soLuong(parsedQty)
+                .sizeMongMuon(body.get("sizeMongMuon") != null ? String.valueOf(body.get("sizeMongMuon")) : null)
+                .lyDo(body.get("lyDo") != null ? String.valueOf(body.get("lyDo")) : "")
+                .build();
+        return createRequest(dto, username);
+    }
+
+    @Override
+    @Transactional
+    public Map<String, Object> createRequest(CustomerDoiTraRequest request, String username) {
+        if (request == null || request.getIdHoaDon() == null || request.getIdHoaDon().isBlank()) {
+            throw new BusinessException("Thiếu mã hóa đơn.");
+        }
+
         KhachHang kh = khachHangRepository.findByTenTaiKhoan(username)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy thông tin khách hàng.", HttpStatus.NOT_FOUND));
 
-        String idHoaDon = body != null && body.get("idHoaDon") != null ? String.valueOf(body.get("idHoaDon")) : null;
-        if (idHoaDon == null || idHoaDon.isBlank()) {
-            throw new BusinessException("Thiếu mã hóa đơn.");
-        }
+        String idHoaDon = request.getIdHoaDon().trim();
         HoaDon hd = hoaDonRepository.findById(idHoaDon)
                 .orElseThrow(() -> new BusinessException("Không tìm thấy đơn hàng.", HttpStatus.NOT_FOUND));
         if (hd.getKhachHang() == null || !hd.getKhachHang().getId().equals(kh.getId())) {
@@ -49,23 +78,91 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
             throw new BusinessException("Chỉ có thể yêu cầu đổi size / trả hàng đối với đơn hàng đã HOÀN THÀNH.");
         }
 
-        String loaiYeuCau = body.get("loaiYeuCau") != null ? String.valueOf(body.get("loaiYeuCau")) : "DOI_SIZE";
+        String loaiYeuCau = request.getLoaiYeuCau() != null ? request.getLoaiYeuCau().trim() : "DOI_SIZE";
         if (!"DOI_SIZE".equals(loaiYeuCau) && !"TRA_HANG".equals(loaiYeuCau)) {
             throw new BusinessException("Loại yêu cầu không hợp lệ (DOI_SIZE hoặc TRA_HANG).");
         }
-        String lyDo = body.get("lyDo") != null ? String.valueOf(body.get("lyDo")).trim() : "";
+
+        String lyDo = request.getLyDo() != null ? request.getLyDo().trim() : "";
         if (lyDo.length() < 5) {
             throw new BusinessException("Vui lòng nhập lý do đổi/trả (tối thiểu 5 ký tự).");
         }
 
-        int soLuong = 1;
-        if (body.get("soLuong") != null) {
-            soLuong = Math.max(1, Integer.parseInt(String.valueOf(body.get("soLuong"))));
+        int soLuong = request.getSoLuong() != null ? request.getSoLuong() : 1;
+        if (soLuong < 1) {
+            throw new BusinessException("Số lượng đổi/trả phải tối thiểu là 1.");
         }
 
+        String sizeMongMuon = request.getSizeMongMuon() != null ? request.getSizeMongMuon().trim() : null;
+        if (sizeMongMuon != null && sizeMongMuon.isEmpty()) {
+            sizeMongMuon = null;
+        }
+
+        String variantId = request.getIdChiTietSanPham() != null ? request.getIdChiTietSanPham().trim() : null;
+        if (variantId != null && variantId.isEmpty()) {
+            variantId = null;
+        }
+
+        if ("DOI_SIZE".equals(loaiYeuCau) && variantId != null && sizeMongMuon == null) {
+            throw new BusinessException("Vui lòng chọn kích thước mong muốn khi yêu cầu đổi size.");
+        }
+
+        Set<HoaDonChiTiet> orderItems = hd.getListsHoaDonChiTiet();
         ChiTietSanPham ctsp = null;
-        if (body.get("idChiTietSanPham") != null && !String.valueOf(body.get("idChiTietSanPham")).isBlank()) {
-            ctsp = chiTietSanPhamRepository.findById(String.valueOf(body.get("idChiTietSanPham"))).orElse(null);
+        int purchasedQtyForScope = Integer.MAX_VALUE;
+
+        if (variantId != null) {
+            if (orderItems == null || orderItems.isEmpty()) {
+                throw new BusinessException("Đơn hàng không có chi tiết sản phẩm để đối chiếu.");
+            }
+            String targetVariantId = variantId;
+            List<HoaDonChiTiet> matchingItems = orderItems.stream()
+                    .filter(item -> item.getChiTietSanPham() != null && targetVariantId.equals(item.getChiTietSanPham().getId()))
+                    .toList();
+            if (matchingItems.isEmpty()) {
+                throw new BusinessException("Sản phẩm được chọn không nằm trong đơn hàng này.");
+            }
+            purchasedQtyForScope = matchingItems.stream()
+                    .mapToInt(item -> item.getSoLuong() != null ? item.getSoLuong() : 0)
+                    .sum();
+            ctsp = matchingItems.get(0).getChiTietSanPham();
+            if (ctsp == null) {
+                ctsp = chiTietSanPhamRepository.findById(targetVariantId).orElse(null);
+            }
+        } else if (orderItems != null && !orderItems.isEmpty()) {
+            purchasedQtyForScope = orderItems.stream()
+                    .mapToInt(item -> item.getSoLuong() != null ? item.getSoLuong() : 0)
+                    .sum();
+        }
+
+        if (soLuong > purchasedQtyForScope) {
+            throw new BusinessException("Số lượng yêu cầu (" + soLuong + ") vượt quá số lượng đã mua (" + purchasedQtyForScope + ").");
+        }
+
+        List<YeuCauDoiTra> existingRequests = yeuCauDoiTraRepository.findByHoaDonIdOrderByNgayTaoDesc(idHoaDon);
+        if (existingRequests != null && !existingRequests.isEmpty()) {
+            String finalVariantId = variantId;
+            boolean hasPendingDuplicate = existingRequests.stream()
+                    .filter(r -> "CHO_DUYET".equals(r.getTrangThaiXuLy()))
+                    .anyMatch(r -> {
+                        if (finalVariantId == null || r.getChiTietSanPham() == null) {
+                            return true;
+                        }
+                        return finalVariantId.equals(r.getChiTietSanPham().getId());
+                    });
+            if (hasPendingDuplicate) {
+                throw new BusinessException("Đã có yêu cầu đổi/trả đang chờ duyệt cho sản phẩm/đơn hàng này.");
+            }
+
+            int alreadyApprovedQty = existingRequests.stream()
+                    .filter(r -> "DA_DUYET".equals(r.getTrangThaiXuLy()))
+                    .filter(r -> finalVariantId == null || r.getChiTietSanPham() == null
+                            || finalVariantId.equals(r.getChiTietSanPham().getId()))
+                    .mapToInt(r -> r.getSoLuong() != null ? r.getSoLuong() : 0)
+                    .sum();
+            if (alreadyApprovedQty + soLuong > purchasedQtyForScope) {
+                throw new BusinessException("Tổng số lượng đã duyệt và yêu cầu mới vượt quá số lượng đã mua.");
+            }
         }
 
         YeuCauDoiTra saved = yeuCauDoiTraRepository.save(YeuCauDoiTra.builder()
@@ -74,7 +171,7 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
                 .chiTietSanPham(ctsp)
                 .loaiYeuCau(loaiYeuCau)
                 .soLuong(soLuong)
-                .sizeMongMuon(body.get("sizeMongMuon") != null ? String.valueOf(body.get("sizeMongMuon")) : null)
+                .sizeMongMuon(sizeMongMuon)
                 .lyDo(lyDo)
                 .trangThaiXuLy("CHO_DUYET")
                 .build());
@@ -83,6 +180,7 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
         res.put("id", saved.getId());
         res.put("trangThaiXuLy", saved.getTrangThaiXuLy());
         res.put("loaiYeuCau", saved.getLoaiYeuCau());
+        res.put("soLuong", saved.getSoLuong());
         return res;
     }
 
@@ -100,6 +198,7 @@ public class CustomerDoiTraServiceImpl implements CustomerDoiTraService {
         return list.stream().map(r -> {
             Map<String, Object> m = new LinkedHashMap<>();
             m.put("id", r.getId());
+            m.put("idChiTietSanPham", r.getChiTietSanPham() != null ? r.getChiTietSanPham().getId() : null);
             m.put("loaiYeuCau", r.getLoaiYeuCau());
             m.put("soLuong", r.getSoLuong());
             m.put("sizeMongMuon", r.getSizeMongMuon());

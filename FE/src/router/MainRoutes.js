@@ -144,8 +144,12 @@ const MainRoutes = {
         },
         {
             name: 'QuanLyFile',
-            path: '/quan-ly-file',
+            path: PATH.QUAN_LY_FILE,
             component: () => import('@/views/modules/QuanLyFile.vue')
+        },
+        {
+            path: '/quan-ly-file',
+            redirect: PATH.QUAN_LY_FILE
         },
 
         {

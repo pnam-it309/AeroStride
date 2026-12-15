@@ -12,6 +12,7 @@ import { Brand, FontSizes, FontWeights, Spacing, BorderRadius } from '@/constant
 import { useTheme } from '@/hooks/use-theme';
 import { useCart } from '@/context/CartContext';
 import { useAuth } from '@/context/AuthContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { CartItemCard } from '@/components/CartItemCard';
 import { formatCurrency } from '@/utils/format';
 
@@ -21,6 +22,7 @@ export default function CartScreen() {
   const router = useRouter();
   const { items, cartCount, cartTotal, isEmpty, clearCart } = useCart();
   const { isAuthenticated } = useAuth();
+  const { t } = useLanguage();
 
   const handleCheckout = () => {
     if (!isAuthenticated) {
@@ -34,21 +36,21 @@ export default function CartScreen() {
     return (
       <View style={[styles.container, { backgroundColor: theme.background, paddingTop: Math.max(insets.top, Platform.OS === 'android' ? 28 : 0) + Spacing.two }]}>
         <View style={styles.header}>
-          <Text style={[styles.title, { color: theme.text }]}>Giỏ hàng</Text>
+          <Text style={[styles.title, { color: theme.text }]}>{t('cart.shortTitle')}</Text>
         </View>
         <View style={styles.emptyContainer}>
           <Ionicons name="bag-outline" size={64} color={theme.textTertiary} />
           <Text style={[styles.emptyTitle, { color: theme.text }]}>
-            Giỏ hàng trống
+            {t('cart.empty')}
           </Text>
           <Text style={[styles.emptySubtitle, { color: theme.textSecondary }]}>
-            Hãy khám phá các mẫu giày thể thao mới nhất
+            {t('cart.emptyDesc')}
           </Text>
           <Pressable
             style={styles.shopButton}
             onPress={() => router.push('/(tabs)/shop' as any)}
           >
-            <Text style={styles.shopButtonText}>Mua sắm ngay</Text>
+            <Text style={styles.shopButtonText}>{t('cart.shopNowBtn')}</Text>
           </Pressable>
         </View>
       </View>
@@ -62,10 +64,10 @@ export default function CartScreen() {
       {/* Header */}
       <View style={styles.header}>
         <Text style={[styles.title, { color: theme.text }]}>
-          Giỏ hàng ({cartCount})
+          {t('cart.titleWithCount', { count: cartCount })}
         </Text>
         <Pressable onPress={clearCart}>
-          <Text style={[styles.clearText, { color: Brand.error }]}>Xoá tất cả</Text>
+          <Text style={[styles.clearText, { color: Brand.error }]}>{t('cart.clearAll')}</Text>
         </Pressable>
       </View>
 
@@ -95,8 +97,8 @@ export default function CartScreen() {
       >
         <View style={styles.totalRow}>
           <View>
-            <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>Tổng cộng</Text>
-            <Text style={[styles.itemCountText, { color: theme.textTertiary }]}>{cartCount} sản phẩm</Text>
+            <Text style={[styles.totalLabel, { color: theme.textSecondary }]}>{t('cart.total')}</Text>
+            <Text style={[styles.itemCountText, { color: theme.textTertiary }]}>{t('cart.itemCount', { count: cartCount })}</Text>
           </View>
           <Text style={[styles.totalPrice, { color: Brand.primary }]}>{formatCurrency(cartTotal)}</Text>
         </View>
@@ -105,7 +107,7 @@ export default function CartScreen() {
           onPress={handleCheckout}
         >
           <Ionicons name="card-outline" size={20} color="#FFFFFF" />
-          <Text style={styles.checkoutText}>Đặt hàng</Text>
+          <Text style={styles.checkoutText}>{t('order.checkoutTitle')}</Text>
         </Pressable>
       </View>
     </View>

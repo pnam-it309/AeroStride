@@ -9,6 +9,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { Spacing, BorderRadius } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 import { profileService } from '@/services/profileService';
 import { getApiErrorMessage } from '@/services/apiClient';
 import { ScreenHeader } from '@/components/ui/ScreenHeader';
@@ -19,6 +20,7 @@ export default function ChangePasswordScreen() {
   const theme = useTheme();
   const insets = useSafeAreaInsets();
   const { showToast } = useFeedback();
+  const { t } = useLanguage();
 
   const [matKhauCu, setMatKhauCu] = useState('');
   const [matKhauMoi, setMatKhauMoi] = useState('');
@@ -28,23 +30,23 @@ export default function ChangePasswordScreen() {
 
   const handleSubmit = async () => {
     if (!matKhauCu || !matKhauMoi || !xacNhanMatKhau) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Vui lòng nhập đầy đủ thông tin' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('changePasswordScreen.missingFields') });
       return;
     }
     if (matKhauMoi.length < 6) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Mật khẩu mới phải có ít nhất 6 ký tự' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('changePasswordScreen.minLengthErr') });
       return;
     }
     if (matKhauMoi !== xacNhanMatKhau) {
-      showToast({ type: 'error', title: 'Lỗi', message: 'Mật khẩu xác nhận không khớp' });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: t('changePasswordScreen.mismatchErr') });
       return;
     }
     setSaving(true);
     try {
       await profileService.changePassword({ matKhauCu, matKhauMoi, xacNhanMatKhau });
-      showToast({ type: 'success', title: 'Thành công', message: 'Đã đổi mật khẩu' });
+      showToast({ type: 'success', title: t('common.successTitle'), message: t('changePasswordScreen.successMsg') });
     } catch (err: any) {
-      showToast({ type: 'error', title: 'Lỗi', message: getApiErrorMessage(err, 'Không thể đổi mật khẩu') });
+      showToast({ type: 'error', title: t('common.errorTitle'), message: getApiErrorMessage(err, t('changePasswordScreen.errorMsg')) });
     } finally {
       setSaving(false);
     }
@@ -52,7 +54,7 @@ export default function ChangePasswordScreen() {
 
   return (
     <View style={[styles.container, { backgroundColor: theme.background }]}>
-      <ScreenHeader title="Đổi mật khẩu" />
+      <ScreenHeader title={t('changePasswordScreen.title')} />
       <KeyboardAvoidingView behavior={Platform.OS === 'ios' ? 'padding' : undefined} style={{ flex: 1 }}>
         <ScrollView
           showsVerticalScrollIndicator={false}
@@ -61,29 +63,29 @@ export default function ChangePasswordScreen() {
         >
           <View style={[styles.section, { backgroundColor: theme.surface, borderColor: theme.border }]}>
             <FormField
-              label="Mật khẩu hiện tại"
+              label={t('changePasswordScreen.currentLabel')}
               icon="lock-closed-outline"
               value={matKhauCu}
               onChangeText={setMatKhauCu}
-              placeholder="Nhập mật khẩu hiện tại"
+              placeholder={t('changePasswordScreen.currentPlaceholder')}
               secureTextEntry={!show}
               autoCapitalize="none"
             />
             <FormField
-              label="Mật khẩu mới"
+              label={t('changePasswordScreen.newLabel')}
               icon="lock-closed-outline"
               value={matKhauMoi}
               onChangeText={setMatKhauMoi}
-              placeholder="Tối thiểu 6 ký tự"
+              placeholder={t('changePasswordScreen.newPlaceholder')}
               secureTextEntry={!show}
               autoCapitalize="none"
             />
             <FormField
-              label="Xác nhận mật khẩu mới"
+              label={t('changePasswordScreen.confirmLabel')}
               icon="lock-closed-outline"
               value={xacNhanMatKhau}
               onChangeText={setXacNhanMatKhau}
-              placeholder="Nhập lại mật khẩu mới"
+              placeholder={t('changePasswordScreen.confirmPlaceholder')}
               secureTextEntry={!show}
               autoCapitalize="none"
             />
@@ -95,12 +97,12 @@ export default function ChangePasswordScreen() {
                 color={theme.textSecondary}
               />
               <Text style={[styles.showToggleText, { color: theme.textSecondary }]}>
-                {show ? 'Ẩn mật khẩu' : 'Hiện mật khẩu'}
+                {show ? t('changePasswordScreen.hidePassword') : t('changePasswordScreen.showPassword')}
               </Text>
             </Pressable>
 
             <PrimaryButton
-              label="Đổi mật khẩu"
+              label={t('changePasswordScreen.submitBtn')}
               onPress={handleSubmit}
               loading={saving}
             />

@@ -33,10 +33,12 @@ ARG VITE_WS_URL
 # absent value ships broken canonical/logo URLs to search engines.
 ARG VITE_APP_URL
 ARG VITE_GOOGLE_CLIENT_ID
+ARG VITE_FACEBOOK_APP_ID
 ENV VITE_API_URL=${VITE_API_URL:-/api/v1}
 ENV VITE_WS_URL=${VITE_WS_URL:-/ws}
 ENV VITE_APP_URL=${VITE_APP_URL:-https://aerostride.me}
 ENV VITE_GOOGLE_CLIENT_ID=${VITE_GOOGLE_CLIENT_ID:-165274553322-qnrdfe6veno65rhsimgrupor69rm9sg.apps.googleusercontent.com}
+ENV VITE_FACEBOOK_APP_ID=${VITE_FACEBOOK_APP_ID:-}
 ENV NODE_OPTIONS=--max-old-space-size=4096
 RUN npm run build
 

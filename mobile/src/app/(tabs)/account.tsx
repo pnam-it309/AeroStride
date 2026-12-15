@@ -136,6 +136,13 @@ export default function AccountScreen() {
             router.push('/orders');
           }}
         />
+        <MenuItem
+          icon="search-outline"
+          label={t('order.track')}
+          subtitle={t('account.trackOrderSub')}
+          onPress={() => router.push('/orders/track' as any)}
+          color={Brand.info}
+        />
       </View>
 
       <View style={styles.menuSection}>
@@ -146,6 +153,20 @@ export default function AccountScreen() {
           subtitle={t('account.vouchersSub')}
           onPress={() => router.push('/vouchers' as any)}
           color={Brand.accent}
+        />
+        <MenuItem
+          icon="ribbon-outline"
+          label={t('account.loyaltyTitle')}
+          subtitle={t('account.loyaltySub')}
+          onPress={() => router.push('/loyalty' as any)}
+          color={Brand.warning}
+        />
+        <MenuItem
+          icon="heart-outline"
+          label={t('account.wishlistTitle')}
+          subtitle={t('account.wishlistSub')}
+          onPress={() => router.push('/favorites' as any)}
+          color="#EF4444"
         />
       </View>
 

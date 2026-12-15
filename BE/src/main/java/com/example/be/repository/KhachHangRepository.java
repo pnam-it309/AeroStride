@@ -6,6 +6,7 @@ import org.springframework.stereotype.Repository;
 
 import java.util.Optional;
 
+import org.springframework.data.jpa.repository.Modifying;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 import java.util.List;
@@ -32,6 +33,11 @@ public interface KhachHangRepository extends JpaRepository<KhachHang, String> {
     boolean existsByTenTaiKhoanIgnoreCase(String tenTaiKhoan);
 
     boolean existsByMa(String ma);
+
+    @Modifying(flushAutomatically = true, clearAutomatically = true)
+    @Query("UPDATE KhachHang k SET k.diemTichLuy = COALESCE(k.diemTichLuy, 0) - :cost " +
+           "WHERE k.id = :id AND COALESCE(k.diemTichLuy, 0) >= :cost")
+    int deductLoyaltyPointsIfEnough(@Param("id") String id, @Param("cost") int cost);
 
     @Query("SELECT k FROM KhachHang k WHERE k.ngaySinh IS NOT NULL AND MONTH(k.ngaySinh) = :month AND DAY(k.ngaySinh) = :day AND (k.xoaMem IS NULL OR k.xoaMem = false)")
     List<KhachHang> findCustomersWithBirthdayToday(@Param("month") int month, @Param("day") int day);

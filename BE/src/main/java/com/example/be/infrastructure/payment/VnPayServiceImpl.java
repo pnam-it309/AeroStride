@@ -158,8 +158,13 @@ public class VnPayServiceImpl implements PaymentService {
 
     /**
      * Prevents open redirect via arbitrary vnp_ReturnUrl values.
+     * Supports trusted web origins (http/https) and AeroStride mobile deep links
+     * (bridged through /payment/vnpay-mobile-callback so VNPay can redirect cleanly).
      */
     String validateAndNormalizeReturnUrl(String rawReturnUrl) {
+        if (rawReturnUrl == null || rawReturnUrl.isBlank() || rawReturnUrl.contains("\r") || rawReturnUrl.contains("\n")) {
+            throw new IllegalArgumentException("Return URL không hợp lệ");
+        }
         final URI uri;
         try {
             uri = URI.create(rawReturnUrl);
@@ -168,10 +173,25 @@ public class VnPayServiceImpl implements PaymentService {
         }
         String scheme = uri.getScheme();
         String host = uri.getHost();
-        if (scheme == null || host == null || uri.getUserInfo() != null) {
+        if (scheme == null || uri.getUserInfo() != null) {
             throw new IllegalArgumentException("Return URL không hợp lệ");
         }
         String lowerScheme = scheme.toLowerCase(Locale.ROOT);
+        if ("aerostride".equals(lowerScheme)) {
+            if ((host == null || host.isBlank()) && (uri.getPath() == null || uri.getPath().isBlank())) {
+                throw new IllegalArgumentException("Deep-link Return URL không hợp lệ");
+            }
+            return buildMobileBridgeCallbackUrl();
+        }
+        if ("exp".equals(lowerScheme)) {
+            if (host == null || !isLocalDevHost(host.toLowerCase(Locale.ROOT))) {
+                throw new IllegalArgumentException("Expo Return URL chỉ hỗ trợ máy chủ phát triển cục bộ");
+            }
+            return buildMobileBridgeCallbackUrl();
+        }
+        if (host == null) {
+            throw new IllegalArgumentException("Return URL không hợp lệ");
+        }
         if (!"http".equals(lowerScheme) && !"https".equals(lowerScheme)) {
             throw new IllegalArgumentException("Return URL chỉ hỗ trợ giao thức http hoặc https");
         }
@@ -179,6 +199,23 @@ public class VnPayServiceImpl implements PaymentService {
             throw new IllegalArgumentException("Return URL không thuộc tên miền được phép");
         }
         return rawReturnUrl;
+    }
+
+    private String buildMobileBridgeCallbackUrl() {
+        String normalizedBase = baseUrl != null ? baseUrl.replaceAll("/+$", "") : "http://localhost:8080";
+        String normalizedPrefix = apiPrefix != null ? apiPrefix : "/api/v1";
+        if (!normalizedPrefix.startsWith("/")) {
+            normalizedPrefix = "/" + normalizedPrefix;
+        }
+        return normalizedBase + normalizedPrefix + "/payment/vnpay-mobile-callback";
+    }
+
+    private boolean isLocalDevHost(String host) {
+        return "localhost".equals(host)
+                || "127.0.0.1".equals(host)
+                || "10.0.2.2".equals(host)
+                || host.startsWith("192.168.")
+                || host.startsWith("10.");
     }
 
     private boolean isAllowedReturnHost(String host, URI candidate) {

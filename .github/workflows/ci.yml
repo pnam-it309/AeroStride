@@ -53,8 +53,20 @@ jobs:
         with:
           java-version: '17'
 
-      - name: Run Backend Tests
+      - name: Run Backend Unit & H2 Tests
         env:
+          SPRING_DATASOURCE_URL: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=-1;MODE=MySQL;CASE_INSENSITIVE_IDENTIFIERS=TRUE
+          REDIS_HOST: 127.0.0.1
+          REDIS_PORT: ${{ env.REDIS_PORT }}
+          JWT_SECRET: ${{ secrets.JWT_SECRET || 'AeroStride_Super_Long_Secret_Key_For_HS512_Signing_Must_Be_At_Least_64_Bytes_Long_!!!' }}
+        run: |
+          cd BE
+          chmod +x gradlew
+          ./gradlew test --no-daemon
+
+      - name: Run Backend MySQL Flyway Schema Validation
+        env:
+          SPRING_PROFILES_ACTIVE: ci-mysql
           SPRING_DATASOURCE_URL: jdbc:mysql://127.0.0.1:3306/${{ env.MYSQL_DATABASE }}?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
           SPRING_DATASOURCE_USERNAME: root
           SPRING_DATASOURCE_PASSWORD: ${{ env.MYSQL_ROOT_PASSWORD }}
@@ -64,8 +76,7 @@ jobs:
         run: |
           sleep 5
           cd BE
-          chmod +x gradlew
-          ./gradlew test --no-daemon
+          ./gradlew test --tests com.example.be.ContextLoadTest --tests com.example.be.core.admin.nhanvien.controller.AdminNhanVienControllerIT --tests com.example.be.core.admin.sanpham.controller.AdminSanPhamControllerIT --no-daemon
 
       # Frontend Logic
       - name: Setup Frontend
@@ -92,6 +103,7 @@ jobs:
           npm ci --ignore-scripts
           npm run lint
           ./node_modules/.bin/tsc --noEmit
+          npm test
 
       # MCP Server Logic
       - name: Install MCP Server Dependencies & Build

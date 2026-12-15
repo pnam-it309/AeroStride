@@ -1,9 +1,11 @@
 package com.example.be.core.customer.doitra.controller;
 
 import com.example.be.core.common.dto.ApiResponse;
+import com.example.be.core.customer.doitra.model.request.CustomerDoiTraRequest;
 import com.example.be.core.customer.doitra.service.CustomerDoiTraService;
 import com.example.be.infrastructure.constants.RoutesConstant;
 import com.example.be.infrastructure.constants.VaiTro;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -23,9 +25,9 @@ public class CustomerDoiTraController {
     @PostMapping
     @PreAuthorize(VaiTro.PRE_AUTH_CUSTOMER)
     public ResponseEntity<ApiResponse<Map<String, Object>>> createRequest(
-            @RequestBody Map<String, Object> body,
+            @Valid @RequestBody CustomerDoiTraRequest request,
             Authentication authentication) {
-        Map<String, Object> res = customerDoiTraService.createRequest(body, authentication.getName());
+        Map<String, Object> res = customerDoiTraService.createRequest(request, authentication.getName());
         return ResponseEntity.ok(ApiResponse.success(res, "Đã gửi yêu cầu đổi size / trả hàng thành công. AeroStride sẽ phản hồi sớm!"));
     }
 

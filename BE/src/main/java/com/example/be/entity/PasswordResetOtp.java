@@ -30,4 +30,8 @@ public class PasswordResetOtp extends PrimaryEntity {
     @Builder.Default
     @Column(name = "used", nullable = false)
     private Boolean used = false;
+
+    @Builder.Default
+    @Column(name = "attempt_count", nullable = false)
+    private Integer attemptCount = 0;
 }

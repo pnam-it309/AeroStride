@@ -82,7 +82,7 @@ public class AdminKhachHangServiceImpl implements AdminKhachHangService {
             }
         }
         String inputEmail = request.getEmail() != null ? request.getEmail().trim() : "";
-        if (!inputEmail.isEmpty() && !inputEmail.endsWith("@aerostride.vn")) {
+        if (!inputEmail.isEmpty() && !inputEmail.endsWith("@aerostride.me") && !inputEmail.endsWith("@aerostride.vn")) {
             if (adminKhachHangRepository.existsByEmail(inputEmail)) {
                 throw new DuplicateResourceException(MessageConstants.KHACH_HANG_EMAIL_EXISTS);
             }
@@ -92,10 +92,10 @@ public class AdminKhachHangServiceImpl implements AdminKhachHangService {
                 phoneClean = java.util.UUID.randomUUID().toString().substring(0, 8);
             }
             String baseEmail = "khach_" + phoneClean;
-            String generatedEmail = baseEmail + "@aerostride.vn";
+            String generatedEmail = baseEmail + "@aerostride.me";
             int count = 1;
             while (adminKhachHangRepository.existsByEmail(generatedEmail)) {
-                generatedEmail = baseEmail + "_" + count++ + "@aerostride.vn";
+                generatedEmail = baseEmail + "_" + count++ + "@aerostride.me";
             }
             request.setEmail(generatedEmail);
         }
@@ -148,7 +148,9 @@ public class AdminKhachHangServiceImpl implements AdminKhachHangService {
             adminKhachHangRepository.save(kh);
         }
 
-        if (request.getEmail() != null && request.getEmail().contains("@") && !request.getEmail().endsWith("@aerostride.vn")) {
+        if (request.getEmail() != null && request.getEmail().contains("@")
+                && !request.getEmail().endsWith("@aerostride.me")
+                && !request.getEmail().endsWith("@aerostride.vn")) {
             try {
                 emailService.guiEmailTaiKhoanKhachHang(
                         request.getEmail(), request.getTen(), tenTaiKhoan, matKhauTam

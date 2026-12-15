@@ -23,6 +23,7 @@ import {
   type UpdateCheckResult,
 } from '@/services/updateService';
 import { useFeedback } from '@/context/FeedbackContext';
+import { useLanguage } from '@/context/LanguageContext';
 
 const DISMISSED_KEY = 'aerostride_update_dismissed';
 
@@ -39,6 +40,7 @@ export function UpdateModal() {
   const [visible, setVisible] = useState(false);
   const [applying, setApplying] = useState(false);
   const { showToast } = useFeedback();
+  const { t } = useLanguage();
 
   const performCheck = useCallback(async (manual = false) => {
     try {
@@ -47,8 +49,8 @@ export function UpdateModal() {
         if (manual) {
           showToast({
             type: 'success',
-            title: 'Phiên bản mới nhất',
-            message: `Bạn đang sử dụng phiên bản tối ưu nhất (${check?.installedVersion || '1.0.0'}).`,
+            title: t('updates.latestTitle'),
+            message: t('updates.latestMsg', { version: check?.installedVersion || '2.0.0' }),
           });
         }
         return;
@@ -69,12 +71,12 @@ export function UpdateModal() {
       if (manual) {
         showToast({
           type: 'error',
-          title: 'Kiểm tra thất bại',
-          message: 'Không thể kết nối đến máy chủ cập nhật. Vui lòng thử lại sau.',
+          title: t('updates.checkFailedTitle'),
+          message: t('updates.checkFailedMsg'),
         });
       }
     }
-  }, [showToast]);
+  }, [showToast, t]);
 
   useEffect(() => {
     globalCheckForUpdate = performCheck;
