@@ -2,6 +2,7 @@ package com.example.be.utils;
 
 import com.example.be.entity.KhachHang;
 import com.example.be.entity.NhanVien;
+import com.example.be.infrastructure.constants.GioiTinhKhachHang;
 import com.example.be.infrastructure.constants.TrangThai;
 import java.util.UUID;
 
@@ -41,6 +42,7 @@ public final class TestDataFactory {
         sp.setId(UUID.randomUUID().toString());
         sp.setMa("SP-TEST-" + System.currentTimeMillis());
         sp.setTen("Giày Chạy Aero");
+        sp.setGioiTinhKhachHang(GioiTinhKhachHang.UNISEX);
         sp.setTrangThai(TrangThai.DANG_HOAT_DONG);
         sp.setXoaMem(false);
         return sp;
