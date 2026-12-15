@@ -1,3 +1,10 @@
+## [2.1.3](https://github.com/pnam-it309/AeroStride/compare/v2.1.2...v2.1.3) (2026-12-15)
+
+
+### Bug Fixes
+
+* **all:** close remaining security, checkout, doi-tra, crm chat, mcp, i18n, and test gaps ([710f27f](https://github.com/pnam-it309/AeroStride/commit/710f27f1bb931165cedd40fa7a6ff8fdc06c341b))
+
 ## [2.1.2](https://github.com/pnam-it309/AeroStride/compare/v2.1.1...v2.1.2) (2026-12-15)
 
 
