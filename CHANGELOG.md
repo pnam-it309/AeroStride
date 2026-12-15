@@ -1,3 +1,10 @@
+## [2.1.1](https://github.com/pnam-it309/AeroStride/compare/v2.1.0...v2.1.1) (2026-12-15)
+
+
+### Bug Fixes
+
+* **all:** harden commerce reliability, security, mobile/web sync, i18n, and CI verification ([c1b2eca](https://github.com/pnam-it309/AeroStride/commit/c1b2eca228bee080641babfe411dea22319e7e82))
+
 # [2.1.0](https://github.com/pnam-it309/AeroStride/compare/v2.0.0...v2.1.0) (2026-12-14)
 
 
