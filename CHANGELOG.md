@@ -1,3 +1,10 @@
+## [2.1.2](https://github.com/pnam-it309/AeroStride/compare/v2.1.1...v2.1.2) (2026-12-15)
+
+
+### Bug Fixes
+
+* **be:** sync missing entity columns in Flyway V7 migration for MySQL validate ([757ac4b](https://github.com/pnam-it309/AeroStride/commit/757ac4be8e05d1d5259053afb83edc1bca3befef))
+
 ## [2.1.1](https://github.com/pnam-it309/AeroStride/compare/v2.1.0...v2.1.1) (2026-12-15)
 
 
